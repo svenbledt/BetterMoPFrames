@@ -138,4 +138,38 @@ function T.bag_collapse_saved(load)
   assert(a.G.CharacterBag0Slot:IsShown(), "new profile kept the bags collapsed")
 end
 
+-- Review 2026-12-22 -------------------------------------------------------------------------
+
+function T.bag_reset_reopens_slots(load)
+  local a = boot(load)
+  a.ns.MicroArt.bagToggle:Click()
+  a.ns.UF:Reset("bags")
+  assert(a.G.CharacterBag0Slot:IsShown(), "editor Reset left the bags collapsed")
+end
+
+-- Blizzard's stacked spot (vehicle UI, pet battles): row two starts at LFD under Character.
+function T.stacked_spot_keeps_rows_apart(load)
+  local inVehicle = false
+  local a = boot(load, function(a)
+    a.G.UnitHasVehicleUI = function() return inVehicle end
+    a.G.MoveMicroButtons = function()
+      a.G.LFDMicroButton:ClearAllPoints()
+      a.G.LFDMicroButton:SetPoint("TOPLEFT", a.G.CharacterMicroButton, "BOTTOMLEFT", 0, 24)
+    end
+  end)
+  inVehicle = true
+  a.G.MoveMicroButtons()
+  local p, rel, rp, _, y = a.G.LFDMicroButton:GetPoint(1)
+  assert(rel == a.G.CharacterMicroButton and rp == "BOTTOMLEFT", "row two lost its start under Character")
+  assert(y <= 0, "row two overlaps row one: y=" .. tostring(y))
+  local w, h = a.G.SpellbookMicroButton:GetSize()
+  assert(w <= 28 and h <= 35, "retail size kept in Blizzard's narrow spot")
+  local _, rel2 = a.G.TalentMicroButton:GetPoint(1)
+  assert(rel2 == a.G.SpellbookMicroButton, "row one not chained")
+  inVehicle = false
+  a.G.MoveMicroButtons()
+  w = a.G.SpellbookMicroButton:GetSize()
+  assert(w == 32, "retail size not back after the vehicle")
+end
+
 return T

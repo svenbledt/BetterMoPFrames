@@ -40,8 +40,8 @@ end
 local function background(button)
   if not button.bmfBG then
     local bg = button:CreateTexture(nil, "BACKGROUND")
-    bg:SetSize(32, 41)
-    bg:SetPoint("CENTER", button, "CENTER", -1, 1)
+    bg:SetPoint("TOPLEFT", button, "TOPLEFT", -1, 1)
+    bg:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -1, 0)
     bg:SetTexture(ns.UF.Media(SHEET))
     button.bmfBG = bg
     button:HookScript("OnMouseDown", function() bg:SetTexCoord(unpack(BG_DOWN)) end)
@@ -51,7 +51,6 @@ local function background(button)
 end
 
 local function retailSize(button)
-  button:SetSize(32, 40)
   button:SetHitRectInsets(0, 0, 0, 0)
 end
 
@@ -63,7 +62,8 @@ local function styleCharacter(button)
   local portrait = _G["MicroButtonPortrait"]
   if portrait then
     portrait:ClearAllPoints()
-    portrait:SetSize(18, 24)
+    local w, h = button:GetSize()
+    portrait:SetSize(w * 18 / 32, h * 24 / 40)
     portrait:SetPoint("CENTER", button, "CENTER", 0, -0.5)
   end
 end
@@ -97,20 +97,31 @@ function MicroArt:StyleMicro()
   if _G["GuildMicroButtonTabard"] then _G["GuildMicroButtonTabard"]:SetAlpha(0) end
 end
 
--- Character is placed by the `micromenu` skin; the rest follow it, hidden ones left out.
+-- Character is placed by the `micromenu` skin (or Blizzard in vehicles and pet battles); the rest
+-- follow it, hidden ones left out. Blizzard's narrow stacked spot gets smaller buttons and a row gap.
 function MicroArt:Chain()
-  if not ns.ActionBars.MicroOwnSpot() then return end
-  local prev
+  local own = ns.ActionBars.MicroOwnSpot()
+  local w, h, step = 32, 40, -3
+  if not own then w, h, step = 24, 30, -1 end
+  local character, prev = _G["CharacterMicroButton"], nil
   for _, name in ipairs(ORDER) do
     local button = _G[name]
-    if button and button:IsShown() then
-      if prev then
-        button:ClearAllPoints()
-        button:SetPoint("BOTTOMLEFT", prev, "BOTTOMRIGHT", -3, 0)
+    if button then
+      button:SetSize(w, h)
+      if button:IsShown() then
+        local _, rel, relPoint = button:GetPoint(1)
+        if prev and not own and rel == character and relPoint == "BOTTOMLEFT" then
+          button:ClearAllPoints()
+          button:SetPoint("TOPLEFT", character, "BOTTOMLEFT", 0, -2)
+        elseif prev then
+          button:ClearAllPoints()
+          button:SetPoint("BOTTOMLEFT", prev, "BOTTOMRIGHT", step, 0)
+        end
+        prev = button
       end
-      prev = button
     end
   end
+  if character then styleCharacter(character) end
 end
 
 -- Bags ------------------------------------------------------------------------------------
@@ -225,5 +236,7 @@ ns:RegisterEvent("PLAYER_LOGIN", function()
   end
 end)
 
-hooksecurefunc(ns.UF, "Set", function(_, key) if key == "bags" then MicroArt:ApplyCollapse() end end)
+for _, method in ipairs({ "Set", "Reset" }) do
+  hooksecurefunc(ns.UF, method, function(_, key) if key == "bags" then MicroArt:ApplyCollapse() end end)
+end
 hooksecurefunc(ns.UF, "OnProfileChanged", function() MicroArt:ApplyCollapse() end)
