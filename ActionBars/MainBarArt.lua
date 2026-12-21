@@ -128,9 +128,8 @@ ns:RegisterEvent("PLAYER_LOGIN", function()
   restyleTrack(_G.ReputationWatchStatusBar)
 end)
 
-local XP_TEX, REP_TEX = {}, {}
+local REP_TEX = {}
 for i = 0, 3 do
-  XP_TEX[#XP_TEX + 1] = "MainMenuXPBarTexture" .. i
   REP_TEX[#REP_TEX + 1] = "ReputationWatchBarTexture" .. i
   REP_TEX[#REP_TEX + 1] = "ReputationXPBarTexture" .. i
 end
@@ -142,8 +141,7 @@ ns.Settings:RegisterMovable({
   module = "ActionBars",
   frame = "MainMenuExpBar",
   watch = "MainMenuExpBar",
-  hide = XP_TEX,
-  placeHooks = { "MainMenuBar_UpdateExperienceBars" },
+  placeHooks = { "ReputationWatchBar_Update" },
   defaults = {
     point = UNDER_MAIN, size = { BAR_WIDTH, 10 },
   },
