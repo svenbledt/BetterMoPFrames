@@ -61,6 +61,8 @@ ns.UF:RegisterSkin({
   defaults = {
     scale = 0.6,
     size = { 120, 49 },
+    -- Offsets are in the pet's 0.6 scale; members below anchor to this pet frame.
+    point = { "TOPLEFT", "PartyMemberFrame$i", "BOTTOMLEFT", 42, 5 },
     pieces = {
       background = {
         layer = "BACKGROUND", sublevel = 1,
