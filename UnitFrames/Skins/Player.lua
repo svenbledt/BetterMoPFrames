@@ -3,9 +3,9 @@ local _, ns = ...
 local BAR = "Unitframe\\UI-HUD-UnitFrame-Player-PortraitOn-Bar-"
 local ATLAS = "Shared\\uiunitframe"
 local REST = "Shared\\uiunitframerestingflipbook"
-local REST_FRAMES, REST_COLUMNS, REST_CELL, REST_SECONDS = 42, 6, 64 / 512, 1.5
+local REST_FRAMES, REST_COLUMNS, REST_CELL, REST_SECONDS = 42, 6, 60 / 512, 1.5
 
--- Frame k of the retail resting "zzz" flipbook: 6 columns x 7 rows of 64px cells.
+-- Frame k of the retail resting "zzz" flipbook: 6 columns x 7 rows of 60px cells (measured).
 function ns.UF.RestFlipbookCoords(k)
   k = k % REST_FRAMES
   local col, row = k % REST_COLUMNS, math.floor(k / REST_COLUMNS)
@@ -44,7 +44,7 @@ ns.UF:RegisterSkin({
     regions = {
       PlayerRestIcon = {
         texture = REST, texcoord = { ns.UF.RestFlipbookCoords(0) }, size = { 24, 24 },
-        point = { "CENTER", "PlayerPortrait", "TOPRIGHT", -4, 4 },
+        point = { "CENTER", "PlayerPortrait", "BOTTOMLEFT", 4, 4 },
       },
       PlayerAttackIcon = {
         texture = ATLAS, texcoord = { 0.9775390625, 0.9931640625, 0.259765625, 0.291015625 },
