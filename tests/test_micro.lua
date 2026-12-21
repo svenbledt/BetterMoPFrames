@@ -198,4 +198,16 @@ function T.micro_menu_fits_on_screen(load)
   assert(x + 11 * 29 + 32 <= -4, "last micro button runs past the screen edge: x=" .. tostring(x))
 end
 
+-- Late probe 2026-12-22: something outside UpdateMicroButtons put the stock file back on "?".
+function T.micro_art_pinned_against_resets(load)
+  local a = boot(load)
+  local b = a.G.MainMenuMicroButton
+  b:SetNormalTexture("Interface\\Buttons\\UI-MicroButton-MainMenu-Up")
+  assert(art(b):find("uimicromenu2x", 1, true), "button-level reset kept the stock file")
+  b:GetNormalTexture():SetTexture("Interface\\Buttons\\UI-MicroButton-MainMenu-Up")
+  assert(art(b):find("uimicromenu2x", 1, true), "texture-level reset kept the stock file")
+  b:SetPushedTexture("Interface\\Buttons\\UI-MicroButton-MainMenu-Down")
+  assert(b:GetPushedTexture():GetTexture():find("uimicromenu2x", 1, true), "pushed reset kept the stock file")
+end
+
 return T

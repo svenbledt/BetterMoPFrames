@@ -30,10 +30,31 @@ MicroArt.CELLS = {
 local BG_UP, BG_DOWN = cell(1, 2), cell(1, 3)
 local STATES = { "Normal", "Pushed", "Highlight", "Disabled" }
 
-local function stateArt(button, kind, file, coords)
-  button["Set" .. kind .. "Texture"](button, ns.UF.Media(file))
+-- Pinned: any later reset of the file, by button or by texture, is undone (late probe 2026-12-22).
+local busy = false
+local function paint(button, kind)
+  local want = button.bmfArt[kind]
+  busy = true
+  button["Set" .. kind .. "Texture"](button, want.path)
   local t = button["Get" .. kind .. "Texture"](button)
-  if t then t:SetTexCoord(unpack(coords)) end
+  if t then t:SetTexCoord(unpack(want.coords)) end
+  busy = false
+  return t
+end
+
+local function stateArt(button, kind, file, coords)
+  button.bmfArt = button.bmfArt or {}
+  local first = not button.bmfArt[kind]
+  button.bmfArt[kind] = { path = ns.UF.Media(file), coords = coords }
+  local t = paint(button, kind)
+  if first then
+    hooksecurefunc(button, "Set" .. kind .. "Texture", function() if not busy then paint(button, kind) end end)
+    if t then
+      hooksecurefunc(t, "SetTexture", function(_, path)
+        if not busy and path ~= button.bmfArt[kind].path then paint(button, kind) end
+      end)
+    end
+  end
   return t
 end
 
