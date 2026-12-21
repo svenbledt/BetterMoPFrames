@@ -11,7 +11,7 @@ local BARS = {
 }
 
 -- Every bar frame and button the skins use, shown, buttons protected as in game.
-local function bootBars(load)
+local function bootBars(load, before)
   local a = load()
   for _, bar in ipairs(BARS) do
     local watch = a.world:MakeFrame(bar.watch)
@@ -22,6 +22,13 @@ local function bootBars(load)
       b:SetPoint("CENTER", watch, "CENTER", 0, 0)
     end
   end
+  a.world:MakeFrame("MainMenuBarArtFrame"):Show()
+  for _, n in ipairs({ "ActionBarUpButton", "ActionBarDownButton" }) do a.world:MakeFrame(n) end
+  a.world:MakeFontString("MainMenuBarPageNumber")
+  a.world:MakeFrame("MainMenuExpBar"):Show()
+  a.world:MakeFrame("ReputationWatchBar"):Show()
+  a.world:MakeFrame("ReputationWatchStatusBar")
+  if before then before(a) end
   a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
   a.world:Fire("PLAYER_LOGIN")
   return a
@@ -63,6 +70,60 @@ end
 function T.only_changes_saved(load)
   local a = bootBars(load)
   assert(next(a.ns.UF.db.overrides) == nil, "defaults written to the profile")
+end
+
+-- Main bar art ----------------------------------------------------------------------
+
+local function caps(a)
+  local built = a.ns.UF.byKey.mainbarart.built[a.G.MainMenuBarArtFrame]
+  return built.capLeft, built.capRight
+end
+
+function T.art_follows_end_caps_setting(load)
+  local a = bootBars(load)
+  local left, right = caps(a)
+  assert(left:IsShown() and left:GetTexture():find("uiactionbar2x_", 1, true), "gryphon not drawn")
+  a.ns.UF:Set("mainbar", "options.endCaps", "wyvern", "look")
+  assert(left:GetTexture():find("forever", 1, true), "wyvern not drawn: " .. left:GetTexture())
+  a.ns.UF:Set("mainbar", "options.endCaps", "none", "look")
+  assert(not left:IsShown() and not right:IsShown(), "caps shown with none")
+end
+
+function T.art_hides_unless_one_row_of_twelve(load)
+  local a = bootBars(load)
+  a.ns.UF:Set("mainbar", "layout.columns", 6, "place")
+  local left = caps(a)
+  assert(not left:IsShown(), "gryphon floats beside a grid")
+  a.ns.UF:Set("mainbar", "layout.columns", 12, "place")
+  assert(left:IsShown(), "gryphon not back for one row")
+end
+
+function T.xp_and_rep_under_main_bar(load)
+  local a = bootBars(load)
+  local _, rel = a.G.MainMenuExpBar:GetPoint(1)
+  assert(rel == a.G.ActionButton1, "xp bar not under the main bar")
+  _, rel = a.G.ReputationWatchBar:GetPoint(1)
+  assert(rel == a.G.MainMenuExpBar, "rep bar not under the xp bar")
+  a.G.MainMenuExpBar:Hide()
+  _, rel = a.G.ReputationWatchBar:GetPoint(1)
+  assert(rel == a.G.ActionButton1, "rep bar did not take the xp bar's place")
+end
+
+function T.page_arrows_follow_main_bar(load)
+  local a = bootBars(load)
+  local _, rel = a.G.ActionBarUpButton:GetPoint(1)
+  assert(rel == a.G.ActionButton12, "page arrows not beside the main bar")
+end
+
+function T.end_caps_choices_well_formed(load)
+  local a = bootBars(load)
+  for _, e in ipairs(a.ns.Settings:For("mainbar")) do
+    if e.key == "options.endCaps" then
+      for _, c in ipairs(e.choices) do assert(c.value and c.label, "choice without value/label") end
+      return
+    end
+  end
+  error("no end caps setting")
 end
 
 return T

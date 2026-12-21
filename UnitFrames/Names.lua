@@ -93,7 +93,7 @@ add({
   "ReputationWatchBarTexture0", "ReputationWatchBarTexture1", "ReputationWatchBarTexture2", "ReputationWatchBarTexture3",
   "ReputationXPBarTexture0", "ReputationXPBarTexture1", "ReputationXPBarTexture2", "ReputationXPBarTexture3",
   "StanceBarLeft", "StanceBarMiddle", "StanceBarRight", "SlidingActionBarTexture0", "SlidingActionBarTexture1",
-  "MainMenuExpBar", "ReputationWatchBar", "MainMenuBarMaxLevelBar",
+  "MainMenuExpBar", "ReputationWatchBar", "ReputationWatchStatusBar", "MainMenuBarMaxLevelBar",
   "ActionBarUpButton", "ActionBarDownButton", "MainMenuBarPageNumber",
   "CharacterMicroButton", "SpellbookMicroButton", "TalentMicroButton", "AchievementMicroButton",
   "QuestLogMicroButton", "GuildMicroButton", "PVPMicroButton", "LFDMicroButton", "CompanionsMicroButton",
@@ -114,6 +114,7 @@ ns.Names = {
     "CastingBarFrame_OnEvent", "Target_Spellbar_AdjustPosition", "UIParent_ManageFramePositions", "PlayerFrame_AttachCastBar",
     "PlayerFrame_DetachCastBar", "LoadAddOn", "UnitFrameManaBar_UpdateType",
     "TextStatusBar_UpdateTextStringWithValues", "HealthBar_OnValueChanged",
+    "MainMenuBar_UpdateExperienceBars", "ReputationWatchBar_Update",
   },
   methods = {
     { object = "PlayerFrame", method = "SetUserPlaced" },

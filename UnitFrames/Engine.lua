@@ -494,7 +494,8 @@ end
 -- `stack` skins sit on the first shown skin in `on`, unless the player dragged them out.
 local function stackPoint(skin)
   local st = skin.stack
-  if not st or (UF.db and UF.db.overrides[skin.key .. ".groupPoint"] ~= nil) then return nil end
+  local own = skin.instances and ".groupPoint" or ".point"
+  if not st or (UF.db and UF.db.overrides[skin.key .. own] ~= nil) then return nil end
   for _, key in ipairs(st.on) do
     local below = UF.byKey[key]
     if below and stackShown(key) then
@@ -561,6 +562,8 @@ local function place(skin, frame, index)
       placeGroupLead(skin, frame)
     elseif skin.layout and index and index > 1 then
       setPoint(frame, layoutPoint(skin, index), frame, index)
+    elseif not index and skin.stack then
+      setPoint(frame, stackPoint(skin) or point, frame, index)
     else
       setPoint(frame, point, frame, index)
     end
