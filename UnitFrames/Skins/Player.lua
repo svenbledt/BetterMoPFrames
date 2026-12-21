@@ -94,6 +94,10 @@ ns.Settings:RegisterText("player", {
   health = "PlayerFrameHealthBarText", power = "PlayerFrameManaBarText", name = "PlayerName", level = "PlayerLevelText",
 })
 ns.Settings:RegisterColor("player", "PlayerFrameHealthBar", "PlayerName")
+ns.Settings:RegisterVisibility("player", {
+  pvp = { "PlayerPVPIcon" }, statusGlow = { "PlayerStatusTexture" },
+  restCombat = { "PlayerRestIcon", "PlayerAttackIcon", "PlayerAttackBackground" },
+})
 
 -- 5.4.8 has no flipbook animation, so step the rest icon's texcoords while it shows.
 local restFrame, restTime = 0, 0

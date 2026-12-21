@@ -92,3 +92,4 @@ ns.Settings:RegisterText("pet", { health = "PetFrameHealthBarText", power = "Pet
 ns.Settings:RegisterColor("targettarget", "TargetFrameToTHealthBar", "TargetFrameToTTextureFrameName")
 ns.Settings:RegisterColor("focustarget", "FocusFrameToTHealthBar", "FocusFrameToTTextureFrameName")
 ns.Settings:RegisterColor("pet", "PetFrameHealthBar", "PetName")
+for _, key in ipairs({ "targettarget", "focustarget", "pet" }) do ns.Settings:RegisterVisibility(key, {}) end

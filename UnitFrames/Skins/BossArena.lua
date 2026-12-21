@@ -34,3 +34,5 @@ ns.Settings:RegisterMovable({
   },
 }, "group", "Arena")
 ns.Settings:RegisterColor("arena", F .. "HealthBar")
+ns.Settings:RegisterVisibility("boss", {})
+ns.Settings:RegisterVisibility("arena", {})

@@ -102,6 +102,44 @@ function Settings:RegisterColor(skinKey, healthBar, nameText)
   self:Register(skinKey, entries)
 end
 
+local HIDES = {
+  { "pvp", "hidePvP", "Hide PvP icon" },
+  { "restCombat", "hideRestCombat", "Hide rest/combat icons" },
+  { "statusGlow", "hideStatusGlow", "Hide portrait glow" },
+}
+
+-- spec = { pvp = {names}, restCombat = {names}, statusGlow = {names}, hideInRaid = true }.
+-- Every unit frame also gets "Fade out of combat".
+function Settings:RegisterVisibility(skinKey, spec)
+  local skin = ns.UF.byKey[skinKey]
+  local d = skin.defaults
+  d.options = d.options or {}
+  local known = {}
+  for _, n in ipairs(ns.Names:Expand()) do known[n] = true end
+  local entries = {}
+  for _, h in ipairs(HIDES) do
+    local names = spec[h[1]]
+    if names then
+      for _, n in ipairs(names) do
+        assert(known[n:gsub("%$i", "1")], "skin " .. skinKey .. ": unregistered name " .. n)
+      end
+      skin.optionHides = skin.optionHides or {}
+      skin.optionHides[h[2]] = names
+      if d.options[h[2]] == nil then d.options[h[2]] = false end
+      entries[#entries + 1] = { key = "options." .. h[2], kind = "check", label = h[3], group = "visibility", scope = "look" }
+    end
+  end
+  if spec.hideInRaid then
+    if d.options.hideInRaid == nil then d.options.hideInRaid = false end
+    entries[#entries + 1] = { key = "options.hideInRaid", kind = "check", label = "Hide in raid",
+      group = "visibility", scope = "place" }
+  end
+  if d.options.fadeOutOfCombat == nil then d.options.fadeOutOfCombat = false end
+  entries[#entries + 1] = { key = "options.fadeOutOfCombat", kind = "check", label = "Fade out of combat",
+    group = "visibility", scope = "look" }
+  self:Register(skinKey, entries)
+end
+
 function Settings.PositionEntries()
   return {
     { key = "scale", kind = "slider", label = "Scale", min = 0.5, max = 2, step = 0.05,

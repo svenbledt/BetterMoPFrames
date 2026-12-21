@@ -22,7 +22,7 @@ add({
   "PlayerLevelText", "PlayerStatusTexture", "PlayerRestIcon", "PlayerAttackIcon",
   "PlayerFrameFlash", "PlayerFrameVehicleTexture", "PlayerFrameHealthBarText",
   "PlayerFrameManaBarText", "PlayerFrameAlternateManaBar", "PlayerFrameGroupIndicator",
-  "PlayerPVPIcon", "PlayerLeaderIcon", "PlayerMasterIcon", "PlayerRestGlow", "PlayerAttackGlow",
+  "PlayerPVPIcon", "TargetFrameTextureFramePVPIcon", "FocusFrameTextureFramePVPIcon", "PlayerLeaderIcon", "PlayerMasterIcon", "PlayerRestGlow", "PlayerAttackGlow",
   "PlayerStatusGlow", "PlayerAttackBackground",
 })
 

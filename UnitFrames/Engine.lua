@@ -364,6 +364,75 @@ local function applyRegions(skin, frame, index, state)
   end
 end
 
+-- Option-hidden regions stay hidden even when Blizzard shows them or pulses their alpha.
+local forced, guarding, forceHooked = setmetatable({}, { __mode = "k" }), false, setmetatable({}, { __mode = "k" })
+
+local function reHide(region)
+  if forced[region] and not guarding then
+    guarding = true
+    region:SetAlpha(0)
+    guarding = false
+  end
+end
+
+local function forceHide(region, on)
+  if not forceHooked[region] then
+    forceHooked[region] = true
+    hooksecurefunc(region, "SetAlpha", reHide)
+    hooksecurefunc(region, "Show", reHide)
+  end
+  local was = forced[region]
+  forced[region] = on or nil
+  if on then
+    reHide(region)
+  elseif was then
+    region:SetAlpha(1)
+  end
+end
+
+local function applyOptionHides(skin, index)
+  for option, names in pairs(skin.optionHides or {}) do
+    local on = UF:Get(skin.key, "options." .. option) == true
+    for _, name in ipairs(names) do
+      local region = _G[concrete(name, index)]
+      if region then forceHide(region, on) end
+    end
+  end
+end
+
+-- Frame alpha is only ours while an option needs it, so Blizzard's own fades
+-- (party out of range) keep working otherwise.
+UF.inCombat = false
+local alphaTouched, mouseOff = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })
+
+local function raidHidden(skin)
+  return UF:Get(skin.key, "options.hideInRaid") == true and IsInRaid()
+end
+
+local function applyAlpha(skin, frame)
+  local fade = UF:Get(skin.key, "options.fadeOutOfCombat") == true and not UF.inCombat
+  local alpha = (raidHidden(skin) and 0) or (fade and 0.35) or nil
+  if alpha then
+    frame:SetAlpha(alpha)
+    alphaTouched[frame] = true
+  elseif alphaTouched[frame] then
+    frame:SetAlpha(1)
+    alphaTouched[frame] = nil
+  end
+end
+
+local function applyMouse(skin, frame)
+  if UF:Default(skin.key, "options.hideInRaid") == nil then return end
+  local off = raidHidden(skin)
+  if off and not mouseOff[frame] then
+    frame:EnableMouse(false)
+    mouseOff[frame] = true
+  elseif not off and mouseOff[frame] then
+    frame:EnableMouse(true)
+    mouseOff[frame] = nil
+  end
+end
+
 local placing = false
 -- Where Blizzard had a group's first frame before we moved it, to hand it back on reset.
 local blizzardPoints = setmetatable({}, { __mode = "k" })
@@ -393,10 +462,12 @@ local function place(skin, frame, index)
     else
       setPoint(frame, point, frame, index)
     end
+    applyAlpha(skin, frame)
+    applyMouse(skin, frame)
     placing = false
   end
   if not (UF:Get(skin.key, "scale") or UF:Get(skin.key, "point") or UF:Get(skin.key, "size")
-    or UF:Get(skin.key, "groupPoint")) then return end
+    or UF:Get(skin.key, "groupPoint") or UF:Default(skin.key, "options.hideInRaid") ~= nil) then return end
   -- Only protected frames are locked in combat; others (castbars) move at once.
   if not frame:IsProtected() then return run() end
   ns.Secure:Run("place:" .. skin.key .. tostring(index), run)
@@ -454,8 +525,30 @@ function UF:Restyle(skinKey, only)
     local state = skin.select and skin.select(frame, index)
     applyRegions(skin, frame, index, state)
     applyPieces(skin, frame, index, state)
+    applyOptionHides(skin, index)
+    applyAlpha(skin, frame)
   end, only)
 end
+
+local function eachSkinWith(option, fn)
+  for _, skin in ipairs(UF.skins) do
+    if UF:Default(skin.key, "options." .. option) ~= nil then fn(skin) end
+  end
+end
+
+local function combatChanged(inCombat)
+  UF.inCombat = inCombat
+  if not UF.enabled then return end
+  eachSkinWith("fadeOutOfCombat", function(skin)
+    eachFrame(skin, function(frame) applyAlpha(skin, frame) end)
+  end)
+end
+
+ns:RegisterEvent("PLAYER_REGEN_DISABLED", function() combatChanged(true) end)
+ns:RegisterEvent("PLAYER_REGEN_ENABLED", function() combatChanged(false) end)
+ns:RegisterEvent("GROUP_ROSTER_UPDATE", function()
+  if UF.enabled then eachSkinWith("hideInRaid", function(skin) UF:Place(skin.key) end) end
+end)
 
 -- `pinned` skins snap back whenever any code re-anchors them, since more Blizzard
 -- paths move castbars and party pets than can be hooked by name.
@@ -501,6 +594,7 @@ end
 
 function UF:OnEnable()
   keepLocked()
+  self.inCombat = InCombatLockdown() and true or false
   self.enabled = true
   self:ApplyAll()
 end

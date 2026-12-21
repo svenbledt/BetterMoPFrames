@@ -258,4 +258,77 @@ function T.class_colored_name(load)
   assert(r2 == 1 and g2 == 0.82, "original name colour not restored")
 end
 
+local function visSkin()
+  local skin = playerSkin()
+  skin.defaults.regions = { PlayerPVPIcon = {} }
+  return skin
+end
+
+local function visWorld(a)
+  a.world:MakeTexture("PlayerPVPIcon")
+  a.world:MakeTexture("PlayerStatusTexture")
+  a.G.PlayerFrame.EnableMouse = function(self, on) self.mouse = on end
+  a.world.raid = false
+  a.G.IsInRaid = function() return a.world.raid end
+end
+
+function T.hide_pvp_icon(load)
+  load = engineOnly(load)
+  local a = boot(load, { visSkin() }, visWorld)
+  a.ns.Settings:RegisterVisibility("player", { pvp = { "PlayerPVPIcon" }, statusGlow = { "PlayerStatusTexture" } })
+  a.ns.UF:Set("player", "options.hidePvP", true, "look")
+  assert(a.G.PlayerPVPIcon:GetAlpha() == 0, "pvp icon shown")
+  a.G.PlayerPVPIcon:Show()
+  a.G.PlayerPVPIcon:SetAlpha(1)
+  assert(a.G.PlayerPVPIcon:GetAlpha() == 0, "blizzard brought the icon back")
+  a.ns.UF:Set("player", "options.hidePvP", false, "look")
+  a.G.PlayerPVPIcon:SetAlpha(1)
+  assert(a.G.PlayerPVPIcon:GetAlpha() == 1, "icon stuck hidden after turning the option off")
+end
+
+function T.hide_in_raid_waits_for_combat_end(load)
+  load = engineOnly(load)
+  local a = boot(load, { visSkin() }, visWorld)
+  a.ns.Settings:RegisterVisibility("player", { hideInRaid = true })
+  a.world.raid = true
+  a.world.inCombat = true
+  a.ns.UF:Set("player", "options.hideInRaid", true, "place")
+  assert(a.G.PlayerFrame.mouse ~= false, "mouse changed in combat")
+  a.world.inCombat = false
+  a.world:Fire("PLAYER_REGEN_ENABLED")
+  assert(a.G.PlayerFrame:GetAlpha() == 0 and a.G.PlayerFrame.mouse == false, "not hidden after combat")
+  a.world.raid = false
+  a.world:Fire("GROUP_ROSTER_UPDATE")
+  assert(a.G.PlayerFrame:GetAlpha() == 1 and a.G.PlayerFrame.mouse == true, "not shown after leaving raid")
+end
+
+function T.fade_out_of_combat_switches_alpha(load)
+  load = engineOnly(load)
+  local a = boot(load, { visSkin() }, visWorld)
+  a.ns.Settings:RegisterVisibility("player", {})
+  a.G.PlayerFrame:SetAlpha(0.55)
+  a.ns.UF:Apply("player")
+  assert(a.G.PlayerFrame:GetAlpha() == 0.55, "alpha touched while fade is off")
+  a.ns.UF:Set("player", "options.fadeOutOfCombat", true, "look")
+  assert(a.G.PlayerFrame:GetAlpha() == 0.35, "not faded out of combat")
+  a.world.inCombat = true
+  a.world:Fire("PLAYER_REGEN_DISABLED")
+  assert(a.G.PlayerFrame:GetAlpha() == 1, "still faded in combat")
+  a.world.inCombat = false
+  a.world:Fire("PLAYER_REGEN_ENABLED")
+  assert(a.G.PlayerFrame:GetAlpha() == 0.35)
+end
+
+function T.fade_uses_alpha_not_hide(load)
+  load = engineOnly(load)
+  local a = boot(load, { visSkin() }, visWorld)
+  a.ns.Settings:RegisterVisibility("player", {})
+  a.ns.UF:Set("player", "options.fadeOutOfCombat", true, "look")
+  a.world.inCombat = true
+  a.world:Fire("PLAYER_REGEN_DISABLED")
+  a.world.inCombat = false
+  a.world:Fire("PLAYER_REGEN_ENABLED")
+  assert(a.G.PlayerFrame:IsShown() ~= false, "frame was hidden")
+end
+
 return T
