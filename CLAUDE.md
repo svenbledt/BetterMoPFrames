@@ -42,6 +42,8 @@ All run from the addon root. Lua 5.1 (`lua`, `luac`) and Node are on PATH.
 | 5.4.8 API lint, whole addon | `lua tools\apilint.lua` |
 | API lint, one file | `lua tools\apilint.lua Core\Init.lua` |
 | Comment budget sweep | `node tools\comment_budget.mjs` |
+| In game: options window | `/bmf` |
+| In game: editor mode (drag frames, previews) | `/bmf edit` |
 
 Run all three before claiming work is done. Offline tests prove logic only. Anything touching frames, layout, taint or events also needs an in-game `/reload` check, so say whether one was done.
 
@@ -59,6 +61,11 @@ Run all three before claiming work is done. Offline tests prove logic only. Anyt
   - placement (`scale`, `size`, `point`, with `$parent`, `$i` and `$prev`) goes through `ns.Secure` (`Core/SecureQueue.lua`), so in combat it waits for `PLAYER_REGEN_ENABLED`. `placeHooks` re-place after Blizzard moves a frame;
   - only values the player changed live in `overrides`.
   Aura icons are made on demand, so `UnitFrames/Auras.lua` hooks `TargetFrame_UpdateAuras` instead of using a skin.
+- **Settings, options window and editor.**
+  - A new setting is declared in the skin's `defaults` and registered with `ns.Settings` (`UnitFrames/Settings.lua`: group, kind, label). `RegisterMovable(skin, kind, label)` with kind `screen`, `attached` or `group` makes a frame draggable.
+  - `ns.W` (`Options/Widgets.lua`) is the only adapter over the vendored ForeverUI kit. `ns.Rows` builds a setting row per registered entry. `Options/Window.lua` is `/bmf`.
+  - `ns.Editor` (`Options/Editor.lua`) is `/bmf edit`: boxes over movable frames, drag/snap/nudge, a per-frame panel, closed in combat. `ns.Previews` shows Blizzard's empty party/boss/arena frames with dummy values while it is open (`docs/2026-12-21-editor-previews.md`).
+  - Placed frames re-place after any foreign `SetPoint`, because stock code re-anchors without clearing and stretched moved frames.
 - **Every Blizzard name a skin touches is listed in `UnitFrames/Names.lua`.** `RegisterSkin` refuses a name missing from it. `Dev/Probe.lua` checks the whole list at login and writes `probe = { present, missing }` to SavedVariables. Read it from there after a client restart; its header records the last result.
 - **Art comes from `tools/media_manifest.txt`.** `node tools/fetch_media.mjs` clones DragonflightUI under `reference/` and copies the listed files into `Media/`. Skins name textures relative to `Media/`. `tests/test_skins.lua` fails on a texture that is missing or not in the manifest. To use new art, add a manifest line, then run the fetch.
 - **`tests/run_tests.lua` loads the addon the way the client does.** It reads the TOC, loads each `.lua` file in a fresh `setfenv` world from `tests/wow_stub.lua`, and passes `("BetterMoPFrames", ns)`. Each test file returns `name -> function(load)`. Register new test files in the `TESTS` list. Grow the stub only with API the addon calls, behaving as verified in game.
