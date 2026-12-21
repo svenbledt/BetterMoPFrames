@@ -10,7 +10,7 @@ A file that was cropped, repacked or re-encoded on the way here is still Blizzar
 
 | Folder | Obtained via |
 |---|---|
-| `Unitframe/`, `Unitframe2x/`, `Partyframe/`, `Bossframe/`, `Castbar/`, `Shared/`, `Editmode/` | DragonflightUI by Karl-Heinz Schneider (github.com/Karl-HeinzSchneider/WoW-DragonflightUI) |
+| `Unitframe/`, `Unitframe2x/`, `Partyframe/`, `Bossframe/`, `Castbar/`, `Shared/`, `Editmode/`, `Micromenu/`, `Bags/` | DragonflightUI by Karl-Heinz Schneider (github.com/Karl-HeinzSchneider/WoW-DragonflightUI) |
 | `ForeverUI/` | DragonUI by NeticSoul (github.com/NeticSoul/DragonUI): Blizzard's "WoW Forever" menu art, repacked by DragonUI |
 | `ActionBars/` | DragonUI by NeticSoul: Blizzard's action bar sheets as repacked by pretty_actionbar (s0h2x); `uiactionbar2x_forever` cut by DragonUI from WoW Forever's end-cap sheet |
 | `XP/`, `Reputation/` | DragonUI by NeticSoul: DragonflightUI's experience and reputation art; `uiexperiencebar.blp` via pretty_actionbar / RetailUI |

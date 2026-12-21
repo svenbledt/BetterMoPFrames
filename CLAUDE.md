@@ -71,6 +71,9 @@ Run all three before claiming work is done. Offline tests prove logic only. Anyt
     `ActionBars/Buttons.lua` (`ns.Buttons`) styles all bar buttons in code (art queued out of combat, text any time),
     `Cooldowns.lua` hooks each button cooldown's own `SetCooldown`, `GCD.lua` is the movable `gcd` bar.
     Masque/ButtonFacade loaded: no button art, everything else stays.
+  - `ActionBars/MicroArt.lua` (`ns.MicroArt`) draws retail micro buttons and bags in code and re-chains the shown
+    micro buttons after `UpdateMicroButtons` (hidden ones leave no gap; skipped in vehicles and pet battles).
+    The bag arrow toggles `bags` `options.collapsed`. On Whitemane "?" is the game menu and gets that icon.
   - "Cast on key down" (`buttons` `keys.down`, off by default) writes 5.4.8's own `ActionButtonUseKeyDown` CVar,
     queued out of combat. No proxy buttons or override bindings: Blizzard keeps vehicle and pet-battle routing.
 - **Settings, options window and editor.**
