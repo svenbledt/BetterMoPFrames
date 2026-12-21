@@ -9,6 +9,7 @@ local TESTS = {
   "test_securequeue",
   "test_engine",
   "test_skins",
+  "test_text",
 }
 
 local stub = require("wow_stub")
