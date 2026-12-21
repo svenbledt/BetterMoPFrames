@@ -50,12 +50,36 @@ ns.UF:RegisterSkin({
   },
 })
 
--- Party pets: bar art only; there is no retail party-pet frame to copy the layout from.
+-- Party pets: the target-of-target art at 60%; the health bar is stretched over
+-- the art's power slot because party pet frames have no power bar.
+local P = F .. "PetFrame"
 ns.UF:RegisterSkin({
   key = "partypet",
   instances = { pattern = "PartyMemberFrame%dPetFrame", count = 4 },
   hooks = { "PartyMemberFrame_UpdatePet" },
+  hide = { P .. "Texture" },
   defaults = {
-    bars = { [F .. "PetFrameHealthBar"] = { texture = BAR .. "Health-Status" } },
+    scale = 0.6,
+    size = { 120, 49 },
+    pieces = {
+      background = {
+        layer = "BACKGROUND", sublevel = 1,
+        texture = "Unitframe2x\\ui-hud-unitframe-targetoftarget-portraiton-2x",
+        texcoord = { 0, 240 / 256, 0, 98 / 128 }, size = { 120, 49 },
+        point = { "CENTER", "$parent", "CENTER", 0, 0 },
+      },
+    },
+    regions = {
+      [P .. "Portrait"] = {
+        size = { 37, 37 }, layer = "BACKGROUND", sublevel = 0,
+        point = { "TOPLEFT", "$parent", "TOPLEFT", 5, -5 },
+      },
+    },
+    bars = {
+      [P .. "HealthBar"] = {
+        texture = BAR .. "Health-Status", size = { 74, 18.5 },
+        point = { "BOTTOMLEFT", "$parent", "BOTTOMLEFT", 40, 14 },
+      },
+    },
   },
 })
