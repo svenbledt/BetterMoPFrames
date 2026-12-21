@@ -454,6 +454,25 @@ function T.bad_table_override_shape_falls_back(load)
   assert(type(a.ns.UF:Get("player", "pieces.border.size")[1]) == "number", "string size accepted")
 end
 
+function T.pinned_frame_returns_when_moved(load)
+  load = engineOnly(load)
+  local a = load()
+  local bar = a.world:MakeFrame("CastingBarFrame")
+  a.world:MakeFrame("PlayerFrame", true)
+  a.ns.UF:RegisterSkin({
+    key = "castbar", frame = "CastingBarFrame", pinned = true,
+    defaults = { point = { "CENTER", "UIParent", "BOTTOM", 0, 245 } },
+  })
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  a.world.inCombat = true
+  bar:ClearAllPoints()
+  bar:SetPoint("LEFT", a.G.PlayerFrame, "LEFT", 78, 0)
+  local p, rel = bar:GetPoint()
+  assert(p == "CENTER" and rel == a.G.UIParent, "pinned castbar stayed where Blizzard put it")
+  assert(#bar.points == 1)
+end
+
 function T.rejects_unregistered_names(load)
   load = engineOnly(load)
   local a = load()

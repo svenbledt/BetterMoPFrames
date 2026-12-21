@@ -112,10 +112,12 @@ function M.newWorld()
 
   G.UnitIsDeadOrGhost = function() return false end
   G.geterrorhandler = function() return function(err) error(err, 0) end end
-  G.hooksecurefunc = function(name, fn)
-    local orig = G[name]
+  G.hooksecurefunc = function(a, b, c)
+    local tbl, name, fn = G, a, b
+    if type(a) == "table" then tbl, name, fn = a, b, c end
+    local orig = tbl[name]
     assert(type(orig) == "function", "hooksecurefunc on non-function " .. tostring(name))
-    G[name] = function(...)
+    tbl[name] = function(...)
       local results = { orig(...) }
       fn(...)
       return unpack(results)

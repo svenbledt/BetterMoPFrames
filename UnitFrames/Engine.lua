@@ -267,14 +267,18 @@ local function applyRegions(skin, frame, index, state)
   end
 end
 
+local placing = false
+
 local function place(skin, frame, index)
   local function run()
+    placing = true
     local scale, point, size = UF:Get(skin.key, "scale"), UF:Get(skin.key, "point"), UF:Get(skin.key, "size")
     -- SetUserPlaced errors on an unmovable frame; Blizzard's drag code needs it movable.
     if frame:IsMovable() then frame:SetUserPlaced(false) end
     if scale then frame:SetScale(scale) end
     if size then frame:SetSize(size[1], size[2]) end
     setPoint(frame, point, frame, index)
+    placing = false
   end
   if not (UF:Get(skin.key, "scale") or UF:Get(skin.key, "point") or UF:Get(skin.key, "size")) then return end
   -- Only protected frames are locked in combat; others (castbars) move at once.
@@ -337,11 +341,26 @@ function UF:Restyle(skinKey, only)
   end, only)
 end
 
+-- `pinned` skins (unprotected castbars) snap back whenever any code re-anchors them,
+-- since more Blizzard paths move them than can be hooked by name.
+local pinnedFrames = setmetatable({}, { __mode = "k" })
+local function pin(skin)
+  if not skin.pinned then return end
+  eachFrame(skin, function(frame, index)
+    if pinnedFrames[frame] then return end
+    pinnedFrames[frame] = true
+    hooksecurefunc(frame, "SetPoint", function()
+      if not placing then place(skin, frame, index) end
+    end)
+  end)
+end
+
 function UF:Apply(skinKey)
   local skin = self.byKey[skinKey]
   if not skin or not self.db then return end
   installHooks(skin)
   installSharedHooks()
+  pin(skin)
   self:Restyle(skinKey)
   self:Place(skinKey)
 end

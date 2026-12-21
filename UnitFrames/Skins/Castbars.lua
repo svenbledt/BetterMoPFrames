@@ -17,6 +17,7 @@ local function castbarSkin(key, f, w, h, icon, point, placeHooks)
     frame = f,
     hooks = { "CastingBarFrame_OnEvent" },
     placeHooks = placeHooks,
+    pinned = true,
     select = castState,
     defaults = {
       size = { w, h },
