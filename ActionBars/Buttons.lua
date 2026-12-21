@@ -158,12 +158,18 @@ Buttons.ticker:SetScript("OnUpdate", function(_, dt)
   if tinting() then Buttons:Each(tint) end
 end)
 
--- 5.4.8's own ActionButtonUseKeyDown (proven in game 2026-12-21): Blizzard keeps routing vehicles,
--- the override bar and pet battles, and saved bindings are never touched.
+-- 5.4.8's own ActionButtonUseKeyDown (proven in game 2026-12-21); Blizzard keeps vehicle routing.
+-- Module off: CVar left alone, unless a "1" of ours would outlive it.
 function Buttons:ApplyKeyDown()
-  if not ns.ActionBars:Active() then return end
   ns.Secure:Run("buttons:keydown", function()
-    SetCVar("ActionButtonUseKeyDown", get("keys.down") and "1" or "0")
+    if not ns.ActionBars:Active() then
+      if ns.db.keyDownWritten then SetCVar("ActionButtonUseKeyDown", "0") end
+      ns.db.keyDownWritten = nil
+      return
+    end
+    local on = get("keys.down")
+    SetCVar("ActionButtonUseKeyDown", on and "1" or "0")
+    ns.db.keyDownWritten = on or nil
   end)
 end
 

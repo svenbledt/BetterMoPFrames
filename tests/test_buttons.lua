@@ -352,4 +352,19 @@ function T.key_down_on_buttons_page(load)
   assert(found, "no Cast on key down row")
 end
 
+-- Review 2026-12-21: a "1" we wrote must not outlive the module.
+function T.key_down_released_when_module_goes_off(load)
+  local a = bootButtons(load)
+  assert(a.ns:SetProfile("B"))
+  a.ns.ActionBars.db.enabled = false
+  assert(a.ns:SetProfile("Default"))
+  a.ns.UF:Set("buttons", "keys.down", true, "look")
+  assert(keyDown(a) == "1")
+  assert(a.ns:SetProfile("B"))
+  assert(keyDown(a) == "0", "key-down left on after the module went off")
+  a.world.cvars.ActionButtonUseKeyDown = "1"
+  a.ns.UF:OnProfileChanged()
+  assert(keyDown(a) == "1", "kept rewriting the CVar while off")
+end
+
 return T
