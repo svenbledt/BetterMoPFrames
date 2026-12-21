@@ -107,9 +107,10 @@ add({ "BetterMoPFramesGCD" })
 for _, bar in ipairs({ { "ActionButton%d", 12 }, { "MultiBarBottomLeftButton%d", 12 },
   { "MultiBarBottomRightButton%d", 12 }, { "MultiBarRightButton%d", 12 }, { "MultiBarLeftButton%d", 12 },
   { "PetActionButton%d", 10 }, { "StanceButton%d", 10 } }) do
-  for _, part in ipairs({ "Icon", "HotKey", "Count", "Name", "Border", "Flash", "Cooldown", "NormalTexture" }) do
+  for _, part in ipairs({ "Icon", "HotKey", "Count", "Name", "Border", "Flash", "Cooldown" }) do
     add({ each(bar[1] .. part, bar[2]) })
   end
+  if not bar[1]:find("^Pet") and not bar[1]:find("^Stance") then add({ each(bar[1] .. "NormalTexture", bar[2]) }) end
 end
 
 ns.Names = {

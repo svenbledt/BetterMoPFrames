@@ -26,7 +26,9 @@ local function bootButtons(load, before, afterLoad)
       b:CreateTexture(name .. "Icon", "BACKGROUND")
       b:CreateTexture(name .. "Flash", "ARTWORK")
       b:CreateTexture(name .. "Border", "OVERLAY")
-      b:SetNormalTexture(b:CreateTexture(name .. "NormalTexture"))
+      -- Probe 2026-12-21: pet and stance buttons have no texture named <name>NormalTexture.
+      local plain = bar.pattern:find("^Pet") or bar.pattern:find("^Stance")
+      b:SetNormalTexture(b:CreateTexture(not plain and name .. "NormalTexture" or nil))
       b:CreateFontString(name .. "HotKey")
       b:CreateFontString(name .. "Count")
       b:CreateFontString(name .. "Name")
@@ -53,7 +55,7 @@ function T.buttons_get_retail_frame(load)
   for _, name in ipairs({ "ActionButton1", "MultiBarLeftButton12", "PetActionButton3", "StanceButton1" }) do
     local art = frameArt(a, name)
     assert(art and hasArt(art.frame, "uiactionbar2x_new"), name .. " has no retail frame")
-    assert(a.G[name .. "NormalTexture"]:GetAlpha() == 0, name .. " keeps the stock square")
+    assert(a.G[name]:GetNormalTexture():GetAlpha() == 0, name .. " keeps the stock square")
     assert(hasArt(a.G[name]:GetPushedTexture(), "uiactionbar2x_new2"), name .. " stock pushed art")
   end
   assert(hasArt(a.G.ActionButton1Border, "uiactionbar2x_new2"), "equipped border stock")
@@ -289,6 +291,21 @@ function T.buttons_page_listed(load)
   local page = openPage(a, "buttons")
   assert(page and page.rows and #page.rows > 0, "Buttons page has no rows")
   assert(page.note == nil, "note without Masque")
+end
+
+function T.pet_and_stance_stock_square_hidden(load)
+  local a = bootButtons(load)
+  for _, name in ipairs({ "PetActionButton1", "StanceButton1" }) do
+    assert(a.G[name]:GetNormalTexture():GetAlpha() == 0, name .. " keeps the stock square")
+  end
+end
+
+function T.profile_switch_restyles_text(load)
+  local a = bootButtons(load)
+  a.ns.UF:Set("buttons", "text.macro", false, "look")
+  assert(a.G.ActionButton1Name:GetAlpha() == 0)
+  assert(a.ns:SetProfile("B"))
+  assert(a.G.ActionButton1Name:GetAlpha() == 1, "macro names stay hidden after switching to a default profile")
 end
 
 return T

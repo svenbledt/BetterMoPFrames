@@ -73,7 +73,8 @@ local function skinButton(button, bar)
     art.slot:SetTexCoord(unpack(SLOT))
     canvas(art.slot, button, 7, 4, 4, 7)
   end
-  local stock = _G[name .. "NormalTexture"]
+  -- Pet and stance buttons have no <name>NormalTexture (probe), so ask the button for it.
+  local stock = button:GetNormalTexture() or _G[name .. "NormalTexture"]
   if stock then stock:SetAlpha(0) end
   button:SetPushedTexture(ns.UF.Media(NEW2))
   dress(button:GetPushedTexture(), button, NEW2, PUSHED)
@@ -161,6 +162,7 @@ for _, method in ipairs({ "Set", "Reset" }) do
   end)
 end
 ns:RegisterEvent("UPDATE_BINDINGS", function() Buttons:RefreshText() end)
+hooksecurefunc(ns.UF, "OnProfileChanged", function() Buttons:RefreshText() end)
 
 -- Buttons are protected: their art waits for the end of combat like any placement.
 function Buttons:Refresh()
