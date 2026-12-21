@@ -137,4 +137,47 @@ function T.blizzard_unlock_is_relocked(load)
   assert(locked.FocusFrame_SetLock == true, "focus not relocked after combat")
 end
 
+local function textSkin()
+  local skin = playerSkin()
+  skin.defaults.texts = {
+    PlayerName = {},
+    PlayerFrameHealthBarText = { format = "short" },
+  }
+  return skin
+end
+
+local function makeTexts(a)
+  a.world:MakeFontString("PlayerName"):SetFont("Fonts\\FRIZQT__.TTF", 12, "OUTLINE")
+  a.world:MakeFontString("PlayerLevelText")
+  a.world:MakeFontString("PlayerFrameHealthBarText"):SetFont("Fonts\\ARIALN.TTF", 10, "")
+end
+
+function T.hidden_name_text_alpha_zero(load)
+  load = engineOnly(load)
+  local a = boot(load, { textSkin() }, makeTexts)
+  a.ns.Settings:RegisterText("player", { health = "PlayerFrameHealthBarText", name = "PlayerName", level = "PlayerLevelText" })
+  a.ns.UF:Set("player", "texts.PlayerName.hidden", true, "look")
+  assert(a.G.PlayerName:GetAlpha() == 0, "name not hidden")
+  a.ns.UF:Set("player", "texts.PlayerName.hidden", false, "look")
+  assert(a.G.PlayerName:GetAlpha() == 1, "name not shown again")
+  local keys = {}
+  for _, e in ipairs(a.ns.Settings:For("player")) do keys[e.key] = e end
+  assert(keys["texts.PlayerFrameHealthBarText.format"].kind == "select")
+  assert(keys["texts.PlayerLevelText.hidden"], "level entry missing")
+  assert(keys["options.fontSize"], "font size entry missing")
+end
+
+function T.font_size_applies(load)
+  load = engineOnly(load)
+  local a = boot(load, { textSkin() }, makeTexts)
+  a.ns.Settings:RegisterText("player", { health = "PlayerFrameHealthBarText", name = "PlayerName" })
+  a.ns.UF:Set("player", "options.fontSize", 14, "look")
+  local path, size, flags = a.G.PlayerFrameHealthBarText:GetFont()
+  assert(size == 14 and path == "Fonts\\ARIALN.TTF", "health text size " .. tostring(size))
+  assert(select(2, a.G.PlayerName:GetFont()) == 14, "name size")
+  a.ns.UF:Set("player", "options.fontSize", 0, "look")
+  assert(select(2, a.G.PlayerName:GetFont()) == 12, "original size not restored")
+  assert(select(3, a.G.PlayerName:GetFont()) == "OUTLINE")
+end
+
 return T

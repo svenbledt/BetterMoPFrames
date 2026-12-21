@@ -95,3 +95,13 @@ ns.Settings:RegisterMovable(ns.UF.TargetSkin("target", "TargetFrame", { "TOPLEFT
 -- FocusFrame_SetSmallSize rescales the focus frame from the fullSizeFocusFrame option.
 ns.Settings:RegisterMovable(ns.UF.TargetSkin("focus", "FocusFrame", { "TOPLEFT", "UIParent", "TOPLEFT", 250, -170 },
   { unit = "focus", placeHooks = { "FocusFrame_SetSmallSize" } }))
+
+function ns.UF.TargetTexts(f)
+  return {
+    health = f .. "TextureFrameHealthBarText", power = f .. "TextureFrameManaBarText",
+    name = f .. "TextureFrameName", level = f .. "TextureFrameLevelText",
+  }
+end
+
+ns.Settings:RegisterText("target", ns.UF.TargetTexts("TargetFrame"))
+ns.Settings:RegisterText("focus", ns.UF.TargetTexts("FocusFrame"))

@@ -8,6 +8,7 @@ boss.instances = { pattern = "Boss%dTargetFrame", count = 5 }
 boss.placeHooks = nil
 boss.defaults.scale = 0.75
 ns.Settings:RegisterMovable(boss, "group", "Boss")
+ns.Settings:RegisterText("boss", ns.UF.TargetTexts("Boss$iTargetFrame"))
 
 local BAR = "Partyframe\\UI-HUD-UnitFrame-Party-PortraitOn-Bar-"
 local F = "ArenaEnemyFrame$i"

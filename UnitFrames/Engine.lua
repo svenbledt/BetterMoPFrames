@@ -269,6 +269,22 @@ local function restyleRegion(skin, name, region, frame, index)
   if size then region:SetSize(size[1], size[2]) end
   if layer then region:SetDrawLayer(layer, get("sublevel")) end
   setPoint(region, get("point"), frame, index)
+  local hidden = get("hidden")
+  if hidden ~= nil then region:SetAlpha(hidden and 0 or 1) end
+end
+
+local originalFonts = setmetatable({}, { __mode = "k" })
+
+-- options.fontSize 0 keeps each text's own size; anything else overrides it.
+local function applyFontSize(text, size)
+  if not originalFonts[text] and text:GetFont() then originalFonts[text] = { text:GetFont() } end
+  local orig = originalFonts[text]
+  if not orig then return end
+  if size and size > 0 then
+    text:SetFont(orig[1], size, orig[3])
+  else
+    text:SetFont(orig[1], orig[2], orig[3])
+  end
 end
 
 local function applyRegions(skin, frame, index, state)
@@ -298,6 +314,10 @@ local function applyRegions(skin, frame, index, state)
     if text then
       local font = UF:Get(skin.key, "texts." .. name .. ".font")
       if font then text:SetFont(font[1], font[2], font[3]) end
+      local size = UF:Get(skin.key, "options.fontSize")
+      if size then applyFontSize(text, size) end
+      local hidden = UF:Get(skin.key, "texts." .. name .. ".hidden")
+      if hidden ~= nil then text:SetAlpha(hidden and 0 or 1) end
       setPoint(text, UF:Get(skin.key, "texts." .. name .. ".point"), frame, index)
       formattedTexts[text] = UF:Get(skin.key, "texts." .. name .. ".format")
     end

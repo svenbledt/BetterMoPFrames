@@ -90,6 +90,9 @@ ns.Settings:RegisterMovable({
     },
   },
 }, "screen", "Player")
+ns.Settings:RegisterText("player", {
+  health = "PlayerFrameHealthBarText", power = "PlayerFrameManaBarText", name = "PlayerName", level = "PlayerLevelText",
+})
 
 -- 5.4.8 has no flipbook animation, so step the rest icon's texcoords while it shows.
 local restFrame, restTime = 0, 0

@@ -13,7 +13,23 @@ function UF.FormatShort(n)
   return tostring(math.floor(n))
 end
 
+local FORMATS = {
+  short = function(cur, max) return UF.FormatShort(cur) .. " / " .. UF.FormatShort(max) end,
+  full = function(cur, max) return string.format("%d / %d", cur, max) end,
+  percent = function(cur, max) return string.format("%d%%", cur / max * 100) end,
+  shortpercent = function(cur, max)
+    return string.format("%s (%d%%)", UF.FormatShort(cur), cur / max * 100)
+  end,
+  none = function() return "" end,
+}
+
+UF.TEXT_FORMATS = {
+  { "short", "5.3k / 5.3k" }, { "full", "5300 / 5300" }, { "percent", "100%" },
+  { "shortpercent", "5.3k (100%)" }, { "none", "None" },
+}
+
+-- nil leaves Blizzard's text alone (no max yet); an unknown format reads as short.
 function UF.StatusText(cur, max, format)
-  if format ~= "short" or not max or max <= 0 then return nil end
-  return UF.FormatShort(cur) .. " / " .. UF.FormatShort(max)
+  if not max or max <= 0 then return nil end
+  return (FORMATS[format] or FORMATS.short)(cur, max)
 end

@@ -85,3 +85,7 @@ ns.Settings:RegisterMovable(smallSkin("pet", "PetFrame", {
 }, { "TOPLEFT", "PlayerFrame", "TOPLEFT", 100, -70 },
   { "PetFrame_Update", "UnitFrameManaBar_UpdateType" },
   { "PlayerFrame_ToVehicleArt", "PlayerFrame_ToPlayerArt" }))
+
+ns.Settings:RegisterText("targettarget", { name = "TargetFrameToTTextureFrameName" })
+ns.Settings:RegisterText("focustarget", { name = "FocusFrameToTTextureFrameName" })
+ns.Settings:RegisterText("pet", { health = "PetFrameHealthBarText", power = "PetFrameManaBarText", name = "PetName" })

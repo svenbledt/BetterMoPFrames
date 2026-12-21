@@ -42,6 +42,43 @@ function Settings:RegisterMovable(skin, kind, label)
   self:Register(skin.key, self.PositionEntries())
 end
 
+local function ensure(tbl, key)
+  tbl[key] = tbl[key] or {}
+  return tbl[key]
+end
+
+-- texts = { health, power, name, level } (Blizzard font string names, any may be nil).
+-- Fills the defaults the entries need, then registers them.
+function Settings:RegisterText(skinKey, texts)
+  local d = ns.UF.byKey[skinKey].defaults
+  d.texts, d.options = d.texts or {}, d.options or {}
+  if d.options.fontSize == nil then d.options.fontSize = 0 end
+  local choices = {}
+  for i, f in ipairs(ns.UF.TEXT_FORMATS) do choices[i] = { value = f[1], label = f[2] } end
+  local entries = {}
+  for _, which in ipairs({ { "health", "Health text" }, { "power", "Power text" } }) do
+    local name = texts[which[1]]
+    if name then
+      local t = ensure(d.texts, name)
+      t.format = t.format or "short"
+      entries[#entries + 1] = { key = "texts." .. name .. ".format", kind = "select", label = which[2],
+        choices = choices, group = "text", scope = "look" }
+    end
+  end
+  for _, which in ipairs({ { "name", "Hide name" }, { "level", "Hide level" } }) do
+    local name = texts[which[1]]
+    if name then
+      local t = ensure(d.texts, name)
+      if t.hidden == nil then t.hidden = false end
+      entries[#entries + 1] = { key = "texts." .. name .. ".hidden", kind = "check", label = which[2],
+        group = "text", scope = "look" }
+    end
+  end
+  entries[#entries + 1] = { key = "options.fontSize", kind = "slider", label = "Text size", min = 0, max = 18,
+    step = 1, zeroLabel = "Default", group = "text", scope = "look" }
+  self:Register(skinKey, entries)
+end
+
 function Settings.PositionEntries()
   return {
     { key = "scale", kind = "slider", label = "Scale", min = 0.5, max = 2, step = 0.05,

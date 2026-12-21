@@ -52,6 +52,7 @@ ns.Settings:RegisterMovable({
     },
   },
 }, "group", "Party")
+ns.Settings:RegisterText("party", { health = F .. "HealthBarText", power = F .. "ManaBarText", name = F .. "Name" })
 
 -- Party pets: the target-of-target art at 45%; the health bar is stretched over
 -- the art's power slot because party pet frames have no power bar.
