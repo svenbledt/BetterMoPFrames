@@ -34,4 +34,15 @@ function T.duplicate_module_rejected(load)
   assert(not pcall(a.ns.NewModule, a.ns, "Probe"))
 end
 
+function T.failing_handler_does_not_stop_others(load)
+  local a = load({ skins = false })
+  local reported, ran = {}, false
+  a.G.geterrorhandler = function() return function(err) reported[#reported + 1] = err end end
+  a.ns:RegisterEvent("TEST_EVENT", function() error("boom") end)
+  a.ns:RegisterEvent("TEST_EVENT", function() ran = true end)
+  a.world:Fire("TEST_EVENT")
+  assert(ran, "second handler skipped")
+  assert(#reported == 1 and tostring(reported[1]):find("boom"), "error not reported")
+end
+
 return T
