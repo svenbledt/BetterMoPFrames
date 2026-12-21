@@ -1,0 +1,106 @@
+-- Blizzard 5.4.8 frame, region and function names the unit frame skins may use.
+-- Skins reference Blizzard objects only through these strings; Dev/Probe.lua
+-- checks each one in game. Probe status: not yet run.
+local _, ns = ...
+
+local function each(pattern, count) return { pattern = pattern, count = count } end
+
+local function unitRegions(prefix)
+  return {
+    prefix, prefix .. "HealthBar", prefix .. "ManaBar",
+  }
+end
+
+local frames = {}
+local function add(list)
+  for _, entry in ipairs(list) do frames[#frames + 1] = entry end
+end
+
+add(unitRegions("PlayerFrame"))
+add({
+  "PlayerFrameTexture", "PlayerFrameBackground", "PlayerPortrait", "PlayerName",
+  "PlayerLevelText", "PlayerStatusTexture", "PlayerRestIcon", "PlayerAttackIcon",
+  "PlayerFrameFlash", "PlayerFrameVehicleTexture", "PlayerFrameHealthBarText",
+  "PlayerFrameManaBarText", "PlayerFrameAlternateManaBar", "PlayerFrameGroupIndicator",
+  "PlayerPVPIcon", "PlayerLeaderIcon", "PlayerMasterIcon",
+})
+
+for _, unit in ipairs({ "TargetFrame", "FocusFrame" }) do
+  add(unitRegions(unit))
+  add({
+    unit .. "TextureFrameTexture", unit .. "Background", unit .. "Portrait",
+    unit .. "TextureFrameName", unit .. "TextureFrameLevelText", unit .. "NameBackground",
+    unit .. "Flash", unit .. "TextureFrameHealthBarText", unit .. "TextureFrameManaBarText",
+    unit .. "SpellBar", unit .. "SpellBarBorder", unit .. "SpellBarIcon", unit .. "SpellBarText",
+    unit .. "SpellBarBorderShield", unit .. "SpellBarFlash",
+  })
+  local tot = unit .. "ToT"
+  add(unitRegions(tot))
+  add({ tot .. "TextureFrameTexture", tot .. "Portrait", tot .. "TextureFrameName" })
+end
+
+add(unitRegions("PetFrame"))
+add({ "PetFrameTexture", "PetPortrait", "PetName" })
+
+add({
+  each("PartyMemberFrame%d", 4), each("PartyMemberFrame%dHealthBar", 4),
+  each("PartyMemberFrame%dManaBar", 4), each("PartyMemberFrame%dTexture", 4),
+  each("PartyMemberFrame%dPortrait", 4), each("PartyMemberFrame%dName", 4),
+  each("PartyMemberFrame%dFlash", 4),
+  each("Boss%dTargetFrame", 5), each("Boss%dTargetFrameHealthBar", 5),
+  each("Boss%dTargetFrameManaBar", 5), each("Boss%dTargetFrameTextureFrameTexture", 5),
+  each("Boss%dTargetFrameTextureFrameName", 5),
+  each("ArenaEnemyFrame%d", 5), each("ArenaEnemyFrame%dHealthBar", 5),
+  each("ArenaEnemyFrame%dManaBar", 5), each("ArenaEnemyFrame%dTexture", 5),
+  each("ArenaEnemyFrame%dName", 5), each("ArenaEnemyFrame%dClassPortrait", 5),
+})
+
+for _, bar in ipairs({ "CastingBarFrame", "PetCastingBarFrame" }) do
+  add({
+    bar, bar .. "Border", bar .. "Icon", bar .. "Text", bar .. "Flash",
+    bar .. "BorderShield", bar .. "Spark",
+  })
+end
+
+add({
+  "PaladinPowerBar", "MonkHarmonyBar", "WarlockPowerFrame", "ShardBarFrame",
+  "BurningEmbersBarFrame", "DemonicFuryBarFrame", "EclipseBarFrame", "PriestBarFrame",
+  "RuneFrame", "TotemFrame", "ComboFrame",
+})
+
+ns.Names = {
+  frames = frames,
+  functions = {
+    "PlayerFrame_ToVehicleArt", "PlayerFrame_ToPlayerArt", "PlayerFrame_UpdateStatus",
+    "PlayerFrame_SetLocked", "PlayerFrame_ResetUserPlacedPosition",
+    "TargetFrame_CheckClassification", "TargetFrame_Update", "TargetFrame_UpdateAuras",
+    "TargetFrame_SetLocked", "TargetFrame_ResetUserPlacedPosition",
+    "UnitFrame_Update", "PartyMemberFrame_UpdateMember", "PetFrame_Update",
+    "CastingBarFrame_OnEvent", "LoadAddOn",
+  },
+  methods = {
+    { object = "PlayerFrame", method = "SetUserPlaced" },
+    { object = "PlayerFrame", method = "IsUserPlaced" },
+    { object = "PlayerFrame", method = "SetMovable" },
+    { object = "PlayerFrame", method = "CreateTexture" },
+    { object = "TargetFrame", method = "SetUserPlaced" },
+    { object = "FocusFrame", method = "SetUserPlaced" },
+    { object = "PlayerFrameHealthBar", method = "SetStatusBarTexture" },
+    { object = "PlayerFrameTexture", method = "SetTexCoord" },
+    { object = "PlayerName", method = "SetFont" },
+  },
+  addons = { "Blizzard_ArenaUI" },
+}
+
+function ns.Names:Expand()
+  local out = {}
+  for _, entry in ipairs(self.frames) do
+    if type(entry) == "table" then
+      for i = 1, entry.count do out[#out + 1] = entry.pattern:format(i) end
+    else
+      out[#out + 1] = entry
+    end
+  end
+  for _, name in ipairs(self.functions) do out[#out + 1] = name end
+  return out
+end

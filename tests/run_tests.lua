@@ -5,6 +5,7 @@ package.path = "tests/?.lua;" .. package.path
 local TESTS = {
   "test_core",
   "test_profiles",
+  "test_probe",
 }
 
 local stub = require("wow_stub")

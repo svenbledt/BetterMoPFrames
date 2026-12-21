@@ -11,3 +11,6 @@ Libs\LibSerialize\LibSerialize.lua
 
 Core\Init.lua
 Core\Profiles.lua
+
+UnitFrames\Names.lua
+Dev\Probe.lua

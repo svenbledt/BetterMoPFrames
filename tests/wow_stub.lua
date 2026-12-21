@@ -42,6 +42,8 @@ function M.newWorld()
   world.specGroup = 1
   G.GetActiveSpecGroup = function() return world.specGroup end
   G.GetNumSpecGroups = function() return 2 end
+  G.time = os.time
+  G.LoadAddOn = function() end
 
   function world:Fire(event, ...)
     for _, f in ipairs(self.frames) do
