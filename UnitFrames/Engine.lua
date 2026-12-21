@@ -476,7 +476,22 @@ local function placeGroupLead(skin, frame)
   end
 end
 
+local guarded = {}
+
+-- Stock code (vehicle slide, layout resets) re-anchors without ClearAllPoints, which left a
+-- moved frame with two anchors, stretched. Put ours back after any foreign SetPoint.
+local function guardPoint(skin, frame, index, replace)
+  if guarded[frame] then return end
+  guarded[frame] = true
+  hooksecurefunc(frame, "SetPoint", function()
+    if placing then return end
+    local key = (index == 1 and UF:Default(skin.key, "groupPoint") ~= nil) and "groupPoint" or "point"
+    if type(UF:Get(skin.key, key)) == "table" then replace(skin, frame, index) end
+  end)
+end
+
 local function place(skin, frame, index)
+  guardPoint(skin, frame, index, place)
   local function run()
     placing = true
     local scale, point, size = UF:Get(skin.key, "scale"), UF:Get(skin.key, "point"), UF:Get(skin.key, "size")

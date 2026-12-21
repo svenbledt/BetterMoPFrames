@@ -520,4 +520,35 @@ function T.hit_rect_applied_with_placement(load)
   assert(l == 75 and r == -75 and t == 41 and b == -41, "hit rect not applied")
 end
 
+-- In game 2026-12-21: a stock SetPoint without ClearAllPoints left the moved PlayerFrame
+-- with two anchors, stretched between the old and new spot.
+function T.foreign_setpoint_cannot_stretch_a_placed_frame(load)
+  load = engineOnly(load)
+  local a = load()
+  local f = a.world:MakeFrame("PlayerFrame", true)
+  a.ns.UF:RegisterSkin({
+    key = "player", frame = "PlayerFrame",
+    defaults = { point = { "TOPLEFT", "UIParent", "TOPLEFT", -19, -4 } },
+  })
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  a.ns.UF:Set("player", "point", { "BOTTOM", "UIParent", "BOTTOM", -247, 296 }, "place")
+  f:SetPoint("TOPLEFT", a.G.UIParent, "TOPLEFT", -19, -4)
+  assert(f:GetNumPoints() == 1, "frame has " .. f:GetNumPoints() .. " anchors")
+  local p, _, _, x, y = f:GetPoint(1)
+  assert(p == "BOTTOM" and x == -247 and y == 296, "foreign anchor kept: " .. tostring(p))
+end
+
+function T.foreign_setpoint_left_alone_at_default(load)
+  load = engineOnly(load)
+  local a = load()
+  local f = a.world:MakeFrame("TargetFrame", true)
+  a.ns.UF:RegisterSkin({ key = "target", frame = "TargetFrame", defaults = { scale = 1 } })
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  f:SetPoint("TOPLEFT", a.G.UIParent, "TOPLEFT", 250, -4)
+  local p, _, _, x = f:GetPoint(1)
+  assert(p == "TOPLEFT" and x == 250, "Blizzard's own placement overridden with no point set")
+end
+
 return T
