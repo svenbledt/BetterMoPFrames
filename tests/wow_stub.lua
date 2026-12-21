@@ -31,6 +31,10 @@ function M.newWorld()
     function r:GetPoint(i) return unpack(self.points[i or 1] or {}) end
     function r:SetSize(w, h) blockedInCombat(self, "SetSize") self.width, self.height = w, h end
     function r:GetSize() return self.width, self.height end
+    function r:SetWidth(w) self.width = w end
+    function r:SetHeight(h) self.height = h end
+    function r:SetAllPoints(rel) self.points = { { "TOPLEFT", rel }, { "BOTTOMRIGHT", rel } } end
+    function r:SetJustifyH(j) self.justify = j end
     function r:SetAlpha(a) self.alpha = a end
     function r:GetAlpha() return self.alpha end
     function r:Show() blockedInCombat(self, "Show") self.shown = true end
@@ -69,7 +73,7 @@ function M.newWorld()
 
   local function newFrame(kind, name)
     local f = newRegion(kind, name)
-    f.scripts, f.events, f.textures, f.scale = {}, {}, {}, 1
+    f.scripts, f.events, f.textures, f.children, f.scale = {}, {}, {}, {}, 1
     function f:SetScript(script, fn) self.scripts[script] = fn end
     function f:GetScript(script) return self.scripts[script] end
     function f:HookScript(script, fn)
@@ -102,12 +106,56 @@ function M.newWorld()
       self.textures[#self.textures + 1] = t
       return t
     end
-    function f:CreateFontString(fsName) return newFontString(fsName) end
+    function f:CreateFontString(fsName)
+      local fs = newFontString(fsName)
+      fs.parent = self
+      return fs
+    end
+    -- Widget methods the options UI calls; only state the tests read is kept.
+    for _, m in ipairs({ "SetFrameStrata", "SetFrameLevel", "RegisterForDrag", "RegisterForClicks",
+      "SetClampedToScreen", "SetHitRectInsets", "SetAutoFocus", "SetMultiLine", "SetFontObject",
+      "SetTextInsets", "SetMaxLetters", "HighlightText", "SetFocus", "ClearFocus", "SetOrientation",
+      "SetJustifyH", "EnableKeyboard", "SetPropagateKeyboardInput", "SetToplevel" }) do
+      f[m] = f[m] or function() end
+    end
+    function f:EnableMouse(on) self.mouse = on end
+    function f:StartMoving() self.moving = true end
+    function f:StopMovingOrSizing() self.moving = false end
+    function f:Enable() self.enabled = true end
+    function f:Disable() self.enabled = false end
+    function f:IsEnabled() return self.enabled ~= false end
+    function f:SetText(text) self.text = text end
+    function f:GetText() return self.text end
+    function f:SetWidth(w) self.width = w end
+    function f:SetHeight(h) self.height = h end
+    function f:GetWidth() return self.width or 0 end
+    function f:GetHeight() return self.height or 0 end
+    function f:SetMinMaxValues(lo, hi) self.min, self.max = lo, hi end
+    function f:GetMinMaxValues() return self.min, self.max end
+    function f:SetValueStep(step) self.step = step end
+    -- Like 5.4.8, a programmatic SetValue fires OnValueChanged.
+    function f:SetValue(v)
+      if self.min then v = math.max(self.min, math.min(self.max, v)) end
+      self.value = v
+      if self.scripts.OnValueChanged then self.scripts.OnValueChanged(self, v) end
+    end
+    function f:GetValue() return self.value end
+    function f:SetThumbTexture(path)
+      self.thumb = self.thumb or self:CreateTexture()
+      self.thumb:SetTexture(path)
+    end
+    function f:GetThumbTexture() return self.thumb end
     world.frames[#world.frames + 1] = f
     return f
   end
 
-  G.CreateFrame = function(kind, name) return newFrame(kind, name) end
+  G.CreateFrame = function(kind, name, parent, template)
+    local f = newFrame(kind, name)
+    f.parent, f.template = parent, template
+    if parent and parent.children then parent.children[#parent.children + 1] = f end
+    return f
+  end
+  G.UISpecialFrames = {}
   G.UIParent = newFrame("Frame", "UIParent")
 
   -- Blizzard objects for tests; `protected` frames refuse geometry changes in combat.

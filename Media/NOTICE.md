@@ -15,4 +15,6 @@ A file that was cropped, repacked or re-encoded on the way here is still Blizzar
 
 The addons named here are credited as conduits, not as authors of the art.
 
+The piece coordinates for the `ForeverUI/` sheets (the `ATLAS` table in `Options/Widgets.lua`) come from DragonUI's atlas files (`utils/forever_atlas_controls.lua`, `utils/forever_atlas_chrome.lua`), MIT License, © NeticSoul. DragonUI packed those sheets, so its table is the only exact record of where each piece sits.
+
 MoP class resources (holy power, chi, shards, embers, demonic fury, eclipse, shadow orbs, runes) use the 5.4.8 client's own art in place and are not copied here.
