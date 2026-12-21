@@ -1,6 +1,6 @@
 local T = {}
 
-local EXPECTED_SKINS = {}
+local EXPECTED_SKINS = { "player" }
 
 local function fileExists(path)
   local f = io.open(path, "rb")
@@ -22,7 +22,11 @@ local function texturesOf(skin)
   local function add(t) if t then out[#out + 1] = t end end
   local d = skin.defaults or {}
   for _, piece in pairs(d.pieces or {}) do add(piece.texture) end
-  for _, bar in pairs(d.bars or {}) do add(bar.texture) end
+  for _, bar in pairs(d.bars or {}) do
+    add(bar.texture)
+    for _, t in pairs(bar.powerTextures or {}) do add(t) end
+  end
+  for _, region in pairs(d.regions or {}) do add(region.texture) end
   for _, variant in pairs(d.variants or {}) do
     for _, piece in pairs(variant.pieces or {}) do add(piece.texture) end
   end

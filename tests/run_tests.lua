@@ -26,13 +26,16 @@ local function tocFiles()
 end
 
 -- Loads every TOC Lua file into a clean stub world, the way the client does.
-local function loadAddon()
+-- load({ skins = false }) leaves out UnitFrames/Skins for tests of the engine itself.
+local function loadAddon(opts)
   local world = stub.newWorld()
   local ns = {}
   for _, path in ipairs(tocFiles()) do
-    local chunk = assert(loadfile(path))
-    setfenv(chunk, world.G)
-    chunk("BetterMoPFrames", ns)
+    if not (opts and opts.skins == false and path:match("^UnitFrames/Skins/")) then
+      local chunk = assert(loadfile(path))
+      setfenv(chunk, world.G)
+      chunk("BetterMoPFrames", ns)
+    end
   end
   return { ns = ns, world = world, G = world.G }
 end

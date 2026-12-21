@@ -1,5 +1,7 @@
 local T = {}
 
+local function engineOnly(load) return function() return load({ skins = false }) end end
+
 local MEDIA = "Interface\\AddOns\\BetterMoPFrames\\Media\\"
 
 local function playerSkin()
@@ -58,6 +60,7 @@ end
 local function border(frame) return frame.textures[1] end
 
 function T.get_set_overrides(load)
+  load = engineOnly(load)
   local a = boot(load)
   local UF = a.ns.UF
   assert(UF:Get("player", "scale") == 1)
@@ -69,6 +72,7 @@ function T.get_set_overrides(load)
 end
 
 function T.bad_override_type_falls_back(load)
+  load = engineOnly(load)
   local a = boot(load)
   a.ns.UF.db.overrides["player.scale"] = "big"
   assert(a.ns.UF:Get("player", "scale") == 1)
@@ -77,6 +81,7 @@ function T.bad_override_type_falls_back(load)
 end
 
 function T.apply_builds_pieces_once(load)
+  load = engineOnly(load)
   local a, frame = boot(load)
   assert(#frame.textures == 1)
   local b = border(frame)
@@ -97,6 +102,7 @@ function T.apply_builds_pieces_once(load)
 end
 
 function T.variant_pieces_override_base(load)
+  load = engineOnly(load)
   local a, frame = boot(load)
   frame.state = "elite"
   a.ns.UF:Apply("player")
@@ -108,6 +114,7 @@ function T.variant_pieces_override_base(load)
 end
 
 function T.reapplies_after_hook(load)
+  load = engineOnly(load)
   local a, frame = boot(load)
   border(frame):SetTexture("stock")
   a.G.PlayerFrameTexture:SetAlpha(1)
@@ -117,6 +124,7 @@ function T.reapplies_after_hook(load)
 end
 
 function T.placement_deferred_in_combat(load)
+  load = engineOnly(load)
   local a, frame = boot(load)
   a.world.inCombat = true
   a.ns.UF:Set("player", "scale", 1.5)
@@ -129,6 +137,7 @@ function T.placement_deferred_in_combat(load)
 end
 
 function T.lock_hooks_replace_frame(load)
+  load = engineOnly(load)
   local a, frame = boot(load)
   frame:ClearAllPoints()
   frame:SetPoint("CENTER")
@@ -139,6 +148,7 @@ function T.lock_hooks_replace_frame(load)
 end
 
 function T.instances_expand(load)
+  load = engineOnly(load)
   local a = load()
   for i = 1, 4 do
     a.world:MakeFrame("PartyMemberFrame" .. i, true)
@@ -174,6 +184,7 @@ local function arenaSkin()
 end
 
 function T.load_on_demand_before_and_after(load)
+  load = engineOnly(load)
   local late = load()
   late.ns.UF:RegisterSkin(arenaSkin())
   late.world:Fire("ADDON_LOADED", "BetterMoPFrames")
@@ -191,6 +202,7 @@ function T.load_on_demand_before_and_after(load)
 end
 
 function T.profile_change_reapplies(load)
+  load = engineOnly(load)
   local a, frame = boot(load)
   a.ns.UF:Set("player", "scale", 1.3)
   assert(a.ns:SetProfile("B"))
@@ -199,7 +211,92 @@ function T.profile_change_reapplies(load)
   assert(frame:GetScale() == 1.3)
 end
 
+local function bootWith(load, extend)
+  local a = load()
+  blizzardPlayer(a)
+  a.world:MakeTexture("PlayerPortrait")
+  a.world:MakeTexture("PlayerStatusTexture")
+  a.world:MakeFrame("PlayerFrameManaBar")
+  a.world:MakeFontString("PlayerFrameHealthBarText")
+  a.world.power = "MANA"
+  a.G.UnitPowerType = function() return 0, a.world.power end
+  a.G.UnitFrameManaBar_UpdateType = function() a.G.PlayerFrameManaBar.statusBarColor = { 0, 0, 1 } end
+  a.G.TextStatusBar_UpdateTextStringWithValues = function(_, textString, value, _, max)
+    textString:SetText(value .. " / " .. max)
+  end
+  local skin = playerSkin()
+  extend(skin)
+  a.ns.UF:RegisterSkin(skin)
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  return a
+end
+
+function T.regions_restyled(load)
+  load = engineOnly(load)
+  local a = bootWith(load, function(skin)
+    skin.defaults.regions = {
+      PlayerPortrait = { size = { 57, 57 }, layer = "BACKGROUND", sublevel = -1, point = { "TOPLEFT", "$parent", "TOPLEFT", 42, -15 } },
+      PlayerStatusTexture = { texture = "Unitframe2x\\Status", texcoord = { 0, 0.75, 0, 0.5 } },
+    }
+  end)
+  local portrait = a.G.PlayerPortrait
+  local p, rel, _, x = portrait:GetPoint()
+  assert(portrait.width == 57 and p == "TOPLEFT" and rel == a.G.PlayerFrame and x == 42)
+  assert(portrait.layer == "BACKGROUND" and portrait.sublevel == -1)
+  assert(a.G.PlayerStatusTexture:GetTexture() == MEDIA .. "Unitframe2x\\Status")
+  assert(a.G.PlayerStatusTexture.texcoord[2] == 0.75)
+end
+
+function T.power_bar_texture_follows_power_type(load)
+  load = engineOnly(load)
+  local a = bootWith(load, function(skin)
+    skin.hooks[#skin.hooks + 1] = "UnitFrameManaBar_UpdateType"
+    skin.defaults.bars.PlayerFrameManaBar = {
+      powerUnit = "player", color = { 1, 1, 1 },
+      powerTextures = { MANA = "Unitframe\\Mana", RAGE = "Unitframe\\Rage" },
+    }
+  end)
+  local bar = a.G.PlayerFrameManaBar
+  assert(bar.statusBarTexture == MEDIA .. "Unitframe\\Mana")
+  a.world.power = "RAGE"
+  a.G.UnitFrameManaBar_UpdateType()
+  assert(bar.statusBarTexture == MEDIA .. "Unitframe\\Rage")
+  assert(bar.statusBarColor[3] == 1 and bar.statusBarColor[1] == 1, "Blizzard tint not reset")
+  a.world.power = "RUNIC_POWER"
+  a.ns.UF:Apply("player")
+  assert(bar.statusBarTexture == MEDIA .. "Unitframe\\Mana", "unknown power type has no fallback")
+end
+
+function T.status_text_short_format(load)
+  load = engineOnly(load)
+  local a = bootWith(load, function(skin)
+    skin.defaults.texts.PlayerFrameHealthBarText = { format = "short" }
+  end)
+  a.G.TextStatusBar_UpdateTextStringWithValues(a.G.PlayerFrameHealthBar, a.G.PlayerFrameHealthBarText, 245300, 0, 500000)
+  assert(a.G.PlayerFrameHealthBarText:GetText() == "245.3k / 500k", tostring(a.G.PlayerFrameHealthBarText:GetText()))
+  local other = a.world:MakeFontString(nil)
+  a.G.TextStatusBar_UpdateTextStringWithValues(a.G.PlayerFrameHealthBar, other, 245300, 0, 500000)
+  assert(other:GetText() == "245300 / 500000", "formatted a text no skin owns")
+end
+
+function T.bar_color_survives_blizzard_recolor(load)
+  load = engineOnly(load)
+  local a = load()
+  a.G.HealthBar_OnValueChanged = function(bar) bar:SetStatusBarColor(0, 1, 0) end
+  local a2 = bootWith(function() return a end, function(skin)
+    skin.defaults.bars.PlayerFrameHealthBar.color = { 1, 1, 1 }
+  end)
+  local bar = a2.G.PlayerFrameHealthBar
+  a2.G.HealthBar_OnValueChanged(bar, 100)
+  assert(bar.statusBarColor[1] == 1 and bar.statusBarColor[3] == 1, "Blizzard green tint kept")
+  local other = a2.world:MakeFrame(nil)
+  a2.G.HealthBar_OnValueChanged(other, 100)
+  assert(other.statusBarColor[1] == 0, "recoloured a bar no skin owns")
+end
+
 function T.rejects_unregistered_names(load)
+  load = engineOnly(load)
   local a = load()
   local bad = playerSkin()
   bad.hide = { "NotABlizzardFrame" }

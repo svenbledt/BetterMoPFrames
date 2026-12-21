@@ -1,5 +1,7 @@
 local T = {}
 
+local function engineOnly(load) return function() return load({ skins = false }) end end
+
 local function contains(list, value)
   for _, v in ipairs(list) do
     if v == value then return true end
@@ -19,6 +21,7 @@ local function populate(a, absent, absentMethod)
 end
 
 function T.expands_patterns(load)
+  load = engineOnly(load)
   local a = load()
   local names = a.ns.Names:Expand()
   for i = 1, 4 do
@@ -30,6 +33,7 @@ function T.expands_patterns(load)
 end
 
 function T.records_missing(load)
+  load = engineOnly(load)
   local a = load()
   local loaded = {}
   a.G.LoadAddOn = function(name) loaded[#loaded + 1] = name end

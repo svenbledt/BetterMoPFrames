@@ -17,3 +17,4 @@ UnitFrames\Names.lua
 Dev\Probe.lua
 UnitFrames\Engine.lua
 UnitFrames\Text.lua
+UnitFrames\Skins\Player.lua

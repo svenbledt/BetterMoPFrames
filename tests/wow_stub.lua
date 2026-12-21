@@ -55,6 +55,8 @@ function M.newWorld()
     local fs = newRegion("FontString", name)
     function fs:SetFont(path, size, flags) self.font = { path, size, flags } end
     function fs:GetFont() return unpack(self.font or {}) end
+    function fs:SetText(text) self.text = text end
+    function fs:GetText() return self.text end
     return fs
   end
 
@@ -73,6 +75,7 @@ function M.newWorld()
     function f:SetUserPlaced(p) blockedInCombat(self, "SetUserPlaced") self.userPlaced = p end
     function f:IsUserPlaced() return self.userPlaced end
     function f:SetStatusBarTexture(path) self.statusBarTexture = path end
+    function f:SetStatusBarColor(r, g, b) self.statusBarColor = { r, g, b } end
     function f:CreateTexture(texName, layer, _, sublevel)
       local t = newTexture(texName)
       t.parent = self

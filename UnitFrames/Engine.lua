@@ -84,6 +84,7 @@ local function namesUsed(skin)
   local d = skin.defaults or {}
   for n, bar in pairs(d.bars or {}) do names[#names + 1] = n addPoint(bar.point) end
   for n, text in pairs(d.texts or {}) do names[#names + 1] = n addPoint(text.point) end
+  for n, region in pairs(d.regions or {}) do names[#names + 1] = n addPoint(region.point) end
   for _, piece in pairs(d.pieces or {}) do addPoint(piece.point) end
   addPoint(d.point)
   return names
@@ -160,16 +161,66 @@ local function applyPieces(skin, frame, index, state)
   end
 end
 
+local formattedTexts = setmetatable({}, { __mode = "k" })
+local coloredBars = setmetatable({}, { __mode = "k" })
+local sharedHooked = {}
+
+local function hookOnce(fname, fn)
+  if sharedHooked[fname] or type(_G[fname]) ~= "function" then return end
+  sharedHooked[fname] = true
+  hooksecurefunc(fname, fn)
+end
+
+-- Blizzard rewrites status text and re-tints health bars on every value change;
+-- undo that only for the font strings and bars a skin owns.
+local function installSharedHooks()
+  hookOnce("TextStatusBar_UpdateTextStringWithValues", function(_, textString, value, _, max)
+    local format = formattedTexts[textString]
+    local text = format and UF.StatusText(value, max, format)
+    if text then textString:SetText(text) end
+  end)
+  hookOnce("HealthBar_OnValueChanged", function(bar)
+    local color = coloredBars[bar]
+    if color then bar:SetStatusBarColor(color[1], color[2], color[3]) end
+  end)
+end
+
+local function barTexture(skin, name, index)
+  local base = "bars." .. name .. "."
+  local unit = UF:Get(skin.key, base .. "powerUnit")
+  if not unit then return UF:Get(skin.key, base .. "texture") end
+  local _, token = UnitPowerType(concrete(unit, index))
+  return UF:Get(skin.key, base .. "powerTextures." .. tostring(token))
+    or UF:Get(skin.key, base .. "powerTextures.MANA")
+end
+
+local function restyleRegion(skin, name, region, frame, index)
+  local function get(field) return UF:Get(skin.key, "regions." .. name .. "." .. field) end
+  local texture, texcoord, size, layer = get("texture"), get("texcoord"), get("size"), get("layer")
+  if texture then region:SetTexture(UF.Media(texture)) end
+  if texcoord then region:SetTexCoord(unpack(texcoord)) end
+  if size then region:SetSize(size[1], size[2]) end
+  if layer then region:SetDrawLayer(layer, get("sublevel")) end
+  setPoint(region, get("point"), frame, index)
+end
+
 local function applyRegions(skin, frame, index)
   for _, name in ipairs(skin.hide or {}) do
     local region = _G[concrete(name, index)]
     if region then region:SetAlpha(0) end
   end
+  for name in pairs(skin.defaults.regions or {}) do
+    local region = _G[concrete(name, index)]
+    if region then restyleRegion(skin, name, region, frame, index) end
+  end
   for name in pairs(skin.defaults.bars or {}) do
     local bar = _G[concrete(name, index)]
     if bar then
-      local texture = UF:Get(skin.key, "bars." .. name .. ".texture")
+      local texture = barTexture(skin, name, index)
       if texture then bar:SetStatusBarTexture(UF.Media(texture)) end
+      local color = UF:Get(skin.key, "bars." .. name .. ".color")
+      if color then bar:SetStatusBarColor(color[1], color[2], color[3]) end
+      coloredBars[bar] = color
       local size = UF:Get(skin.key, "bars." .. name .. ".size")
       if size then bar:SetSize(size[1], size[2]) end
       setPoint(bar, UF:Get(skin.key, "bars." .. name .. ".point"), frame, index)
@@ -181,6 +232,7 @@ local function applyRegions(skin, frame, index)
       local font = UF:Get(skin.key, "texts." .. name .. ".font")
       if font then text:SetFont(font[1], font[2], font[3]) end
       setPoint(text, UF:Get(skin.key, "texts." .. name .. ".point"), frame, index)
+      formattedTexts[text] = UF:Get(skin.key, "texts." .. name .. ".format")
     end
   end
 end
@@ -235,6 +287,7 @@ function UF:Apply(skinKey)
   local skin = self.byKey[skinKey]
   if not skin or not self.db then return end
   installHooks(skin)
+  installSharedHooks()
   eachFrame(skin, function(frame, index)
     local state = skin.select and skin.select(frame, index)
     applyRegions(skin, frame, index)

@@ -76,7 +76,8 @@ ns.Names = {
     "TargetFrame_CheckClassification", "TargetFrame_Update", "TargetFrame_UpdateAuras",
     "TargetFrame_SetLocked", "TargetFrame_ResetUserPlacedPosition",
     "UnitFrame_Update", "PartyMemberFrame_UpdateMember", "PetFrame_Update",
-    "CastingBarFrame_OnEvent", "LoadAddOn",
+    "CastingBarFrame_OnEvent", "LoadAddOn", "UnitFrameManaBar_UpdateType",
+    "TextStatusBar_UpdateTextStringWithValues", "HealthBar_OnValueChanged",
   },
   methods = {
     { object = "PlayerFrame", method = "SetUserPlaced" },
@@ -88,6 +89,8 @@ ns.Names = {
     { object = "PlayerFrameHealthBar", method = "SetStatusBarTexture" },
     { object = "PlayerFrameTexture", method = "SetTexCoord" },
     { object = "PlayerName", method = "SetFont" },
+    { object = "PlayerFrameManaBar", method = "SetStatusBarColor" },
+    { object = "PlayerFrameHealthBarText", method = "SetText" },
   },
   addons = { "Blizzard_ArenaUI" },
 }

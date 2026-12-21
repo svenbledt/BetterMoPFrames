@@ -22,6 +22,7 @@ CreateFrame UIParent
 
 # Client binary Wow-64-rebuffed.exe, name string present (2026-12-21)
 UnitName GetRealmName InCombatLockdown GetActiveSpecGroup GetNumSpecGroups LoadAddOn
+UnitPowerType UnitClassification
 
 # Bundled in Libs/, loaded first by the TOC
 LibStub
