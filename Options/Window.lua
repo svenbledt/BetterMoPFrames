@@ -14,12 +14,13 @@ local function isCastbar(skinKey)
   return false
 end
 
-local function listedSkins(castbars)
+local function listedSkins(castbars, section)
   local _, class = UnitClass("player")
   local out = {}
   for _, key in ipairs(ns.Settings:Keys()) do
     local skin = ns.UF.byKey[key]
-    if skin.label and (not skin.class or skin.class == class) and isCastbar(key) == castbars then
+    if skin.label and (not skin.class or skin.class == class) and isCastbar(key) == castbars
+      and (skin.module == "ActionBars") == (section == "bars") then
       out[#out + 1] = skin
     end
   end
@@ -37,6 +38,17 @@ local function generalPage(page)
   local help = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   help:SetPoint("TOPLEFT", version, "BOTTOMLEFT", 0, -8)
   help:SetText("/bmf opens this window, /bmf edit the editor mode.")
+  local bars = ns.W.Check(page, "Action bars (needs /reload)", function(on) ns.ActionBars.db.enabled = on end)
+  bars:SetPoint("TOPLEFT", help, "BOTTOMLEFT", 0, -16)
+  bars:SetChecked(ns.ActionBars.db.enabled)
+  page.actionBars = bars
+  local blocker = ns.ActionBars:Blocker()
+  if blocker then
+    local why = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    why:SetPoint("TOPLEFT", bars, "BOTTOMLEFT", 0, -4)
+    why:SetTextColor(1, 0.3, 0.3)
+    why:SetText("Action bars are off while " .. blocker .. " is loaded.")
+  end
 end
 
 -- One page per frame: its rows under section headers, scrolling when they run long.
@@ -99,6 +111,11 @@ function Options:Build()
   list:Gap()
   list:AddHeader("Unit frames")
   for _, skin in ipairs(listedSkins(false)) do
+    add(skin.key, skin.label, function(page) framePage(page, skin, false) end)
+  end
+  list:Gap()
+  list:AddHeader("Action bars")
+  for _, skin in ipairs(listedSkins(false, "bars")) do
     add(skin.key, skin.label, function(page) framePage(page, skin, false) end)
   end
   list:Gap()

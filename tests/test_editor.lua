@@ -410,4 +410,16 @@ function T.preview_close_spares_frames_that_got_a_unit(load)
   assert(not a.G.ArenaEnemyFrame2:IsShown(), "empty preview left shown")
 end
 
+function T.pet_and_stance_previewed(load)
+  local a = bootPreviews(load)
+  local pet, stance = a.world:MakeFrame("PetActionBarFrame"), a.world:MakeFrame("StanceBarFrame")
+  pet:Hide()
+  stance:Hide()
+  a.G.GetNumShapeshiftForms = function() return 0 end
+  a.ns.Editor:Open()
+  assert(pet:IsShown() and stance:IsShown(), "pet/stance bars not previewed")
+  a.ns.Editor:Close()
+  assert(not pet:IsShown() and not stance:IsShown(), "pet/stance previews left shown")
+end
+
 return T

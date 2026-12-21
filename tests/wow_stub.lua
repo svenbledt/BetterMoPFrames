@@ -285,6 +285,8 @@ function M.newWorld()
   G.UnitClass = function() return "Warrior", "WARRIOR" end
   G.UnitExists = function(unit) return unit == "player" end
   G.UnitHasVehicleUI = function() return false end
+  G.IsAddOnLoaded = function() return false end
+  G.GetNumShapeshiftForms = function() return 0 end
   G.UIParent = newFrame("Frame", "UIParent")
 
   -- Blizzard objects for tests; `protected` frames refuse geometry changes in combat.

@@ -382,7 +382,11 @@ function Editor:ShowBoxes()
   self.boxes = self.boxes or {}
   for _, key in ipairs(ns.Settings:Keys()) do
     local skin = ns.UF.byKey[key]
-    local frames = skin.movable and ns.UF:Frames(key) or {}
+    local frames = skin.movable and ns.UF.ModuleOn(skin) and ns.UF:Frames(key) or {}
+    -- Bars turned off in Interface > ActionBars get no box.
+    local watch = skin.watch and skin.instances and _G[skin.watch]
+    if watch and not watch:IsShown() then frames = {} end
+    if not frames[1] and self.boxes[key] then self.boxes[key]:Hide() end
     if frames[1] then
       local box = self.boxes[key] or makeBox(skin, frames)
       box.frames = frames

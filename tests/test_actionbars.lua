@@ -11,7 +11,7 @@ local BARS = {
 }
 
 -- Every bar frame and button the skins use, shown, buttons protected as in game.
-local function bootBars(load, before)
+local function bootBars(load, before, afterLoad)
   local a = load()
   for _, bar in ipairs(BARS) do
     local watch = a.world:MakeFrame(bar.watch)
@@ -30,6 +30,7 @@ local function bootBars(load, before)
   a.world:MakeFrame("ReputationWatchStatusBar")
   if before then before(a) end
   a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  if afterLoad then afterLoad(a) end
   a.world:Fire("PLAYER_LOGIN")
   return a
 end
@@ -167,6 +168,42 @@ function T.span_frames_cover_row(load)
   local a = bootMicro(load)
   local frames = a.ns.UF:Frames("micromenu")
   assert(frames[1] == a.G.CharacterMicroButton and frames[2] == a.G.HelpMicroButton, "span not first..last")
+end
+
+-- Module switch, blockers, editor ------------------------------------------------------
+
+function T.bar_skins_skip_when_module_off(load)
+  local a = bootBars(load, nil, function(a) a.ns.ActionBars.db.enabled = false end)
+  local _, rel = a.G.ActionButton2:GetPoint(1)
+  assert(rel == a.G.MainMenuBar, "bar moved with the module off")
+  assert(not a.ns.ActionBars:Active())
+end
+
+function T.bartender_blocks_module(load)
+  local a = bootBars(load, function(a)
+    a.G.IsAddOnLoaded = function(name) return name == "Bartender4" end
+  end)
+  local _, rel = a.G.ActionButton2:GetPoint(1)
+  assert(rel == a.G.MainMenuBar, "bar moved next to Bartender")
+  assert(a.ns.ActionBars:Blocker() == "Bartender4")
+end
+
+function T.hidden_bar_has_no_box(load)
+  local a = bootBars(load)
+  a.G.MultiBarRight:Hide()
+  a.ns.Editor:Open()
+  local box = a.ns.Editor.boxes.right
+  assert(not (box and box:IsShown()), "box for a bar turned off")
+  assert(a.ns.Editor.boxes.mainbar and a.ns.Editor.boxes.mainbar:IsShown(), "main bar has no box")
+  a.ns.Editor:Close()
+end
+
+function T.bars_listed_in_their_own_section(load)
+  local a = bootBars(load)
+  a.ns.Options:Toggle()
+  local seen = {}
+  for _, b in ipairs(a.ns.Options.window.list.buttons) do if b.key then seen[b.key] = true end end
+  assert(seen.mainbar and seen.micromenu, "bars missing from the options list")
 end
 
 return T

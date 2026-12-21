@@ -556,8 +556,15 @@ local function layoutPoint(skin, index)
   return { "LEFT", pattern:format(index - 1), "RIGHT", spacing, 0 }
 end
 
+-- A skin of a switched-off module (action bars) is never touched.
+local function moduleOn(skin)
+  local m = skin.module and ns[skin.module]
+  return not (m and m.Active and not m:Active())
+end
+UF.ModuleOn = moduleOn
+
 local function place(skin, frame, index)
-  if skin.placeWhen and not skin.placeWhen() then return end
+  if not moduleOn(skin) or (skin.placeWhen and not skin.placeWhen()) then return end
   guardPoint(skin, frame, index)
   local function run()
     placing = true
@@ -697,7 +704,7 @@ end
 
 function UF:Apply(skinKey)
   local skin = self.byKey[skinKey]
-  if not skin or not self.db then return end
+  if not skin or not self.db or not moduleOn(skin) then return end
   installHooks(skin)
   installSharedHooks()
   pin(skin)

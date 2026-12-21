@@ -23,6 +23,8 @@ local function slots()
     list[#list + 1] = { frame = "ArenaEnemyFrame" .. i, unit = "arena" .. i, label = "Arena " .. i,
       name = "Name", parent = "ArenaEnemyFrames" }
   end
+  list[#list + 1] = { frame = "PetActionBarFrame", free = function() return not UnitExists("pet") end }
+  list[#list + 1] = { frame = "StanceBarFrame", free = function() return GetNumShapeshiftForms() == 0 end }
   return list
 end
 local SLOTS = slots()
@@ -42,6 +44,7 @@ local function paint(slot, f)
 end
 
 local function free(slot)
+  if slot.free then return slot.free() end
   return not UnitExists(slot.unit) and not (slot.owner and UnitExists(slot.owner))
 end
 
