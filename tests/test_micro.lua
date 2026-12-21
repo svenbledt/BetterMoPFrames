@@ -233,4 +233,29 @@ function T.stacked_spot_drops_below_stock_offset(load)
   assert(x == 10 and y == -31, "character not dropped 26px in Blizzard's spot: " .. tostring(y))
 end
 
+-- Owner screenshot 2026-12-22: after a pet battle the menu stayed on Blizzard's stock spot, because
+-- Blizzard moves it back while C_PetBattles still reports the battle.
+function T.menu_returns_after_pet_battle(load)
+  local inBattle = false
+  local a = boot(load, function(a)
+    a.G.C_PetBattles = { IsInBattle = function() return inBattle end }
+    a.G.MoveMicroButtons = function()
+      a.G.CharacterMicroButton:ClearAllPoints()
+      a.G.CharacterMicroButton:SetPoint("BOTTOMLEFT", a.G.UIParent, "BOTTOMLEFT", 500, 2)
+    end
+  end)
+  inBattle = true
+  a.G.MoveMicroButtons()
+  a.world:Fire("PET_BATTLE_CLOSE")
+  a.G.MoveMicroButtons()
+  inBattle = false
+  local watcher = a.ns.MicroArt.settle
+  assert(watcher and watcher:GetScript("OnUpdate"), "nothing waits for the battle to clear")
+  watcher:GetScript("OnUpdate")(watcher, 0.1)
+  local _, _, rp = a.G.CharacterMicroButton:GetPoint(1)
+  assert(rp == "BOTTOMRIGHT", "menu left on Blizzard's spot after the battle: " .. tostring(rp))
+  assert(a.G.SpellbookMicroButton:GetWidth() == 32, "menu kept pet battle size")
+  assert(not watcher:GetScript("OnUpdate"), "watcher kept running")
+end
+
 return T

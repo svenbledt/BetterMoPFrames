@@ -294,6 +294,27 @@ ns:RegisterEvent("PLAYER_LOGIN", function()
   end
 end)
 
+-- Blizzard moves the menu home while the battle or vehicle is still reported; wait until it is not.
+MicroArt.settle = CreateFrame("Frame")
+function MicroArt:WaitForOwnSpot()
+  if not ns.ActionBars:Active() then return end
+  local waited = 0
+  self.settle:SetScript("OnUpdate", function(frame, elapsed)
+    waited = waited + elapsed
+    if ns.ActionBars.MicroOwnSpot() then
+      frame:SetScript("OnUpdate", nil)
+      ns.UF:Place("micromenu")
+      MicroArt:Chain()
+    elseif waited > 3 then
+      frame:SetScript("OnUpdate", nil)
+    end
+  end)
+end
+for _, event in ipairs({ "PET_BATTLE_CLOSE", "PET_BATTLE_OVER" }) do
+  ns:RegisterEvent(event, function() MicroArt:WaitForOwnSpot() end)
+end
+ns:RegisterEvent("UNIT_EXITED_VEHICLE", function(_, unit) if unit == "player" then MicroArt:WaitForOwnSpot() end end)
+
 for _, method in ipairs({ "Set", "Reset" }) do
   hooksecurefunc(ns.UF, method, function(_, key) if key == "bags" then MicroArt:ApplyCollapse() end end)
 end
