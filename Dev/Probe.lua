@@ -12,6 +12,13 @@ local function probe()
       present = present + 1
     end
   end
+  for _, name in ipairs(ns.Names.api) do
+    if _G[name] == nil then
+      missing[#missing + 1] = name
+    else
+      present = present + 1
+    end
+  end
   for _, m in ipairs(ns.Names.methods) do
     local obj = _G[m.object]
     if obj == nil or type(obj[m.method]) ~= "function" then

@@ -14,6 +14,9 @@ local function populate(a, absent, absentMethod)
   for _, name in ipairs(a.ns.Names:Expand()) do
     if not absent[name] then a.G[name] = a.G[name] or {} end
   end
+  for _, name in ipairs(a.ns.Names.api or {}) do
+    if not absent[name] then a.G[name] = a.G[name] or {} end
+  end
   for _, m in ipairs(a.ns.Names.methods) do
     local obj = a.G[m.object]
     if obj and (m.object .. ":" .. m.method) ~= absentMethod then obj[m.method] = function() end end
@@ -46,9 +49,21 @@ function T.records_missing(load)
   assert(contains(probe.missing, "Boss3TargetFrame"), "missing frame not recorded")
   assert(contains(probe.missing, "PlayerFrame:SetUserPlaced"), "missing method not recorded")
   assert(#probe.missing == 2, "unexpected missing: " .. table.concat(probe.missing, ","))
-  assert(probe.present == #a.ns.Names:Expand() - 1)
+  assert(probe.present == #a.ns.Names:Expand() + #a.ns.Names.api - 1)
   assert(type(probe.at) == "number")
   assert(contains(loaded, "Blizzard_ArenaUI"), "arena addon not loaded before probing")
+end
+
+function T.probe_checks_api_list(load)
+  load = engineOnly(load)
+  local a = load()
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  populate(a, { InterfaceOptions_AddCategory = true })
+  a.G.InterfaceOptions_AddCategory = nil
+  a.world:Fire("PLAYER_LOGIN")
+  local probe = a.G.BetterMoPFramesDB.probe
+  assert(contains(probe.missing, "InterfaceOptions_AddCategory"), "api name not probed")
+  assert(#probe.missing == 1, "unexpected missing: " .. table.concat(probe.missing, ","))
 end
 
 return T

@@ -10,7 +10,8 @@ A file that was cropped, repacked or re-encoded on the way here is still Blizzar
 
 | Folder | Obtained via |
 |---|---|
-| `Unitframe/`, `Unitframe2x/`, `Partyframe/`, `Bossframe/`, `Castbar/`, `Shared/` | DragonflightUI by Karl-Heinz Schneider (github.com/Karl-HeinzSchneider/WoW-DragonflightUI) |
+| `Unitframe/`, `Unitframe2x/`, `Partyframe/`, `Bossframe/`, `Castbar/`, `Shared/`, `Editmode/` | DragonflightUI by Karl-Heinz Schneider (github.com/Karl-HeinzSchneider/WoW-DragonflightUI) |
+| `ForeverUI/` | DragonUI by NeticSoul (github.com/NeticSoul/DragonUI): Blizzard's "WoW Forever" menu art, repacked by DragonUI |
 
 The addons named here are credited as conduits, not as authors of the art.
 

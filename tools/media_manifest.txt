@@ -58,3 +58,13 @@ dfui:Textures/uiunitframeboss2x.blp -> Shared/uiunitframeboss2x.blp   # Dragonfl
 dfui:Textures/uiactionbar2x.blp -> Shared/uiactionbar2x.blp   # DragonflightUI
 dfui:Textures/uiunitframe.blp -> Shared/uiunitframe.blp   # DragonflightUI
 dfui:Textures/uiunitframerestingflipbook.blp -> Shared/uiunitframerestingflipbook.blp   # DragonflightUI
+dfui:Textures/Editmode/editmodeui.blp -> Editmode/editmodeui.blp   # DragonflightUI
+dfui:Textures/Editmode/editmodeuihighlightbackground.blp -> Editmode/editmodeuihighlightbackground.blp   # DragonflightUI
+dfui:Textures/Editmode/editmodeuiselectedbackground.blp -> Editmode/editmodeuiselectedbackground.blp   # DragonflightUI
+dfui:Textures/Editmode/editmodeuivertical.blp -> Editmode/editmodeuivertical.blp   # DragonflightUI
+dragonui:DragonUI/Textures/ForeverUI/chrome-buttons.tga -> ForeverUI/chrome-buttons.tga   # DragonUI (WoW Forever art)
+dragonui:DragonUI/Textures/ForeverUI/chrome-dialog.tga -> ForeverUI/chrome-dialog.tga   # DragonUI (WoW Forever art)
+dragonui:DragonUI/Textures/ForeverUI/chrome-frame.tga -> ForeverUI/chrome-frame.tga   # DragonUI (WoW Forever art)
+dragonui:DragonUI/Textures/ForeverUI/chrome-options.tga -> ForeverUI/chrome-options.tga   # DragonUI (WoW Forever art)
+dragonui:DragonUI/Textures/ForeverUI/controls-basic.tga -> ForeverUI/controls-basic.tga   # DragonUI (WoW Forever art)
+dragonui:DragonUI/Textures/ForeverUI/controls-dropdown.tga -> ForeverUI/controls-dropdown.tga   # DragonUI (WoW Forever art)

@@ -17,6 +17,7 @@ UnitFrames\Names.lua
 Dev\Probe.lua
 UnitFrames\Engine.lua
 UnitFrames\Text.lua
+UnitFrames\Settings.lua
 UnitFrames\Skins\Player.lua
 UnitFrames\Skins\TargetFocus.lua
 UnitFrames\Skins\Small.lua
@@ -25,3 +26,9 @@ UnitFrames\Skins\BossArena.lua
 UnitFrames\Skins\ClassResources.lua
 UnitFrames\Skins\Castbars.lua
 UnitFrames\Auras.lua
+
+Options\Widgets.lua
+Options\Rows.lua
+Options\Window.lua
+Options\Editor.lua
+Options\Previews.lua

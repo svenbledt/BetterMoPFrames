@@ -105,6 +105,17 @@ ns.Names = {
     { object = "PlayerName", method = "SetFont" },
     { object = "PlayerFrameManaBar", method = "SetStatusBarColor" },
     { object = "PlayerFrameHealthBarText", method = "SetText" },
+    { object = "UIParent", method = "SetPropagateKeyboardInput" },
+    { object = "UIParent", method = "StartMoving" },
+  },
+  -- FrameXML globals the options window and editor need; probed, not skin names.
+  api = {
+    "InterfaceOptions_AddCategory", "InterfaceOptionsFrame_OpenToCategory",
+    "UIDropDownMenu_Initialize", "UIDropDownMenu_CreateInfo", "UIDropDownMenu_AddButton",
+    "UIDropDownMenu_SetText", "ToggleDropDownMenu", "StaticPopup_Show", "StaticPopupDialogs",
+    "RAID_CLASS_COLORS", "FACTION_BAR_COLORS", "UIParent_ManageFramePositions",
+    "PlayerFrame_SetLocked", "TargetFrame_SetLocked", "FocusFrame_SetLock",
+    "ChatFontNormal", "GameFontNormal", "GameFontHighlightSmall", "UISpecialFrames",
   },
   addons = { "Blizzard_ArenaUI" },
 }
