@@ -1,6 +1,6 @@
 -- Blizzard 5.4.8 frame, region and function names the unit frame skins may use.
 -- Skins reference Blizzard objects only through these strings; Dev/Probe.lua
--- checks each one in game. Probe 2026-12-21: all 312 present (incl. api list), none missing.
+-- checks each one in game. Probe 2026-12-21: all 324 present (incl. api list), none missing; pet Debuff1 x4 pending.
 local _, ns = ...
 
 local function each(pattern, count) return { pattern = pattern, count = count } end
