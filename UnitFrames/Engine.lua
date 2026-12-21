@@ -62,9 +62,14 @@ local function instanceIndexes(skin)
   return out
 end
 
+-- "$prev" names the previous instance; the first instance has none (nil).
 local function concrete(name, index)
-  if index then return (name:gsub("%$i", index)) end
-  return name
+  if not index then return name end
+  if name:find("$prev", 1, true) then
+    if index <= 1 then return nil end
+    name = name:gsub("%$prev", index - 1)
+  end
+  return (name:gsub("%$i", index))
 end
 
 local function frameName(skin, index)
@@ -100,7 +105,7 @@ local function validate(skin)
     assert(registry[fname], "skin " .. skin.key .. ": unregistered frame " .. tostring(fname))
     for _, n in ipairs(namesUsed(skin)) do
       local c = concrete(n, index)
-      assert(registry[c], "skin " .. skin.key .. ": unregistered name " .. c)
+      assert(c == nil or registry[c], "skin " .. skin.key .. ": unregistered name " .. tostring(c))
     end
   end
 end
@@ -120,15 +125,19 @@ local function resolvePoint(point, frame, index)
   if rel == "$parent" then
     rel = frame
   elseif type(rel) == "string" then
-    rel = _G[concrete(rel, index)]
+    local name = concrete(rel, index)
+    if not name then return nil end
+    rel = _G[name]
   end
   return p, rel, rp, x, y
 end
 
 local function setPoint(region, point, frame, index)
   if type(point) ~= "table" then return end
+  local p, rel, rp, x, y = resolvePoint(point, frame, index)
+  if not p then return end
   region:ClearAllPoints()
-  region:SetPoint(resolvePoint(point, frame, index))
+  region:SetPoint(p, rel, rp, x, y)
 end
 
 local function pieceValue(skin, state, pieceKey, field)

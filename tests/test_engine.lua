@@ -175,6 +175,27 @@ function T.place_tolerates_unmovable_frame(load)
   assert(p == "TOPLEFT", "frame not placed")
 end
 
+function T.prev_anchor_chains_instances(load)
+  load = engineOnly(load)
+  local a = load()
+  for i = 1, 4 do a.world:MakeFrame("PartyMemberFrame" .. i, true):SetMovable(true) end
+  local first = a.G.PartyMemberFrame1
+  first:SetPoint("TOPLEFT", a.G.UIParent, "TOPLEFT", 10, -160)
+  a.ns.UF:RegisterSkin({
+    key = "party",
+    instances = { pattern = "PartyMemberFrame%d", count = 4 },
+    defaults = { point = { "TOPLEFT", "PartyMemberFrame$prev", "BOTTOMLEFT", 0, -10 } },
+  })
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  local _, rel, _, x, y = first:GetPoint()
+  assert(rel == a.G.UIParent and x == 10 and y == -160, "first instance moved")
+  for i = 2, 4 do
+    local _, prel, _, _, py = a.G["PartyMemberFrame" .. i]:GetPoint()
+    assert(prel == a.G["PartyMemberFrame" .. (i - 1)] and py == -10, "member " .. i .. " not chained")
+  end
+end
+
 function T.instances_expand(load)
   load = engineOnly(load)
   local a = load()

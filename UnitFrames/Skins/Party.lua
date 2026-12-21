@@ -4,8 +4,8 @@ local BAR = "Partyframe\\UI-HUD-UnitFrame-Party-PortraitOn-Bar-"
 local SHEET = "Partyframe\\uipartyframe"
 local F = "PartyMemberFrame$i"
 
--- No point: Blizzard stacks members, and one point cannot say "below the previous".
--- Health uses tintable Status art, uncoloured, so Blizzard's offline grey shows.
+-- Members chain to the previous member, not to its pet frame as Blizzard does, so a
+-- pet frame cannot push the list apart. Health art is tintable for offline grey.
 ns.UF:RegisterSkin({
   key = "party",
   instances = { pattern = "PartyMemberFrame%d", count = 4 },
@@ -14,6 +14,7 @@ ns.UF:RegisterSkin({
   defaults = {
     scale = 1,
     size = { 120, 53 },
+    point = { "TOPLEFT", "PartyMemberFrame$prev", "BOTTOMLEFT", 0, -10 },
     pieces = {
       border = {
         layer = "ARTWORK", sublevel = 3, texture = SHEET,
@@ -50,7 +51,7 @@ ns.UF:RegisterSkin({
   },
 })
 
--- Party pets: the target-of-target art at 60%; the health bar is stretched over
+-- Party pets: the target-of-target art at 45%; the health bar is stretched over
 -- the art's power slot because party pet frames have no power bar.
 local P = F .. "PetFrame"
 ns.UF:RegisterSkin({
@@ -59,10 +60,10 @@ ns.UF:RegisterSkin({
   hooks = { "PartyMemberFrame_UpdatePet" },
   hide = { P .. "Texture" },
   defaults = {
-    scale = 0.6,
+    scale = 0.45,
     size = { 120, 49 },
-    -- Offsets are in the pet's 0.6 scale; members below anchor to this pet frame.
-    point = { "TOPLEFT", "PartyMemberFrame$i", "BOTTOMLEFT", 42, 5 },
+    -- Under the owner's bars, inside its spacing; offsets are in the pet's 0.45 scale.
+    point = { "TOPLEFT", "PartyMemberFrame$i", "TOPLEFT", 98, -84 },
     pieces = {
       background = {
         layer = "BACKGROUND", sublevel = 1,
