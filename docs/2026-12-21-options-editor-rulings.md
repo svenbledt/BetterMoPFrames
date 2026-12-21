@@ -1,0 +1,67 @@
+# Options and editor: rulings and deferred minors (2026-12-21)
+
+Copied from the execution ledger before the workspace was removed.
+
+- Task 2: Ruling: tests bad_group_point_falls_back and setting_before_frame_exists passed before implementation (existing type check / eachFrame skip) — kept as regression pins — cost: none.
+- Task 2: Ruling: reset of a group restores the point Blizzard had before our first move (recorded at first placement) instead of re-running UIParent_ManageFramePositions — works for party (XML anchor, not managed by that function) and boss alike — cost if wrong: if Blizzard re-laid the frame while ours was applied, reset uses the older point until Blizzard's next layout pass.
+- Task 2: Ruling: boss and arena get no member point; moving member 1 moves the rest through Blizzard's own chain (Boss2..5 / Arena2..5 anchored to the previous) — players who never edit see no change — cost if wrong: a member Blizzard anchors elsewhere would not follow; visible in the Task 14 previews.
+- Task 2: Ruling: relock calls Blizzard's own *_SetLocked(true) out of combat via ns.Secure — cost if wrong: the lock globals become addon-tainted; drag start is not a protected action, so no blocked actions expected; watch the taint log in Task 14.
+- Task 2: Ruling: added ns.Settings.Movable/RegisterMovable helper (not in the plan) so each skin sets kind, label, scale default and position entries in one call — cost: none.
+- Task 3: Ruling: font size is one per-skin key `options.fontSize` (slider 0-18, 0 = "Default" via entry.zeroLabel) instead of `texts.<health>.fontSize` 8-18 — no skin has a font default to replace element 2 of, and players who never touch it must keep Blizzard's sizes — cost if wrong: the row needs a zeroLabel display (Task 7/8).
+- Task 3: Ruling: `Settings:RegisterText(skinKey, texts)` replaces the plan's `TextEntries(texts)`; it also fills the defaults the entries need (format, hidden=false, fontSize=0) — Register refuses keys without defaults — cost: none.
+- Task 3: Ruling: arena gets no text entries (its skin restyles bars only, no text strings) — cost: arena text formats not adjustable in v1.
+- Task 4: Ruling: class/reaction modes switch the bar to a neutral `colorTexture` (each frame's own "Health-Status" art, already in Media) — the default health art is pre-coloured green under a white tint, so a tint alone would look muddy — cost if wrong: Health-Status art differs slightly in shading from the default.
+- Task 4: Ruling: colour tests live in tests/test_settings.lua (shared helpers) rather than test_engine.lua; unknown_color_mode_falls_back passed before the fix (Get type check) and stays as a pin — cost: none.
+- Task 5: Ruling: option-hidden icons are kept hidden by hooking the region's SetAlpha and Show (re-hide), not by a one-off alpha — Blizzard re-shows rest/PvP icons and pulses PlayerStatusTexture's alpha every frame — test hide_pvp_icon covers it — cost if wrong: a hook per hidden region (only those the player hides, plus their first restyle).
+- Task 5: Ruling: frame alpha is only set while fade or hide-in-raid needs it, and restored to 1 once when they turn off — so Blizzard's own party out-of-range fade keeps working — cost if wrong: a party member out of range at the moment fade is turned off shows at full alpha until Blizzard's next range update.
+- Task 5: Ruling: combat state for fade comes from PLAYER_REGEN_DISABLED/ENABLED (UF.inCombat), not InCombatLockdown() — InCombatLockdown can still be false inside PLAYER_REGEN_DISABLED — cost: none.
+- Task 5: Ruling: fade is registered on unit frames only (not castbars or class resources) — cost: none.
+- Task 5: Ruling: added TargetFrameTextureFramePVPIcon / FocusFrameTextureFramePVPIcon to Names.lua, unprobed (DFUI reaches them via TargetFrame.pvpIcon) — probe at next reload — cost if wrong: the target/focus "Hide PvP icon" toggle does nothing.
+- Task 6: Ruling: list-element and inverted entries go through `ns.Settings:Read/Write(skinKey, entry[, value])` (entry.index, entry.invert); rows must use these, never UF:Get/Set directly — cost: none.
+- Task 6: Ruling: added `grow = {dw, dh}` for pieces/regions (art = skin size + margin) and converted castbar background/border/flash to it — not in the plan, but without it the width/height sliders leave the frame art at the old size (test castbar_art_follows_size) — cost: none.
+- Task 6: Ruling: every_texture_is_in_media now also checks bars' colorTexture (Task 4 gap) — cost: none.
+- Task 7: Ruling: checkbox is a plain Button with our own mark texture (not CheckButton:SetCheckedTexture) and the slider thumb is set by path then texcoord — avoids unverified 5.4.8 texture-object setters — cost: none.
+- Task 7: Ruling: the dropdown list is Blizzard's UIDropDownMenu ("MENU" mode, one shared named frame); only the button is bronze — cost if wrong: the open list looks stock 5.4.8.
+- Task 7: Ruling: W.Slider takes an optional 7th `opts` ({ zeroLabel }) for Task 3's "0 = Default" text size — cost: none.
+- Task 8: Ruling: rows refresh after a profile switch through hooksecurefunc(ns.UF, "OnProfileChanged") rather than a separate module (a module would add an empty saved table to every profile) — cost: none.
+- Task 9: Ruling: Task 2's sweep had left target, focus, ToT, focus-target and pet RegisterMovable calls without kind/label (no list entry); fixed, and Settings.Movable now asserts kind and label — cost: none.
+- Task 9: Ruling: class resources carry `class` and a resource label ("Holy power", "Chi", ...); the list shows only the player's class — cost: none.
+- Task 9: Ruling: a skin is filed under Castbars when it has any "castbar" group entry; the Unit frames tab shows position/text/color/visibility groups only — cost: none.
+- Task 9: Ruling: Interface Options gets a stub panel with an "Open options" button rather than embedding the window — the bronze window is 680x560, larger than the Blizzard panel — cost: one extra click.
+- Task 10: Ruling: "Copy from" and "Delete profile" are a select plus a button (copy/delete only on the button; delete still confirmed), so a stray pick in a list never overwrites or deletes — cost: one extra click.
+- Task 10: Ruling: W.Select accepts a choices function, re-read when the list opens, so profile lists stay current — cost: none.
+- Task 10: Ruling: the export box is a fixed 600x90 multiline edit box without a scroll frame (ScrollFrame unverified on 5.4.8); text is highlighted for Ctrl-C — cost if wrong: long strings can't be scrolled visually, but copy and paste still work.
+- Task 10: Ruling: popup buttons use literal "Yes"/"No" (YES/NO globals unverified) — cost: English-only labels.
+- Owner check 9/10: window drawn but edges/background/tabs/Profiles layout off. Owner's call: port DragonUI's chrome + controls (not the AceGUI panel).
+- Ruling: DragonUI's ForeverUI kit (6 files) vendored under Options/ForeverUI, MIT, credited; only change: global names DragonUI* → BetterMoPFrames*. Shim.lua supplies _dir/Fonts/L. Comment budget skips the folder; apilint still covers it — cost: we carry 3.9k lines of third-party code.
+- Ruling: ns.W keeps its calls and becomes an adapter over the kit; my own ATLAS table and three-slice/nine-slice code are gone — cost: none.
+- Ruling: the window follows DragonUI's Settings layout (920x640, left category list with BetterMoPFrames / Unit frames / Castbars banners, page title + divider) instead of top tabs; frame pages scroll and group rows under section headers — cost: Task 9's "tabs" wording no longer matches.
+- Ruling: Profiles page in four sections (Active profile, Manage, Per specialization, Share), export box is a scrolling boxed text area — supersedes Task 10's fixed edit box ruling.
+- Ruling: stub grew with no-op cosmetic methods and modelled state (frame levels, button textures, check state, scroll child) the kit calls; CheckButton:Click flips state before OnClick as the client does.
+- Owner check 9/10 (after ForeverUI port): "looks way better now". Pets in combat: fixed (trace showed PartyMemberFrame_UpdatePet re-anchors every roster/pet event; frame keeps Blizzard's anchor, art/click area/debuffs offset). Probe: 324 present, none missing.
+- Task 11: Ruling: "Reset all positions" uses a new UF:ResetPosition (clears point, groupPoint, scale) instead of UF:Reset, which would also wipe text/colour/visibility changes — test asserts a text option survives — cost: none.
+- Task 11: Ruling: drag contract is Editor:StartDrag(box)/StopDrag(); a box supplies skinKey, optional path and CurrentPoint(); StopDrag saves with UF:Set(..., "place") — Task 12's boxes implement it — cost: none.
+- Task 11: Ruling: the grid setting lives in the Editor module as db.grid (brief), not options.editorGrid (spec wording) — profile-scoped like everything else — cost: none.
+- Task 11: Ruling: closing the manager window (X or Esc) leaves editor mode — cost: none.
+- Task 12: Ruling: boxes are anchored to their frames (TOPLEFT of the first, BOTTOMRIGHT of the last instance), so they follow every Place and profile switch without a Place hook; group boxes span the whole group — cost: none.
+- Task 12: Ruling: placement is delta-based (box move dx,dy applied to the lead frame's rect, then PointFor; offsets divided by the frame's scale relative to UIParent) so scaled frames land exactly — cost: none.
+- Task 12: Ruling: Shift-snap applies on release (and to nudges not at all); attached frames are not snapped (their offsets are relative to the parent frame) — cost: box does not visibly snap mid-drag.
+- Task 12: Ruling: box art uses Blizzard's retail Edit Mode atlas coordinates (as DFUI uses them) on the Editmode media; labels were already set in Task 2 — cost: none.
+- Task 12: Ruling: added UF:Frames(skinKey) (frames that exist, instance order); skins whose frames do not exist yet (arena before Blizzard_ArenaUI loads) get no box until the next open — cost: arena box may be missing until the addon loads.
+- Task 13: Ruling: X/Y show and edit the saved point (or, for a group still at Blizzard's spot, where the lead frame is now), keeping its anchor; typed values replace offsets 4/5 only; non-numbers are ignored and the box restored — cost: none.
+- Task 13: Ruling: the panel refreshes through hooksecurefunc on UF:Set/Reset/ResetPosition, so drags, nudges, typed values and row edits all update X/Y and the Reset state — cost: none.
+- Task 13: Ruling: panel top is never above y = -300 from the screen top (the manager's bottom), so it cannot cover the manager — cost: panels for frames high on screen start lower than the box.
+- Owner's call 2026-12-21: port DragonUI modules one at a time for the rest of the UI; keep our engine/settings/editor (recorded in CLAUDE.md).
+- Owner check 13 (editor after DragonUI box art): works.
+- Task 14: Ruling: way (a) (Blizzard's frames, OnHide re-show while editing) chosen offline, with the in-game spike folded into the owner check; fallback (b) for boss/arena if a unit watch makes them flicker — cost: one more round if boss/arena fight back.
+- Task 14: Ruling: test stub now fires OnShow/OnHide on a change of shown state, as the client does — cost: none (suite green).
+- Fix (owner screenshot): moved PlayerFrame/TargetFrame stretched after reload — a stock SetPoint without ClearAllPoints added Blizzard's TOPLEFT anchor to ours. Ruling: engine post-hooks each placed frame's SetPoint and re-places when a point/groupPoint is set (queued in combat) — cost: Blizzard's vehicle slide animation no longer moves a placed player frame. Test: foreign_setpoint_cannot_stretch_a_placed_frame RED->GREEN, suite 141/141. Owner check 14: previews appear (party, boss, arena).
+- Owner check (stretch fix): frames stay after reload.
+- Owner: mount OK; vehicle not tested yet.
+- Final: minor (deferred): Previews:Hide in combat drops untracked previews (editor closes before lockdown, so unlikely).
+- Final: minor (deferred): boss/arena boxes span 5 frames while previews show 4/3.
+- Final: minor (deferred): SetPropagateKeyboardInput not proven on 5.4.8 (arrow nudge worked in game).
+- Final: minor (deferred): taint from calling PartyMemberFrame_Update*/ *_SetLocked from addon code — needs taint log check.
+- Final: minor (deferred): boss/arena preview flicker (unit watch) unconfirmed over time.
+- Final: minor (deferred): tools/__pycache__/measure_atlas.cpython-314.pyc committed.
+- Final: minor (deferred): blizzardPoints records the lead's first anchor only (matches ruling).
