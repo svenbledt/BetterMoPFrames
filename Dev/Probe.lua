@@ -25,7 +25,16 @@ local function probe()
       missing[#missing + 1] = m.object .. ":" .. m.method
     end
   end
-  ns.db.probe = { at = time(), missing = missing, present = present }
+  local layers = {}
+  for _, name in ipairs({ "PlayerPVPIcon", "PlayerStatusTexture", "PlayerRestIcon", "PlayerPortrait" }) do
+    local r = _G[name]
+    local parent = type(r) == "table" and r.GetParent and r:GetParent()
+    if parent and r.GetDrawLayer then
+      local layer, sub = r:GetDrawLayer()
+      layers[name] = { parent = parent:GetName() or "?", level = parent:GetFrameLevel(), layer = layer, sub = sub }
+    end
+  end
+  ns.db.probe = { at = time(), missing = missing, present = present, layers = layers }
   ns.db.petTrace = nil
 end
 
