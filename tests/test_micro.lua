@@ -172,4 +172,13 @@ function T.stacked_spot_keeps_rows_apart(load)
   assert(w == 32, "retail size not back after the vehicle")
 end
 
+-- Owner screenshot 2026-12-22: bag icons square inside the round ring.
+function T.bag_icons_round(load)
+  local a = boot(load, function(a) a.G.CharacterBag0SlotIconTexture:SetTexture("Interface\\Icons\\INV_Misc_Bag_07") end)
+  local icon = a.G.CharacterBag0SlotIconTexture
+  assert(icon.portrait == "Interface\\Icons\\INV_Misc_Bag_07", "equipped bag icon not drawn round")
+  icon:SetTexture("Interface\\Icons\\INV_Misc_Bag_10")
+  assert(icon.portrait == "Interface\\Icons\\INV_Misc_Bag_10", "new bag icon not drawn round")
+end
+
 return T

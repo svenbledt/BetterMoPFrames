@@ -130,6 +130,22 @@ local SLOTS = { "CharacterBag0Slot", "CharacterBag1Slot", "CharacterBag2Slot", "
 local RING, SLOT_BG, SLOT_HL = px(295, 356, 1, 62), px(295, 356, 64, 125), px(358, 419, 1, 62)
 local ARROW = px(484, 504, 1, 33)
 
+-- No mask textures on 5.4.8; SetPortraitToTexture draws an icon as a circle, as portraits are.
+local function roundIcon(icon)
+  if icon.bmfRound then return end
+  icon.bmfRound = true
+  local busy = false
+  local function round(self, path)
+    if busy or type(path) ~= "string" or path == "" then return end
+    busy = true
+    SetPortraitToTexture(self, path)
+    self:SetTexCoord(0, 1, 0, 1)
+    busy = false
+  end
+  hooksecurefunc(icon, "SetTexture", round)
+  round(icon, icon:GetTexture())
+end
+
 local function overlay(button, key, layer, coords, w, h)
   local t = button[key]
   if not t then
@@ -169,7 +185,7 @@ function MicroArt:StyleBags()
       local normal = _G[name .. "NormalTexture"]
       if normal then normal:SetAlpha(0) end
       local slotIcon = _G[name .. "IconTexture"]
-      if slotIcon then slotIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92) end
+      if slotIcon then roundIcon(slotIcon) end
       overlay(slot, "bmfBG", "BACKGROUND", SLOT_BG)
       overlay(slot, "bmfRing", "OVERLAY", RING, 34, 34)
       for _, kind in ipairs({ "Highlight", "Checked" }) do
