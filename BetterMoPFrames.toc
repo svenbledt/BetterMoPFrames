@@ -20,3 +20,4 @@ UnitFrames\Text.lua
 UnitFrames\Skins\Player.lua
 UnitFrames\Skins\TargetFocus.lua
 UnitFrames\Skins\Small.lua
+UnitFrames\Skins\Party.lua
