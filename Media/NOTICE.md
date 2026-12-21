@@ -1,0 +1,17 @@
+# Media notice
+
+The textures in this folder are World of Warcraft user-interface artwork, © Blizzard Entertainment, Inc. They are not covered by any licence of this addon. They are included only so that BetterMoPFrames can display them inside World of Warcraft. The addon is for personal use and for friends, and is not published.
+
+A file that was cropped, repacked or re-encoded on the way here is still Blizzard's artwork.
+
+## Where the files came from
+
+`tools/media_manifest.txt` lists every file, its source path and the addon it was obtained through. `node tools/fetch_media.mjs` reproduces the copy.
+
+| Folder | Obtained via |
+|---|---|
+| `Unitframe/`, `Unitframe2x/`, `Partyframe/`, `Bossframe/`, `Castbar/`, `Shared/` | DragonflightUI by Karl-Heinz Schneider (github.com/Karl-HeinzSchneider/WoW-DragonflightUI) |
+
+The addons named here are credited as conduits, not as authors of the art.
+
+MoP class resources (holy power, chi, shards, embers, demonic fury, eclipse, shadow orbs, runes) use the 5.4.8 client's own art in place and are not copied here.
