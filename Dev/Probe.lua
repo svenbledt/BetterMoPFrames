@@ -26,6 +26,7 @@ local function probe()
     end
   end
   ns.db.probe = { at = time(), missing = missing, present = present }
+  ns.db.petTrace = nil
 end
 
 ns:RegisterEvent("PLAYER_LOGIN", probe)

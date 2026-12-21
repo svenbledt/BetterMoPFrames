@@ -471,6 +471,7 @@ local function place(skin, frame, index)
     else
       setPoint(frame, point, frame, index)
     end
+    if skin.hitRect then frame:SetHitRectInsets(unpack(skin.hitRect)) end
     applyAlpha(skin, frame)
     applyMouse(skin, frame)
     placing = false

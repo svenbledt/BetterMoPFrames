@@ -155,4 +155,19 @@ function T.castbar_art_follows_size(load)
   assert(w == 302 and h == 22, "background " .. tostring(w) .. "x" .. tostring(h))
 end
 
+-- Measured 2026-12-21 (Dev/PetTrace): PartyMemberFrame_UpdatePet re-anchors a shown pet to
+-- TOPLEFT, owner, TOPLEFT, 23, -43 on every roster and pet event, in combat too.
+function T.party_pet_rests_where_blizzard_anchors_it(load)
+  local a = load()
+  local owner = a.world:MakeFrame("PartyMemberFrame1", true)
+  local pet = a.world:MakeFrame("PartyMemberFrame1PetFrame", true)
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  local p, rel, rp, x, y = pet:GetPoint()
+  assert(p == "TOPLEFT" and rel == owner and rp == "TOPLEFT" and x == 23 and y == -43,
+    "pet placed away from Blizzard's anchor: " .. tostring(x) .. "," .. tostring(y))
+  local l, r, t, b = pet:GetHitRectInsets()
+  assert(l == 75 and r == -75 and t == 41 and b == -41, "click area not moved with the art")
+end
+
 return T

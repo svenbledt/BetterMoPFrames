@@ -505,4 +505,19 @@ function T.rejects_unregistered_names(load)
   assert(not pcall(a.ns.UF.RegisterSkin, a.ns.UF, playerSkin()), "duplicate key accepted")
 end
 
+function T.hit_rect_applied_with_placement(load)
+  load = engineOnly(load)
+  local a = load()
+  local pet = a.world:MakeFrame("PetFrame", true)
+  a.world:MakeFrame("PlayerFrame", true)
+  a.ns.UF:RegisterSkin({
+    key = "pet", frame = "PetFrame", hitRect = { 75, -75, 41, -41 },
+    defaults = { point = { "TOPLEFT", "PlayerFrame", "TOPLEFT", 100, -70 } },
+  })
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  local l, r, t, b = pet:GetHitRectInsets()
+  assert(l == 75 and r == -75 and t == 41 and b == -41, "hit rect not applied")
+end
+
 return T

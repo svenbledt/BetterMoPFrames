@@ -56,40 +56,40 @@ ns.Settings:RegisterText("party", { health = F .. "HealthBarText", power = F .. 
 ns.Settings:RegisterColor("party", F .. "HealthBar", F .. "Name")
 ns.Settings:RegisterVisibility("party", { pvp = { F .. "PVPIcon" }, hideInRaid = true })
 
--- Party pets: the target-of-target art at 45%; the health bar is stretched over
--- the art's power slot because party pet frames have no power bar.
+-- Party pets: ToT art at 45%, drawn ART_X, ART_Y off the frame, which stays at Blizzard's
+-- own anchor because Blizzard re-anchors it in combat (docs/2026-12-21-party-pet-anchor.md).
 local P = F .. "PetFrame"
+local ART_X, ART_Y = 75, -41
 ns.UF:RegisterSkin({
   key = "partypet",
   instances = { pattern = "PartyMemberFrame%dPetFrame", count = 4 },
   hooks = { "PartyMemberFrame_UpdatePet" },
-  -- Blizzard's party code re-anchors pet frames from several paths; pin them.
   placeHooks = { "PartyMemberFrame_ToPlayerArt", "PartyMemberFrame_ToVehicleArt", "PartyMemberFrame_UpdateMember" },
   pinned = true,
+  hitRect = { ART_X, -ART_X, -ART_Y, ART_Y },
   hide = { P .. "Texture" },
   defaults = {
     scale = 0.45,
     size = { 120, 49 },
-    -- Under the owner's bars, inside its spacing; offsets are in the pet's 0.45 scale.
-    point = { "TOPLEFT", "PartyMemberFrame$i", "TOPLEFT", 98, -84 },
+    point = { "TOPLEFT", "PartyMemberFrame$i", "TOPLEFT", 23, -43 },
     pieces = {
       background = {
         layer = "BACKGROUND", sublevel = 1,
         texture = "Unitframe2x\\ui-hud-unitframe-targetoftarget-portraiton-2x",
         texcoord = { 0, 240 / 256, 0, 98 / 128 }, size = { 120, 49 },
-        point = { "CENTER", "$parent", "CENTER", 0, 0 },
+        point = { "CENTER", "$parent", "CENTER", ART_X, ART_Y },
       },
     },
     regions = {
       [P .. "Portrait"] = {
         size = { 37, 37 }, layer = "BACKGROUND", sublevel = 0,
-        point = { "TOPLEFT", "$parent", "TOPLEFT", 5, -5 },
+        point = { "TOPLEFT", "$parent", "TOPLEFT", 5 + ART_X, -5 + ART_Y },
       },
     },
     bars = {
       [P .. "HealthBar"] = {
         texture = BAR .. "Health-Status", size = { 74, 18.5 },
-        point = { "BOTTOMLEFT", "$parent", "BOTTOMLEFT", 40, 14 },
+        point = { "BOTTOMLEFT", "$parent", "BOTTOMLEFT", 40 + ART_X, 14 + ART_Y },
       },
     },
   },
