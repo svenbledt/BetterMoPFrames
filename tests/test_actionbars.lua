@@ -212,9 +212,10 @@ function T.caps_sit_outside_the_bar(load)
   local a = bootBars(load)
   local left, right = caps(a)
   local p, rel, _, x = left:GetPoint(1)
-  assert(p == "BOTTOMRIGHT" and rel == a.G.ActionButton1 and x <= 4, "left cap over the bar: " .. tostring(x))
+  assert(p == "BOTTOMRIGHT" and rel == a.G.ActionButton1 and x <= 0, "left cap over the bar: " .. tostring(x))
+  local lx = x
   p, rel, _, x = right:GetPoint(1)
-  assert(p == "BOTTOMLEFT" and rel == a.G.ActionButton12 and x == -4, "right cap not mirrored: " .. tostring(x))
+  assert(p == "BOTTOMLEFT" and rel == a.G.ActionButton12 and x == -lx, "right cap not mirrored: " .. tostring(x))
 end
 
 -- Owner screenshot 2026-12-21: the right gryphon sat far out; arrows now go past it.
@@ -225,9 +226,9 @@ end
 
 function T.page_arrows_sit_past_the_right_cap(load)
   local a = bootBars(load)
-  assert(arrowX(a) >= -4 + 83, "arrows over the gryphon: " .. tostring(arrowX(a)))
+  assert(arrowX(a) >= 83, "arrows over the gryphon: " .. tostring(arrowX(a)))
   a.ns.UF:Set("mainbar", "options.endCaps", "wyvern", "look")
-  assert(arrowX(a) >= -4 + 111, "arrows over the wyvern: " .. tostring(arrowX(a)))
+  assert(arrowX(a) >= 111, "arrows over the wyvern: " .. tostring(arrowX(a)))
   a.ns.UF:Set("mainbar", "options.endCaps", "none", "look")
   assert(arrowX(a) <= 16, "arrows float with no caps: " .. tostring(arrowX(a)))
 end

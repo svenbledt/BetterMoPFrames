@@ -11,8 +11,8 @@ local function cap(texture, coords, w, h, side)
   local left = side == "left"
   return {
     texture = texture, texcoord = coords, size = { w, h }, layer = "OVERLAY",
-    point = left and { "BOTTOMRIGHT", "ActionButton1", "BOTTOMLEFT", 4, -20 }
-      or { "BOTTOMLEFT", "ActionButton12", "BOTTOMRIGHT", -4, -20 },
+    point = left and { "BOTTOMRIGHT", "ActionButton1", "BOTTOMLEFT", 0, -20 }
+      or { "BOTTOMLEFT", "ActionButton12", "BOTTOMRIGHT", 0, -20 },
   }
 end
 
@@ -30,7 +30,7 @@ local function arrowsAt(x)
     MainMenuBarPageNumber = { point = { "CENTER", "ActionButton12", "RIGHT", x, 0 } },
   }
 end
-local function arrowsPast(capWidth) return arrowsAt(-4 + capWidth + 9) end
+local function arrowsPast(capWidth) return arrowsAt(capWidth + 9) end
 
 local main = ns.UF.byKey.mainbar
 main.defaults.options = main.defaults.options or {}
