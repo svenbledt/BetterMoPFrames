@@ -100,6 +100,14 @@ add({
   "MainMenuBarBackpackButton", "CharacterBag0Slot", "CharacterBag1Slot", "CharacterBag2Slot", "CharacterBag3Slot",
 })
 
+-- Micro menu and bag regions ActionBars/MicroArt.lua restyles.
+add({ "MicroButtonPortrait", "GuildMicroButtonTabard", "PVPMicroButtonTexture",
+  "MainMenuBarBackpackButtonIconTexture", "MainMenuBarBackpackButtonNormalTexture" })
+add({ "CharacterBag0SlotIconTexture", "CharacterBag0SlotNormalTexture" })
+add({ "CharacterBag1SlotIconTexture", "CharacterBag1SlotNormalTexture" })
+add({ "CharacterBag2SlotIconTexture", "CharacterBag2SlotNormalTexture" })
+add({ "CharacterBag3SlotIconTexture", "CharacterBag3SlotNormalTexture" })
+
 -- Our own frames that skins place (created by this addon, so always present).
 add({ "BetterMoPFramesGCD" })
 
@@ -128,6 +136,7 @@ ns.Names = {
     "TextStatusBar_UpdateTextStringWithValues", "HealthBar_OnValueChanged",
     "ActionButton_Update", "ActionButton_UpdateUsable", "ActionButton_UpdateHotkeys",
     "ReputationWatchBar_Update", "MoveMicroButtons", "UpdateMicroButtons",
+    "CharacterMicroButton_SetPushed", "CharacterMicroButton_SetNormal",
   },
   methods = {
     { object = "PlayerFrame", method = "SetUserPlaced" },

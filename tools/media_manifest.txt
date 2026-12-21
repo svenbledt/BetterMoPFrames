@@ -77,3 +77,6 @@ dragonui:DragonUI/Textures/XP/Main.tga -> XP/Main.tga   # DragonflightUI via Dra
 dragonui:DragonUI/Textures/XP/Background.tga -> XP/Background.tga   # DragonflightUI via DragonUI
 dragonui:DragonUI/Textures/XP/Rested.tga -> XP/Rested.tga   # DragonflightUI via DragonUI
 dragonui:DragonUI/Textures/Reputation/Rep.tga -> Reputation/Rep.tga   # DragonflightUI via DragonUI
+dfui:Textures/Micromenu/uimicromenu2x.blp -> Micromenu/uimicromenu2x.blp   # DragonflightUI
+dfui:Textures/Micromenu/micropvp.blp -> Micromenu/micropvp.blp   # DragonflightUI
+dfui:Textures/bagslots2x.blp -> Bags/bagslots2x.blp   # DragonflightUI
