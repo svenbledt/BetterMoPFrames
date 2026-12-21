@@ -191,7 +191,9 @@ local function installSharedHooks()
   end)
 end
 
-local function barTexture(skin, name, index)
+local function barTexture(skin, name, index, state)
+  local variant = "variants." .. tostring(state) .. ".bars." .. name .. ".texture"
+  if state and lookup(skin.defaults, variant) ~= nil then return UF:Get(skin.key, variant) end
   local base = "bars." .. name .. "."
   local unit = UF:Get(skin.key, base .. "powerUnit")
   if not unit then return UF:Get(skin.key, base .. "texture") end
@@ -211,7 +213,7 @@ local function restyleRegion(skin, name, region, frame, index)
   setPoint(region, get("point"), frame, index)
 end
 
-local function applyRegions(skin, frame, index)
+local function applyRegions(skin, frame, index, state)
   for _, name in ipairs(skin.hide or {}) do
     local region = _G[concrete(name, index)]
     if region then region:SetAlpha(0) end
@@ -223,7 +225,7 @@ local function applyRegions(skin, frame, index)
   for name in pairs(skin.defaults.bars or {}) do
     local bar = _G[concrete(name, index)]
     if bar then
-      local texture = barTexture(skin, name, index)
+      local texture = barTexture(skin, name, index, state)
       if texture then bar:SetStatusBarTexture(UF.Media(texture)) end
       local color = UF:Get(skin.key, "bars." .. name .. ".color")
       if color then bar:SetStatusBarColor(color[1], color[2], color[3]) end
@@ -298,7 +300,7 @@ function UF:Apply(skinKey)
   installSharedHooks()
   eachFrame(skin, function(frame, index)
     local state = skin.select and skin.select(frame, index)
-    applyRegions(skin, frame, index)
+    applyRegions(skin, frame, index, state)
     applyPieces(skin, frame, index, state)
     place(skin, frame, index)
   end)

@@ -345,6 +345,22 @@ function T.frame_size_is_placed_and_deferred(load)
   assert(frame.width == 130)
 end
 
+function T.variant_bar_texture(load)
+  load = engineOnly(load)
+  local a = bootWith(load, function(skin)
+    skin.select = function(frame) return frame.state end
+    skin.defaults.variants.channel = { bars = { PlayerFrameHealthBar = { texture = "Castbar\\Channel" } } }
+  end)
+  local frame, bar = a.G.PlayerFrame, a.G.PlayerFrameHealthBar
+  assert(bar.statusBarTexture == MEDIA .. "Unitframe\\Health")
+  frame.state = "channel"
+  a.ns.UF:Apply("player")
+  assert(bar.statusBarTexture == MEDIA .. "Castbar\\Channel", tostring(bar.statusBarTexture))
+  frame.state = nil
+  a.ns.UF:Apply("player")
+  assert(bar.statusBarTexture == MEDIA .. "Unitframe\\Health")
+end
+
 function T.rejects_unregistered_names(load)
   load = engineOnly(load)
   local a = load()

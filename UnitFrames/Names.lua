@@ -32,7 +32,7 @@ for _, unit in ipairs({ "TargetFrame", "FocusFrame" }) do
     unit .. "TextureFrameName", unit .. "TextureFrameLevelText", unit .. "NameBackground",
     unit .. "Flash", unit .. "TextureFrameHealthBarText", unit .. "TextureFrameManaBarText",
     unit .. "SpellBar", unit .. "SpellBarBorder", unit .. "SpellBarIcon", unit .. "SpellBarText",
-    unit .. "SpellBarBorderShield", unit .. "SpellBarFlash", unit .. "TextureFrameDeadText",
+    unit .. "SpellBarBorderShield", unit .. "SpellBarFlash", unit .. "SpellBarSpark", unit .. "TextureFrameDeadText",
   })
   local tot = unit .. "ToT"
   add(unitRegions(tot))
@@ -86,7 +86,7 @@ ns.Names = {
     "FocusFrame_SetSmallSize", "TargetofTarget_Update", "TargetFrame_Update", "TargetFrame_UpdateAuras",
     "TargetFrame_SetLocked", "TargetFrame_ResetUserPlacedPosition",
     "UnitFrame_Update", "PartyMemberFrame_UpdateMember", "PartyMemberFrame_UpdatePet", "PetFrame_Update",
-    "CastingBarFrame_OnEvent", "LoadAddOn", "UnitFrameManaBar_UpdateType",
+    "CastingBarFrame_OnEvent", "Target_Spellbar_AdjustPosition", "UIParent_ManageFramePositions", "LoadAddOn", "UnitFrameManaBar_UpdateType",
     "TextStatusBar_UpdateTextStringWithValues", "HealthBar_OnValueChanged",
   },
   methods = {
