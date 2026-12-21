@@ -125,4 +125,42 @@ function T.text_settings_listed(load)
   end
 end
 
+-- Range and mana tint ------------------------------------------------------------------
+
+local function actionState(usable, noMana, inRange)
+  return function(a)
+    a.G.IsUsableAction = function() return usable, noMana end
+    a.G.IsActionInRange = function() return inRange end
+    a.G.ActionButton_UpdateUsable = function() end
+  end
+end
+
+local function iconColor(a, name)
+  return a.G[name .. "Icon"]:GetVertexColor()
+end
+
+function T.out_of_range_tints_red(load)
+  local a = bootButtons(load, actionState(true, false, 0))
+  a.G.ActionButton_UpdateUsable(a.G.ActionButton1)
+  local r, g = iconColor(a, "ActionButton1")
+  assert(r == 0.8 and g == 0.2, "not red out of range")
+end
+
+function T.out_of_mana_tints_blue(load)
+  local a = bootButtons(load, actionState(false, true, 1))
+  local ticker = a.ns.Buttons.ticker
+  ticker:GetScript("OnUpdate")(ticker, 0.3)
+  local r, g, b = iconColor(a, "MultiBarRightButton4")
+  assert(r == 0.5 and b == 1, "not blue without mana")
+end
+
+function T.tint_off_leaves_icons(load)
+  local a = bootButtons(load, actionState(true, false, 0))
+  a.ns.UF:Set("buttons", "tint", false, "look")
+  a.G.ActionButton1Icon:SetVertexColor(1, 1, 1)
+  local ticker = a.ns.Buttons.ticker
+  ticker:GetScript("OnUpdate")(ticker, 0.3)
+  assert(iconColor(a, "ActionButton1") == 1, "tinted with the setting off")
+end
+
 return T

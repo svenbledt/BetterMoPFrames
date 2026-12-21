@@ -14,7 +14,7 @@ local SKINNERS = { "Masque", "ButtonFacade" }
 
 ns.UF:RegisterSkin({
   key = "buttons", module = "ActionBars", label = "Buttons",
-  defaults = { text = { hotkey = true, short = true, hotkeySize = 12, macro = true, countSize = 14 } },
+  defaults = { text = { hotkey = true, short = true, hotkeySize = 12, macro = true, countSize = 14 }, tint = true },
 })
 ns.Settings:Register("buttons", {
   { key = "text.hotkey", kind = "check", label = "Show key bindings", group = "text", scope = "look" },
@@ -24,6 +24,7 @@ ns.Settings:Register("buttons", {
   { key = "text.macro", kind = "check", label = "Show macro names", group = "text", scope = "look" },
   { key = "text.countSize", kind = "slider", label = "Count size", min = 8, max = 20, step = 1,
     group = "text", scope = "look" },
+  { key = "tint", kind = "check", label = "Red icon out of range", group = "color", scope = "look" },
 })
 
 local FONT = "Fonts\\ARIALN.TTF"
@@ -126,6 +127,34 @@ function Buttons:RefreshText()
   if ns.ActionBars:Active() then self:Each(styleText) end
 end
 
+-- Out of mana blue first, then out of range red (DragonUI's rage_indicator.lua order).
+local function tint(button)
+  local action = button.action
+  if type(action) ~= "number" or not button:IsVisible() then return end
+  local icon = _G[button:GetName() .. "Icon"]
+  local usable, noMana = IsUsableAction(action)
+  if noMana then
+    icon:SetVertexColor(0.5, 0.5, 1)
+  elseif usable and IsActionInRange(action) == 0 then
+    icon:SetVertexColor(0.8, 0.2, 0.2)
+  elseif usable then
+    icon:SetVertexColor(1, 1, 1)
+  else
+    icon:SetVertexColor(0.4, 0.4, 0.4)
+  end
+end
+
+local function tinting() return ns.ActionBars:Active() and get("tint") end
+
+local elapsed = 0
+Buttons.ticker = CreateFrame("Frame")
+Buttons.ticker:SetScript("OnUpdate", function(_, dt)
+  elapsed = elapsed + dt
+  if elapsed < 0.2 then return end
+  elapsed = 0
+  if tinting() then Buttons:Each(tint) end
+end)
+
 for _, method in ipairs({ "Set", "Reset" }) do
   hooksecurefunc(ns.UF, method, function(_, key)
     if key == "buttons" and ns.UF.enabled then Buttons:RefreshText() end
@@ -143,6 +172,11 @@ ns:RegisterEvent("PLAYER_LOGIN", function()
   if type(_G.ActionButton_UpdateHotkeys) == "function" then
     hooksecurefunc("ActionButton_UpdateHotkeys", function(button)
       if ns.ActionBars:Active() then styleHotkey(button) end
+    end)
+  end
+  if type(_G.ActionButton_UpdateUsable) == "function" then
+    hooksecurefunc("ActionButton_UpdateUsable", function(button)
+      if tinting() then tint(button) end
     end)
   end
   Buttons:Refresh()
