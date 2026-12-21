@@ -49,3 +49,13 @@ ns.UF:RegisterSkin({
     },
   },
 })
+
+-- Party pets: bar art only; there is no retail party-pet frame to copy the layout from.
+ns.UF:RegisterSkin({
+  key = "partypet",
+  instances = { pattern = "PartyMemberFrame%dPetFrame", count = 4 },
+  hooks = { "PartyMemberFrame_UpdatePet" },
+  defaults = {
+    bars = { [F .. "PetFrameHealthBar"] = { texture = BAR .. "Health-Status" } },
+  },
+})

@@ -22,3 +22,4 @@ UnitFrames\Skins\TargetFocus.lua
 UnitFrames\Skins\Small.lua
 UnitFrames\Skins\Party.lua
 UnitFrames\Skins\BossArena.lua
+UnitFrames\Skins\ClassResources.lua
