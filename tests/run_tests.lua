@@ -6,6 +6,7 @@ local TESTS = {
   "test_core",
   "test_profiles",
   "test_probe",
+  "test_securequeue",
 }
 
 local stub = require("wow_stub")
