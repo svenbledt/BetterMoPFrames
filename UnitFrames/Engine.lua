@@ -350,8 +350,13 @@ local function applyNameColor(text, on, unit)
   text:SetTextColor(c[1], c[2], c[3])
 end
 
-local function restyleRegion(skin, name, region, frame, index)
-  local function get(field) return UF:Get(skin.key, "regions." .. name .. "." .. field) end
+-- A variant may restyle a region too (`variants.<state>.regions.<name>.<field>`).
+local function restyleRegion(skin, name, region, frame, index, state)
+  local function get(field)
+    local variantPath = "variants." .. tostring(state) .. ".regions." .. name .. "." .. field
+    if state and lookup(skin.defaults, variantPath) ~= nil then return UF:Get(skin.key, variantPath) end
+    return UF:Get(skin.key, "regions." .. name .. "." .. field)
+  end
   local texture, texcoord, layer = get("texture"), get("texcoord"), get("layer")
   local size = grownSize(skin, get("size"), get("grow"))
   if texture then region:SetTexture(UF.Media(texture)) end
@@ -384,7 +389,7 @@ local function applyRegions(skin, frame, index, state)
   end
   for name in pairs(skin.defaults.regions or {}) do
     local region = _G[concrete(name, index)]
-    if region then restyleRegion(skin, name, region, frame, index) end
+    if region then restyleRegion(skin, name, region, frame, index, state) end
   end
   for name in pairs(skin.defaults.bars or {}) do
     local bar = _G[concrete(name, index)]

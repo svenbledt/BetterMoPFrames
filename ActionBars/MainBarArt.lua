@@ -6,13 +6,13 @@ local SHEET, FOREVER = "ActionBars\\uiactionbar2x_", "ActionBars\\uiactionbar2x_
 local BAR_WIDTH = 458
 
 -- DragonUI's caps sit just outside the bar and 22 below it, sized to our 0.9 bar scale.
--- The right one clears the page arrow column beside ActionButton12.
+-- Both mirror each other; the page arrows sit past the right one (arrowsPast).
 local function cap(texture, coords, w, h, side)
   local left = side == "left"
   return {
     texture = texture, texcoord = coords, size = { w, h }, layer = "OVERLAY",
     point = left and { "BOTTOMRIGHT", "ActionButton1", "BOTTOMLEFT", 4, -20 }
-      or { "BOTTOMLEFT", "ActionButton12", "BOTTOMRIGHT", 20, -20 },
+      or { "BOTTOMLEFT", "ActionButton12", "BOTTOMRIGHT", -4, -20 },
   }
 end
 
@@ -21,6 +21,16 @@ local GRYPHON_R = cap(SHEET, { 1 / 512, 357 / 512, 545 / 1024, 879 / 1024 }, 83,
 local WYVERN_L = cap(FOREVER, { 1 / 1024, 481 / 1024, 283 / 1024, 563 / 1024 }, 111, 68, "left")
 local WYVERN_R = cap(FOREVER, { 483 / 1024, 963 / 1024, 283 / 1024, 563 / 1024 }, 111, 68, "right")
 local NO_CAPS = { capLeft = { hidden = true }, capRight = { hidden = true } }
+
+-- Page arrows and number, centred x past ActionButton12's right edge.
+local function arrowsAt(x)
+  return {
+    ActionBarUpButton = { point = { "CENTER", "ActionButton12", "RIGHT", x, 10 } },
+    ActionBarDownButton = { point = { "CENTER", "ActionButton12", "RIGHT", x, -10 } },
+    MainMenuBarPageNumber = { point = { "CENTER", "ActionButton12", "RIGHT", x, 0 } },
+  }
+end
+local function arrowsPast(capWidth) return arrowsAt(-4 + capWidth + 9) end
 
 local main = ns.UF.byKey.mainbar
 main.defaults.options = main.defaults.options or {}
@@ -54,10 +64,10 @@ ns.UF:RegisterSkin({
   defaults = {
     pieces = { capLeft = GRYPHON_L, capRight = GRYPHON_R },
     variants = {
-      gryphon = { pieces = {} },
-      wyvern = { pieces = { capLeft = WYVERN_L, capRight = WYVERN_R } },
-      none = { pieces = NO_CAPS },
-      off = { pieces = NO_CAPS },
+      gryphon = { pieces = {}, regions = arrowsPast(83) },
+      wyvern = { pieces = { capLeft = WYVERN_L, capRight = WYVERN_R }, regions = arrowsPast(111) },
+      none = { pieces = NO_CAPS, regions = arrowsAt(12) },
+      off = { pieces = NO_CAPS, regions = arrowsAt(12) },
     },
     regions = {
       ActionBarUpButton = { size = { 14, 12 }, point = { "CENTER", "ActionButton12", "RIGHT", 12, 10 } },
