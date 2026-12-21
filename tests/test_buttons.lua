@@ -163,4 +163,62 @@ function T.tint_off_leaves_icons(load)
   assert(iconColor(a, "ActionButton1") == 1, "tinted with the setting off")
 end
 
+-- Cooldown numbers ----------------------------------------------------------------------
+
+local function cdText(a, name)
+  local cd = a.G[name .. "Cooldown"]
+  return a.ns.CooldownText.texts[cd]
+end
+
+local function tick(a, now)
+  a.world.time = now
+  local t = a.ns.CooldownText.ticker
+  t:GetScript("OnUpdate")(t, 0.2)
+end
+
+function T.cooldown_text_bands(load)
+  local a = bootButtons(load)
+  local fmt = a.ns.CooldownText.Format
+  local cases = { { 4.3, "4.3" }, { 42.2, "43" }, { 125, "3m" }, { 7300, "3h" } }
+  for _, c in ipairs(cases) do
+    assert(fmt(c[1]) == c[2], c[1] .. " -> " .. tostring(fmt(c[1])))
+  end
+end
+
+function T.cooldown_counts_down(load)
+  local a = bootButtons(load)
+  a.world.time = 100
+  a.G.ActionButton3Cooldown:SetCooldown(100, 30)
+  local text = cdText(a, "ActionButton3")
+  assert(text and text:IsShown() and text:GetText() == "30", "no cooldown number")
+  tick(a, 110)
+  assert(text:GetText() == "20", "not counting: " .. tostring(text:GetText()))
+  tick(a, 131)
+  assert(not text:IsShown(), "number left after the cooldown")
+end
+
+function T.cooldown_under_min_hidden(load)
+  local a = bootButtons(load)
+  a.world.time = 100
+  a.G.ActionButton3Cooldown:SetCooldown(100, 1.5)
+  local text = cdText(a, "ActionButton3")
+  assert(not (text and text:IsShown()), "GCD got a number")
+end
+
+function T.cooldown_text_only_on_action_buttons(load)
+  local a = bootButtons(load)
+  local aura = a.world:MakeFrame("TargetFrameBuff1Cooldown")
+  aura:SetCooldown(0, 60)
+  assert(a.ns.CooldownText.texts[aura] == nil, "aura cooldown got a number")
+end
+
+function T.cooldown_text_off(load)
+  local a = bootButtons(load)
+  a.ns.UF:Set("buttons", "cooldown.text", false, "look")
+  a.world.time = 100
+  a.G.ActionButton3Cooldown:SetCooldown(100, 30)
+  local text = cdText(a, "ActionButton3")
+  assert(not (text and text:IsShown()), "number shown with the setting off")
+end
+
 return T

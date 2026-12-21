@@ -135,6 +135,7 @@ function M.newWorld()
     end
     function f:IsUserPlaced() return self.userPlaced end
     function f:SetStatusBarTexture(path) self.statusBarTexture = path end
+    function f:SetCooldown(start, duration) self.cooldown = { start, duration } end
     function f:GetStatusBarTexture()
       self.fill = self.fill or self:CreateTexture(nil, "ARTWORK")
       return self.fill
