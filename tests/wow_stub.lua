@@ -35,6 +35,26 @@ function M.newWorld()
     function r:SetHeight(h) self.height = h end
     function r:SetAllPoints(rel) self.points = { { "TOPLEFT", rel }, { "BOTTOMRIGHT", rel } } end
     function r:SetJustifyH(j) self.justify = j end
+    -- Cosmetic calls of the vendored ForeverUI kit: accepted, not modelled.
+    for _, m in ipairs({ "SetJustifyV", "SetDesaturated", "SetBlendMode", "SetShadowColor", "SetShadowOffset",
+      "SetWordWrap", "SetNonSpaceWrap", "SetSpacing", "SetHorizTile", "SetVertTile", "SetGradient",
+      "SetGradientAlpha", "SetRotation", "SetMaxLines", "SetIndentedWordWrap" }) do
+      r[m] = r[m] or function() end
+    end
+    function r:GetWidth() return self.width or 0 end
+    function r:GetHeight() return self.height or 0 end
+    function r:GetLeft() return 0 end
+    function r:GetRight() return self.width or 0 end
+    function r:GetTop() return self.height or 0 end
+    function r:GetBottom() return 0 end
+    function r:GetCenter() return 0, 0 end
+    function r:GetNumPoints() return #self.points end
+    function r:IsVisible() return self.shown end
+    function r:SetShown(on) if on then self:Show() else self:Hide() end end
+    function r:IsMouseOver() return false end
+    function r:GetObjectType() return self.kind end
+    function r:SetParent(p) self.parent = p end
+    function r:GetEffectiveScale() return 1 end
     function r:SetAlpha(a) self.alpha = a end
     function r:GetAlpha() return self.alpha end
     function r:Show() blockedInCombat(self, "Show") self.shown = true end
@@ -68,6 +88,11 @@ function M.newWorld()
     function fs:SetTextColor(r, g, b) self.textColor = { r, g, b } end
     function fs:GetTextColor() return unpack(self.textColor or { 1, 1, 1 }) end
     function fs:GetText() return self.text end
+    function fs:SetFontObject(obj) self.fontObject = obj end
+    function fs:GetFontObject() return self.fontObject end
+    function fs:GetStringWidth() return #(tostring(self.text or "")) * 6 end
+    function fs:GetStringHeight() return 12 end
+    function fs:SetFormattedText(fmt, ...) self.text = string.format(fmt, ...) end
     return fs
   end
 
@@ -145,6 +170,54 @@ function M.newWorld()
       self.thumb:SetTexture(path)
     end
     function f:GetThumbTexture() return self.thumb end
+    function f:SetFrameLevel(level) self.level = level end
+    function f:GetFrameLevel() return self.level or 1 end
+    function f:GetFrameStrata() return self.strata or "MEDIUM" end
+    function f:SetFrameStrata(strata) self.strata = strata end
+    for _, kind in ipairs({ "Normal", "Pushed", "Disabled", "Highlight", "Checked", "DisabledChecked" }) do
+      f["Set" .. kind .. "Texture"] = function(self, tex)
+        if type(tex) == "table" then self[kind] = tex return end
+        self[kind] = self[kind] or self:CreateTexture()
+        self[kind]:SetTexture(tex)
+      end
+      f["Get" .. kind .. "Texture"] = function(self) return self[kind] end
+    end
+    function f:SetChecked(on) self.checked = on and true or false end
+    function f:GetChecked() return self.checked and 1 or nil end
+    function f:SetScrollChild(child) self.scrollChild = child end
+    function f:GetScrollChild() return self.scrollChild end
+    function f:GetVerticalScrollRange() return 0 end
+    function f:GetVerticalScroll() return self.vscroll or 0 end
+    function f:SetVerticalScroll(v) self.vscroll = v end
+    function f:EnableMouseWheel(on) self.wheel = on end
+    function f:SetResizable(on) self.resizable = on end
+    function f:SetMinResize() end
+    function f:SetMaxResize() end
+    function f:SetBackdrop(b) self.backdrop = b end
+    function f:SetBackdropColor() end
+    function f:SetBackdropBorderColor() end
+    function f:GetNumRegions() return #self.textures end
+    function f:GetRegions() return unpack(self.textures) end
+    function f:GetNumChildren() return #self.children end
+    function f:GetChildren() return unpack(self.children) end
+    function f:HasFocus() return self.focus end
+    function f:SetCursorPosition() end
+    function f:GetCursorPosition() return 0 end
+    function f:SetBlinkSpeed() end
+    function f:GetTextInsets() return 0, 0, 0, 0 end
+    function f:SetNormalFontObject(o) self.normalFont = o end
+    function f:SetHighlightFontObject(o) self.highlightFont = o end
+    function f:SetDisabledFontObject(o) self.disabledFont = o end
+    function f:GetFontString() return self.fontString end
+    function f:SetFontString(fs) self.fontString = fs end
+    function f:SetPushedTextOffset() end
+    function f:SetHitRectInsets(l, r, t, b) self.hitRect = { l, r, t, b } end
+    function f:GetHitRectInsets() return unpack(self.hitRect or { 0, 0, 0, 0 }) end
+    -- A CheckButton flips its own state before OnClick runs, as in the client.
+    function f:Click()
+      if self.kind == "CheckButton" then self.checked = not self.checked end
+      if self.scripts.OnClick then self.scripts.OnClick(self, "LeftButton") end
+    end
     world.frames[#world.frames + 1] = f
     return f
   end
@@ -156,6 +229,34 @@ function M.newWorld()
     return f
   end
   G.UISpecialFrames = {}
+  local function newFont(name)
+    local font = { name = name }
+    function font:SetFont(path, size, flags) self.font = { path, size, flags } end
+    function font:GetFont() return unpack(self.font or { "Fonts\\FRIZQT__.TTF", 12 }) end
+    function font:SetFontObject(o) self.parentFont = o end
+    function font:CopyFontObject(o) self.parentFont = o end
+    function font:SetTextColor(r, g, b) self.textColor = { r, g, b } end
+    function font:GetTextColor() return unpack(self.textColor or { 1, 1, 1 }) end
+    function font:SetShadowColor() end
+    function font:SetShadowOffset() end
+    function font:SetJustifyH() end
+    function font:GetName() return self.name end
+    if name then G[name] = font end
+    return font
+  end
+  G.CreateFont = newFont
+  for _, n in ipairs({ "GameFontNormal", "GameFontHighlight", "GameFontDisable", "GameFontNormalSmall",
+    "GameFontHighlightSmall", "GameFontHighlightLarge", "GameFontNormalLarge", "GameFontDisableSmall",
+    "ChatFontNormal", "GameFontNormalHuge" }) do
+    newFont(n)
+  end
+  G.PlaySound = function() end
+  G.GetTime = function() return world.time or 0 end
+  G.GetMouseFocus = function() return nil end
+  G.MouseIsOver = function() return false end
+  G.SEARCH = "Search"
+  G.TOOLTIP_DEFAULT_COLOR = { r = 1, g = 1, b = 1 }
+  G.TOOLTIP_DEFAULT_BACKGROUND_COLOR = { r = 0, g = 0, b = 0 }
   G.SlashCmdList = {}
   G.StaticPopupDialogs = {}
   G.StaticPopup_Show = function() end

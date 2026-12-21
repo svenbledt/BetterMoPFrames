@@ -25,7 +25,9 @@ The folder sits live in the client's `Interface/AddOns`, so `/reload` in game lo
 - **DragonUI** (`github.com/NeticSoul/DragonUI`, 3.3.5a, MIT). Use it for scope and layout ideas: `DragonUI/modules/` is its feature list. Its `Textures/` mix Blizzard art with third-party work. Read `THIRD_PARTY_NOTICES.md` before copying any file.
 - **DragonflightUI** (`github.com/Karl-HeinzSchneider/WoW-DragonflightUI`, MIT, supports MoP Classic 5.5). This is the primary art source, and also a reference for how a MoP client's frames (class resources and the rest) get re-anchored.
 
-Both target other clients. An API call in either one proves nothing about 5.4.8. Extract them under `/reference/`, which is git-ignored, or into the scratchpad.
+Both target other clients. An API call in either one proves nothing about 5.4.8.
+
+Exception (owner's call, 2026-12-21): DragonUI's ForeverUI kit (window chrome, controls, menu, atlas tables) is vendored under `Options/ForeverUI/`, MIT, credited in its `NOTICE.md`. Edit it only to rename globals to this addon's prefix and record each change there. `Options/Widgets.lua` (`ns.W`) is the only code that calls it. The comment budget skips that folder; the API lint does not. Extract them under `/reference/`, which is git-ignored, or into the scratchpad.
 
 ## Commands
 

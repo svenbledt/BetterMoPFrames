@@ -27,6 +27,13 @@ UnitFrames\Skins\ClassResources.lua
 UnitFrames\Skins\Castbars.lua
 UnitFrames\Auras.lua
 
+Options\ForeverUI\Shim.lua
+Options\ForeverUI\menu.lua
+Options\ForeverUI\forever_ui_base.lua
+Options\ForeverUI\forever_atlas_chrome.lua
+Options\ForeverUI\forever_atlas_controls.lua
+Options\ForeverUI\forever_ui_chrome.lua
+Options\ForeverUI\forever_ui_controls.lua
 Options\Widgets.lua
 Options\Rows.lua
 Options\Window.lua

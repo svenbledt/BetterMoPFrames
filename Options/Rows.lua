@@ -30,15 +30,40 @@ local function makeRow(parent, skinKey, entry)
   return row
 end
 
--- groups: optional set ({ text = true, ... }); nil means every entry.
-function Rows.Build(parent, skinKey, groups)
-  local rows, y = {}, 0
+local GROUP_TITLES = {
+  position = "Position", text = "Text", color = "Colours", visibility = "Visibility", castbar = "Castbar",
+}
+
+-- groups: optional set ({ text = true, ... }); nil means every entry. With `headers`, each
+-- group starts with a section title. Returns the rows and the height they take.
+function Rows.Build(parent, skinKey, groups, headers)
+  local rows, y, current = {}, 0, nil
+  local function put(f)
+    f:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, -y)
+    f:SetPoint("RIGHT", parent, "RIGHT", 0, 0)
+    y = y + f:GetHeight()
+  end
+  local order, byGroup = {}, {}
   for _, entry in ipairs(ns.Settings:For(skinKey)) do
+    if not byGroup[entry.group] then
+      byGroup[entry.group] = {}
+      order[#order + 1] = entry.group
+    end
+    table.insert(byGroup[entry.group], entry)
+  end
+  local sorted = {}
+  for _, g in ipairs(order) do
+    for _, entry in ipairs(byGroup[g]) do sorted[#sorted + 1] = entry end
+  end
+  for _, entry in ipairs(sorted) do
     if not groups or groups[entry.group] then
+      if headers and entry.group ~= current then
+        current = entry.group
+        if #rows > 0 then y = y + 8 end
+        put(ns.W.Header(parent, GROUP_TITLES[current] or current))
+      end
       local row = makeRow(parent, skinKey, entry)
-      row:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, -y)
-      row:SetPoint("RIGHT", parent, "RIGHT", 0, 0)
-      y = y + row:GetHeight()
+      put(row)
       rows[#rows + 1] = row
     end
   end

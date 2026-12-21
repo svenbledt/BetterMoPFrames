@@ -54,7 +54,7 @@ function T.two_rows_same_key_stay_in_sync(load)
   local window = a.ns.Rows.Build(a.G.UIParent, "player")
   local panel = a.ns.Rows.Build(a.G.UIParent, "player")
   local check = rowFor(window, "options.fadeOutOfCombat")
-  check.box.scripts.OnClick(check.box)
+  check.box:Click()
   assert(rowFor(panel, "options.fadeOutOfCombat"):GetChecked() == true, "panel row not refreshed")
 end
 
@@ -74,9 +74,9 @@ local function bootFull(load, class)
   return a
 end
 
-local function labels(list)
+local function labels(win)
   local out = {}
-  for _, b in ipairs(list.buttons) do out[b.text:GetText()] = true end
+  for _, b in ipairs(win.list.buttons) do out[b:GetText()] = b end
   return out
 end
 
@@ -97,18 +97,21 @@ function T.slash_edit_calls_editor(load)
   assert(called, "editor not toggled")
 end
 
-function T.unit_frames_tab_lists_every_skin(load)
+function T.category_list_shows_every_frame(load)
   local a = bootFull(load, "PALADIN")
   a.ns.Options:Toggle()
   local win = a.G.BetterMoPFramesOptions
-  local units, casts = labels(win.lists.units), labels(win.lists.castbars)
-  for _, l in ipairs({ "Player", "Target", "Focus", "Party", "Boss", "Arena", "Pet", "Holy power" }) do
-    assert(units[l], "unit list misses " .. l)
+  local items = labels(win)
+  for _, l in ipairs({ "General", "Profiles", "Player", "Target", "Focus", "Party", "Boss", "Arena", "Pet",
+    "Holy power", "Player castbar", "Target castbar" }) do
+    assert(items[l], "list misses " .. l)
   end
-  assert(not units["Chi"], "other class's resource listed")
-  assert(not units["Player castbar"] and casts["Player castbar"] and casts["Target castbar"], "castbars misfiled")
-  win.lists.units.buttons[1].scripts.OnClick(win.lists.units.buttons[1])
-  assert(#win.lists.units.rows > 0, "no rows for the selected frame")
+  assert(not items["Chi"], "other class's resource listed")
+  a.ns.Options:Select("player")
+  assert(#win.page.rows > 0, "no rows for the player frame")
+  for _, row in ipairs(win.page.rows) do
+    assert(row.entry.group ~= "castbar", "castbar row on a unit frame page")
+  end
 end
 
 function T.interface_options_panel_registered(load)
@@ -118,7 +121,7 @@ end
 
 local function profilesTab(load)
   local a = bootFull(load)
-  a.ns.Options:Toggle()
+  a.ns.Options:Select("profiles")
   return a, a.G.BetterMoPFramesOptions.profiles
 end
 
@@ -126,13 +129,12 @@ function T.profile_select_switches(load)
   local a, P = profilesTab(load)
   a.ns:SetProfile("Raid")
   a.ns:SetProfile("Default")
-  P.profile.button.scripts.OnClick(P.profile.button)
-  local chosen
-  for _, c in ipairs(P.profile.choices) do if c.value == "Raid" then chosen = c end end
-  assert(chosen, "Raid not offered")
-  P.profile:SetValue("Raid")
-  P.onProfile("Raid")
+  local offered = false
+  for _, item in ipairs(P.profile.dropdown.builder()) do offered = offered or item.value == "Raid" end
+  assert(offered, "Raid not offered")
+  P.profile.dropdown:Choose("Raid")
   assert(a.ns:GetProfileName() == "Raid")
+  assert(P.profile:GetValue() == "Raid")
 end
 
 function T.delete_asks_first(load)

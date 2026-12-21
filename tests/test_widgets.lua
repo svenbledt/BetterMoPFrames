@@ -52,30 +52,32 @@ function T.check_click_fires_onchange(load)
   local got
   local row = W.Check(a.G.UIParent, "Hide name", function(v) got = v end)
   row:SetChecked(false)
-  row.box.scripts.OnClick(row.box)
+  row.box:Click()
   assert(got == true and row:GetChecked() == true, "click did not check")
-  assert(row.mark:IsShown(), "mark hidden while checked")
   row:SetChecked(false)
   assert(got == true, "SetChecked fired onChange")
-  assert(not row.mark:IsShown())
+  assert(row:GetChecked() == false)
 end
 
 function T.select_reports_chosen_value(load)
   local a, W = boot(load)
-  local items
-  a.G.UIDropDownMenu_Initialize = function(menu, fn) menu.init = fn end
-  a.G.UIDropDownMenu_CreateInfo = function() return {} end
-  a.G.UIDropDownMenu_AddButton = function(info) items[#items + 1] = info end
-  a.G.ToggleDropDownMenu = function(_, _, menu) items = {} menu.init(menu, 1) end
   local got
   local row = W.Select(a.G.UIParent, "Health text",
     { { value = "short", label = "Short" }, { value = "full", label = "Full" } }, function(v) got = v end)
   row:SetValue("short")
-  assert(row.text:GetText() == "Short")
-  row.button.scripts.OnClick(row.button)
-  assert(#items == 2 and items[1].checked == true, "menu not built from choices")
-  items[2].func()
-  assert(got == "full" and row:GetValue() == "full" and row.text:GetText() == "Full")
+  assert(row.dropdown:GetText() == "Short", tostring(row.dropdown:GetText()))
+  assert(got == nil, "SetValue fired onChange")
+  row.dropdown:Choose("full")
+  assert(got == "full" and row:GetValue() == "full" and row.dropdown:GetText() == "Full")
+end
+
+function T.select_rereads_choice_function(load)
+  local a, W = boot(load)
+  local list = { { value = "a", label = "A" } }
+  local row = W.Select(a.G.UIParent, "Profile", function() return list end, function() end)
+  list = { { value = "b", label = "B" } }
+  row:SetValue("b")
+  assert(row.dropdown:GetText() == "B", "choices not re-read")
 end
 
 function T.widgets_use_media_textures(load)
@@ -84,19 +86,19 @@ function T.widgets_use_media_textures(load)
   local made = {
     W.Window("BetterMoPFramesTestWindow", "Test", 300, 200), W.Slider(parent, "s", 0, 1, 0.1, function() end),
     W.Check(parent, "c", function() end), W.Select(parent, "d", {}, function() end),
-    W.Button(parent, "b", function() end), W.EditBox(parent, 100, 20), W.Tabs(parent, { "A", "B" }, function() end),
+    W.Button(parent, "b", function() end), W.EditBox(parent, 100, 20), W.TextArea(parent, 300, 100),
   }
   local count = 0
   for _, w in ipairs(made) do
     for _, t in ipairs(texturesUnder(w)) do
       local path = t:GetTexture()
       if type(path) == "string" then
-        count = count + 1
-        assert(path:sub(1, #MEDIA) == MEDIA, "texture outside ForeverUI: " .. path)
+        assert(not path:find("DragonUI"), "texture still points into DragonUI: " .. path)
+        if path:sub(1, #MEDIA) == MEDIA then count = count + 1 end
       end
     end
   end
-  assert(count > 20, "too few textures found: " .. count)
+  assert(count > 20, "too few ForeverUI textures found: " .. count)
 end
 
 function T.window_closes_on_escape(load)

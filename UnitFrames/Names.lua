@@ -116,6 +116,8 @@ ns.Names = {
     "RAID_CLASS_COLORS", "FACTION_BAR_COLORS", "UIParent_ManageFramePositions",
     "PlayerFrame_SetLocked", "TargetFrame_SetLocked", "FocusFrame_SetLock",
     "ChatFontNormal", "GameFontNormal", "GameFontHighlightSmall", "UISpecialFrames", "SlashCmdList",
+    "GameFontHighlight", "GameFontDisable", "GameFontNormalSmall", "GameFontHighlightLarge", "MouseIsOver",
+    "GameTooltip", "SEARCH", "TOOLTIP_DEFAULT_COLOR", "TOOLTIP_DEFAULT_BACKGROUND_COLOR",
   },
   addons = { "Blizzard_ArenaUI" },
 }
