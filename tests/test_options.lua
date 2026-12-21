@@ -116,4 +116,64 @@ function T.interface_options_panel_registered(load)
   assert(#a.world.optionPanels == 1 and a.world.optionPanels[1].name == "BetterMoPFrames")
 end
 
+local function profilesTab(load)
+  local a = bootFull(load)
+  a.ns.Options:Toggle()
+  return a, a.G.BetterMoPFramesOptions.profiles
+end
+
+function T.profile_select_switches(load)
+  local a, P = profilesTab(load)
+  a.ns:SetProfile("Raid")
+  a.ns:SetProfile("Default")
+  P.profile.button.scripts.OnClick(P.profile.button)
+  local chosen
+  for _, c in ipairs(P.profile.choices) do if c.value == "Raid" then chosen = c end end
+  assert(chosen, "Raid not offered")
+  P.profile:SetValue("Raid")
+  P.onProfile("Raid")
+  assert(a.ns:GetProfileName() == "Raid")
+end
+
+function T.delete_asks_first(load)
+  local a, P = profilesTab(load)
+  a.ns:SetProfile("Old")
+  a.ns:SetProfile("Default")
+  local shown
+  a.G.StaticPopup_Show = function(which, text, _, data) shown = { which = which, data = data } end
+  P.deleteTarget:SetValue("Old")
+  P.delete.scripts.OnClick(P.delete)
+  assert(shown and shown.which == "BETTERMOPFRAMES_DELETE", "no confirmation")
+  assert(a.ns.db.profiles.Old, "deleted before accept")
+  a.G.StaticPopupDialogs.BETTERMOPFRAMES_DELETE.OnAccept(nil, shown.data)
+  assert(not a.ns.db.profiles.Old, "accept did not delete")
+end
+
+function T.export_fills_box(load)
+  local a, P = profilesTab(load)
+  a.ns.UF:Set("player", "scale", 1.2)
+  P.export.scripts.OnClick(P.export)
+  assert(P.box:GetText():sub(1, 6) == "!BMF1!", tostring(P.box:GetText()))
+end
+
+function T.import_bad_string_shows_error(load)
+  local a, P = profilesTab(load)
+  P.box:SetText("garbage")
+  P.importName:SetText("New")
+  P.import.scripts.OnClick(P.import)
+  assert(P.status:GetText() and P.status:GetText() ~= "", "no error shown")
+  assert(not a.ns.db.profiles.New)
+end
+
+function T.profile_change_in_combat_shows_reason(load)
+  local a, P = profilesTab(load)
+  a.ns:SetProfile("Raid")
+  a.ns:SetProfile("Default")
+  a.world.inCombat = true
+  P.onProfile("Raid")
+  assert(a.ns:GetProfileName() == "Default")
+  assert(P.status:GetText() == "in combat", tostring(P.status:GetText()))
+  assert(P.profile:GetValue() == "Default", "select kept the refused choice")
+end
+
 return T

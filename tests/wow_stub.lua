@@ -157,6 +157,12 @@ function M.newWorld()
   end
   G.UISpecialFrames = {}
   G.SlashCmdList = {}
+  G.StaticPopupDialogs = {}
+  G.StaticPopup_Show = function() end
+  G.UIDropDownMenu_Initialize = function() end
+  G.UIDropDownMenu_CreateInfo = function() return {} end
+  G.UIDropDownMenu_AddButton = function() end
+  G.ToggleDropDownMenu = function() end
   world.optionPanels = {}
   G.InterfaceOptions_AddCategory = function(panel) world.optionPanels[#world.optionPanels + 1] = panel end
   G.GetAddOnMetadata = function(_, field) if field == "Version" then return "0.1.0" end end

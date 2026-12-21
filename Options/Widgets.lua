@@ -318,10 +318,12 @@ end
 
 local menu
 
--- choices = { { value, label }, ... }; the list itself is Blizzard's dropdown menu.
+-- choices = { { value, label }, ... }, or a function returning that list, re-read on
+-- each open; the list itself is Blizzard's dropdown menu.
 function W.Select(parent, text, choices, onChange)
   local f = row(parent, text)
-  f.choices = choices
+  local source = choices
+  f.choices = type(source) == "function" and source() or source
   local b = CreateFrame("Button", nil, f)
   f.button = b
   b:SetSize(180, 26)
@@ -333,6 +335,7 @@ function W.Select(parent, text, choices, onChange)
   f.text = label(b, "")
   f.text:SetPoint("LEFT", b, "LEFT", 10, 0)
   local function labelFor(value)
+    if value == nil then return "" end
     for _, c in ipairs(f.choices) do
       if c.value == value then return c.label end
     end
@@ -345,6 +348,7 @@ function W.Select(parent, text, choices, onChange)
   function f:GetValue() return self.value end
   function f:SetChoices(list) self.choices = list end
   b:SetScript("OnClick", function()
+    if type(source) == "function" then f.choices = source() end
     menu = menu or CreateFrame("Frame", "BetterMoPFramesDropDown", UIParent, "UIDropDownMenuTemplate")
     UIDropDownMenu_Initialize(menu, function()
       for _, c in ipairs(f.choices) do

@@ -122,6 +122,130 @@ function Options:Toggle()
   if win:IsShown() then win:Hide() else win:Show() end
 end
 
+local function profileChoices(except)
+  return function()
+    local out = {}
+    for _, name in ipairs(ns:GetProfileNames()) do
+      if name ~= except then out[#out + 1] = { value = name, label = name } end
+    end
+    return out
+  end
+end
+
+local function otherProfiles()
+  return profileChoices(ns:GetProfileName())()
+end
+
+StaticPopupDialogs.BETTERMOPFRAMES_RESET = {
+  text = "Reset profile %s to defaults?", button1 = "Yes", button2 = "No",
+  OnAccept = function() Options:Run(ns.ResetProfile, ns) end,
+  timeout = 0, whileDead = 1, hideOnEscape = 1,
+}
+StaticPopupDialogs.BETTERMOPFRAMES_DELETE = {
+  text = "Delete profile %s?", button1 = "Yes", button2 = "No",
+  OnAccept = function(_, name) Options:Run(ns.DeleteProfile, ns, name) end,
+  timeout = 0, whileDead = 1, hideOnEscape = 1,
+}
+
+-- Runs a profile API call; a refusal shows its reason in the status line.
+function Options:Run(fn, ...)
+  local ok, err = fn(...)
+  local P = self.window and self.window.profiles
+  if P then
+    P.status:SetText(ok and "" or tostring(err or "failed"))
+    P:Refresh()
+  end
+  return ok
+end
+
+local function nameBox(parent, label, buttonText, onOK)
+  local f = CreateFrame("Frame", nil, parent)
+  f:SetHeight(32)
+  f.label = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  f.label:SetPoint("LEFT", f, "LEFT", 4, 0)
+  f.label:SetText(label)
+  f.box = ns.W.EditBox(f, 180, 24)
+  f.box:SetPoint("LEFT", f, "LEFT", 162, 0)
+  f.ok = ns.W.Button(f, buttonText, function() onOK(f.box:GetText()) end)
+  f.ok:SetSize(90, 24)
+  f.ok:SetPoint("LEFT", f.box, "RIGHT", 8, 0)
+  return f
+end
+
+function Options:BuildProfiles(page)
+  local P = CreateFrame("Frame", nil, page)
+  P:SetAllPoints(page)
+  self.window.profiles = P
+  local y = 0
+  local function place(f, height)
+    f:SetPoint("TOPLEFT", P, "TOPLEFT", 0, -y)
+    f:SetWidth(440)
+    y = y + (height or 32)
+  end
+  function P.onProfile(name) Options:Run(ns.SetProfile, ns, name) end
+  P.profile = ns.W.Select(P, "Profile", profileChoices(), P.onProfile)
+  place(P.profile)
+  local new = nameBox(P, "New profile", "Create", function(name) Options:Run(ns.SetProfile, ns, name) end)
+  place(new)
+  P.copyFrom = ns.W.Select(P, "Copy from", otherProfiles, function() end)
+  place(P.copyFrom)
+  P.copy = ns.W.Button(P, "Copy", function() Options:Run(ns.CopyProfile, ns, P.copyFrom:GetValue()) end)
+  P.copy:SetSize(90, 24)
+  P.copy:SetPoint("LEFT", P.copyFrom.button, "RIGHT", 8, 0)
+  P.deleteTarget = ns.W.Select(P, "Delete profile", otherProfiles, function() end)
+  place(P.deleteTarget)
+  P.delete = ns.W.Button(P, "Delete", function()
+    local name = P.deleteTarget:GetValue()
+    if name then StaticPopup_Show("BETTERMOPFRAMES_DELETE", name, nil, name) end
+  end)
+  P.delete:SetSize(90, 24)
+  P.delete:SetPoint("LEFT", P.deleteTarget.button, "RIGHT", 8, 0)
+  P.reset = ns.W.Button(P, "Reset current profile", function()
+    StaticPopup_Show("BETTERMOPFRAMES_RESET", ns:GetProfileName())
+  end)
+  P.reset:SetSize(180, 24)
+  place(P.reset, 36)
+  P.bySpec = ns.W.Check(P, "Profile per spec", function(on) Options:Run(ns.SetSpecProfilesEnabled, ns, on) end)
+  place(P.bySpec)
+  P.spec = {}
+  for group = 1, 2 do
+    P.spec[group] = ns.W.Select(P, (group == 1 and "Primary" or "Secondary") .. " spec", profileChoices(),
+      function(name) Options:Run(ns.SetSpecProfile, ns, group, name) end)
+    place(P.spec[group])
+  end
+  P.export = ns.W.Button(P, "Export current", function()
+    local text, err = ns:ExportProfile()
+    P.status:SetText(text and "" or tostring(err))
+    P.box:SetText(text or "")
+    P.box:HighlightText()
+    P.box:SetFocus()
+  end)
+  P.export:SetSize(140, 24)
+  place(P.export, 30)
+  P.box = ns.W.EditBox(P, 600, 90, true)
+  place(P.box, 96)
+  local import = nameBox(P, "Import as", "Import", function(name)
+    if Options:Run(ns.ImportProfile, ns, P.box:GetText(), name) then P.box:SetText("") end
+  end)
+  place(import)
+  P.importName, P.import = import.box, import.ok
+  P.status = P:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  P.status:SetPoint("TOPLEFT", P, "TOPLEFT", 4, -y - 4)
+  P.status:SetTextColor(1, 0.25, 0.25)
+  function P:Refresh()
+    self.profile:SetValue(ns:GetProfileName())
+    self.copyFrom:SetValue(nil)
+    self.deleteTarget:SetValue(nil)
+    local bySpec, first, second = ns:GetSpecProfiles()
+    self.bySpec:SetChecked(bySpec)
+    self.spec[1]:SetValue(first)
+    self.spec[2]:SetValue(second)
+  end
+  P:SetScript("OnShow", function() P:Refresh() end)
+  hooksecurefunc(ns.UF, "OnProfileChanged", function() P:Refresh() end)
+  P:Refresh()
+end
+
 SLASH_BETTERMOPFRAMES1 = "/bmf"
 SlashCmdList.BETTERMOPFRAMES = function(msg)
   msg = (msg or ""):lower():match("^%s*(.-)%s*$")
