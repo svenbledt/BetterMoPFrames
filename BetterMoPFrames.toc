@@ -15,6 +15,7 @@ Core\SecureQueue.lua
 
 UnitFrames\Names.lua
 Dev\Probe.lua
+Dev\PetTrace.lua
 UnitFrames\Engine.lua
 UnitFrames\Text.lua
 UnitFrames\Settings.lua
