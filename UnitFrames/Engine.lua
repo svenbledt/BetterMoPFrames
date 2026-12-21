@@ -58,11 +58,27 @@ local function sameShape(value, default)
   return true
 end
 
+local ANCHORS = { TOPLEFT = true, TOP = true, TOPRIGHT = true, LEFT = true, CENTER = true,
+  RIGHT = true, BOTTOMLEFT = true, BOTTOM = true, BOTTOMRIGHT = true }
+local SCALE_MIN, SCALE_MAX = 0.25, 4
+
+-- Right type, bad value: SetScale(0), an unknown anchor or a frame anchored to itself errors.
+local function saneValue(skin, path, value)
+  if path == "scale" then return value >= SCALE_MIN and value <= SCALE_MAX end
+  if (path == "point" or path == "groupPoint") and type(value) == "table" then
+    if not (ANCHORS[value[1]] and ANCHORS[value[3]]) then return false end
+    return value[2] ~= skin.frame
+  end
+  return true
+end
+
 function UF:Get(skinKey, path)
   local skin = self.byKey[skinKey]
   local default = skin and lookup(skin.defaults, path)
   local override = self.db and self.db.overrides[skinKey .. "." .. path]
-  if override ~= nil and sameShape(override, default) then return override end
+  if override ~= nil and sameShape(override, default) and saneValue(skin, path, override) then
+    return override
+  end
   return default
 end
 
@@ -479,19 +495,25 @@ end
 local guarded = {}
 
 -- Stock code (vehicle slide, layout resets) re-anchors without ClearAllPoints, which left a
--- moved frame with two anchors, stretched. Put ours back after any foreign SetPoint.
-local function guardPoint(skin, frame, index, replace)
-  if guarded[frame] then return end
+-- moved frame with two anchors, stretched. Put the player's position back; pinned skins have their own.
+local function guardPoint(skin, frame, index)
+  if guarded[frame] or skin.pinned then return end
   guarded[frame] = true
+  local lead = index == 1 and UF:Default(skin.key, "groupPoint") ~= nil
+  local key = lead and "groupPoint" or "point"
+  local function restore()
+    placing = true
+    if lead then placeGroupLead(skin, frame) else setPoint(frame, UF:Get(skin.key, "point"), frame, index) end
+    placing = false
+  end
   hooksecurefunc(frame, "SetPoint", function()
-    if placing then return end
-    local key = (index == 1 and UF:Default(skin.key, "groupPoint") ~= nil) and "groupPoint" or "point"
-    if type(UF:Get(skin.key, key)) == "table" then replace(skin, frame, index) end
+    if placing or not (UF.db and UF.db.overrides[skin.key .. "." .. key] ~= nil) then return end
+    if frame:IsProtected() then ns.Secure:Run("guard:" .. skin.key .. tostring(index), restore) else restore() end
   end)
 end
 
 local function place(skin, frame, index)
-  guardPoint(skin, frame, index, place)
+  guardPoint(skin, frame, index)
   local function run()
     placing = true
     local scale, point, size = UF:Get(skin.key, "scale"), UF:Get(skin.key, "point"), UF:Get(skin.key, "size")

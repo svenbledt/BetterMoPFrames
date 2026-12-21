@@ -420,5 +420,8 @@ end)
 function Editor:OnProfileChanged()
   if not self.open then return end
   self.manager.profile:SetValue(ns:GetProfileName())
+  self:SetGrid(self.db.grid)
+  self.manager.gridCheck:SetChecked(self.db.grid)
   self:ShowBoxes()
+  self:UpdatePanel()
 end

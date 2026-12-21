@@ -551,4 +551,53 @@ function T.foreign_setpoint_left_alone_at_default(load)
   assert(p == "TOPLEFT" and x == 250, "Blizzard's own placement overridden with no point set")
 end
 
+function T.bad_imported_values_fall_back(load)
+  load = engineOnly(load)
+  local a = load()
+  local f = a.world:MakeFrame("PlayerFrame", true)
+  a.ns.UF:RegisterSkin({ key = "player", frame = "PlayerFrame",
+    defaults = { scale = 1, point = { "TOPLEFT", "UIParent", "TOPLEFT", -19, -4 } } })
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  local o = a.ns.UF.db.overrides
+  o["player.scale"] = 0
+  o["player.point"] = { "FOO", "UIParent", "FOO", 0, 0 }
+  assert(a.ns.UF:Get("player", "scale") == 1, "scale 0 accepted")
+  assert(a.ns.UF:Get("player", "point")[1] == "TOPLEFT", "bad anchor accepted")
+  o["player.point"] = { "TOPLEFT", "PlayerFrame", "TOPLEFT", 0, 0 }
+  assert(a.ns.UF:Get("player", "point")[2] == "UIParent", "frame anchored to itself accepted")
+  o["player.scale"] = 99
+  assert(a.ns.UF:Get("player", "scale") == 1, "scale out of range accepted")
+end
+
+function T.guard_moves_position_only(load)
+  load = engineOnly(load)
+  local a = load()
+  local f = a.world:MakeFrame("PlayerFrame", true)
+  a.ns.UF:RegisterSkin({ key = "player", frame = "PlayerFrame",
+    defaults = { scale = 1, point = { "TOPLEFT", "UIParent", "TOPLEFT", -19, -4 } } })
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  a.ns.UF:Set("player", "point", { "BOTTOM", "UIParent", "BOTTOM", -247, 296 }, "place")
+  local scaled = 0
+  local orig = f.SetScale
+  f.SetScale = function(self, v) scaled = scaled + 1 return orig(self, v) end
+  f:SetPoint("TOPLEFT", a.G.UIParent, "TOPLEFT", -19, -4)
+  assert(scaled == 0, "guard re-ran the whole placement")
+  assert(f:GetNumPoints() == 1)
+end
+
+function T.guard_skips_pinned_and_unmoved(load)
+  load = engineOnly(load)
+  local a = load()
+  local f = a.world:MakeFrame("PlayerFrame", true)
+  a.ns.UF:RegisterSkin({ key = "player", frame = "PlayerFrame",
+    defaults = { point = { "TOPLEFT", "UIParent", "TOPLEFT", -19, -4 } } })
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  f:ClearAllPoints()
+  f:SetPoint("TOPLEFT", a.G.UIParent, "TOPLEFT", 40, -4)
+  local _, _, _, x = f:GetPoint(1)
+  assert(x == 40, "guard fought Blizzard on a frame the player never moved")
+end
+
 return T

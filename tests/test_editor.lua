@@ -385,4 +385,29 @@ function T.previews_survive_blizzard_update(load)
   assert(not a.G.PartyMemberFrame1:IsShown(), "preview came back after close")
 end
 
+function T.profile_switch_refreshes_panel_and_grid(load)
+  local a = bootBoxes(load)
+  drag(a, "player", 50, -20)
+  local panel = selectBox(a, "player")
+  a.ns.Editor:SetGrid(false)
+  assert(a.ns:SetProfile("Other"))
+  assert(panel.x:GetText() == "100", "panel X shows the old profile: " .. tostring(panel.x:GetText()))
+  assert(not panel.reset:IsEnabled(), "reset enabled for an unchanged profile")
+  assert(a.ns.Editor.grid:IsShown(), "grid follows the old profile's setting")
+  assert(a.ns.Editor.manager.gridCheck:GetChecked(), "grid box shows the old profile")
+end
+
+function T.preview_close_spares_frames_that_got_a_unit(load)
+  local units = {}
+  local a = bootPreviews(load, units)
+  a.world:MakeFrame("ArenaEnemyFrames"):Hide()
+  a.ns.Editor:Open()
+  units.arena1 = true
+  a.G.ArenaEnemyFrames:Show()
+  a.ns.Editor:Close()
+  assert(a.G.ArenaEnemyFrame1:IsShown(), "real arena frame hidden on close")
+  assert(a.G.ArenaEnemyFrames:IsShown(), "arena container hidden while it has a unit")
+  assert(not a.G.ArenaEnemyFrame2:IsShown(), "empty preview left shown")
+end
+
 return T

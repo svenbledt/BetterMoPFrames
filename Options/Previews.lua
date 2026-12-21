@@ -81,14 +81,19 @@ end
 function Previews:Hide()
   if not self.active then return end
   self.active = false
+  local busy = {}
   for f, slot in pairs(self.shown) do
     if InCombatLockdown() then break end
-    f:Hide()
-    if slot.restore then slot.restore(f) end
+    if free(slot) then
+      f:Hide()
+      if slot.restore then slot.restore(f) end
+    elseif slot.parent then
+      busy[slot.parent] = true
+    end
   end
   self.shown = {}
   for parent in pairs(self.parents) do
-    if not InCombatLockdown() then _G[parent]:Hide() end
+    if not InCombatLockdown() and not busy[parent] then _G[parent]:Hide() end
   end
   self.parents = {}
 end
