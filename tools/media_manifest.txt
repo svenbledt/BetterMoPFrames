@@ -68,3 +68,10 @@ dragonui:DragonUI/Textures/ForeverUI/chrome-frame.tga -> ForeverUI/chrome-frame.
 dragonui:DragonUI/Textures/ForeverUI/chrome-options.tga -> ForeverUI/chrome-options.tga   # DragonUI (WoW Forever art)
 dragonui:DragonUI/Textures/ForeverUI/controls-basic.tga -> ForeverUI/controls-basic.tga   # DragonUI (WoW Forever art)
 dragonui:DragonUI/Textures/ForeverUI/controls-dropdown.tga -> ForeverUI/controls-dropdown.tga   # DragonUI (WoW Forever art)
+dragonui:DragonUI/Textures/ActionBars/uiactionbar2x_.blp -> ActionBars/uiactionbar2x_.blp   # DragonUI (pretty_actionbar; Blizzard art)
+dragonui:DragonUI/Textures/ActionBars/uiactionbar2x_forever.blp -> ActionBars/uiactionbar2x_forever.blp   # DragonUI (WoW Forever end caps; Blizzard art)
+dragonui:DragonUI/Textures/XP/uiexperiencebar.blp -> XP/uiexperiencebar.blp   # DragonUI (pretty_actionbar; Blizzard art)
+dragonui:DragonUI/Textures/XP/Main.tga -> XP/Main.tga   # DragonflightUI via DragonUI
+dragonui:DragonUI/Textures/XP/Background.tga -> XP/Background.tga   # DragonflightUI via DragonUI
+dragonui:DragonUI/Textures/XP/Rested.tga -> XP/Rested.tga   # DragonflightUI via DragonUI
+dragonui:DragonUI/Textures/Reputation/Rep.tga -> Reputation/Rep.tga   # DragonflightUI via DragonUI

@@ -79,6 +79,28 @@ add({
   "RuneFrame", "TotemFrame", "ComboFrame",
 })
 
+-- Action bars (ActionBars/), micro menu and bags.
+add({
+  "MainMenuBar", "MainMenuBarArtFrame", "MultiBarBottomLeft", "MultiBarBottomRight", "MultiBarRight",
+  "MultiBarLeft", "PetActionBarFrame", "StanceBarFrame",
+  each("ActionButton%d", 12), each("MultiBarBottomLeftButton%d", 12), each("MultiBarBottomRightButton%d", 12),
+  each("MultiBarRightButton%d", 12), each("MultiBarLeftButton%d", 12),
+  each("PetActionButton%d", 10), each("StanceButton%d", 10),
+  "MainMenuBarTexture0", "MainMenuBarTexture1", "MainMenuBarTexture2", "MainMenuBarTexture3",
+  "MainMenuBarLeftEndCap", "MainMenuBarRightEndCap",
+  "MainMenuMaxLevelBar0", "MainMenuMaxLevelBar1", "MainMenuMaxLevelBar2", "MainMenuMaxLevelBar3",
+  "MainMenuXPBarTexture0", "MainMenuXPBarTexture1", "MainMenuXPBarTexture2", "MainMenuXPBarTexture3",
+  "ReputationWatchBarTexture0", "ReputationWatchBarTexture1", "ReputationWatchBarTexture2", "ReputationWatchBarTexture3",
+  "ReputationXPBarTexture0", "ReputationXPBarTexture1", "ReputationXPBarTexture2", "ReputationXPBarTexture3",
+  "StanceBarLeft", "StanceBarMiddle", "StanceBarRight", "SlidingActionBarTexture0", "SlidingActionBarTexture1",
+  "MainMenuExpBar", "ReputationWatchBar", "MainMenuBarMaxLevelBar",
+  "ActionBarUpButton", "ActionBarDownButton", "MainMenuBarPageNumber",
+  "CharacterMicroButton", "SpellbookMicroButton", "TalentMicroButton", "AchievementMicroButton",
+  "QuestLogMicroButton", "GuildMicroButton", "PVPMicroButton", "LFDMicroButton", "CompanionsMicroButton",
+  "EJMicroButton", "StoreMicroButton", "MainMenuMicroButton", "HelpMicroButton",
+  "MainMenuBarBackpackButton", "CharacterBag0Slot", "CharacterBag1Slot", "CharacterBag2Slot", "CharacterBag3Slot",
+})
+
 ns.Names = {
   frames = frames,
   functions = {
@@ -119,6 +141,9 @@ ns.Names = {
     "ChatFontNormal", "GameFontNormal", "GameFontHighlightSmall", "UISpecialFrames", "SlashCmdList",
     "GameFontHighlight", "GameFontDisable", "GameFontNormalSmall", "GameFontHighlightLarge", "MouseIsOver",
     "GameTooltip", "SEARCH", "TOOLTIP_DEFAULT_COLOR", "TOOLTIP_DEFAULT_BACKGROUND_COLOR",
+    "MultiActionBar_Update", "MainMenuBar_UpdateExperienceBars", "ReputationWatchBar_Update",
+    "MoveMicroButtons", "UpdateMicroButtons", "UnitHasVehicleUI", "C_PetBattles",
+    "GetNumShapeshiftForms", "IsAddOnLoaded",
   },
   addons = { "Blizzard_ArenaUI" },
 }
