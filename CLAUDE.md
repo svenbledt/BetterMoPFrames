@@ -49,6 +49,14 @@ Run all three before claiming work is done. Offline tests prove logic only. Anyt
 - **Import/export** uses `!BMF1!` + LibDeflate print-encoding of a deflated LibSerialize payload. Exports drop values equal to the defaults. Imports are untrusted: only strings, numbers, booleans and tables with string or number keys survive, nesting is capped, and a newer `schemaVersion` is rejected. Imported data must never be executed, so there is no custom-code setting.
 - **SavedVariables carry `schemaVersion`.** A change to a saved shape, or to an export payload, needs a migration keyed on it, because players' existing data and shared strings must survive.
 - **`Libs/`** holds LibStub (public domain), LibDeflate (zlib) and LibSerialize (MIT). They are copied verbatim from the `WeakAuras` and `BigWigs` folders here, which already run on this client, and loaded first by the TOC. Do not edit them. Replace a library only with a newer upstream copy.
+- **Unit frames are data-driven skins.** `UnitFrames/Engine.lua` (`ns.UF`) applies skin tables from `UnitFrames/Skins/*.lua` to Blizzard's frames:
+  - what a skin covers: hide stock regions, add `pieces`, and restyle `regions`, `bars` (power textures, colour) and `texts` (status format);
+  - `variants` swap art by a `select(frame)` state, and `hooks` re-apply after the Blizzard function that undid the look;
+  - placement (`scale`, `size`, `point`, with `$parent`, `$i` and `$prev`) goes through `ns.Secure` (`Core/SecureQueue.lua`), so in combat it waits for `PLAYER_REGEN_ENABLED`. `placeHooks` re-place after Blizzard moves a frame;
+  - only values the player changed live in `overrides`.
+  Aura icons are made on demand, so `UnitFrames/Auras.lua` hooks `TargetFrame_UpdateAuras` instead of using a skin.
+- **Every Blizzard name a skin touches is listed in `UnitFrames/Names.lua`.** `RegisterSkin` refuses a name missing from it. `Dev/Probe.lua` checks the whole list at login and writes `probe = { present, missing }` to SavedVariables. Read it from there after a client restart; its header records the last result.
+- **Art comes from `tools/media_manifest.txt`.** `node tools/fetch_media.mjs` clones DragonflightUI under `reference/` and copies the listed files into `Media/`. Skins name textures relative to `Media/`. `tests/test_skins.lua` fails on a texture that is missing or not in the manifest. To use new art, add a manifest line, then run the fetch.
 - **`tests/run_tests.lua` loads the addon the way the client does.** It reads the TOC, loads each `.lua` file in a fresh `setfenv` world from `tests/wow_stub.lua`, and passes `("BetterMoPFrames", ns)`. Each test file returns `name -> function(load)`. Register new test files in the `TESTS` list. Grow the stub only with API the addon calls, behaving as verified in game.
 
 ## 5.4.8 API discipline
