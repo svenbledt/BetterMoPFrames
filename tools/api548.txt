@@ -31,7 +31,7 @@ InterfaceOptions_AddCategory InterfaceOptionsFrame_OpenToCategory UIDropDownMenu
 UIDropDownMenu_CreateInfo UIDropDownMenu_AddButton UIDropDownMenu_SetText ToggleDropDownMenu
 StaticPopup_Show StaticPopupDialogs RAID_CLASS_COLORS FACTION_BAR_COLORS
 PlayerFrame_SetLocked TargetFrame_SetLocked FocusFrame_SetLock ChatFontNormal GameFontNormal
-GameFontHighlightSmall UISpecialFrames
+GameFontHighlightSmall UISpecialFrames UIParent_ManageFramePositions
 
 # Bundled in Libs/, loaded first by the TOC
 LibStub
