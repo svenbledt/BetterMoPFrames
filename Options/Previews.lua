@@ -25,6 +25,7 @@ local function slots()
   end
   list[#list + 1] = { frame = "PetActionBarFrame", free = function() return not UnitExists("pet") end }
   list[#list + 1] = { frame = "StanceBarFrame", free = function() return GetNumShapeshiftForms() == 0 end }
+  list[#list + 1] = { frame = "BetterMoPFramesGCD", free = function() return true end }
   return list
 end
 local SLOTS = slots()

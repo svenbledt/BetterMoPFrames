@@ -221,4 +221,49 @@ function T.cooldown_text_off(load)
   assert(not (text and text:IsShown()), "number shown with the setting off")
 end
 
+-- GCD bar ---------------------------------------------------------------------------------
+
+local function gcdRunning(a)
+  a.world:MakeFrame("CastingBarFrame")
+  a.G.GetSpellCooldown = function(id)
+    if id == 61304 then return 100, 1.5, 1 end
+    return 0, 0, 1
+  end
+end
+
+function T.gcd_bar_follows_spell_cooldown(load)
+  local a = bootButtons(load, gcdRunning)
+  local bar = a.G.BetterMoPFramesGCD
+  a.world.time = 100.5
+  a.world:Fire("SPELL_UPDATE_COOLDOWN")
+  assert(bar:IsShown(), "GCD bar hidden during the GCD")
+  a.world.time = 101.6
+  bar:GetScript("OnUpdate")(bar, 0.1)
+  assert(not bar:IsShown(), "GCD bar left after the GCD")
+end
+
+function T.gcd_off_stays_hidden(load)
+  local a = bootButtons(load, gcdRunning)
+  a.ns.UF:Set("gcd", "enabled", false, "look")
+  a.world.time = 100.5
+  a.world:Fire("SPELL_UPDATE_COOLDOWN")
+  assert(not a.G.BetterMoPFramesGCD:IsShown(), "GCD bar shown while off")
+end
+
+function T.gcd_is_movable(load)
+  local a = bootButtons(load, gcdRunning)
+  local skin = a.ns.UF.byKey.gcd
+  assert(skin and skin.movable == "attached" and skin.label, "GCD bar not in the editor")
+end
+
+function T.gcd_previewed_in_editor(load)
+  local a = bootButtons(load, gcdRunning)
+  local bar = a.G.BetterMoPFramesGCD
+  a.ns.Editor:Open()
+  assert(bar:IsShown(), "GCD bar not previewed")
+  bar:GetScript("OnUpdate")(bar, 0.1)
+  a.ns.Editor:Close()
+  assert(not bar:IsShown(), "GCD preview left shown")
+end
+
 return T

@@ -100,6 +100,9 @@ add({
   "MainMenuBarBackpackButton", "CharacterBag0Slot", "CharacterBag1Slot", "CharacterBag2Slot", "CharacterBag3Slot",
 })
 
+-- Our own frames that skins place (created by this addon, so always present).
+add({ "BetterMoPFramesGCD" })
+
 -- Regions of every action button the button skin (ActionBars/Buttons.lua) restyles.
 for _, bar in ipairs({ { "ActionButton%d", 12 }, { "MultiBarBottomLeftButton%d", 12 },
   { "MultiBarBottomRightButton%d", 12 }, { "MultiBarRightButton%d", 12 }, { "MultiBarLeftButton%d", 12 },
