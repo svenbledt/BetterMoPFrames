@@ -47,6 +47,30 @@ local function characterKey()
   return UnitName("player") .. " - " .. GetRealmName()
 end
 
+local function characterEntry()
+  local key = characterKey()
+  local entry = ns.db.characters[key]
+  if type(entry) ~= "table" then
+    entry = { profile = DEFAULT_PROFILE, bySpec = false }
+    ns.db.characters[key] = entry
+  end
+  entry.specProfiles = entry.specProfiles or {}
+  return entry
+end
+
+local function activeGroup()
+  return GetActiveSpecGroup() or 1
+end
+
+local function resolveProfile()
+  local entry = characterEntry()
+  local name = entry.profile
+  if entry.bySpec then name = entry.specProfiles[activeGroup()] or name end
+  if type(name) ~= "string" or name == "" then name = DEFAULT_PROFILE end
+  ns.db.profiles[name] = ns.db.profiles[name] or {}
+  return name
+end
+
 local function bindModules()
   local profile = ns.db.profiles[ns.profileName]
   profile.modules = profile.modules or {}
@@ -58,22 +82,48 @@ local function bindModules()
   end
 end
 
+local function switchTo(name, notify)
+  ns.profileName = name
+  bindModules()
+  if notify then ns:EachModule("OnProfileChanged") end
+end
+
 function ns:LoadDB()
   BetterMoPFramesDB = BetterMoPFramesDB or {}
   local db = BetterMoPFramesDB
   db.schemaVersion = db.schemaVersion or SCHEMA_VERSION
   db.profiles = db.profiles or {}
-  db.profileKeys = db.profileKeys or {}
+  db.characters = db.characters or {}
   self.db = db
-
-  local key = characterKey()
-  local name = db.profileKeys[key]
-  if not name or not db.profiles[name] then name = DEFAULT_PROFILE end
-  db.profiles[name] = db.profiles[name] or {}
-  db.profileKeys[key] = name
-  self.profileName = name
-  bindModules()
+  switchTo(resolveProfile(), false)
 end
+
+-- The active spec group is not trusted before PLAYER_LOGIN, so login settles
+-- it again; modules are not enabled yet, so nothing is notified.
+function ns:SettleProfile()
+  local name = resolveProfile()
+  if name ~= self.profileName then switchTo(name, false) end
+end
+
+local refreshPending = false
+
+-- Modules re-layout secure frames on a profile change, which combat forbids,
+-- so a spec-driven change waits for PLAYER_REGEN_ENABLED.
+function ns:RefreshProfile()
+  if InCombatLockdown() then
+    refreshPending = true
+    return false, "in combat"
+  end
+  refreshPending = false
+  local name = resolveProfile()
+  if name ~= self.profileName then switchTo(name, true) end
+  return true
+end
+
+ns:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED", function() ns:RefreshProfile() end)
+ns:RegisterEvent("PLAYER_REGEN_ENABLED", function()
+  if refreshPending then ns:RefreshProfile() end
+end)
 
 function ns:GetProfileName()
   return self.profileName
@@ -86,20 +136,44 @@ function ns:GetProfileNames()
   return names
 end
 
-local function switchTo(name)
-  ns.db.profileKeys[characterKey()] = name
-  ns.profileName = name
-  bindModules()
-  ns:EachModule("OnProfileChanged")
+local function validName(name)
+  return type(name) == "string" and name ~= ""
 end
 
--- Modules re-layout secure frames on a profile change, which combat forbids.
+-- With spec profiles on, choosing a profile assigns it to the active spec group.
 function ns:SetProfile(name)
   if InCombatLockdown() then return false, "in combat" end
-  if type(name) ~= "string" or name == "" then return false, "invalid name" end
+  if not validName(name) then return false, "invalid name" end
   self.db.profiles[name] = self.db.profiles[name] or {}
-  switchTo(name)
+  local entry = characterEntry()
+  if entry.bySpec then
+    entry.specProfiles[activeGroup()] = name
+  else
+    entry.profile = name
+  end
+  switchTo(name, true)
   return true
+end
+
+function ns:GetSpecProfiles()
+  local entry = characterEntry()
+  return entry.bySpec, entry.specProfiles[1] or entry.profile, entry.specProfiles[2] or entry.profile
+end
+
+function ns:SetSpecProfilesEnabled(enabled)
+  if InCombatLockdown() then return false, "in combat" end
+  local entry = characterEntry()
+  entry.bySpec = enabled and true or false
+  return self:RefreshProfile()
+end
+
+function ns:SetSpecProfile(group, name)
+  if InCombatLockdown() then return false, "in combat" end
+  if group ~= 1 and group ~= 2 then return false, "invalid spec group" end
+  if not validName(name) then return false, "invalid name" end
+  self.db.profiles[name] = self.db.profiles[name] or {}
+  characterEntry().specProfiles[group] = name
+  return self:RefreshProfile()
 end
 
 function ns:CopyProfile(from)
@@ -108,23 +182,27 @@ function ns:CopyProfile(from)
   if not source then return false, "no such profile" end
   if from == self.profileName then return false, "same profile" end
   self.db.profiles[self.profileName] = deepCopy(source)
-  switchTo(self.profileName)
+  switchTo(self.profileName, true)
   return true
 end
 
 function ns:ResetProfile()
   if InCombatLockdown() then return false, "in combat" end
   self.db.profiles[self.profileName] = {}
-  switchTo(self.profileName)
+  switchTo(self.profileName, true)
   return true
 end
 
+-- Characters pointing at a deleted profile fall back to Default on next resolve.
 function ns:DeleteProfile(name)
   if name == self.profileName then return false, "profile in use" end
   if not self.db.profiles[name] then return false, "no such profile" end
   self.db.profiles[name] = nil
-  for key, used in pairs(self.db.profileKeys) do
-    if used == name then self.db.profileKeys[key] = nil end
+  for _, entry in pairs(self.db.characters) do
+    if entry.profile == name then entry.profile = DEFAULT_PROFILE end
+    for group, used in pairs(entry.specProfiles or {}) do
+      if used == name then entry.specProfiles[group] = nil end
+    end
   end
   return true
 end

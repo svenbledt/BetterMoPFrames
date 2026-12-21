@@ -39,6 +39,9 @@ function M.newWorld()
   end
   G.GetRealmName = function() return world.realm end
   G.InCombatLockdown = function() return world.inCombat end
+  world.specGroup = 1
+  G.GetActiveSpecGroup = function() return world.specGroup end
+  G.GetNumSpecGroups = function() return 2 end
 
   function world:Fire(event, ...)
     for _, f in ipairs(self.frames) do

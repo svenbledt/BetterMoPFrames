@@ -10,6 +10,12 @@ It is **not a compat layer**. It does not depend on `../MoPCompat548`, does not 
 
 The folder sits live in the client's `Interface/AddOns`, so `/reload` in game loads the working tree. It is its own git repo (branch `main`), nested in the AddOns repo, which ignores it. Commit here, never in the parent.
 
+## Design decisions (owner's calls, 2026-12-21)
+
+- **Restyle Blizzard's frames; do not replace them.** Reposition, reskin and extend the stock 5.4.8 unit frames and action bars, as BetterBlizzFrames does, rather than building new secure frames and hiding Blizzard's.
+- **Retail-inspired look**, a Dragonflight-style layout like DragonUI's. It is drawn with 5.4.8 client art plus textures made for this addon, never copied from the reference sources.
+- **Build order starts with unit frames**: player, target, focus, party, with health, power, portraits, castbars and auras.
+
 ## Reference sources (read, never copy)
 
 - **BetterBlizzFrames 2.2.6** (`C:\Users\Admin\Downloads\BetterBlizzFrames-v2.2.6.zip`, a 5.5.4 build). `BetterBlizzFrames_Mists.toc` lists the MoP-Classic path: `classics/` plus `shared/`. License is **All Rights Reserved**: use it for the feature list and observed behaviour only. No code, locale strings or media.
@@ -35,7 +41,7 @@ Run all three before claiming work is done. Offline tests prove logic only. Anyt
 
 - **The TOC is the module list and the load order.** Every file receives `local addonName, ns = ...`; `ns` is the shared private namespace. Nothing goes in `_G` except the SavedVariables `BetterMoPFramesDB` and names prefixed `BetterMoPFrames`, `SLASH_` or `BINDING_`. The API lint enforces this.
 - **`Core/Init.lua` owns the lifecycle.** `ns:RegisterEvent(event, fn)` is the single event bus, one hidden frame for the whole addon. `ns:NewModule(name, defaults)` returns a plain table. At `ADDON_LOADED`, `ns:LoadDB()` binds each module's `mod.db` and then `OnInitialize` runs. At `PLAYER_LOGIN`, `OnEnable` runs.
-- **`Core/Profiles.lua` owns saved data.** The shape is `BetterMoPFramesDB = { schemaVersion, profiles[name].modules[modName], profileKeys["Char - Realm"] = name }`. All characters on the account share one set of named profiles, and each character points at one of them. `mod.db` is the current profile's slice for that module, with defaults filled in. Profile switch, copy and reset rebind every `mod.db` and call `mod:OnProfileChanged()`, so a module must re-read `self.db` there, never cache values out of it. These calls are refused in combat.
+- **`Core/Profiles.lua` owns saved data.** The shape is `BetterMoPFramesDB = { schemaVersion, profiles[name].modules[modName], characters["Char - Realm"] = { profile, bySpec, specProfiles[1|2] } }`. All characters on the account share one set of named profiles. Each character uses one profile, or with `bySpec` on, one per dual-spec group, switched on `ACTIVE_TALENT_GROUP_CHANGED`. `mod.db` is the active profile's slice for that module, with defaults filled in. Profile switch, copy and reset rebind every `mod.db` and call `mod:OnProfileChanged()`, so a module must re-read `self.db` there, never cache values out of it. User-driven changes are refused in combat. A spec-driven change waits for `PLAYER_REGEN_ENABLED`. Login re-settles the spec profile before `OnEnable`, without notifying.
 - **Import/export** uses `!BMF1!` + LibDeflate print-encoding of a deflated LibSerialize payload. Exports drop values equal to the defaults. Imports are untrusted: only strings, numbers, booleans and tables with string or number keys survive, nesting is capped, and a newer `schemaVersion` is rejected. Imported data must never be executed, so there is no custom-code setting.
 - **SavedVariables carry `schemaVersion`.** A change to a saved shape, or to an export payload, needs a migration keyed on it, because players' existing data and shared strings must survive.
 - **`Libs/`** holds LibStub (public domain), LibDeflate (zlib) and LibSerialize (MIT). They are copied verbatim from the `WeakAuras` and `BigWigs` folders here, which already run on this client, and loaded first by the TOC. Do not edit them. Replace a library only with a newer upstream copy.

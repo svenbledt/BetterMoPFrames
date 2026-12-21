@@ -49,5 +49,6 @@ ns:RegisterEvent("ADDON_LOADED", function(_, loaded)
 end)
 
 ns:RegisterEvent("PLAYER_LOGIN", function()
+  ns:SettleProfile()
   ns:EachModule("OnEnable")
 end)

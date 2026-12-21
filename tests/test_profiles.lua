@@ -11,13 +11,13 @@ end
 function T.new_character_uses_default_profile(load)
   local a = boot(load)
   assert(a.ns:GetProfileName() == "Default")
-  assert(a.G.BetterMoPFramesDB.profileKeys["Tester - Whitemane"] == "Default")
+  assert(a.G.BetterMoPFramesDB.characters["Tester - Whitemane"].profile == "Default")
 end
 
 function T.character_keeps_its_own_profile(load)
   local saved = {
     profiles = { Default = {}, Healer = { modules = { Bars = { scale = 3 } } } },
-    profileKeys = { ["Tester - Whitemane"] = "Healer" },
+    characters = { ["Tester - Whitemane"] = { profile = "Healer" } },
   }
   local a, mod = boot(load, saved)
   assert(a.ns:GetProfileName() == "Healer")
@@ -56,6 +56,61 @@ function T.copy_reset_delete(load)
   assert(not a.ns:DeleteProfile("Tank"), "deleted the profile in use")
   assert(a.ns:DeleteProfile("Default"))
   assert(table.concat(a.ns:GetProfileNames(), ",") == "Tank")
+end
+
+function T.spec_profiles_follow_spec_changes(load)
+  local a, mod = boot(load)
+  local changed = 0
+  function mod:OnProfileChanged() changed = changed + 1 end
+  assert(a.ns:SetSpecProfilesEnabled(true))
+  assert(a.ns:SetSpecProfile(2, "Heal"))
+  assert(a.ns:GetProfileName() == "Default" and changed == 0)
+
+  a.world.specGroup = 2
+  a.world:Fire("ACTIVE_TALENT_GROUP_CHANGED", 2, 1)
+  assert(a.ns:GetProfileName() == "Heal" and changed == 1)
+  assert(a.ns:SetProfile("Heal2"))
+  local on, first, second = a.ns:GetSpecProfiles()
+  assert(on and first == "Default" and second == "Heal2", tostring(second))
+
+  a.ns:SetSpecProfilesEnabled(false)
+  assert(a.ns:GetProfileName() == "Default")
+end
+
+function T.spec_change_in_combat_waits_for_regen(load)
+  local a = boot(load)
+  a.ns:SetSpecProfilesEnabled(true)
+  a.ns:SetSpecProfile(2, "Heal")
+  a.world.inCombat, a.world.specGroup = true, 2
+  a.world:Fire("ACTIVE_TALENT_GROUP_CHANGED", 2, 1)
+  assert(a.ns:GetProfileName() == "Default")
+  a.world.inCombat = false
+  a.world:Fire("PLAYER_REGEN_ENABLED")
+  assert(a.ns:GetProfileName() == "Heal")
+end
+
+function T.login_settles_spec_profile_silently(load)
+  local saved = {
+    profiles = { Default = {}, Heal = {} },
+    characters = { ["Tester - Whitemane"] = { profile = "Default", bySpec = true, specProfiles = { [2] = "Heal" } } },
+  }
+  local a, mod = boot(load, saved)
+  local changed, enabledOn = 0, nil
+  function mod:OnProfileChanged() changed = changed + 1 end
+  function mod:OnEnable() enabledOn = a.ns:GetProfileName() end
+  a.world.specGroup = 2
+  a.world:Fire("PLAYER_LOGIN")
+  assert(enabledOn == "Heal" and changed == 0)
+end
+
+function T.deleting_a_spec_profile_falls_back(load)
+  local a = boot(load)
+  a.ns:SetSpecProfilesEnabled(true)
+  a.ns:SetSpecProfile(2, "Heal")
+  assert(a.ns:DeleteProfile("Heal"))
+  a.world.specGroup = 2
+  a.world:Fire("ACTIVE_TALENT_GROUP_CHANGED", 2, 1)
+  assert(a.ns:GetProfileName() == "Default")
 end
 
 function T.export_import_round_trip(load)
