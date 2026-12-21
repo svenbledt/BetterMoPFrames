@@ -39,7 +39,7 @@ local function playerSkin()
 end
 
 local function blizzardPlayer(a)
-  a.world:MakeFrame("PlayerFrame", true)
+  a.world:MakeFrame("PlayerFrame", true):SetMovable(true)
   a.world:MakeTexture("PlayerFrameTexture")
   a.world:MakeFrame("PlayerFrameHealthBar")
   a.world:MakeFontString("PlayerName")
@@ -95,7 +95,7 @@ function T.apply_builds_pieces_once(load)
   assert(textRel == a.G.PlayerFrameHealthBar and a.G.PlayerName.font[2] == 12)
   local p, prel, _, x, y = frame:GetPoint()
   assert(p == "TOPLEFT" and prel == a.G.UIParent and x == 20 and y == -20)
-  assert(frame.movable == false and frame.userPlaced == false)
+  assert(frame.movable == true and frame.userPlaced == false, "drag state broken")
 
   a.ns.UF:Apply("player")
   assert(#frame.textures == 1, "pieces rebuilt on re-apply")
@@ -145,6 +145,15 @@ function T.lock_hooks_replace_frame(load)
   a.G.PlayerFrame_SetLocked()
   local p = frame:GetPoint()
   assert(p == "TOPLEFT" and #frame.points == 1 and frame.userPlaced == false)
+end
+
+function T.place_tolerates_unmovable_frame(load)
+  load = engineOnly(load)
+  local a, frame = boot(load)
+  frame.movable = false
+  a.ns.UF:Place("player")
+  local p = frame:GetPoint()
+  assert(p == "TOPLEFT", "frame not placed")
 end
 
 function T.instances_expand(load)

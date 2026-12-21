@@ -72,7 +72,12 @@ function M.newWorld()
     function f:GetScale() return self.scale end
     function f:SetMovable(m) blockedInCombat(self, "SetMovable") self.movable = m end
     function f:IsMovable() return self.movable end
-    function f:SetUserPlaced(p) blockedInCombat(self, "SetUserPlaced") self.userPlaced = p end
+    function f:SetUserPlaced(p)
+      blockedInCombat(self, "SetUserPlaced")
+      -- Measured in game 2026-12-21: "Frame PlayerFrame is not movable or resizable".
+      if not self.movable then error("Frame " .. tostring(self.name) .. " is not movable or resizable", 2) end
+      self.userPlaced = p
+    end
     function f:IsUserPlaced() return self.userPlaced end
     function f:SetStatusBarTexture(path) self.statusBarTexture = path end
     function f:SetStatusBarColor(r, g, b) self.statusBarColor = { r, g, b } end
@@ -100,6 +105,7 @@ function M.newWorld()
   function world:MakeTexture(name) return newTexture(name) end
   function world:MakeFontString(name) return newFontString(name) end
 
+  G.geterrorhandler = function() return function(err) error(err, 0) end end
   G.hooksecurefunc = function(name, fn)
     local orig = G[name]
     assert(type(orig) == "function", "hooksecurefunc on non-function " .. tostring(name))

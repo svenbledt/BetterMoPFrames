@@ -241,8 +241,8 @@ local function place(skin, frame, index)
   local scale, point = UF:Get(skin.key, "scale"), UF:Get(skin.key, "point")
   if not scale and not point then return end
   ns.Secure:Run("place:" .. skin.key .. tostring(index), function()
-    frame:SetUserPlaced(false)
-    frame:SetMovable(false)
+    -- SetUserPlaced errors on an unmovable frame; Blizzard's drag code needs it movable.
+    if frame:IsMovable() then frame:SetUserPlaced(false) end
     if scale then frame:SetScale(scale) end
     setPoint(frame, point, frame, index)
   end)
