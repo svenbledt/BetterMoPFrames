@@ -135,6 +135,10 @@ function M.newWorld()
     end
     function f:IsUserPlaced() return self.userPlaced end
     function f:SetStatusBarTexture(path) self.statusBarTexture = path end
+    function f:GetStatusBarTexture()
+      self.fill = self.fill or self:CreateTexture(nil, "ARTWORK")
+      return self.fill
+    end
     function f:SetStatusBarColor(r, g, b) self.statusBarColor = { r, g, b } end
     function f:CreateTexture(texName, layer, _, sublevel)
       local t = newTexture(texName)

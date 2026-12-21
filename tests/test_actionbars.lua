@@ -206,4 +206,43 @@ function T.bars_listed_in_their_own_section(load)
   assert(seen.mainbar and seen.micromenu, "bars missing from the options list")
 end
 
+-- In-game fixes 2026-12-21 (screenshot: caps over the bar, arrows off it, XP dividers) --------
+
+function T.caps_sit_outside_the_bar(load)
+  local a = bootBars(load)
+  local left, right = caps(a)
+  local p, rel, _, x = left:GetPoint(1)
+  assert(p == "BOTTOMRIGHT" and rel == a.G.ActionButton1 and x <= 4, "left cap over the bar: " .. tostring(x))
+  p, rel, _, x = right:GetPoint(1)
+  assert(p == "BOTTOMLEFT" and rel == a.G.ActionButton12 and x >= 18, "right cap over the page arrows: " .. tostring(x))
+end
+
+function T.page_controls_fit_beside_the_bar(load)
+  local a = bootBars(load)
+  for _, name in ipairs({ "ActionBarUpButton", "ActionBarDownButton", "MainMenuBarPageNumber" }) do
+    local _, rel, _, _, y = a.G[name]:GetPoint(1)
+    assert(rel == a.G.ActionButton12 and math.abs(y) <= 12, name .. " off the bar row")
+  end
+  local art = a.G.ActionBarUpButton:GetNormalTexture():GetTexture()
+  assert(art and art:find("uiactionbar2x_", 1, true), "page arrow keeps stock art")
+end
+
+function T.xp_bar_drops_stock_art_keeps_fill(load)
+  local div, rested
+  local a = bootBars(load, function(a)
+    a.G.MainMenuExpBar:GetStatusBarTexture()
+    div = a.G.MainMenuExpBar:CreateTexture(nil, "OVERLAY")
+    rested = a.G.MainMenuExpBar:CreateTexture("ExhaustionLevelFillBar", "BORDER")
+  end)
+  local bar = a.G.MainMenuExpBar
+  assert(div:GetAlpha() == 0, "stock divider still drawn")
+  assert(bar:GetStatusBarTexture():GetAlpha() ~= 0 and rested:GetAlpha() ~= 0, "fill hidden")
+  assert(bar.statusBarTexture == nil, "Blizzard's fill replaced")
+  local framed = false
+  for _, r in ipairs({ bar:GetRegions() }) do
+    if (r:GetTexture() or ""):find("uiexperiencebar", 1, true) and r:GetAlpha() ~= 0 then framed = true end
+  end
+  assert(framed, "no retail track art")
+end
+
 return T

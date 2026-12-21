@@ -5,19 +5,21 @@ local _, ns = ...
 local SHEET, FOREVER = "ActionBars\\uiactionbar2x_", "ActionBars\\uiactionbar2x_forever"
 local BAR_WIDTH = 458
 
+-- DragonUI's caps sit just outside the bar and 22 below it, sized to our 0.9 bar scale.
+-- The right one clears the page arrow column beside ActionButton12.
 local function cap(texture, coords, w, h, side)
   local left = side == "left"
   return {
     texture = texture, texcoord = coords, size = { w, h }, layer = "OVERLAY",
-    point = left and { "BOTTOMRIGHT", "ActionButton1", "BOTTOMLEFT", 22, -10 }
-      or { "BOTTOMLEFT", "ActionButton12", "BOTTOMRIGHT", -22, -10 },
+    point = left and { "BOTTOMRIGHT", "ActionButton1", "BOTTOMLEFT", 4, -20 }
+      or { "BOTTOMLEFT", "ActionButton12", "BOTTOMRIGHT", 20, -20 },
   }
 end
 
-local GRYPHON_L = cap(SHEET, { 1 / 512, 357 / 512, 209 / 1024, 543 / 1024 }, 92, 92, "left")
-local GRYPHON_R = cap(SHEET, { 1 / 512, 357 / 512, 545 / 1024, 879 / 1024 }, 92, 92, "right")
-local WYVERN_L = cap(FOREVER, { 1 / 1024, 481 / 1024, 283 / 1024, 563 / 1024 }, 123, 76, "left")
-local WYVERN_R = cap(FOREVER, { 483 / 1024, 963 / 1024, 283 / 1024, 563 / 1024 }, 123, 76, "right")
+local GRYPHON_L = cap(SHEET, { 1 / 512, 357 / 512, 209 / 1024, 543 / 1024 }, 83, 83, "left")
+local GRYPHON_R = cap(SHEET, { 1 / 512, 357 / 512, 545 / 1024, 879 / 1024 }, 83, 83, "right")
+local WYVERN_L = cap(FOREVER, { 1 / 1024, 481 / 1024, 283 / 1024, 563 / 1024 }, 111, 68, "left")
+local WYVERN_R = cap(FOREVER, { 483 / 1024, 963 / 1024, 283 / 1024, 563 / 1024 }, 111, 68, "right")
 local NO_CAPS = { capLeft = { hidden = true }, capRight = { hidden = true } }
 
 local main = ns.UF.byKey.mainbar
@@ -58,9 +60,9 @@ ns.UF:RegisterSkin({
       off = { pieces = NO_CAPS },
     },
     regions = {
-      ActionBarUpButton = { point = { "TOPLEFT", "ActionButton12", "TOPRIGHT", 6, 4 } },
-      ActionBarDownButton = { point = { "TOP", "ActionBarUpButton", "BOTTOM", 0, 2 } },
-      MainMenuBarPageNumber = { point = { "LEFT", "ActionBarUpButton", "RIGHT", 2, -9 } },
+      ActionBarUpButton = { size = { 14, 12 }, point = { "CENTER", "ActionButton12", "RIGHT", 12, 10 } },
+      ActionBarDownButton = { size = { 14, 12 }, point = { "CENTER", "ActionButton12", "RIGHT", 12, -10 } },
+      MainMenuBarPageNumber = { point = { "CENTER", "ActionButton12", "RIGHT", 12, 0 } },
     },
   },
 })
@@ -71,6 +73,60 @@ for _, method in ipairs({ "Set", "Reset" }) do
     if key == "mainbar" and ns.UF.enabled then ns.UF:Restyle("mainbarart") end
   end)
 end
+
+-- Retail page arrows: one 14x12 cell per state on uiactionbar2x_.
+local ARROWS = {
+  ActionBarUpButton = { Normal = { 359, 393, 833, 861 }, Pushed = { 453, 487, 679, 707 },
+    Highlight = { 453, 487, 709, 737 } },
+  ActionBarDownButton = { Normal = { 463, 497, 605, 633 }, Pushed = { 463, 497, 545, 573 },
+    Highlight = { 463, 497, 575, 603 } },
+}
+
+local function styleArrows()
+  for name, states in pairs(ARROWS) do
+    local button = _G[name]
+    for state, c in pairs(button and states or {}) do
+      button["Set" .. state .. "Texture"](button, ns.UF.Media(SHEET))
+      button["Get" .. state .. "Texture"](button):SetTexCoord(c[1] / 512, c[2] / 512, c[3] / 1024, c[4] / 1024)
+    end
+  end
+end
+
+-- 5.4.8 names its XP dividers and caps unlike 3.3.5, so every texture but the fill goes,
+-- and DragonUI's retail track and frame (XP\uiexperiencebar) go behind and over it.
+local TRACK_SHEET = "XP\\uiexperiencebar"
+local KEEP = { ExhaustionLevelFillBar = true }
+local tracked = {}
+
+local function restyleTrack(bar)
+  if not bar or tracked[bar] then return end
+  local fill = bar.GetStatusBarTexture and bar:GetStatusBarTexture()
+  for _, region in ipairs({ bar:GetRegions() }) do
+    if region:GetObjectType() == "Texture" and region ~= fill and not KEEP[region:GetName() or ""] then
+      region:SetAlpha(0)
+    end
+  end
+  if not fill then return end
+  local track = bar:CreateTexture(nil, "BACKGROUND")
+  track:SetTexture(ns.UF.Media(TRACK_SHEET))
+  track:SetTexCoord(0, 570 / 1024, 20 / 256, 29 / 256)
+  track:SetPoint("TOPLEFT", bar, "TOPLEFT", -1, 0)
+  track:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", 2, 0)
+  local frame = bar:CreateTexture(nil, "OVERLAY")
+  frame:SetTexture(ns.UF.Media(TRACK_SHEET))
+  frame:SetTexCoord(1 / 1024, 572 / 1024, 1 / 256, 18 / 256)
+  frame:SetPoint("TOPLEFT", bar, "TOPLEFT", -3, 3)
+  frame:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", 3, -6)
+  tracked[bar] = true
+end
+
+ns:RegisterEvent("PLAYER_LOGIN", function()
+  if not ns.ActionBars:Active() then return end
+  styleArrows()
+  restyleTrack(_G.MainMenuExpBar)
+  restyleTrack(_G.ReputationWatchBar)
+  restyleTrack(_G.ReputationWatchStatusBar)
+end)
 
 local XP_TEX, REP_TEX = {}, {}
 for i = 0, 3 do
@@ -90,7 +146,6 @@ ns.Settings:RegisterMovable({
   placeHooks = { "MainMenuBar_UpdateExperienceBars" },
   defaults = {
     point = UNDER_MAIN, size = { BAR_WIDTH, 10 },
-    bars = { MainMenuExpBar = { texture = "XP\\Main" } },
   },
 }, "attached", "XP bar")
 
@@ -103,6 +158,6 @@ ns.Settings:RegisterMovable({
   placeHooks = { "ReputationWatchBar_Update" },
   defaults = {
     point = UNDER_MAIN, size = { BAR_WIDTH, 10 },
-    bars = { ReputationWatchStatusBar = { texture = "Reputation\\Rep", size = { BAR_WIDTH, 10 } } },
+    bars = { ReputationWatchStatusBar = { size = { BAR_WIDTH, 10 } } },
   },
 }, "attached", "Reputation bar")
