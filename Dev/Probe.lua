@@ -34,7 +34,18 @@ local function probe()
       layers[name] = { parent = parent:GetName() or "?", level = parent:GetFrameLevel(), layer = layer, sub = sub }
     end
   end
-  ns.db.probe = { at = time(), missing = missing, present = present, layers = layers }
+  local micro = {}
+  for _, name in ipairs({ "CharacterMicroButton", "SpellbookMicroButton", "TalentMicroButton",
+    "AchievementMicroButton", "QuestLogMicroButton", "GuildMicroButton", "PVPMicroButton", "LFDMicroButton",
+    "CompanionsMicroButton", "EJMicroButton", "StoreMicroButton", "MainMenuMicroButton", "HelpMicroButton" }) do
+    local b = _G[name]
+    if type(b) == "table" and b.IsShown then
+      local tip = b.tooltipText
+      micro[#micro + 1] = name .. " shown=" .. tostring(b:IsShown()) .. " x=" .. tostring(b.GetLeft and b:GetLeft())
+        .. " tip=" .. tostring(tip)
+    end
+  end
+  ns.db.probe = { at = time(), missing = missing, present = present, layers = layers, micro = micro }
   ns.db.petTrace = nil
 end
 
