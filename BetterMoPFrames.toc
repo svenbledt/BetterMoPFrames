@@ -25,6 +25,7 @@ UnitFrames\Skins\Party.lua
 UnitFrames\Skins\BossArena.lua
 UnitFrames\Skins\ClassResources.lua
 UnitFrames\Skins\Castbars.lua
+ActionBars\Bars.lua
 UnitFrames\Auras.lua
 
 Options\ForeverUI\Shim.lua

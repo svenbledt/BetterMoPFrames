@@ -9,6 +9,7 @@ local TESTS = {
   "test_probe",
   "test_securequeue",
   "test_engine",
+  "test_actionbars",
   "test_skins",
   "test_text",
   "test_settings",
@@ -31,12 +32,12 @@ local function tocFiles()
 end
 
 -- Loads every TOC Lua file into a clean stub world, the way the client does.
--- load({ skins = false }) leaves out UnitFrames/Skins for tests of the engine itself.
+-- load({ skins = false }) leaves out UnitFrames/Skins and ActionBars for tests of the engine itself.
 local function loadAddon(opts)
   local world = stub.newWorld()
   local ns = {}
   for _, path in ipairs(tocFiles()) do
-    if not (opts and opts.skins == false and path:match("^UnitFrames/Skins/")) then
+    if not (opts and opts.skins == false and (path:match("^UnitFrames/Skins/") or path:match("^ActionBars/"))) then
       local chunk = assert(loadfile(path))
       setfenv(chunk, world.G)
       chunk("BetterMoPFrames", ns)
