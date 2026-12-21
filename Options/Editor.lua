@@ -142,7 +142,198 @@ function Editor:StopDrag()
   local box = self.dragging
   if not box then return end
   self.dragging = nil
+  if box.StopMovingOrSizing then box:StopMovingOrSizing() end
   ns.UF:Set(box.skinKey, box.path or "point", box:CurrentPoint(), "place")
+  if box.Attach then box:Attach() end
+end
+
+local function round(v) return math.floor(v + 0.5) end
+
+-- The anchor comes from the box centre's screen third on each axis; x, y are the box's
+-- matching point minus the screen's.
+function Editor.PointFor(left, bottom, width, height, screenW, screenH)
+  local cx, cy = left + width / 2, bottom + height / 2
+  local h = cx < screenW / 3 and "LEFT" or cx > screenW * 2 / 3 and "RIGHT" or ""
+  local v = cy < screenH / 3 and "BOTTOM" or cy > screenH * 2 / 3 and "TOP" or ""
+  local x = h == "LEFT" and left or h == "RIGHT" and (left + width - screenW) or (cx - screenW / 2)
+  local y = v == "BOTTOM" and bottom or v == "TOP" and (bottom + height - screenH) or (cy - screenH / 2)
+  local anchor = (v .. h) ~= "" and (v .. h) or "CENTER"
+  return { anchor, "UIParent", anchor, round(x), round(y) }
+end
+
+local function snapTo(value, centre)
+  return centre + round((value - centre) / GRID) * GRID
+end
+
+-- The saved point for a box moved by dx, dy (UIParent units), optionally snapped to the grid.
+local function pointAfterMove(box, dx, dy, snap)
+  local lead = box.frames[1]
+  local s = lead:GetEffectiveScale() / UIParent:GetEffectiveScale()
+  if box.skin.movable == "attached" then
+    local cur = ns.UF:Get(box.skinKey, "point")
+    return { cur[1], cur[2], cur[3], cur[4] + round(dx / s), cur[5] + round(dy / s) }
+  end
+  local l, b = lead:GetLeft() * s + dx, lead:GetBottom() * s + dy
+  local w, h = lead:GetWidth() * s, lead:GetHeight() * s
+  local sw, sh = UIParent:GetWidth(), UIParent:GetHeight()
+  if snap then
+    local anchor = Editor.PointFor(l, b, w, h, sw, sh)[1]
+    local ax = anchor:find("LEFT") and l or anchor:find("RIGHT") and l + w or l + w / 2
+    local ay = anchor:find("BOTTOM") and b or anchor:find("TOP") and b + h or b + h / 2
+    l, b = l + snapTo(ax, sw / 2) - ax, b + snapTo(ay, sh / 2) - ay
+  end
+  local p = Editor.PointFor(l, b, w, h, sw, sh)
+  p[4], p[5] = round(p[4] / s), round(p[5] / s)
+  return p
+end
+
+-- Retail Edit Mode selection art (Blizzard atlas coordinates).
+local ART = {
+  normal = {
+    corner = { 0.03125, 0.53125, 0.285156, 0.347656 }, top = { 0, 0.5, 0.0742188, 0.136719 },
+    bottom = { 0, 0.5, 0.00390625, 0.0664062 }, left = { 0.0078125, 0.132812, 0, 1 },
+    right = { 0.148438, 0.273438, 0, 1 }, center = "Editmode\\editmodeuihighlightbackground",
+  },
+  selected = {
+    corner = { 0.03125, 0.53125, 0.355469, 0.417969 }, top = { 0, 0.5, 0.214844, 0.277344 },
+    bottom = { 0, 0.5, 0.144531, 0.207031 }, left = { 0.289062, 0.414062, 0, 1 },
+    right = { 0.429688, 0.554688, 0, 1 }, center = "Editmode\\editmodeuiselectedbackground",
+  },
+}
+local SHEET, VERTICAL, EDGE = ns.UF.Media("Editmode\\editmodeui"), ns.UF.Media("Editmode\\editmodeuivertical"), 16
+
+local function paint(box, look)
+  local art, t = ART[look], box.slices
+  for _, corner in ipairs({ "tl", "tr", "bl", "br" }) do
+    t[corner]:SetTexture(SHEET)
+    t[corner]:SetTexCoord(unpack(art.corner))
+  end
+  t.top:SetTexture(SHEET)
+  t.top:SetTexCoord(unpack(art.top))
+  t.bottom:SetTexture(SHEET)
+  t.bottom:SetTexCoord(unpack(art.bottom))
+  t.left:SetTexture(VERTICAL)
+  t.left:SetTexCoord(unpack(art.left))
+  t.right:SetTexture(VERTICAL)
+  t.right:SetTexCoord(unpack(art.right))
+  t.center:SetTexture(ns.UF.Media(art.center))
+end
+
+local function nineSlice(box)
+  local t = {}
+  local function tex(layer) return box:CreateTexture(nil, layer) end
+  for _, c in ipairs({ { "tl", "TOPLEFT" }, { "tr", "TOPRIGHT" }, { "bl", "BOTTOMLEFT" }, { "br", "BOTTOMRIGHT" } }) do
+    t[c[1]] = tex("BORDER")
+    t[c[1]]:SetSize(EDGE, EDGE)
+    t[c[1]]:SetPoint(c[2], box, c[2], 0, 0)
+  end
+  t.top, t.bottom, t.left, t.right = tex("BORDER"), tex("BORDER"), tex("BORDER"), tex("BORDER")
+  t.top:SetPoint("TOPLEFT", t.tl, "TOPRIGHT")
+  t.top:SetPoint("BOTTOMRIGHT", t.tr, "BOTTOMLEFT")
+  t.bottom:SetPoint("TOPLEFT", t.bl, "TOPRIGHT")
+  t.bottom:SetPoint("BOTTOMRIGHT", t.br, "BOTTOMLEFT")
+  t.left:SetPoint("TOPLEFT", t.tl, "BOTTOMLEFT")
+  t.left:SetPoint("BOTTOMRIGHT", t.bl, "TOPRIGHT")
+  t.right:SetPoint("TOPLEFT", t.tr, "BOTTOMLEFT")
+  t.right:SetPoint("BOTTOMRIGHT", t.br, "TOPRIGHT")
+  t.center = tex("BACKGROUND")
+  t.center:SetPoint("TOPLEFT", t.tl, "BOTTOMRIGHT")
+  t.center:SetPoint("BOTTOMRIGHT", t.br, "TOPLEFT")
+  box.slices = t
+end
+
+local ARROWS = { LEFT = { -1, 0 }, RIGHT = { 1, 0 }, UP = { 0, 1 }, DOWN = { 0, -1 } }
+
+local Box = {}
+
+function Box:Attach()
+  self:ClearAllPoints()
+  self:SetPoint("TOPLEFT", self.frames[1], "TOPLEFT", 0, 0)
+  self:SetPoint("BOTTOMRIGHT", self.frames[#self.frames], "BOTTOMRIGHT", 0, 0)
+end
+
+function Box:CurrentPoint()
+  local dx, dy = self:GetLeft() - self.start[1], self:GetBottom() - self.start[2]
+  return pointAfterMove(self, dx, dy, IsShiftKeyDown())
+end
+
+function Box:Nudge(dx, dy)
+  ns.UF:Set(self.skinKey, self.path, pointAfterMove(self, dx, dy, false), "place")
+  self:Attach()
+end
+
+local function makeBox(skin, frames)
+  local box = CreateFrame("Frame", nil, Editor.screen)
+  for k, fn in pairs(Box) do box[k] = fn end
+  box.skin, box.skinKey, box.frames = skin, skin.key, frames
+  box.path = skin.movable == "group" and "groupPoint" or "point"
+  box:SetFrameStrata("FULLSCREEN_DIALOG")
+  box:SetMovable(true)
+  box:SetClampedToScreen(true)
+  box:EnableMouse(true)
+  box:RegisterForDrag("LeftButton")
+  nineSlice(box)
+  paint(box, "normal")
+  box.label = box:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+  box.label:SetPoint("CENTER", box, "CENTER", 0, 0)
+  box.label:SetText(skin.label)
+  box:SetScript("OnMouseDown", function() Editor:Select(box) end)
+  box:SetScript("OnDragStart", function()
+    Editor:Select(box)
+    box.start = { box:GetLeft(), box:GetBottom() }
+    box:StartMoving()
+    Editor:StartDrag(box)
+  end)
+  box:SetScript("OnDragStop", function() Editor:StopDrag() end)
+  box:SetScript("OnKeyDown", function(_, key)
+    local step = ARROWS[key]
+    box:SetPropagateKeyboardInput(not step)
+    if step then box:Nudge(step[1], step[2]) end
+  end)
+  return box
+end
+
+function Editor:Select(box)
+  if self.selected and self.selected ~= box then
+    paint(self.selected, "normal")
+    self.selected:EnableKeyboard(false)
+  end
+  self.selected = box
+  if box then
+    paint(box, "selected")
+    box:EnableKeyboard(true)
+  end
+end
+
+-- One box per movable skin whose frames exist; anchored to them, so boxes follow every Place.
+function Editor:ShowBoxes()
+  self.boxes = self.boxes or {}
+  for _, key in ipairs(ns.Settings:Keys()) do
+    local skin = ns.UF.byKey[key]
+    local frames = skin.movable and ns.UF:Frames(key) or {}
+    if frames[1] then
+      local box = self.boxes[key] or makeBox(skin, frames)
+      box.frames = frames
+      self.boxes[key] = box
+      box:Attach()
+      box:Show()
+    end
+  end
+end
+
+function Editor:OnOpen()
+  self.screen:EnableMouse(true)
+  self.screen:SetScript("OnMouseDown", function() Editor:Select(nil) end)
+  self:ShowBoxes()
+end
+
+function Editor:OnClose()
+  self:Select(nil)
+  for _, box in pairs(self.boxes or {}) do box:Hide() end
+end
+
+function Editor:OnPositionsReset()
+  if self.open then self:ShowBoxes() end
 end
 
 -- InCombatLockdown may still be false here; UF:Set queues through ns.Secure either way.
@@ -153,5 +344,7 @@ ns:RegisterEvent("PLAYER_REGEN_DISABLED", function()
 end)
 
 function Editor:OnProfileChanged()
-  if self.open then self.manager.profile:SetValue(ns:GetProfileName()) end
+  if not self.open then return end
+  self.manager.profile:SetValue(ns:GetProfileName())
+  self:ShowBoxes()
 end

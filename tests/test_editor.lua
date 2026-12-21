@@ -89,4 +89,140 @@ function T.reset_all_asks_then_clears(load)
   assert(y == -20, "frame not moved back")
 end
 
+-- Boxes and dragging ---------------------------------------------------------------
+
+local function sized(frame, l, b, w, h)
+  frame.rect = { l, b, w, h }
+  frame.width, frame.height = w, h
+  return frame
+end
+
+local function bootBoxes(load)
+  local a = load({ skins = false })
+  sized(a.G.UIParent, 0, 0, 1920, 1080)
+  local player = sized(a.world:MakeFrame("PlayerFrame", true), 100, 900, 232, 100)
+  player:SetMovable(true)
+  local p1 = sized(a.world:MakeFrame("PartyMemberFrame1", true), 20, 600, 120, 53)
+  local p2 = sized(a.world:MakeFrame("PartyMemberFrame2", true), 20, 537, 120, 53)
+  local target = sized(a.world:MakeFrame("TargetFrame", true), 500, 900, 232, 100)
+  local bar = sized(a.world:MakeFrame("TargetFrameSpellBar"), 520, 860, 150, 10)
+  local S = a.ns.Settings
+  S:RegisterMovable({ key = "player", frame = "PlayerFrame",
+    defaults = { point = { "TOPLEFT", "UIParent", "TOPLEFT", 100, -80 } } }, "screen", "Player")
+  S:RegisterMovable({ key = "party", instances = { pattern = "PartyMemberFrame%d", count = 2 },
+    defaults = { point = { "TOPLEFT", "PartyMemberFrame$prev", "BOTTOMLEFT", 0, -10 } } }, "group", "Party")
+  S:RegisterMovable({ key = "targetcastbar", frame = "TargetFrameSpellBar",
+    defaults = { point = { "TOPLEFT", "TargetFrame", "BOTTOMLEFT", 25, -10 } } }, "attached", "Target castbar")
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  a.ns.Editor:Open()
+  return a, { player = player, p1 = p1, target = target, bar = bar }
+end
+
+-- Moves a box by dx, dy the way a mouse drag does, then releases it.
+local function drag(a, key, dx, dy)
+  local box = a.ns.Editor.boxes[key]
+  assert(box, "no box for " .. key)
+  box.scripts.OnDragStart(box)
+  local r = box.rect or { box:GetLeft(), box:GetBottom(), box:GetWidth(), box:GetHeight() }
+  box.rect = { r[1] + dx, r[2] + dy, r[3], r[4] }
+  box.scripts.OnDragStop(box)
+  return box
+end
+
+function T.point_for_corners_and_center(load)
+  local a = load({ skins = false })
+  local P = a.ns.Editor.PointFor
+  local function eq(got, want)
+    for i = 1, 5 do assert(got[i] == want[i], ("[%d] %s ~= %s"):format(i, tostring(got[i]), tostring(want[i]))) end
+  end
+  eq(P(910, 515, 100, 50, 1920, 1080), { "CENTER", "UIParent", "CENTER", 0, 0 })
+  eq(P(10, 1020, 100, 50, 1920, 1080), { "TOPLEFT", "UIParent", "TOPLEFT", 10, -10 })
+  eq(P(1810, 1020, 100, 50, 1920, 1080), { "TOPRIGHT", "UIParent", "TOPRIGHT", -10, -10 })
+  eq(P(10, 10, 100, 50, 1920, 1080), { "BOTTOMLEFT", "UIParent", "BOTTOMLEFT", 10, 10 })
+  eq(P(1810, 10, 100, 50, 1920, 1080), { "BOTTOMRIGHT", "UIParent", "BOTTOMRIGHT", -10, 10 })
+  eq(P(910, 1020, 100, 50, 1920, 1080), { "TOP", "UIParent", "TOP", 0, -10 })
+  eq(P(910, 10, 100, 50, 1920, 1080), { "BOTTOM", "UIParent", "BOTTOM", 0, 10 })
+  eq(P(10, 515, 100, 50, 1920, 1080), { "LEFT", "UIParent", "LEFT", 10, 0 })
+  eq(P(1810, 515.4, 100, 50, 1920, 1080), { "RIGHT", "UIParent", "RIGHT", -10, 0 })
+end
+
+function T.boxes_cover_movable_frames(load)
+  local a = bootBoxes(load)
+  for _, key in ipairs({ "player", "party", "targetcastbar" }) do
+    local box = a.ns.Editor.boxes[key]
+    assert(box and box:IsShown(), "no box for " .. key)
+    assert(box:GetFrameStrata() == "FULLSCREEN_DIALOG")
+    assert(not box:GetParent():IsProtected(), "box parented to a protected frame")
+  end
+  assert(a.ns.Editor.boxes.player.label:GetText() == "Player")
+end
+
+function T.drag_screen_frame_writes_point(load)
+  local a = bootBoxes(load)
+  drag(a, "player", 50, -20)
+  local p = a.ns.UF:Get("player", "point")
+  assert(p[1] == "TOPLEFT" and p[2] == "UIParent" and p[4] == 150 and p[5] == -100,
+    ("got %s %s %s"):format(tostring(p[1]), tostring(p[4]), tostring(p[5])))
+end
+
+function T.drag_group_writes_group_point(load)
+  local a = bootBoxes(load)
+  drag(a, "party", 30, 0)
+  local g = a.ns.UF:Get("party", "groupPoint")
+  assert(g and g[1] == "LEFT" and g[4] == 50, "group point " .. tostring(g and g[1]) .. " " .. tostring(g and g[4]))
+  assert(a.ns.UF:Get("party", "point")[2] == "PartyMemberFrame$prev", "member chain changed")
+end
+
+function T.drag_attached_keeps_anchor(load)
+  local a = bootBoxes(load)
+  drag(a, "targetcastbar", 5, -3)
+  local p = a.ns.UF:Get("targetcastbar", "point")
+  assert(p[1] == "TOPLEFT" and p[2] == "TargetFrame" and p[3] == "BOTTOMLEFT")
+  assert(p[4] == 30 and p[5] == -13, ("offset %s,%s"):format(tostring(p[4]), tostring(p[5])))
+end
+
+function T.shift_snaps_to_grid(load)
+  local a = bootBoxes(load)
+  a.world.shift = true
+  drag(a, "player", 37, -5)
+  local p = a.ns.UF:Get("player", "point")
+  assert(p[4] % 32 == 0, "x not on the grid: " .. tostring(p[4]))
+  assert((1080 + p[5] - 540) % 32 == 0, "y not on the grid: " .. tostring(p[5]))
+end
+
+function T.arrow_nudges_one_pixel(load)
+  local a = bootBoxes(load)
+  local box = a.ns.Editor.boxes.player
+  box.scripts.OnMouseDown(box, "LeftButton")
+  assert(a.ns.Editor.selected == box, "click did not select")
+  local passed
+  box.SetPropagateKeyboardInput = function(_, on) passed = on end
+  box.scripts.OnKeyDown(box, "RIGHT")
+  assert(passed == false, "arrow key leaked to the game")
+  local p = a.ns.UF:Get("player", "point")
+  assert(p[4] == 101 and p[5] == -80, ("nudge gave %s,%s"):format(tostring(p[4]), tostring(p[5])))
+  box.scripts.OnKeyDown(box, "W")
+  assert(passed == true, "other keys must pass through")
+end
+
+function T.clicking_empty_space_deselects(load)
+  local a = bootBoxes(load)
+  local box = a.ns.Editor.boxes.player
+  box.scripts.OnMouseDown(box, "LeftButton")
+  local screen = a.ns.Editor.screen
+  screen.scripts.OnMouseDown(screen, "LeftButton")
+  assert(a.ns.Editor.selected == nil)
+end
+
+function T.editor_follows_profile_switch(load)
+  local a = bootBoxes(load)
+  drag(a, "player", 50, -20)
+  assert(a.ns:SetProfile("Other"))
+  local box = a.ns.Editor.boxes.player
+  local p, rel = box:GetPoint()
+  assert(rel == a.G.PlayerFrame, "box not re-attached to its frame after the switch")
+  assert(a.ns.UF:Get("player", "point")[4] == 100, "new profile carries the dragged point")
+end
+
 return T

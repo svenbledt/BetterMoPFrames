@@ -43,10 +43,11 @@ function M.newWorld()
     end
     function r:GetWidth() return self.width or 0 end
     function r:GetHeight() return self.height or 0 end
-    function r:GetLeft() return 0 end
-    function r:GetRight() return self.width or 0 end
-    function r:GetTop() return self.height or 0 end
-    function r:GetBottom() return 0 end
+    -- Tests that need geometry set rect = { left, bottom, width, height } on the object.
+    function r:GetLeft() return self.rect and self.rect[1] or 0 end
+    function r:GetBottom() return self.rect and self.rect[2] or 0 end
+    function r:GetRight() return self.rect and self.rect[1] + self.rect[3] or (self.width or 0) end
+    function r:GetTop() return self.rect and self.rect[2] + self.rect[4] or (self.height or 0) end
     function r:GetCenter() return 0, 0 end
     function r:GetNumPoints() return #self.points end
     function r:IsVisible() return self.shown end
@@ -252,6 +253,7 @@ function M.newWorld()
   end
   G.PlaySound = function() end
   G.GetScreenWidth = function() return 1920 end
+  G.IsShiftKeyDown = function() return world.shift end
   G.GetScreenHeight = function() return 1080 end
   G.GetTime = function() return world.time or 0 end
   G.GetMouseFocus = function() return nil end

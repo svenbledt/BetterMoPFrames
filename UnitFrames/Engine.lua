@@ -134,6 +134,16 @@ local function frameName(skin, index)
   return skin.frame
 end
 
+-- The skin's frames that exist, in instance order.
+function UF:Frames(skinKey)
+  local skin, out = self.byKey[skinKey], {}
+  for _, index in ipairs(instanceIndexes(skin)) do
+    local frame = _G[frameName(skin, index)]
+    if frame then out[#out + 1] = frame end
+  end
+  return out
+end
+
 local function namesUsed(skin)
   local names = {}
   local function addPoint(point)
