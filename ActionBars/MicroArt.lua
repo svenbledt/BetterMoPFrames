@@ -13,7 +13,7 @@ local ORDER = { "CharacterMicroButton", "SpellbookMicroButton", "TalentMicroButt
   "QuestLogMicroButton", "GuildMicroButton", "PVPMicroButton", "LFDMicroButton", "CompanionsMicroButton",
   "EJMicroButton", "StoreMicroButton", "MainMenuMicroButton", "HelpMicroButton" }
 local GAME_MENU = { cell(2, 5), cell(2, 3), cell(2, 4), cell(2, 2) }
--- Up, Down, Highlight, Disabled. On Whitemane "?" opens the game menu, so Help shares its cell.
+-- Up, Down, Highlight, Disabled. Help shares the game menu cell (hidden on Whitemane, probe 2026-12-22).
 MicroArt.CELLS = {
   SpellbookMicroButton = { cell(8, 0), cell(7, 4), cell(7, 5), cell(7, 3) },
   TalentMicroButton = { cell(7, 2), cell(7, 0), cell(7, 1), cell(6, 5) },
@@ -95,6 +95,8 @@ function MicroArt:StyleMicro()
     end
   end
   if _G["GuildMicroButtonTabard"] then _G["GuildMicroButtonTabard"]:SetAlpha(0) end
+  -- The latency bar covers the whole game menu button; retail has none.
+  if _G["MainMenuBarPerformanceBar"] then _G["MainMenuBarPerformanceBar"]:SetAlpha(0) end
 end
 
 -- Character is placed by the `micromenu` skin (or Blizzard in vehicles and pet battles); the rest

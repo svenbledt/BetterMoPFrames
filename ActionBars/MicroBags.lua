@@ -16,7 +16,7 @@ ns.Settings:RegisterMovable({
   span = { "CharacterMicroButton", "HelpMicroButton" },
   placeHooks = { "MoveMicroButtons", "UpdateMicroButtons" },
   placeWhen = ownSpot,
-  defaults = { point = { "BOTTOMLEFT", "UIParent", "BOTTOMRIGHT", -340, 4 } },
+  defaults = { point = { "BOTTOMLEFT", "UIParent", "BOTTOMRIGHT", -361, 4 } },
 }, "screen", "Micro menu")
 
 ns.Settings:RegisterMovable({

@@ -5,18 +5,19 @@ local MICRO = { "CharacterMicroButton", "SpellbookMicroButton", "TalentMicroButt
   "EJMicroButton", "StoreMicroButton", "MainMenuMicroButton", "HelpMicroButton" }
 local BAGS = { "CharacterBag0Slot", "CharacterBag1Slot", "CharacterBag2Slot", "CharacterBag3Slot" }
 
--- Whitemane's 12 shown buttons: MainMenuMicroButton is hidden (owner screenshot 2026-12-22).
+-- Whitemane's 12 shown buttons: HelpMicroButton is hidden, "?" is MainMenuMicroButton (probe 2026-12-22).
 local function boot(load, before)
   local a = load()
   for _, name in ipairs(MICRO) do
     local b = a.world:MakeFrame(name)
     b:SetSize(28, 58)
     b:SetNormalTexture("Interface\\Buttons\\UI-MicroButton-Up")
-    if name == "MainMenuMicroButton" then b:Hide() else b:Show() end
+    if name == "HelpMicroButton" then b:Hide() else b:Show() end
   end
   a.world:MakeTexture("MicroButtonPortrait")
   a.world:MakeTexture("GuildMicroButtonTabard")
   a.world:MakeTexture("PVPMicroButtonTexture")
+  a.world:MakeTexture("MainMenuBarPerformanceBar")
   local pack = a.world:MakeFrame("MainMenuBarBackpackButton")
   pack:Show()
   a.world:MakeTexture("MainMenuBarBackpackButtonIconTexture")
@@ -28,8 +29,8 @@ local function boot(load, before)
   end
   a.G.UpdateMicroButtons = function()
     a.G.SpellbookMicroButton:SetNormalTexture("Interface\\Buttons\\UI-MicroButton-Spellbook-Up")
-    a.G.HelpMicroButton:ClearAllPoints()
-    a.G.HelpMicroButton:SetPoint("BOTTOMLEFT", a.G.MainMenuMicroButton, "BOTTOMRIGHT", -3, 0)
+    a.G.MainMenuMicroButton:ClearAllPoints()
+    a.G.MainMenuMicroButton:SetPoint("BOTTOMLEFT", a.G.EJMicroButton, "BOTTOMRIGHT", -3, 0)
   end
   a.G.MoveMicroButtons = function() end
   if before then before(a) end
@@ -64,16 +65,19 @@ function T.micro_buttons_get_retail_art(load)
   assert(w == 32 and h == 40, "micro button not retail size")
 end
 
-function T.help_gets_game_menu_cell(load)
+function T.game_menu_gets_game_menu_cell(load)
   local a = boot(load)
-  local _, coords = art(a.G.HelpMicroButton)
+  local _, coords = art(a.G.MainMenuMicroButton)
   assert(math.abs(coords[1] - 133 / 1024) < 1e-6 and math.abs(coords[3] - 421 / 512) < 1e-6, "help not GameMenu c2r5")
 end
 
 function T.chain_skips_hidden_buttons(load)
   local a = boot(load)
-  local _, rel = a.G.HelpMicroButton:GetPoint(1)
-  assert(rel == a.G.StoreMicroButton, "help not chained to the store past the hidden main menu button")
+  local _, rel = a.G.MainMenuMicroButton:GetPoint(1)
+  assert(rel == a.G.StoreMicroButton, "game menu not chained to the store")
+  local w = a.G.HelpMicroButton:GetSize()
+  local _, last = a.G.HelpMicroButton:GetPoint(1)
+  assert(last ~= a.G.MainMenuMicroButton or not a.G.HelpMicroButton:IsShown(), "hidden help chained")
   local _, rel2 = a.G.SpellbookMicroButton:GetPoint(1)
   assert(rel2 == a.G.CharacterMicroButton, "spellbook not chained to character")
 end
@@ -83,7 +87,7 @@ function T.micro_art_survives_update(load)
   a.G.UpdateMicroButtons()
   local path = art(a.G.SpellbookMicroButton)
   assert(path:find("uimicromenu2x", 1, true), "UpdateMicroButtons put stock art back")
-  local _, rel = a.G.HelpMicroButton:GetPoint(1)
+  local _, rel = a.G.MainMenuMicroButton:GetPoint(1)
   assert(rel == a.G.StoreMicroButton, "UpdateMicroButtons broke the chain")
 end
 
@@ -179,6 +183,19 @@ function T.bag_icons_round(load)
   assert(icon.portrait == "Interface\\Icons\\INV_Misc_Bag_07", "equipped bag icon not drawn round")
   icon:SetTexture("Interface\\Icons\\INV_Misc_Bag_10")
   assert(icon.portrait == "Interface\\Icons\\INV_Misc_Bag_10", "new bag icon not drawn round")
+end
+
+-- Owner 2026-12-22: "?" (MainMenuMicroButton here) drew only on hover, and sat past the screen edge.
+function T.game_menu_latency_bar_hidden(load)
+  local a = boot(load)
+  assert(a.G.MainMenuBarPerformanceBar:GetAlpha() == 0, "latency bar covers the game menu art")
+end
+
+function T.micro_menu_fits_on_screen(load)
+  local a = boot(load)
+  local _, _, rp, x = a.G.CharacterMicroButton:GetPoint(1)
+  assert(rp == "BOTTOMRIGHT", "micro menu not placed from the right edge")
+  assert(x + 11 * 29 + 32 <= -4, "last micro button runs past the screen edge: x=" .. tostring(x))
 end
 
 return T

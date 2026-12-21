@@ -101,7 +101,7 @@ add({
 })
 
 -- Micro menu and bag regions ActionBars/MicroArt.lua restyles.
-add({ "MicroButtonPortrait", "GuildMicroButtonTabard", "PVPMicroButtonTexture",
+add({ "MicroButtonPortrait", "GuildMicroButtonTabard", "PVPMicroButtonTexture", "MainMenuBarPerformanceBar",
   "MainMenuBarBackpackButtonIconTexture", "MainMenuBarBackpackButtonNormalTexture" })
 add({ "CharacterBag0SlotIconTexture", "CharacterBag0SlotNormalTexture" })
 add({ "CharacterBag1SlotIconTexture", "CharacterBag1SlotNormalTexture" })
