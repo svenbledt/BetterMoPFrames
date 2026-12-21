@@ -293,6 +293,111 @@ local function makeBox(skin, frames)
   return box
 end
 
+-- Per-frame panel ------------------------------------------------------------------
+
+local PANEL_W, PANEL_H, MANAGER_BOTTOM = 440, 480, -300
+
+-- The point the X/Y boxes show and edit: the saved one, or where the frame is now.
+local function shownPoint(box)
+  local saved = ns.UF:Get(box.skinKey, box.path)
+  if type(saved) == "table" then return { unpack(saved) } end
+  return pointAfterMove(box, 0, 0, false)
+end
+
+local function coordBox(panel, label, index, x)
+  local text = panel.Content:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  text:SetPoint("TOPLEFT", panel.Content, "TOPLEFT", x, -8)
+  text:SetText(label)
+  local edit = ns.W.EditBox(panel.Content, 64, 22)
+  edit:SetPoint("LEFT", text, "RIGHT", 8, 0)
+  edit:SetScript("OnEnterPressed", function(self)
+    local box, value = Editor.selected, tonumber(self:GetText())
+    if box and value then
+      local p = shownPoint(box)
+      p[index] = math.floor(value + 0.5)
+      ns.UF:Set(box.skinKey, box.path, p, "place")
+    end
+    self:ClearFocus()
+    Editor:UpdatePanel()
+  end)
+  local dx, dy = index == 4 and 1 or 0, index == 5 and 1 or 0
+  local minus = ns.W.Button(panel.Content, "-", function()
+    if Editor.selected then Editor.selected:Nudge(-dx, -dy) end
+  end, 24, 22)
+  minus:SetPoint("LEFT", edit, "RIGHT", 4, 0)
+  local plus = ns.W.Button(panel.Content, "+", function()
+    if Editor.selected then Editor.selected:Nudge(dx, dy) end
+  end, 24, 22)
+  plus:SetPoint("LEFT", minus, "RIGHT", 2, 0)
+  return edit
+end
+
+local function buildPanel()
+  local panel = ns.W.Window("BetterMoPFramesEditorPanel", "", PANEL_W, PANEL_H)
+  panel.x = coordBox(panel, "X", 4, 0)
+  panel.y = coordBox(panel, "Y", 5, 150)
+  panel.reset = ns.W.Button(panel.Content, "Reset this frame", function()
+    local box = Editor.selected
+    if not box then return end
+    ns.UF:Reset(box.skinKey)
+    ns.Rows.RefreshAll()
+    Editor:UpdatePanel()
+  end, 150, 22)
+  panel.reset:SetPoint("TOPLEFT", panel.Content, "TOPLEFT", 0, -40)
+  panel.body = CreateFrame("Frame", nil, panel.Content)
+  panel.body:SetPoint("TOPLEFT", panel.Content, "TOPLEFT", 0, -72)
+  panel.body:SetPoint("BOTTOMRIGHT", panel.Content, "BOTTOMRIGHT", 0, 0)
+  panel.body:SetSize(PANEL_W - 60, PANEL_H - 72 - 120)
+  panel.pages = {}
+  panel:SetScript("OnHide", function()
+    if Editor.selected then Editor:Select(nil) end
+  end)
+  return panel
+end
+
+-- Beside the box on the side with more room, and never above the manager's bottom edge.
+local function placePanel(panel, box)
+  local sw = UIParent:GetWidth()
+  local left, right = box:GetLeft() or 0, box:GetRight() or 0
+  local x = (left + right) / 2 < sw / 2 and right + 20 or left - 20 - PANEL_W
+  x = math.max(0, math.min(sw - PANEL_W, x))
+  local y = math.min((box:GetTop() or 0) - UIParent:GetHeight(), MANAGER_BOTTOM)
+  panel:ClearAllPoints()
+  panel:SetPoint("TOPLEFT", UIParent, "TOPLEFT", x, y)
+end
+
+function Editor:UpdatePanel()
+  local panel, box = self.panel, self.selected
+  if not (panel and box and panel:IsShown()) then return end
+  local p = shownPoint(box)
+  panel.x:SetText(tostring(p[4]))
+  panel.y:SetText(tostring(p[5]))
+  if ns.UF:IsChanged(box.skinKey) then panel.reset:Enable() else panel.reset:Disable() end
+end
+
+function Editor:ShowPanel(box)
+  self.panel = self.panel or buildPanel()
+  local panel = self.panel
+  for _, page in pairs(panel.pages) do page:Hide() end
+  local page = panel.pages[box.skinKey]
+  if not page then
+    page = CreateFrame("Frame", nil, panel.body)
+    page:SetAllPoints(panel.body)
+    page:SetSize(panel.body:GetWidth(), panel.body:GetHeight())
+    local child = ns.W.ScrollPage(page)
+    local rows, height = ns.Rows.Build(child, box.skinKey, nil, true)
+    child:SetHeight(math.max(height, 1))
+    page.rows = rows
+    panel.pages[box.skinKey] = page
+  end
+  page:Show()
+  panel.rows = page.rows
+  panel:SetTitle(box.skin.label)
+  placePanel(panel, box)
+  panel:Show()
+  self:UpdatePanel()
+end
+
 function Editor:Select(box)
   if self.selected and self.selected ~= box then
     paint(self.selected, "normal")
@@ -302,7 +407,14 @@ function Editor:Select(box)
   if box then
     paint(box, "selected")
     box:EnableKeyboard(true)
+    self:ShowPanel(box)
+  elseif self.panel and self.panel:IsShown() then
+    self.panel:Hide()
   end
+end
+
+for _, method in ipairs({ "Set", "Reset", "ResetPosition" }) do
+  hooksecurefunc(ns.UF, method, function() Editor:UpdatePanel() end)
 end
 
 -- One box per movable skin whose frames exist; anchored to them, so boxes follow every Place.

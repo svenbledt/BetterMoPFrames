@@ -225,4 +225,69 @@ function T.editor_follows_profile_switch(load)
   assert(a.ns.UF:Get("player", "point")[4] == 100, "new profile carries the dragged point")
 end
 
+-- Per-frame panel ------------------------------------------------------------------
+
+local function selectBox(a, key)
+  local box = a.ns.Editor.boxes[key]
+  box.scripts.OnMouseDown(box, "LeftButton")
+  return a.ns.Editor.panel
+end
+
+function T.panel_shows_rows_for_selected(load)
+  local a = bootBoxes(load)
+  local panel = selectBox(a, "player")
+  assert(panel and panel:IsShown(), "no panel for the selected box")
+  assert(panel.TitleText:GetText() == "Player", tostring(panel.TitleText:GetText()))
+  local keys = {}
+  for _, row in ipairs(panel.rows) do keys[row.entry.key] = true end
+  assert(keys.scale, "scale row missing")
+  assert(panel.x:GetText() == "100" and panel.y:GetText() == "-80",
+    ("x/y show %s,%s"):format(tostring(panel.x:GetText()), tostring(panel.y:GetText())))
+  a.ns.Editor.screen.scripts.OnMouseDown(a.ns.Editor.screen, "LeftButton")
+  assert(not panel:IsShown(), "panel stays after deselect")
+end
+
+function T.typed_x_moves_frame(load)
+  local a, f = bootBoxes(load)
+  local panel = selectBox(a, "player")
+  panel.x:SetText("300")
+  panel.x:GetScript("OnEnterPressed")(panel.x)
+  local p = a.ns.UF:Get("player", "point")
+  assert(p[4] == 300 and p[5] == -80, ("point %s,%s"):format(tostring(p[4]), tostring(p[5])))
+  local _, _, _, x = f.player:GetPoint()
+  assert(x == 300, "frame not moved")
+end
+
+function T.typed_garbage_is_ignored(load)
+  local a = bootBoxes(load)
+  local panel = selectBox(a, "player")
+  panel.x:SetText("abc")
+  panel.x:GetScript("OnEnterPressed")(panel.x)
+  assert(a.ns.UF:Get("player", "point")[4] == 100, "non-number moved the frame")
+  assert(panel.x:GetText() == "100", "box not restored")
+end
+
+function T.reset_disabled_when_unchanged(load)
+  local a = bootBoxes(load)
+  local panel = selectBox(a, "player")
+  assert(not panel.reset:IsEnabled(), "reset enabled with nothing to reset")
+end
+
+function T.reset_enabled_after_drag(load)
+  local a = bootBoxes(load)
+  local panel = selectBox(a, "player")
+  drag(a, "player", 50, -20)
+  assert(panel.reset:IsEnabled(), "reset still disabled after a drag")
+  assert(panel.x:GetText() == "150", "x not updated after drag")
+  panel.reset.scripts.OnClick(panel.reset)
+  assert(a.ns.UF:Get("player", "point")[4] == 100 and not panel.reset:IsEnabled())
+end
+
+function T.panel_never_covers_the_manager(load)
+  local a = bootBoxes(load)
+  local panel = selectBox(a, "player")
+  local _, _, _, _, y = panel:GetPoint()
+  assert(y <= -300, "panel top above the manager's bottom: " .. tostring(y))
+end
+
 return T
