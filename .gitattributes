@@ -1,0 +1,9 @@
+* text=auto
+*.lua text
+*.xml text
+*.toc text
+*.md text
+*.mjs text eol=lf
+*.blp binary
+*.tga binary
+*.ttf binary

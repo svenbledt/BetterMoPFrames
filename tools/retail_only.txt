@@ -1,0 +1,17 @@
+# Globals that do not exist in the 5.4.8 client, with what to use instead.
+# Format: Name  reason. tools/apilint.lua fails on any read of these.
+C_Timer              added 6.0.2; drive timers from an OnUpdate frame or an AnimationGroup
+Mixin                FrameXML 7.0; copy fields with a local helper
+CreateFromMixins     FrameXML 7.0; copy fields with a local helper
+CreateAndInitFromMixin FrameXML 7.0; copy fields with a local helper
+Enum                 added 8.0; use the literal numbers or a local table
+C_NamePlate          added 7.0; 5.4.8 nameplates are unnamed WorldFrame children
+C_UnitAuras          added 10.0; use UnitAura, UnitBuff, UnitDebuff
+C_Spell              added 11.0; use GetSpellInfo, GetSpellCooldown
+C_SpellBook          added 11.0; use GetSpellBookItemInfo
+C_Container          added 10.0; use GetContainerItemInfo and friends
+C_AddOns             added 10.1; use GetAddOnInfo, IsAddOnLoaded
+C_CVar               post-MoP; use GetCVar, SetCVar
+C_EditMode           added 10.0; layouts are this addon's own mover system
+C_ClassColor         post-MoP; use RAID_CLASS_COLORS
+BackdropTemplateMixin added 9.0; SetBackdrop is native on 5.4.8 frames

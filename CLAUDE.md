@@ -1,0 +1,73 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+BetterMoPFrames: a full interface addon (unit frames, action bars, castbars, auras, minimap, chat, bags and the rest) for the **5.4.8 client, build 18414, `## Interface: 50400`**, running on the Whitemane private server. It is written from scratch against the real 5.4.8 API.
+
+It is **not a compat layer**. It does not depend on `../MoPCompat548`, does not shim retail APIs, and does not port retail code. When a retail feature has no 5.4.8 API behind it, build it from what 5.4.8 does have, or leave it out.
+
+The folder sits live in the client's `Interface/AddOns`, so `/reload` in game loads the working tree. It is its own git repo (branch `main`), nested in the AddOns repo, which ignores it. Commit here, never in the parent.
+
+## Reference sources (read, never copy)
+
+- **BetterBlizzFrames 2.2.6** (`C:\Users\Admin\Downloads\BetterBlizzFrames-v2.2.6.zip`, a 5.5.4 build). `BetterBlizzFrames_Mists.toc` lists the MoP-Classic path: `classics/` plus `shared/`. License is **All Rights Reserved**: use it for the feature list and observed behaviour only. No code, locale strings or media.
+- **DragonUI** (`github.com/NeticSoul/DragonUI`, 3.3.5a, MIT). Use it for scope and layout ideas: `DragonUI/modules/` is its feature list. Its `Textures/` mix Blizzard art with third-party work. Read `THIRD_PARTY_NOTICES.md` before any asset is considered.
+
+Both target other clients. An API call in either one proves nothing about 5.4.8. Extract them under `/reference/`, which is git-ignored, or into the scratchpad.
+
+## Commands
+
+All run from the addon root. Lua 5.1 (`lua`, `luac`) and Node are on PATH.
+
+| Task | Command |
+|---|---|
+| All offline tests | `lua tests\run_tests.lua` |
+| One test file | `lua tests\run_tests.lua test_core` |
+| 5.4.8 API lint, whole addon | `lua tools\apilint.lua` |
+| API lint, one file | `lua tools\apilint.lua Core\Init.lua` |
+| Comment budget sweep | `node tools\comment_budget.mjs` |
+
+Run all three before claiming work is done. Offline tests prove logic only. Anything touching frames, layout, taint or events also needs an in-game `/reload` check, so say whether one was done.
+
+## Architecture
+
+- **The TOC is the module list and the load order.** Every file receives `local addonName, ns = ...`; `ns` is the shared private namespace. Nothing goes in `_G` except the SavedVariables `BetterMoPFramesDB` and names prefixed `BetterMoPFrames`, `SLASH_` or `BINDING_`. The API lint enforces this.
+- **`Core/Init.lua` owns the lifecycle.** `ns:RegisterEvent(event, fn)` is the single event bus, one hidden frame for the whole addon. `ns:NewModule(name, defaults)` returns a plain table. At `ADDON_LOADED`, `ns:LoadDB()` binds each module's `mod.db` and then `OnInitialize` runs. At `PLAYER_LOGIN`, `OnEnable` runs.
+- **`Core/Profiles.lua` owns saved data.** The shape is `BetterMoPFramesDB = { schemaVersion, profiles[name].modules[modName], profileKeys["Char - Realm"] = name }`. All characters on the account share one set of named profiles, and each character points at one of them. `mod.db` is the current profile's slice for that module, with defaults filled in. Profile switch, copy and reset rebind every `mod.db` and call `mod:OnProfileChanged()`, so a module must re-read `self.db` there, never cache values out of it. These calls are refused in combat.
+- **Import/export** uses `!BMF1!` + LibDeflate print-encoding of a deflated LibSerialize payload. Exports drop values equal to the defaults. Imports are untrusted: only strings, numbers, booleans and tables with string or number keys survive, nesting is capped, and a newer `schemaVersion` is rejected. Imported data must never be executed, so there is no custom-code setting.
+- **SavedVariables carry `schemaVersion`.** A change to a saved shape, or to an export payload, needs a migration keyed on it, because players' existing data and shared strings must survive.
+- **`Libs/`** holds LibStub (public domain), LibDeflate (zlib) and LibSerialize (MIT). They are copied verbatim from the `WeakAuras` and `BigWigs` folders here, which already run on this client, and loaded first by the TOC. Do not edit them. Replace a library only with a newer upstream copy.
+- **`tests/run_tests.lua` loads the addon the way the client does.** It reads the TOC, loads each `.lua` file in a fresh `setfenv` world from `tests/wow_stub.lua`, and passes `("BetterMoPFrames", ns)`. Each test file returns `name -> function(load)`. Register new test files in the `TESTS` list. Grow the stub only with API the addon calls, behaving as verified in game.
+
+## 5.4.8 API discipline
+
+`tools/apilint.lua` lists every global each addon file reads or writes, using `luac -l`. It fails on:
+- any read of a name in `tools/retail_only.txt`, which also gives the 5.4.8 replacement;
+- any read of a name missing from `tools/api548.txt`, the allowlist;
+- any write to a global outside the allowed prefixes.
+
+A PostToolUse hook runs the lint on every edited addon `.lua` file.
+
+Add a name to `api548.txt` only after proving it exists in this client, and note the source:
+- in game: `/dump Name` or `/run print(type(Name))`, or a probe in the sibling `../MoPProbe548`;
+- the client binary `../../../Wow-64-rebuffed.exe` (IDA database `.i64` alongside), where Lua C API names are registered as strings;
+- `../MoPCompat548/tests/measured-*.txt` holds past in-game measurements.
+
+These are **not** proof: retail docs, wiki pages without a patch note, BBF or DragonUI code, and anything MoPCompat548 defines. MoPCompat548 is a shim, not the client.
+
+The lint sees globals only, not methods. Known gaps:
+- `Texture:SetColorTexture` is 7.0; use `SetTexture(r, g, b, a)`.
+- `SetBackdrop` is native on 5.4.8 frames; no `BackdropTemplate`.
+- Texture paths need backslashes. In this install, forward-slash paths drew as solid green.
+
+Check any other method you are unsure of in game the same way.
+
+**Combat lockdown.** Secure frames (action buttons, secure unit frames, anything built on a `Secure*Template`) cannot be created, moved, re-parented, shown or hidden while `InCombatLockdown()` is true. Queue those changes and apply them on `PLAYER_REGEN_ENABLED`. Never hook or replace Blizzard secure code paths in a way that spreads taint.
+
+## Comment budget
+
+At most **2 consecutive comment lines** anywhere except a file header (a run starting at line 1). `---@` annotations do not count. The rule covers `.lua`, `.xml` and `tools/*.mjs`, and `Libs/` is exempt. A PostToolUse hook (`tools/comment_budget_hook.mjs`, via `.claude/settings.json`) blocks edits that break it.
+
+Comments state only the non-obvious *why*. Longer reasoning goes in a dated page under `docs/`, with a one-line pointer to it in the code.

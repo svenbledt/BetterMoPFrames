@@ -1,0 +1,23 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/tools/comment_budget_hook.mjs\"",
+            "timeout": 15,
+            "statusMessage": "Checking comment budget"
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/tools/apilint_hook.mjs\"",
+            "timeout": 30,
+            "statusMessage": "Checking 5.4.8 API use"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+-- Offline test runner. From the addon root: lua tests\run_tests.lua [test_name ...]
+-- Each test file returns a table of name -> function(env); env gives a fresh addon load.
+package.path = "tests/?.lua;" .. package.path
+
+local TESTS = {
+  "test_core",
+  "test_profiles",
+}
+
+local stub = require("wow_stub")
+
+local function tocFiles()
+  local files = {}
+  for line in io.lines("BetterMoPFrames.toc") do
+    line = line:gsub("%s+$", "")
+    if line ~= "" and not line:match("^#") and line:match("%.lua$") then
+      files[#files + 1] = (line:gsub("\\", "/"))
+    end
+  end
+  return files
+end
+
+-- Loads every TOC Lua file into a clean stub world, the way the client does.
+local function loadAddon()
+  local world = stub.newWorld()
+  local ns = {}
+  for _, path in ipairs(tocFiles()) do
+    local chunk = assert(loadfile(path))
+    setfenv(chunk, world.G)
+    chunk("BetterMoPFrames", ns)
+  end
+  return { ns = ns, world = world, G = world.G }
+end
+
+local selected = { ... }
+if #selected == 0 then selected = TESTS end
+
+local passed, failed = 0, 0
+for _, name in ipairs(selected) do
+  local cases = require(name)
+  local names = {}
+  for caseName in pairs(cases) do names[#names + 1] = caseName end
+  table.sort(names)
+  for _, caseName in ipairs(names) do
+    local ok, err = pcall(cases[caseName], loadAddon)
+    if ok then
+      passed = passed + 1
+    else
+      failed = failed + 1
+      print(string.format("FAIL %s.%s: %s", name, caseName, tostring(err)))
+    end
+  end
+end
+
+print(string.format("%d passed, %d failed", passed, failed))
+if failed > 0 then os.exit(1) end

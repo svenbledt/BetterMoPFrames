@@ -1,0 +1,13 @@
+## Interface: 50400
+## Title: BetterMoPFrames
+## Notes: A full interface replacement written for the 5.4.8 client.
+## Version: 0.1.0
+## SavedVariables: BetterMoPFramesDB
+## Author: Helix
+
+Libs\LibStub\LibStub.lua
+Libs\LibDeflate\LibDeflate.lua
+Libs\LibSerialize\LibSerialize.lua
+
+Core\Init.lua
+Core\Profiles.lua

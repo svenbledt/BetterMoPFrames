@@ -1,0 +1,27 @@
+# Globals verified to exist in the 5.4.8 (build 18414) client. tools/apilint.lua
+# fails on any global read not listed here. Add a name only after checking it in
+# game (/dump, MoPProbe548) or in the client binary; note the source in a comment.
+
+# Lua 5.1 runtime as WoW exposes it (no io, no require, no dofile/loadfile)
+_G _VERSION assert collectgarbage error gcinfo getfenv getmetatable ipairs load
+loadstring newproxy next pairs pcall print rawequal rawget rawset select setfenv
+setmetatable tonumber tostring type unpack xpcall
+bit coroutine math string table
+date time difftime
+
+# WoW Lua aliases
+abs ceil floor max min mod random sqrt
+format gmatch gsub strbyte strchar strfind strlen strlower strmatch strrep
+strrev strsub strupper strsplit strjoin strtrim tostringall
+tinsert tremove sort getn wipe
+debugstack debugprofilestart debugprofilestop
+hooksecurefunc issecurevariable securecall geterrorhandler seterrorhandler
+
+# Frame API
+CreateFrame UIParent
+
+# Client binary Wow-64-rebuffed.exe, name string present (2026-12-21)
+UnitName GetRealmName InCombatLockdown
+
+# Bundled in Libs/, loaded first by the TOC
+LibStub

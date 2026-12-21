@@ -1,0 +1,9 @@
+# Agent scratch (ledgers, briefs, review packages)
+.superpowers/
+.worktrees/
+
+# Reference sources are read from outside the repo, never vendored in
+/reference/
+
+*.orig
+*.log
