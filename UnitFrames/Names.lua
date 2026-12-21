@@ -1,6 +1,6 @@
--- Blizzard 5.4.8 frame, region and function names the unit frame skins may use.
+-- Blizzard 5.4.8 frame, region and function names the skins (unit frames, action bars) may use.
 -- Skins reference Blizzard objects only through these strings; Dev/Probe.lua
--- checks each one in game. Probe 2026-12-21: all 328 present (incl. api list and pet Debuff1 x4), none missing.
+-- checks each one in game. Probe 2026-12-21: 474 present; 3.3.5-only XP names dropped.
 local _, ns = ...
 
 local function each(pattern, count) return { pattern = pattern, count = count } end

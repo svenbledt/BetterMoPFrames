@@ -61,6 +61,12 @@ Run all three before claiming work is done. Offline tests prove logic only. Anyt
   - placement (`scale`, `size`, `point`, with `$parent`, `$i` and `$prev`) goes through `ns.Secure` (`Core/SecureQueue.lua`), so in combat it waits for `PLAYER_REGEN_ENABLED`. `placeHooks` re-place after Blizzard moves a frame;
   - only values the player changed live in `overrides`.
   Aura icons are made on demand, so `UnitFrames/Auras.lua` hooks `TargetFrame_UpdateAuras` instead of using a skin.
+- **Action bars (`ActionBars/`, ported from DragonUI) are skins on the same engine**, with extra skin fields:
+  - `layout` lays `instances` out in a grid from `layout.columns` and `layout.spacing` (`Settings:RegisterLayout`);
+  - `stack = { on = {keys...}, point }` anchors a bar to the first shown skin in `on`, so a hidden bar closes its gap. A dragged bar leaves the stack; Reset rejoins it. `watch` names the frame whose OnShow/OnHide restacks;
+  - `span = { first, last }` gives the editor box of a row that is not `instances` (micro menu, bags). `placeWhen()` skips re-placing (vehicle, pet battle);
+  - `module = "ActionBars"` skips the skin while `ns.ActionBars:Active()` is false: the General-page switch, or Bartender4/Dominos/ElvUI loaded.
+  - 5.4.8's XP/reputation art is hidden by walking the bar's regions, since its names differ from 3.3.5's.
 - **Settings, options window and editor.**
   - A new setting is declared in the skin's `defaults` and registered with `ns.Settings` (`UnitFrames/Settings.lua`: group, kind, label). `RegisterMovable(skin, kind, label)` with kind `screen`, `attached` or `group` makes a frame draggable.
   - `ns.W` (`Options/Widgets.lua`) is the only adapter over the vendored ForeverUI kit. `ns.Rows` builds a setting row per registered entry. `Options/Window.lua` is `/bmf`.
