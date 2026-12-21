@@ -210,4 +210,11 @@ function T.micro_art_pinned_against_resets(load)
   assert(b:GetPushedTexture():GetTexture():find("uimicromenu2x", 1, true), "pushed reset kept the stock file")
 end
 
+-- Owner screenshot 2026-12-22: stock highlight square on the character button.
+function T.character_highlight_is_retail(load)
+  local a = boot(load)
+  local hl = a.G.CharacterMicroButton:GetHighlightTexture()
+  assert(hl and hl:GetTexture():find("uimicromenu2x", 1, true), "character keeps the stock highlight")
+end
+
 return T

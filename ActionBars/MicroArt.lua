@@ -80,6 +80,11 @@ local function styleCharacter(button)
     local t = button["Get" .. kind .. "Texture"](button)
     if t then t:SetAlpha(0) end
   end
+  local hl = stateArt(button, "Highlight", SHEET, BG_UP)
+  if hl then
+    hl:SetBlendMode("ADD")
+    hl:SetAlpha(0.5)
+  end
   local portrait = _G["MicroButtonPortrait"]
   if portrait then
     portrait:ClearAllPoints()
