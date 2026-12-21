@@ -53,6 +53,7 @@ add({
   each("PartyMemberFrame%dManaBarText", 4), each("PartyMemberFrame%dPVPIcon", 4), each("PartyMemberFrame%dPetFrame", 4),
   each("PartyMemberFrame%dPetFrameHealthBar", 4), each("PartyMemberFrame%dPetFramePortrait", 4),
   each("PartyMemberFrame%dPetFrameTexture", 4),
+  each("PartyMemberFrame%dPetFrameDebuff1", 4),
   each("Boss%dTargetFrame", 5), each("Boss%dTargetFrameHealthBar", 5),
   each("Boss%dTargetFrameManaBar", 5), each("Boss%dTargetFrameTextureFrameTexture", 5),
   each("Boss%dTargetFrameTextureFrameName", 5), each("Boss%dTargetFramePortrait", 5),

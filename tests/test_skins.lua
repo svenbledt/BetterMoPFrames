@@ -170,4 +170,17 @@ function T.party_pet_rests_where_blizzard_anchors_it(load)
   assert(l == 75 and r == -75 and t == 41 and b == -41, "click area not moved with the art")
 end
 
+-- FrameXML PartyFrameTemplates.xml: Debuff1 sits at TOPLEFT 24, -16 of the pet frame; 2-4 chain off it.
+function T.party_pet_debuffs_follow_the_art(load)
+  local a = load()
+  a.world:MakeFrame("PartyMemberFrame1", true)
+  local pet = a.world:MakeFrame("PartyMemberFrame1PetFrame", true)
+  local debuff = a.world:MakeFrame("PartyMemberFrame1PetFrameDebuff1")
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  local p, rel, rp, x, y = debuff:GetPoint()
+  assert(p == "TOPLEFT" and rel == pet and rp == "TOPLEFT" and x == 24 + 75 and y == -16 - 41,
+    "pet debuffs left on the owner's bars: " .. tostring(x) .. "," .. tostring(y))
+end
+
 return T

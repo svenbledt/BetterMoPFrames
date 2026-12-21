@@ -85,6 +85,7 @@ ns.UF:RegisterSkin({
         size = { 37, 37 }, layer = "BACKGROUND", sublevel = 0,
         point = { "TOPLEFT", "$parent", "TOPLEFT", 5 + ART_X, -5 + ART_Y },
       },
+      [P .. "Debuff1"] = { point = { "TOPLEFT", "$parent", "TOPLEFT", 24 + ART_X, -16 + ART_Y } },
     },
     bars = {
       [P .. "HealthBar"] = {

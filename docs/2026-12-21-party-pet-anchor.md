@@ -18,6 +18,6 @@ Blizzard's. Textures and the non-protected health bar may move in combat; the fr
 need not. The click area follows the art through `hitRect` insets
 `{ 75, -75, 41, -41 }` (left, right, top, bottom), set out of combat with the placement.
 
-**Limit.** Any region the skin does not list stays relative to the frame, at Blizzard's
-spot. Party pet frames have no debuff icons in the Names registry; if some appear on the
-owner's bars, list them in the skin with the same offset.
+**Debuffs.** `PartyMemberFrameNPetFrameDebuff1` (FrameXML `PartyFrameTemplates.xml`,
+TOPLEFT 24, -16; Debuff2-4 chain off it) gets the same offset. Any other region the skin
+does not list stays relative to the frame, at Blizzard's spot.
