@@ -18,20 +18,94 @@ function M.newWorld()
   for k, v in pairs(aliases) do G[k] = v end
   G.wipe = function(t) for k in pairs(t) do t[k] = nil end return t end
 
+  local function blockedInCombat(self, method)
+    if self.protected and world.inCombat then
+      error("ADDON_ACTION_BLOCKED " .. tostring(self.name) .. ":" .. method, 2)
+    end
+  end
+
+  local function newRegion(kind, name)
+    local r = { kind = kind, name = name, points = {}, alpha = 1, shown = true }
+    function r:SetPoint(...) blockedInCombat(self, "SetPoint") self.points[#self.points + 1] = { ... } end
+    function r:ClearAllPoints() blockedInCombat(self, "ClearAllPoints") self.points = {} end
+    function r:GetPoint(i) return unpack(self.points[i or 1] or {}) end
+    function r:SetSize(w, h) blockedInCombat(self, "SetSize") self.width, self.height = w, h end
+    function r:GetSize() return self.width, self.height end
+    function r:SetAlpha(a) self.alpha = a end
+    function r:GetAlpha() return self.alpha end
+    function r:Show() blockedInCombat(self, "Show") self.shown = true end
+    function r:Hide() blockedInCombat(self, "Hide") self.shown = false end
+    function r:IsShown() return self.shown end
+    if name then G[name] = r end
+    return r
+  end
+
+  local function newTexture(name)
+    local t = newRegion("Texture", name)
+    function t:SetTexture(path) self.texture = path end
+    function t:GetTexture() return self.texture end
+    function t:SetTexCoord(...) self.texcoord = { ... } end
+    function t:GetTexCoord() return unpack(self.texcoord or {}) end
+    function t:SetDrawLayer(layer, sub) self.layer, self.sublevel = layer, sub end
+    function t:GetDrawLayer() return self.layer, self.sublevel end
+    return t
+  end
+
+  local function newFontString(name)
+    local fs = newRegion("FontString", name)
+    function fs:SetFont(path, size, flags) self.font = { path, size, flags } end
+    function fs:GetFont() return unpack(self.font or {}) end
+    return fs
+  end
+
   local function newFrame(kind, name)
-    local f = { kind = kind, name = name, scripts = {}, events = {} }
+    local f = newRegion(kind, name)
+    f.scripts, f.events, f.textures, f.scale = {}, {}, {}, 1
     function f:SetScript(script, fn) self.scripts[script] = fn end
     function f:GetScript(script) return self.scripts[script] end
     function f:RegisterEvent(event) self.events[event] = true end
     function f:UnregisterEvent(event) self.events[event] = nil end
     function f:IsEventRegistered(event) return self.events[event] == true end
+    function f:SetScale(s) blockedInCombat(self, "SetScale") self.scale = s end
+    function f:GetScale() return self.scale end
+    function f:SetMovable(m) blockedInCombat(self, "SetMovable") self.movable = m end
+    function f:IsMovable() return self.movable end
+    function f:SetUserPlaced(p) blockedInCombat(self, "SetUserPlaced") self.userPlaced = p end
+    function f:IsUserPlaced() return self.userPlaced end
+    function f:SetStatusBarTexture(path) self.statusBarTexture = path end
+    function f:CreateTexture(texName, layer, _, sublevel)
+      local t = newTexture(texName)
+      t.parent = self
+      t:SetDrawLayer(layer, sublevel)
+      self.textures[#self.textures + 1] = t
+      return t
+    end
+    function f:CreateFontString(fsName) return newFontString(fsName) end
     world.frames[#world.frames + 1] = f
-    if name then G[name] = f end
     return f
   end
 
   G.CreateFrame = function(kind, name) return newFrame(kind, name) end
   G.UIParent = newFrame("Frame", "UIParent")
+
+  -- Blizzard objects for tests; `protected` frames refuse geometry changes in combat.
+  function world:MakeFrame(name, protected)
+    local f = newFrame("Frame", name)
+    f.protected = protected
+    return f
+  end
+  function world:MakeTexture(name) return newTexture(name) end
+  function world:MakeFontString(name) return newFontString(name) end
+
+  G.hooksecurefunc = function(name, fn)
+    local orig = G[name]
+    assert(type(orig) == "function", "hooksecurefunc on non-function " .. tostring(name))
+    G[name] = function(...)
+      local results = { orig(...) }
+      fn(...)
+      return unpack(results)
+    end
+  end
 
   world.player, world.realm, world.inCombat = "Tester", "Whitemane", false
   G.UnitName = function(unit)

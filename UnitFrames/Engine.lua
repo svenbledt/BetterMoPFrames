@@ -1,0 +1,264 @@
+local _, ns = ...
+
+local UF = ns:NewModule("UnitFrames", { overrides = {} })
+ns.UF = UF
+
+local MEDIA_ROOT = "Interface\\AddOns\\BetterMoPFrames\\Media\\"
+local PIECE_FIELDS = { "layer", "sublevel", "texture", "texcoord", "size", "point" }
+
+UF.skins, UF.byKey = {}, {}
+local hookedSkins, placeHookedSkins = {}, {}
+local registry
+
+function UF.Media(rel)
+  return MEDIA_ROOT .. rel
+end
+
+function UF:Skins()
+  return self.skins
+end
+
+local function lookup(tbl, path)
+  for part in path:gmatch("[^%.]+") do
+    if type(tbl) ~= "table" then return nil end
+    tbl = tbl[part]
+  end
+  return tbl
+end
+
+local function deepEqual(a, b)
+  if type(a) ~= "table" or type(b) ~= "table" then return a == b end
+  for k, v in pairs(a) do
+    if not deepEqual(v, b[k]) then return false end
+  end
+  for k in pairs(b) do
+    if a[k] == nil then return false end
+  end
+  return true
+end
+
+function UF:Get(skinKey, path)
+  local skin = self.byKey[skinKey]
+  local default = skin and lookup(skin.defaults, path)
+  local override = self.db and self.db.overrides[skinKey .. "." .. path]
+  if override ~= nil and type(override) == type(default) then return override end
+  return default
+end
+
+function UF:Set(skinKey, path, value)
+  local key = skinKey .. "." .. path
+  if value == nil or deepEqual(value, lookup(self.byKey[skinKey].defaults, path)) then
+    self.db.overrides[key] = nil
+  else
+    self.db.overrides[key] = value
+  end
+  self:Apply(skinKey)
+end
+
+local function instanceIndexes(skin)
+  if not skin.instances then return { false } end
+  local out = {}
+  for i = 1, skin.instances.count do out[i] = i end
+  return out
+end
+
+local function concrete(name, index)
+  if index then return (name:gsub("%$i", index)) end
+  return name
+end
+
+local function frameName(skin, index)
+  if index then return skin.instances.pattern:format(index) end
+  return skin.frame
+end
+
+local function namesUsed(skin)
+  local names = {}
+  local function addPoint(point)
+    local rel = point and point[2]
+    if type(rel) == "string" and rel ~= "$parent" and rel ~= "UIParent" then names[#names + 1] = rel end
+  end
+  for _, list in ipairs({ skin.hide or {}, skin.hooks or {}, skin.placeHooks or {} }) do
+    for _, n in ipairs(list) do names[#names + 1] = n end
+  end
+  local d = skin.defaults or {}
+  for n, bar in pairs(d.bars or {}) do names[#names + 1] = n addPoint(bar.point) end
+  for n, text in pairs(d.texts or {}) do names[#names + 1] = n addPoint(text.point) end
+  for _, piece in pairs(d.pieces or {}) do addPoint(piece.point) end
+  addPoint(d.point)
+  return names
+end
+
+local function validate(skin)
+  if not registry then
+    registry = {}
+    for _, n in ipairs(ns.Names:Expand()) do registry[n] = true end
+  end
+  for _, index in ipairs(instanceIndexes(skin)) do
+    local fname = frameName(skin, index)
+    assert(registry[fname], "skin " .. skin.key .. ": unregistered frame " .. tostring(fname))
+    for _, n in ipairs(namesUsed(skin)) do
+      local c = concrete(n, index)
+      assert(registry[c], "skin " .. skin.key .. ": unregistered name " .. c)
+    end
+  end
+end
+
+function UF:RegisterSkin(skin)
+  assert(type(skin.key) == "string" and not self.byKey[skin.key], "duplicate or missing skin key")
+  validate(skin)
+  skin.defaults = skin.defaults or {}
+  skin.built = {}
+  self.skins[#self.skins + 1] = skin
+  self.byKey[skin.key] = skin
+  if self.enabled then self:Apply(skin.key) end
+end
+
+local function resolvePoint(point, frame, index)
+  local p, rel, rp, x, y = point[1], point[2], point[3], point[4], point[5]
+  if rel == "$parent" then
+    rel = frame
+  elseif type(rel) == "string" then
+    rel = _G[concrete(rel, index)]
+  end
+  return p, rel, rp, x, y
+end
+
+local function setPoint(region, point, frame, index)
+  if type(point) ~= "table" then return end
+  region:ClearAllPoints()
+  region:SetPoint(resolvePoint(point, frame, index))
+end
+
+local function pieceValue(skin, state, pieceKey, field)
+  local variantPath = "variants." .. tostring(state) .. ".pieces." .. pieceKey .. "." .. field
+  if state and lookup(skin.defaults, variantPath) ~= nil then
+    return UF:Get(skin.key, variantPath)
+  end
+  return UF:Get(skin.key, "pieces." .. pieceKey .. "." .. field)
+end
+
+local function applyPieces(skin, frame, index, state)
+  local built = skin.built[frame]
+  if not built then
+    built = {}
+    skin.built[frame] = built
+  end
+  for pieceKey in pairs(skin.defaults.pieces or {}) do
+    local v = {}
+    for _, field in ipairs(PIECE_FIELDS) do v[field] = pieceValue(skin, state, pieceKey, field) end
+    local tex = built[pieceKey]
+    if not tex then
+      tex = frame:CreateTexture(nil, v.layer or "ARTWORK", nil, v.sublevel)
+      built[pieceKey] = tex
+    end
+    tex:SetDrawLayer(v.layer or "ARTWORK", v.sublevel)
+    tex:SetTexture(UF.Media(v.texture))
+    if v.texcoord then tex:SetTexCoord(unpack(v.texcoord)) end
+    if v.size then tex:SetSize(v.size[1], v.size[2]) end
+    setPoint(tex, v.point, frame, index)
+  end
+end
+
+local function applyRegions(skin, frame, index)
+  for _, name in ipairs(skin.hide or {}) do
+    local region = _G[concrete(name, index)]
+    if region then region:SetAlpha(0) end
+  end
+  for name in pairs(skin.defaults.bars or {}) do
+    local bar = _G[concrete(name, index)]
+    if bar then
+      local texture = UF:Get(skin.key, "bars." .. name .. ".texture")
+      if texture then bar:SetStatusBarTexture(UF.Media(texture)) end
+      local size = UF:Get(skin.key, "bars." .. name .. ".size")
+      if size then bar:SetSize(size[1], size[2]) end
+      setPoint(bar, UF:Get(skin.key, "bars." .. name .. ".point"), frame, index)
+    end
+  end
+  for name in pairs(skin.defaults.texts or {}) do
+    local text = _G[concrete(name, index)]
+    if text then
+      local font = UF:Get(skin.key, "texts." .. name .. ".font")
+      if font then text:SetFont(font[1], font[2], font[3]) end
+      setPoint(text, UF:Get(skin.key, "texts." .. name .. ".point"), frame, index)
+    end
+  end
+end
+
+local function place(skin, frame, index)
+  local scale, point = UF:Get(skin.key, "scale"), UF:Get(skin.key, "point")
+  if not scale and not point then return end
+  ns.Secure:Run("place:" .. skin.key .. tostring(index), function()
+    frame:SetUserPlaced(false)
+    frame:SetMovable(false)
+    if scale then frame:SetScale(scale) end
+    setPoint(frame, point, frame, index)
+  end)
+end
+
+local function eachFrame(skin, fn)
+  for _, index in ipairs(instanceIndexes(skin)) do
+    local frame = _G[frameName(skin, index)]
+    if frame then fn(frame, index or nil) end
+  end
+end
+
+-- One hooksecurefunc per Blizzard function, fanned out to every skin that asked;
+-- functions from load-on-demand addons are hooked on the first Apply that sees them.
+local function hookAll(names, skinsByFunction, method, skinKey)
+  for _, fname in ipairs(names or {}) do
+    if type(_G[fname]) == "function" then
+      local skins = skinsByFunction[fname]
+      if not skins then
+        skins = {}
+        skinsByFunction[fname] = skins
+        hooksecurefunc(fname, function()
+          for key in pairs(skins) do UF[method](UF, key) end
+        end)
+      end
+      skins[skinKey] = true
+    end
+  end
+end
+
+local function installHooks(skin)
+  hookAll(skin.hooks, hookedSkins, "Apply", skin.key)
+  hookAll(skin.placeHooks, placeHookedSkins, "Place", skin.key)
+end
+
+function UF:Place(skinKey)
+  local skin = self.byKey[skinKey]
+  eachFrame(skin, function(frame, index) place(skin, frame, index) end)
+end
+
+function UF:Apply(skinKey)
+  local skin = self.byKey[skinKey]
+  if not skin or not self.db then return end
+  installHooks(skin)
+  eachFrame(skin, function(frame, index)
+    local state = skin.select and skin.select(frame, index)
+    applyRegions(skin, frame, index)
+    applyPieces(skin, frame, index, state)
+    place(skin, frame, index)
+  end)
+end
+
+function UF:ApplyAll()
+  for _, skin in ipairs(self.skins) do self:Apply(skin.key) end
+end
+
+function UF:OnEnable()
+  self.enabled = true
+  self:ApplyAll()
+end
+
+function UF:OnProfileChanged()
+  if self.enabled then self:ApplyAll() end
+end
+
+ns:RegisterEvent("ADDON_LOADED", function(_, addon)
+  if not UF.enabled then return end
+  for _, skin in ipairs(UF.skins) do
+    if skin.loadOnDemand == addon then UF:Apply(skin.key) end
+  end
+end)
