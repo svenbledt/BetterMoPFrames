@@ -22,7 +22,7 @@ local function targetSkin(key, f, point, extra)
     frame = f,
     hooks = {
       "TargetFrame_CheckClassification", "TargetFrame_Update", "TargetFrame_CheckFaction",
-      "TargetFrame_UpdateLevelTextAnchor", "UnitFrameManaBar_UpdateType",
+      "UnitFrameManaBar_UpdateType",
     },
     placeHooks = { "TargetFrame_SetLocked", "TargetFrame_ResetUserPlacedPosition" },
     hide = { f .. "TextureFrameTexture", f .. "Background" },

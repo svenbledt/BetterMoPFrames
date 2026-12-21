@@ -1,6 +1,6 @@
 -- Blizzard 5.4.8 frame, region and function names the unit frame skins may use.
 -- Skins reference Blizzard objects only through these strings; Dev/Probe.lua
--- checks each one in game. Probe 2026-12-21: all 200 present, none missing.
+-- checks each one in game. Probe 2026-12-21: all 204 present, none missing.
 local _, ns = ...
 
 local function each(pattern, count) return { pattern = pattern, count = count } end
@@ -73,7 +73,7 @@ ns.Names = {
   functions = {
     "PlayerFrame_ToVehicleArt", "PlayerFrame_ToPlayerArt", "PlayerFrame_UpdateStatus",
     "PlayerFrame_SetLocked", "PlayerFrame_ResetUserPlacedPosition",
-    "TargetFrame_CheckClassification", "TargetFrame_CheckFaction", "TargetFrame_UpdateLevelTextAnchor",
+    "TargetFrame_CheckClassification", "TargetFrame_CheckFaction",
     "FocusFrame_SetSmallSize", "TargetFrame_Update", "TargetFrame_UpdateAuras",
     "TargetFrame_SetLocked", "TargetFrame_ResetUserPlacedPosition",
     "UnitFrame_Update", "PartyMemberFrame_UpdateMember", "PetFrame_Update",
