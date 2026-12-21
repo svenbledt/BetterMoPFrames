@@ -10,6 +10,7 @@ local TESTS = {
   "test_securequeue",
   "test_engine",
   "test_actionbars",
+  "test_buttons",
   "test_skins",
   "test_text",
   "test_settings",

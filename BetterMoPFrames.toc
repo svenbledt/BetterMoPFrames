@@ -29,6 +29,7 @@ ActionBars\Module.lua
 ActionBars\Bars.lua
 ActionBars\MainBarArt.lua
 ActionBars\MicroBags.lua
+ActionBars\Buttons.lua
 UnitFrames\Auras.lua
 
 Options\ForeverUI\Shim.lua
