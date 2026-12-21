@@ -12,7 +12,21 @@ local HIGHLIGHT, PUSHED = rect(360, 452, 186, 276), rect(361, 453, 353, 443)
 local EQUIPPED, FLASH = rect(361, 453, 449, 539), rect(358, 450, 92, 182)
 local SKINNERS = { "Masque", "ButtonFacade" }
 
-ns.UF:RegisterSkin({ key = "buttons", module = "ActionBars", label = "Buttons", defaults = {} })
+ns.UF:RegisterSkin({
+  key = "buttons", module = "ActionBars", label = "Buttons",
+  defaults = { text = { hotkey = true, short = true, hotkeySize = 12, macro = true, countSize = 14 } },
+})
+ns.Settings:Register("buttons", {
+  { key = "text.hotkey", kind = "check", label = "Show key bindings", group = "text", scope = "look" },
+  { key = "text.short", kind = "check", label = "Short key names", group = "text", scope = "look" },
+  { key = "text.hotkeySize", kind = "slider", label = "Key binding size", min = 8, max = 20, step = 1,
+    group = "text", scope = "look" },
+  { key = "text.macro", kind = "check", label = "Show macro names", group = "text", scope = "look" },
+  { key = "text.countSize", kind = "slider", label = "Count size", min = 8, max = 20, step = 1,
+    group = "text", scope = "look" },
+})
+
+local FONT = "Fonts\\ARIALN.TTF"
 
 function Buttons:SkinBlocked()
   for _, name in ipairs(SKINNERS) do
@@ -74,10 +88,63 @@ local function skinButton(button, bar)
   if icon then icon:SetTexCoord(0.05, 0.95, 0.05, 0.95) end
 end
 
+-- Shortest form first: whole key names, then modifier prefixes (English client).
+local SHORT = {
+  { "Middle Mouse", "M3" }, { "Mouse Wheel Up", "MU" }, { "Mouse Wheel Down", "MD" },
+  { "Mouse Button ", "M" }, { "Num Pad ", "N" }, { "Spacebar", "BAR" }, { "Caps Lock", "CL" },
+  { "Num Lock", "NL" }, { "MOUSEWHEELUP", "MU" }, { "MOUSEWHEELDOWN", "MD" }, { "BUTTON", "M" },
+  { "NUMPAD", "N" }, { "SPACE", "BAR" }, { "ALT%-", "a" }, { "CTRL%-", "c" }, { "SHIFT%-", "s" },
+  { "([ACSacs])%-", string.lower },
+}
+
+function Buttons.ShortKey(text)
+  for _, rule in ipairs(SHORT) do text = text:gsub(rule[1], rule[2]) end
+  return text
+end
+
+local function get(path) return ns.UF:Get("buttons", path) end
+
+local function styleHotkey(button)
+  local hotkey = _G[button:GetName() .. "HotKey"]
+  if not hotkey then return end
+  hotkey:SetFont(FONT, get("text.hotkeySize"), "OUTLINE")
+  hotkey:SetAlpha(get("text.hotkey") and 1 or 0)
+  local text = hotkey:GetText()
+  if get("text.short") and text then hotkey:SetText(Buttons.ShortKey(text)) end
+end
+
+-- Font strings are not protected, so text follows settings even in combat.
+local function styleText(button)
+  styleHotkey(button)
+  local name = button:GetName()
+  local macro, count = _G[name .. "Name"], _G[name .. "Count"]
+  if macro then macro:SetAlpha(get("text.macro") and 1 or 0) end
+  if count then count:SetFont(FONT, get("text.countSize"), "OUTLINE") end
+end
+
+function Buttons:RefreshText()
+  if ns.ActionBars:Active() then self:Each(styleText) end
+end
+
+for _, method in ipairs({ "Set", "Reset" }) do
+  hooksecurefunc(ns.UF, method, function(_, key)
+    if key == "buttons" and ns.UF.enabled then Buttons:RefreshText() end
+  end)
+end
+ns:RegisterEvent("UPDATE_BINDINGS", function() Buttons:RefreshText() end)
+
 -- Buttons are protected: their art waits for the end of combat like any placement.
 function Buttons:Refresh()
   if not ns.ActionBars:Active() or self:SkinBlocked() then return end
   ns.Secure:Run("buttons:art", function() self:Each(skinButton) end)
 end
 
-ns:RegisterEvent("PLAYER_LOGIN", function() Buttons:Refresh() end)
+ns:RegisterEvent("PLAYER_LOGIN", function()
+  if type(_G.ActionButton_UpdateHotkeys) == "function" then
+    hooksecurefunc("ActionButton_UpdateHotkeys", function(button)
+      if ns.ActionBars:Active() then styleHotkey(button) end
+    end)
+  end
+  Buttons:Refresh()
+  Buttons:RefreshText()
+end)

@@ -63,7 +63,8 @@ local ANCHORS = { TOPLEFT = true, TOP = true, TOPRIGHT = true, LEFT = true, CENT
 local SCALE_MIN, SCALE_MAX = 0.25, 4
 
 -- Right type, bad value: SetScale(0), an unknown anchor or a frame anchored to itself errors.
-local RANGES = { scale = { SCALE_MIN, SCALE_MAX }, ["layout.columns"] = { 1, 12 }, ["layout.spacing"] = { 0, 10 } }
+local RANGES = { scale = { SCALE_MIN, SCALE_MAX }, ["layout.columns"] = { 1, 12 }, ["layout.spacing"] = { 0, 10 },
+  ["text.hotkeySize"] = { 8, 20 }, ["text.countSize"] = { 8, 20 } }
 
 local function saneValue(skin, path, value)
   local range = RANGES[path]

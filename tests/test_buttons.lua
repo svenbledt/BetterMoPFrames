@@ -82,4 +82,47 @@ function T.buttons_skip_when_module_off(load)
   assert(frameArt(a, "ActionButton1") == nil, "art drawn with the module off")
 end
 
+-- Text -------------------------------------------------------------------------------
+
+function T.hotkey_short_forms(load)
+  local a = bootButtons(load)
+  local short = a.ns.Buttons.ShortKey
+  local cases = { ["SHIFT-1"] = "s1", ["c-2"] = "c2", ["Mouse Button 4"] = "M4", ["Middle Mouse"] = "M3",
+    ["Num Pad 5"] = "N5", ["ALT-CTRL-Q"] = "acQ", ["E"] = "E", ["Mouse Wheel Up"] = "MU", ["Spacebar"] = "BAR" }
+  for input, want in pairs(cases) do
+    assert(short(input) == want, input .. " -> " .. tostring(short(input)))
+  end
+end
+
+local function withHotkeyUpdate(a)
+  a.G.ActionButton_UpdateHotkeys = function() end
+end
+
+function T.hotkey_text_follows_settings(load)
+  local a = bootButtons(load, withHotkeyUpdate)
+  local hotkey = a.G.ActionButton1HotKey
+  hotkey:SetText("c-2")
+  a.G.ActionButton_UpdateHotkeys(a.G.ActionButton1)
+  assert(hotkey:GetText() == "c2", "not shortened: " .. tostring(hotkey:GetText()))
+  a.ns.UF:Set("buttons", "text.hotkey", false, "look")
+  assert(hotkey:GetAlpha() == 0, "hotkey still shown")
+  a.ns.UF:Set("buttons", "text.hotkey", true, "look")
+  assert(hotkey:GetAlpha() == 1, "hotkey not back")
+end
+
+function T.macro_name_hides(load)
+  local a = bootButtons(load)
+  a.ns.UF:Set("buttons", "text.macro", false, "look")
+  assert(a.G.ActionButton1Name:GetAlpha() == 0, "macro name shown")
+end
+
+function T.text_settings_listed(load)
+  local a = bootButtons(load)
+  local keys = {}
+  for _, e in ipairs(a.ns.Settings:For("buttons")) do keys[e.key] = true end
+  for _, k in ipairs({ "text.hotkey", "text.short", "text.hotkeySize", "text.macro", "text.countSize" }) do
+    assert(keys[k], "missing setting " .. k)
+  end
+end
+
 return T
