@@ -542,6 +542,7 @@ local function guardPoint(skin, frame, index)
   end
   hooksecurefunc(frame, "SetPoint", function()
     if placing or not (UF.db and UF.db.overrides[skin.key .. "." .. key] ~= nil) then return end
+    if skin.placeWhen and not skin.placeWhen() then return end
     if frame:IsProtected() then ns.Secure:Run("guard:" .. skin.key .. tostring(index), restore) else restore() end
   end)
 end
@@ -641,7 +642,7 @@ end
 -- Look only: what the `hooks` re-run after Blizzard repaints a frame.
 function UF:Restyle(skinKey, only)
   local skin = self.byKey[skinKey]
-  if not skin or not self.db then return end
+  if not skin or not self.db or not moduleOn(skin) then return end
   eachFrame(skin, function(frame, index)
     local state = skin.select and skin.select(frame, index)
     applyRegions(skin, frame, index, state)

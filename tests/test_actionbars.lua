@@ -245,4 +245,29 @@ function T.xp_bar_drops_stock_art_keeps_fill(load)
   assert(framed, "no retail track art")
 end
 
+-- Final review fixes ------------------------------------------------------------------
+
+function T.module_off_never_restyles(load)
+  local a = bootBars(load, nil, function(a) a.ns.ActionBars.db.enabled = false end)
+  a.ns.UF:Set("mainbar", "options.endCaps", "none", "look")
+  a.ns.UF:Set("mainbar", "layout.columns", 6, "place")
+  assert(a.ns.UF.byKey.mainbarart.built[a.G.MainMenuBarArtFrame] == nil, "art drawn on the stock bar")
+  local _, rel = a.G.ActionBarUpButton:GetPoint(1)
+  assert(rel ~= a.G.ActionButton12, "page arrows moved with the module off")
+  a.ns.Options:Toggle()
+  for _, b in ipairs(a.ns.Options.window.list.buttons) do
+    assert(b.key ~= "mainbar", "Action bars section listed while off")
+  end
+end
+
+function T.dragged_micro_menu_steps_aside_in_vehicle(load)
+  local inVehicle = false
+  local a = bootMicro(load, function() return inVehicle end)
+  a.ns.UF:Set("micromenu", "point", { "BOTTOMLEFT", "UIParent", "BOTTOMLEFT", 300, 10 }, "place")
+  inVehicle = true
+  a.G.MoveMicroButtons("TOPLEFT", 40, -40)
+  local _, _, rp, x = a.G.CharacterMicroButton:GetPoint(1)
+  assert(rp == "TOPLEFT" and x == 40, "dragged menu fought Blizzard's vehicle spot")
+end
+
 return T

@@ -114,11 +114,13 @@ function Options:Build()
     add(skin.key, skin.label, function(page) framePage(page, skin, false) end)
   end
   list:Gap()
-  list:AddHeader("Action bars")
-  for _, skin in ipairs(listedSkins(false, "bars")) do
-    add(skin.key, skin.label, function(page) framePage(page, skin, false) end)
+  if ns.ActionBars:Active() then
+    list:AddHeader("Action bars")
+    for _, skin in ipairs(listedSkins(false, "bars")) do
+      add(skin.key, skin.label, function(page) framePage(page, skin, false) end)
+    end
+    list:Gap()
   end
-  list:Gap()
   list:AddHeader("Castbars")
   for _, skin in ipairs(listedSkins(true)) do
     add(skin.key, skin.label, function(page) framePage(page, skin, true) end)
