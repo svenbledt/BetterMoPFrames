@@ -8,7 +8,7 @@ BetterMoPFrames: a full interface addon (unit frames, action bars, castbars, aur
 
 It is **not a compat layer**. It does not depend on `../MoPCompat548`, does not shim retail APIs, and does not port retail code. When a retail feature has no 5.4.8 API behind it, build it from what 5.4.8 does have, or leave it out.
 
-The folder sits live in the client's `Interface/AddOns`, so `/reload` in game loads the working tree. New *files* listed in the TOC need a client restart, because 5.4.8 reads addon folders only at launch. Saved data, including `Dev/Probe.lua` results, is written to `..\..\..\WTF\Account\ZALACAR\SavedVariables\BetterMoPFrames.lua` on `/reload` or logout. Read it from there instead of asking for chat pastes. It is its own git repo (branch `main`), nested in the AddOns repo, which ignores it. Commit here, never in the parent.
+The folder sits live in the client's `Interface/AddOns`, so `/reload` in game loads the working tree. New *files*, whether listed in the TOC or added to `Media/`, need a client restart, because 5.4.8 reads addon folders only at launch. A texture file added after launch draws as a solid green square. Saved data, including `Dev/Probe.lua` results, is written to `..\..\..\WTF\Account\ZALACAR\SavedVariables\BetterMoPFrames.lua` on `/reload` or logout. Read it from there instead of asking for chat pastes. It is its own git repo (branch `main`), nested in the AddOns repo, which ignores it. Commit here, never in the parent.
 
 ## Design decisions (owner's calls, 2026-12-21)
 
