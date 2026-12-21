@@ -341,8 +341,8 @@ function UF:Restyle(skinKey, only)
   end, only)
 end
 
--- `pinned` skins (unprotected castbars) snap back whenever any code re-anchors them,
--- since more Blizzard paths move them than can be hooked by name.
+-- `pinned` skins snap back whenever any code re-anchors them, since more Blizzard
+-- paths move castbars and party pets than can be hooked by name.
 local pinnedFrames = setmetatable({}, { __mode = "k" })
 local function pin(skin)
   if not skin.pinned then return end

@@ -473,6 +473,28 @@ function T.pinned_frame_returns_when_moved(load)
   assert(#bar.points == 1)
 end
 
+function T.pinned_protected_frame_waits_for_combat_end(load)
+  load = engineOnly(load)
+  local a = load()
+  local pet = a.world:MakeFrame("PetFrame", true)
+  a.world:MakeFrame("PlayerFrame", true)
+  a.ns.UF:RegisterSkin({
+    key = "pet", frame = "PetFrame", pinned = true,
+    defaults = { point = { "TOPLEFT", "PlayerFrame", "TOPLEFT", 100, -70 } },
+  })
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  a.world.inCombat = true
+  a.world.secureCaller = true
+  pet:SetPoint("CENTER", a.G.UIParent)
+  a.world.secureCaller = false
+  assert(a.ns.Secure:Pending() == 1, "re-place not queued in combat")
+  a.world.inCombat = false
+  a.world:Fire("PLAYER_REGEN_ENABLED")
+  local p, rel = pet:GetPoint()
+  assert(p == "TOPLEFT" and rel == a.G.PlayerFrame)
+end
+
 function T.rejects_unregistered_names(load)
   load = engineOnly(load)
   local a = load()

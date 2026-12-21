@@ -17,9 +17,9 @@ function M.newWorld()
   }
   for k, v in pairs(aliases) do G[k] = v end
   G.wipe = function(t) for k in pairs(t) do t[k] = nil end return t end
-
+  -- world.secureCaller models Blizzard's own secure code, which may move protected frames in combat.
   local function blockedInCombat(self, method)
-    if self.protected and world.inCombat then
+    if self.protected and world.inCombat and not world.secureCaller then
       error("ADDON_ACTION_BLOCKED " .. tostring(self.name) .. ":" .. method, 2)
     end
   end
