@@ -183,4 +183,29 @@ function T.party_pet_debuffs_follow_the_art(load)
     "pet debuffs left on the owner's bars: " .. tostring(x) .. "," .. tostring(y))
 end
 
+local function bootPlayer(load)
+  local a = load()
+  a.world:MakeFrame("PlayerFrame", true)
+  local flash = a.world:MakeTexture("PlayerFrameFlash")
+  local role = a.world:MakeTexture("PlayerFrameRoleIcon")
+  a.world:MakeFontString("PlayerLevelText")
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  return a, flash, role
+end
+
+-- In game 2026-12-21: the aggro flash kept the stock frame outline around the new art.
+function T.player_aggro_flash_uses_frame_art(load)
+  local _, flash = bootPlayer(load)
+  assert(tostring(flash:GetTexture()):find("PortraitOn%-Status"), "flash keeps stock art: " .. tostring(flash:GetTexture()))
+  local p, _, _, x = flash:GetPoint()
+  assert(p == "CENTER" and x == 15, "flash not over the frame art")
+end
+
+function T.player_role_icon_beside_level(load)
+  local a, _, role = bootPlayer(load)
+  local p, rel, rp = role:GetPoint()
+  assert(rel == a.G.PlayerLevelText and p == "RIGHT" and rp == "LEFT", "role icon not beside the level")
+end
+
 return T

@@ -20,7 +20,7 @@ add(unitRegions("PlayerFrame"))
 add({
   "PlayerFrameTexture", "PlayerFrameBackground", "PlayerPortrait", "PlayerName",
   "PlayerLevelText", "PlayerStatusTexture", "PlayerRestIcon", "PlayerAttackIcon",
-  "PlayerFrameFlash", "PlayerFrameVehicleTexture", "PlayerFrameHealthBarText",
+  "PlayerFrameFlash", "PlayerFrameRoleIcon", "PlayerFrameVehicleTexture", "PlayerFrameHealthBarText",
   "PlayerFrameManaBarText", "PlayerFrameAlternateManaBar", "PlayerFrameGroupIndicator",
   "PlayerPVPIcon", "TargetFrameTextureFramePVPIcon", "FocusFrameTextureFramePVPIcon", "PlayerLeaderIcon", "PlayerMasterIcon", "PlayerRestGlow", "PlayerAttackGlow",
   "PlayerStatusGlow", "PlayerAttackBackground",

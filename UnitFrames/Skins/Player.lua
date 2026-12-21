@@ -63,6 +63,13 @@ ns.Settings:RegisterMovable({
         texcoord = { 0, 392 / 512, 0, 142 / 256 }, size = { 196, 71 },
         point = { "CENTER", "$parent", "CENTER", 15, 7.05 },
       },
+      -- Aggro: retail's frame-shaped glow; Blizzard still tints it by threat.
+      PlayerFrameFlash = {
+        texture = SHEET .. "UI-HUD-UnitFrame-Player-PortraitOn-Status",
+        texcoord = { 0, 392 / 512, 0, 142 / 256 }, size = { 196, 71 },
+        point = { "CENTER", "$parent", "CENTER", 15, 7.05 },
+      },
+      PlayerFrameRoleIcon = { size = { 12, 12 }, point = { "RIGHT", "PlayerLevelText", "LEFT", -2, 0 } },
     },
     bars = {
       PlayerFrameHealthBar = {
