@@ -180,4 +180,82 @@ function T.font_size_applies(load)
   assert(select(3, a.G.PlayerName:GetFont()) == "OUTLINE")
 end
 
+local function colorSkin()
+  local skin = playerSkin()
+  skin.defaults.bars = {
+    PlayerFrameHealthBar = { texture = "Unitframe\\Health", color = { 1, 1, 1 }, colorTexture = "Unitframe\\Status" },
+  }
+  skin.defaults.texts = { PlayerName = {} }
+  return skin
+end
+
+local function colorWorld(a)
+  local bar = a.world:MakeFrame("PlayerFrameHealthBar")
+  bar.unit = "target"
+  a.G.PlayerFrame.unit = "target"
+  a.world:MakeFontString("PlayerName")
+  a.G.PlayerName:SetTextColor(1, 0.82, 0)
+  a.world.unitClass, a.world.isPlayer, a.world.reaction = "PALADIN", true, 2
+  a.G.UnitClass = function() return "Paladin", a.world.unitClass end
+  a.G.UnitIsPlayer = function() return a.world.isPlayer end
+  a.G.UnitReaction = function() return a.world.reaction end
+  a.G.RAID_CLASS_COLORS = { PALADIN = { r = 0.96, g = 0.55, b = 0.73 } }
+  a.G.FACTION_BAR_COLORS = { [2] = { r = 1, g = 0, b = 0 }, [5] = { r = 0, g = 1, b = 0 } }
+  a.G.HealthBar_OnValueChanged = function(b) b:SetStatusBarColor(0, 1, 0) end
+end
+
+local function barColor(a)
+  local c = a.G.PlayerFrameHealthBar.statusBarColor
+  return c[1], c[2], c[3]
+end
+
+function T.class_color_mode_uses_class(load)
+  load = engineOnly(load)
+  local a = boot(load, { colorSkin() }, colorWorld)
+  a.ns.Settings:RegisterColor("player", "PlayerFrameHealthBar", "PlayerName")
+  a.ns.UF:Set("player", "bars.PlayerFrameHealthBar.colorMode", "class", "look")
+  local r, g, b = barColor(a)
+  assert(r == 0.96 and g == 0.55 and b == 0.73, "not class coloured")
+  assert(a.G.PlayerFrameHealthBar.statusBarTexture:find("Status"), "neutral texture not used")
+  a.G.HealthBar_OnValueChanged(a.G.PlayerFrameHealthBar)
+  assert(barColor(a) == 0.96, "blizzard recolour stuck")
+end
+
+function T.reaction_mode_for_npc(load)
+  load = engineOnly(load)
+  local a = boot(load, { colorSkin() }, colorWorld)
+  a.world.isPlayer = false
+  a.ns.Settings:RegisterColor("player", "PlayerFrameHealthBar")
+  a.ns.UF:Set("player", "bars.PlayerFrameHealthBar.colorMode", "class", "look")
+  local r, g = barColor(a)
+  assert(r == 1 and g == 0, "npc in class mode should use reaction")
+  a.world.reaction = 5
+  a.G.HealthBar_OnValueChanged(a.G.PlayerFrameHealthBar)
+  r, g = barColor(a)
+  assert(r == 0 and g == 1, "colour not re-resolved for a new unit")
+end
+
+function T.unknown_color_mode_falls_back(load)
+  load = engineOnly(load)
+  local a = boot(load, { colorSkin() }, colorWorld)
+  a.ns.Settings:RegisterColor("player", "PlayerFrameHealthBar")
+  a.ns.UF.db.overrides["player.bars.PlayerFrameHealthBar.colorMode"] = "rainbow"
+  a.ns.UF:Apply("player")
+  local r, g, b = barColor(a)
+  assert(r == 1 and g == 1 and b == 1, "unknown mode did not fall back to the fixed colour")
+  assert(a.G.PlayerFrameHealthBar.statusBarTexture:find("Health"), "texture changed")
+end
+
+function T.class_colored_name(load)
+  load = engineOnly(load)
+  local a = boot(load, { colorSkin() }, colorWorld)
+  a.ns.Settings:RegisterColor("player", "PlayerFrameHealthBar", "PlayerName")
+  a.ns.UF:Set("player", "texts.PlayerName.classColor", true, "look")
+  local r = a.G.PlayerName:GetTextColor()
+  assert(r == 0.96, "name not class coloured")
+  a.ns.UF:Set("player", "texts.PlayerName.classColor", false, "look")
+  local r2, g2 = a.G.PlayerName:GetTextColor()
+  assert(r2 == 1 and g2 == 0.82, "original name colour not restored")
+end
+
 return T

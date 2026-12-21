@@ -9,6 +9,7 @@ boss.placeHooks = nil
 boss.defaults.scale = 0.75
 ns.Settings:RegisterMovable(boss, "group", "Boss")
 ns.Settings:RegisterText("boss", ns.UF.TargetTexts("Boss$iTargetFrame"))
+ns.Settings:RegisterColor("boss", "Boss$iTargetFrameHealthBar", "Boss$iTargetFrameTextureFrameName")
 
 local BAR = "Partyframe\\UI-HUD-UnitFrame-Party-PortraitOn-Bar-"
 local F = "ArenaEnemyFrame$i"
@@ -32,3 +33,4 @@ ns.Settings:RegisterMovable({
     },
   },
 }, "group", "Arena")
+ns.Settings:RegisterColor("arena", F .. "HealthBar")

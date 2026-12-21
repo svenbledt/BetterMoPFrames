@@ -62,7 +62,7 @@ function ns.UF.TargetSkin(key, f, point, extra)
       },
       bars = {
         [health] = {
-          texture = BAR .. "Health", color = { 1, 1, 1 }, size = { 126, 20 },
+          texture = BAR .. "Health", colorTexture = BAR .. "Health-Status", color = { 1, 1, 1 }, size = { 126, 20 },
           point = { "CENTER", "$parent", "CENTER", -50.5, 6 },
         },
         [mana] = {
@@ -105,3 +105,5 @@ end
 
 ns.Settings:RegisterText("target", ns.UF.TargetTexts("TargetFrame"))
 ns.Settings:RegisterText("focus", ns.UF.TargetTexts("FocusFrame"))
+ns.Settings:RegisterColor("target", "TargetFrameHealthBar", "TargetFrameTextureFrameName")
+ns.Settings:RegisterColor("focus", "FocusFrameHealthBar", "FocusFrameTextureFrameName")

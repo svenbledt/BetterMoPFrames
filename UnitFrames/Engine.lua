@@ -244,7 +244,8 @@ local function installSharedHooks()
     if text then textString:SetText(text) end
   end)
   hookOnce("HealthBar_OnValueChanged", function(bar)
-    local color = coloredBars[bar]
+    local resolve = coloredBars[bar]
+    local color = resolve and resolve()
     if color then bar:SetStatusBarColor(color[1], color[2], color[3]) end
   end)
 end
@@ -259,6 +260,38 @@ local function barTexture(skin, name, index, state)
   local texture = token and token ~= "" and UF:Get(skin.key, base .. "powerTextures." .. token)
   if type(texture) == "string" then return texture end
   return UF:Get(skin.key, base .. "powerTextures.MANA")
+end
+
+local function classColor(unit)
+  if not unit or not UnitIsPlayer(unit) then return nil end
+  local _, class = UnitClass(unit)
+  local c = class and RAID_CLASS_COLORS[class]
+  return c and { c.r, c.g, c.b }
+end
+
+local function reactionColor(unit)
+  local reaction = unit and UnitReaction(unit, "player")
+  local c = reaction and FACTION_BAR_COLORS[reaction]
+  return c and { c.r, c.g, c.b }
+end
+
+-- colorMode "class" (NPCs fall back to reaction) or "reaction"; else the fixed colour.
+local function barColor(skin, name, bar, frame)
+  local base = "bars." .. name .. "."
+  local mode, fixed = UF:Get(skin.key, base .. "colorMode"), UF:Get(skin.key, base .. "color")
+  local unit = bar.unit or frame.unit
+  local color
+  if mode == "class" then color = classColor(unit) or reactionColor(unit) end
+  if mode == "reaction" then color = reactionColor(unit) end
+  return color or fixed, (mode == "class" or mode == "reaction")
+end
+
+local originalTextColors = setmetatable({}, { __mode = "k" })
+
+local function applyNameColor(text, on, unit)
+  if not originalTextColors[text] then originalTextColors[text] = { text:GetTextColor() } end
+  local c = on and classColor(unit) or originalTextColors[text]
+  text:SetTextColor(c[1], c[2], c[3])
 end
 
 local function restyleRegion(skin, name, region, frame, index)
@@ -299,11 +332,16 @@ local function applyRegions(skin, frame, index, state)
   for name in pairs(skin.defaults.bars or {}) do
     local bar = _G[concrete(name, index)]
     if bar then
-      local texture = barTexture(skin, name, index, state)
+      local color, tinted = barColor(skin, name, bar, frame)
+      local texture = tinted and UF:Get(skin.key, "bars." .. name .. ".colorTexture")
+        or barTexture(skin, name, index, state)
       if texture then bar:SetStatusBarTexture(UF.Media(texture)) end
-      local color = UF:Get(skin.key, "bars." .. name .. ".color")
       if color then bar:SetStatusBarColor(color[1], color[2], color[3]) end
-      coloredBars[bar] = color
+      if tinted then
+        coloredBars[bar] = function() return (barColor(skin, name, bar, frame)) end
+      else
+        coloredBars[bar] = color and function() return color end
+      end
       local size = UF:Get(skin.key, "bars." .. name .. ".size")
       if size then bar:SetSize(size[1], size[2]) end
       setPoint(bar, UF:Get(skin.key, "bars." .. name .. ".point"), frame, index)
@@ -318,6 +356,8 @@ local function applyRegions(skin, frame, index, state)
       if size then applyFontSize(text, size) end
       local hidden = UF:Get(skin.key, "texts." .. name .. ".hidden")
       if hidden ~= nil then text:SetAlpha(hidden and 0 or 1) end
+      local classed = UF:Get(skin.key, "texts." .. name .. ".classColor")
+      if classed ~= nil then applyNameColor(text, classed, frame.unit) end
       setPoint(text, UF:Get(skin.key, "texts." .. name .. ".point"), frame, index)
       formattedTexts[text] = UF:Get(skin.key, "texts." .. name .. ".format")
     end

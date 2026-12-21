@@ -61,6 +61,8 @@ function M.newWorld()
     function fs:SetFont(path, size, flags) self.font = { path, size, flags } end
     function fs:GetFont() return unpack(self.font or {}) end
     function fs:SetText(text) self.text = text end
+    function fs:SetTextColor(r, g, b) self.textColor = { r, g, b } end
+    function fs:GetTextColor() return unpack(self.textColor or { 1, 1, 1 }) end
     function fs:GetText() return self.text end
     return fs
   end

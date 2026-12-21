@@ -66,7 +66,7 @@ ns.Settings:RegisterMovable({
     },
     bars = {
       PlayerFrameHealthBar = {
-        texture = BAR .. "Health", color = { 1, 1, 1 }, size = { 124, 20 },
+        texture = BAR .. "Health", colorTexture = BAR .. "Health-Status", color = { 1, 1, 1 }, size = { 124, 20 },
         point = { "CENTER", "$parent", "CENTER", 46.95, 5.5 },
       },
       PlayerFrameManaBar = {
@@ -93,6 +93,7 @@ ns.Settings:RegisterMovable({
 ns.Settings:RegisterText("player", {
   health = "PlayerFrameHealthBarText", power = "PlayerFrameManaBarText", name = "PlayerName", level = "PlayerLevelText",
 })
+ns.Settings:RegisterColor("player", "PlayerFrameHealthBar", "PlayerName")
 
 -- 5.4.8 has no flipbook animation, so step the rest icon's texcoords while it shows.
 local restFrame, restTime = 0, 0

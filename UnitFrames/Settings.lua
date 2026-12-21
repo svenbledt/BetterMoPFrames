@@ -79,6 +79,29 @@ function Settings:RegisterText(skinKey, texts)
   self:Register(skinKey, entries)
 end
 
+local COLOR_MODES = {
+  { value = "fixed", label = "Default" }, { value = "class", label = "Class" },
+  { value = "reaction", label = "Reaction" },
+}
+
+function Settings:RegisterColor(skinKey, healthBar, nameText)
+  local d = ns.UF.byKey[skinKey].defaults
+  local entries = {}
+  if healthBar then
+    local bar = ensure(ensure(d, "bars"), healthBar)
+    bar.colorMode = bar.colorMode or "fixed"
+    entries[#entries + 1] = { key = "bars." .. healthBar .. ".colorMode", kind = "select", label = "Health colour",
+      choices = COLOR_MODES, group = "color", scope = "look" }
+  end
+  if nameText then
+    local t = ensure(ensure(d, "texts"), nameText)
+    if t.classColor == nil then t.classColor = false end
+    entries[#entries + 1] = { key = "texts." .. nameText .. ".classColor", kind = "check", label = "Class-coloured name",
+      group = "color", scope = "look" }
+  end
+  self:Register(skinKey, entries)
+end
+
 function Settings.PositionEntries()
   return {
     { key = "scale", kind = "slider", label = "Scale", min = 0.5, max = 2, step = 0.05,

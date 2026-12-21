@@ -32,7 +32,7 @@ local function smallSkin(key, f, n, point, hooks, placeHooks)
       },
       bars = {
         [health] = {
-          texture = BAR .. "Health", color = { 1, 1, 1 }, size = { 70, 10.5 },
+          texture = BAR .. "Health", colorTexture = BAR .. "Health-Status", color = { 1, 1, 1 }, size = { 70, 10.5 },
           point = { "BOTTOMLEFT", "$parent", "BOTTOMLEFT", 44, 22 },
         },
         [mana] = {
@@ -89,3 +89,6 @@ ns.Settings:RegisterMovable(smallSkin("pet", "PetFrame", {
 ns.Settings:RegisterText("targettarget", { name = "TargetFrameToTTextureFrameName" })
 ns.Settings:RegisterText("focustarget", { name = "FocusFrameToTTextureFrameName" })
 ns.Settings:RegisterText("pet", { health = "PetFrameHealthBarText", power = "PetFrameManaBarText", name = "PetName" })
+ns.Settings:RegisterColor("targettarget", "TargetFrameToTHealthBar", "TargetFrameToTTextureFrameName")
+ns.Settings:RegisterColor("focustarget", "FocusFrameToTHealthBar", "FocusFrameToTTextureFrameName")
+ns.Settings:RegisterColor("pet", "PetFrameHealthBar", "PetName")
