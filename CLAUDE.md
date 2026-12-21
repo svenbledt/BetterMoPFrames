@@ -13,13 +13,17 @@ The folder sits live in the client's `Interface/AddOns`, so `/reload` in game lo
 ## Design decisions (owner's calls, 2026-12-21)
 
 - **Restyle Blizzard's frames; do not replace them.** Reposition, reskin and extend the stock 5.4.8 unit frames and action bars, as BetterBlizzFrames does, rather than building new secure frames and hiding Blizzard's.
-- **Retail-inspired look**, a Dragonflight-style layout like DragonUI's. It is drawn with 5.4.8 client art plus textures made for this addon, never copied from the reference sources.
+- **Retail-inspired look**, a Dragonflight-style layout like DragonUI's.
+- **Art is Blizzard's retail art**, copied from DragonflightUI's cut textures (fall back to DragonUI's) into `Media/`, with a credit in `Media/NOTICE.md`. This is for personal and friends use only, not a public release. Pieces missing from both are extracted from the owner's Battle.net install. MoP class resources keep the 5.4.8 client's own art. Copy only Blizzard art, never code.
+- **Positions are this addon's own.** Blizzard's drag/unlock for restyled frames is turned off.
+- **Profiles store only the values the player changed.** Skin and look defaults stay in code.
 - **Build order starts with unit frames**: player, target, focus, party, with health, power, portraits, castbars and auras.
 
 ## Reference sources (read, never copy)
 
 - **BetterBlizzFrames 2.2.6** (`C:\Users\Admin\Downloads\BetterBlizzFrames-v2.2.6.zip`, a 5.5.4 build). `BetterBlizzFrames_Mists.toc` lists the MoP-Classic path: `classics/` plus `shared/`. License is **All Rights Reserved**: use it for the feature list and observed behaviour only. No code, locale strings or media.
-- **DragonUI** (`github.com/NeticSoul/DragonUI`, 3.3.5a, MIT). Use it for scope and layout ideas: `DragonUI/modules/` is its feature list. Its `Textures/` mix Blizzard art with third-party work. Read `THIRD_PARTY_NOTICES.md` before any asset is considered.
+- **DragonUI** (`github.com/NeticSoul/DragonUI`, 3.3.5a, MIT). Use it for scope and layout ideas: `DragonUI/modules/` is its feature list. Its `Textures/` mix Blizzard art with third-party work. Read `THIRD_PARTY_NOTICES.md` before copying any file.
+- **DragonflightUI** (`github.com/Karl-HeinzSchneider/WoW-DragonflightUI`, MIT, supports MoP Classic 5.5). This is the primary art source, and also a reference for how a MoP client's frames (class resources and the rest) get re-anchored.
 
 Both target other clients. An API call in either one proves nothing about 5.4.8. Extract them under `/reference/`, which is git-ignored, or into the scratchpad.
 
