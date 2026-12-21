@@ -600,4 +600,58 @@ function T.guard_skips_pinned_and_unmoved(load)
   assert(x == 40, "guard fought Blizzard on a frame the player never moved")
 end
 
+-- Grid layout -----------------------------------------------------------------------
+
+local function bootGrid(load, columns)
+  load = engineOnly(load)
+  local a = load()
+  local f = {}
+  for i = 1, 12 do f[i] = a.world:MakeFrame("ActionButton" .. i) end
+  a.ns.UF:RegisterSkin({
+    key = "bar", instances = { pattern = "ActionButton%d", count = 12 }, layout = true,
+    defaults = { groupPoint = { "BOTTOM", "UIParent", "BOTTOM", 0, 20 },
+      layout = { columns = columns or 6, spacing = 7 } },
+  })
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  return a, f
+end
+
+local function pointOf(frame)
+  local p, rel, rp, x, y = frame:GetPoint(1)
+  return p, rel, rp, x, y
+end
+
+function T.grid_row_wraps(load)
+  local _, f = bootGrid(load)
+  local p, rel, rp, x, y = pointOf(f[2])
+  assert(p == "LEFT" and rel == f[1] and rp == "RIGHT" and x == 7 and y == 0, "member 2: " .. tostring(p))
+  p, rel, rp, x, y = pointOf(f[7])
+  assert(p == "TOP" and rel == f[1] and rp == "BOTTOM" and x == 0 and y == -7, "member 7: " .. tostring(p))
+  p, rel = pointOf(f[8])
+  assert(p == "LEFT" and rel == f[7], "member 8 not after member 7")
+  assert(f[1]:GetNumPoints() == 1 and pointOf(f[1]) == "BOTTOM", "lead lost its group point")
+end
+
+function T.grid_follows_settings(load)
+  local a, f = bootGrid(load)
+  a.ns.UF:Set("bar", "layout.columns", 12, "place")
+  local p, rel = pointOf(f[7])
+  assert(p == "LEFT" and rel == f[6], "member 7 still wraps")
+  local keys = {}
+  for k in pairs(a.ns.UF.db.overrides) do keys[#keys + 1] = k end
+  assert(#keys == 1 and keys[1] == "bar.layout.columns", "saved: " .. table.concat(keys, ","))
+end
+
+function T.bad_layout_values_fall_back(load)
+  local a = bootGrid(load)
+  local o = a.ns.UF.db.overrides
+  for _, bad in ipairs({ 0, 99 }) do
+    o["bar.layout.columns"] = bad
+    assert(a.ns.UF:Get("bar", "layout.columns") == 6, "columns " .. bad .. " accepted")
+  end
+  o["bar.layout.spacing"] = -5
+  assert(a.ns.UF:Get("bar", "layout.spacing") == 7, "spacing -5 accepted")
+end
+
 return T

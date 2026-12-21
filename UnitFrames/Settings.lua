@@ -163,6 +163,16 @@ function Settings:RegisterVisibility(skinKey, spec)
   self:Register(skinKey, entries)
 end
 
+-- Buttons per row and the gap between buttons, for `layout` skins.
+function Settings:RegisterLayout(skinKey, maxColumns)
+  self:Register(skinKey, {
+    { key = "layout.columns", kind = "slider", label = "Buttons per row", min = 1, max = maxColumns, step = 1,
+      group = "position", scope = "place" },
+    { key = "layout.spacing", kind = "slider", label = "Spacing", min = 0, max = 10, step = 1,
+      group = "position", scope = "place" },
+  })
+end
+
 function Settings.PositionEntries()
   return {
     { key = "scale", kind = "slider", label = "Scale", min = 0.5, max = 2, step = 0.05,

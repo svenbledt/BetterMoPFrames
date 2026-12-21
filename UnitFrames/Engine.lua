@@ -63,8 +63,11 @@ local ANCHORS = { TOPLEFT = true, TOP = true, TOPRIGHT = true, LEFT = true, CENT
 local SCALE_MIN, SCALE_MAX = 0.25, 4
 
 -- Right type, bad value: SetScale(0), an unknown anchor or a frame anchored to itself errors.
+local RANGES = { scale = { SCALE_MIN, SCALE_MAX }, ["layout.columns"] = { 1, 12 }, ["layout.spacing"] = { 0, 10 } }
+
 local function saneValue(skin, path, value)
-  if path == "scale" then return value >= SCALE_MIN and value <= SCALE_MAX end
+  local range = RANGES[path]
+  if range then return value >= range[1] and value <= range[2] end
   if (path == "point" or path == "groupPoint") and type(value) == "table" then
     if not (ANCHORS[value[1]] and ANCHORS[value[3]]) then return false end
     return value[2] ~= skin.frame
@@ -512,6 +515,16 @@ local function guardPoint(skin, frame, index)
   end)
 end
 
+-- `layout` skins: member i follows i-1 along a row, or starts a row under i-columns.
+local function layoutPoint(skin, index)
+  local columns, spacing = UF:Get(skin.key, "layout.columns"), UF:Get(skin.key, "layout.spacing")
+  local pattern = skin.instances.pattern
+  if (index - 1) % columns == 0 then
+    return { "TOP", pattern:format(index - columns), "BOTTOM", 0, -spacing }
+  end
+  return { "LEFT", pattern:format(index - 1), "RIGHT", spacing, 0 }
+end
+
 local function place(skin, frame, index)
   guardPoint(skin, frame, index)
   local function run()
@@ -523,6 +536,8 @@ local function place(skin, frame, index)
     if size then frame:SetSize(size[1], size[2]) end
     if index == 1 and UF:Default(skin.key, "groupPoint") ~= nil then
       placeGroupLead(skin, frame)
+    elseif skin.layout and index and index > 1 then
+      setPoint(frame, layoutPoint(skin, index), frame, index)
     else
       setPoint(frame, point, frame, index)
     end
@@ -531,7 +546,7 @@ local function place(skin, frame, index)
     applyMouse(skin, frame)
     placing = false
   end
-  if not (UF:Get(skin.key, "scale") or UF:Get(skin.key, "point") or UF:Get(skin.key, "size")
+  if not (skin.layout or UF:Get(skin.key, "scale") or UF:Get(skin.key, "point") or UF:Get(skin.key, "size")
     or UF:Get(skin.key, "groupPoint") or UF:Default(skin.key, "options.hideInRaid") ~= nil) then return end
   -- Only protected frames are locked in combat; others (castbars) move at once.
   if not frame:IsProtected() then return run() end
