@@ -14,7 +14,8 @@ local SKINNERS = { "Masque", "ButtonFacade" }
 
 ns.UF:RegisterSkin({
   key = "buttons", module = "ActionBars", label = "Buttons",
-  defaults = { text = { hotkey = true, short = true, hotkeySize = 12, macro = true, countSize = 14 }, tint = true },
+  defaults = { text = { hotkey = true, short = true, hotkeySize = 12, macro = true, countSize = 14 }, tint = true,
+    keys = { down = false } },
 })
 ns.Settings:Register("buttons", {
   { key = "text.hotkey", kind = "check", label = "Show key bindings", group = "text", scope = "look" },
@@ -25,6 +26,7 @@ ns.Settings:Register("buttons", {
   { key = "text.countSize", kind = "slider", label = "Count size", min = 8, max = 20, step = 1,
     group = "text", scope = "look" },
   { key = "tint", kind = "check", label = "Red icon out of range", group = "color", scope = "look" },
+  { key = "keys.down", kind = "check", label = "Cast on key down", group = "keys", scope = "look" },
 })
 
 local FONT = "Fonts\\ARIALN.TTF"
@@ -156,13 +158,28 @@ Buttons.ticker:SetScript("OnUpdate", function(_, dt)
   if tinting() then Buttons:Each(tint) end
 end)
 
+-- 5.4.8's own ActionButtonUseKeyDown (proven in game 2026-12-21): Blizzard keeps routing vehicles,
+-- the override bar and pet battles, and saved bindings are never touched.
+function Buttons:ApplyKeyDown()
+  if not ns.ActionBars:Active() then return end
+  ns.Secure:Run("buttons:keydown", function()
+    SetCVar("ActionButtonUseKeyDown", get("keys.down") and "1" or "0")
+  end)
+end
+
 for _, method in ipairs({ "Set", "Reset" }) do
   hooksecurefunc(ns.UF, method, function(_, key)
-    if key == "buttons" and ns.UF.enabled then Buttons:RefreshText() end
+    if key == "buttons" and ns.UF.enabled then
+      Buttons:RefreshText()
+      Buttons:ApplyKeyDown()
+    end
   end)
 end
 ns:RegisterEvent("UPDATE_BINDINGS", function() Buttons:RefreshText() end)
-hooksecurefunc(ns.UF, "OnProfileChanged", function() Buttons:RefreshText() end)
+hooksecurefunc(ns.UF, "OnProfileChanged", function()
+  Buttons:RefreshText()
+  Buttons:ApplyKeyDown()
+end)
 
 -- Buttons are protected: their art waits for the end of combat like any placement.
 function Buttons:Refresh()
@@ -183,4 +200,5 @@ ns:RegisterEvent("PLAYER_LOGIN", function()
   end
   Buttons:Refresh()
   Buttons:RefreshText()
+  Buttons:ApplyKeyDown()
 end)

@@ -308,4 +308,48 @@ function T.profile_switch_restyles_text(load)
   assert(a.G.ActionButton1Name:GetAlpha() == 1, "macro names stay hidden after switching to a default profile")
 end
 
+-- Key-down casting (5.4.8's ActionButtonUseKeyDown CVar) ---------------------------------
+
+local function keyDown(a) return a.world.cvars.ActionButtonUseKeyDown end
+
+function T.key_down_follows_setting(load)
+  local a = bootButtons(load)
+  assert(keyDown(a) == "0", "default is not key-up: " .. tostring(keyDown(a)))
+  a.ns.UF:Set("buttons", "keys.down", true, "look")
+  assert(keyDown(a) == "1", "setting did not turn key-down on")
+  a.ns.UF:Reset("buttons")
+  assert(keyDown(a) == "0", "reset left key-down on")
+end
+
+function T.key_down_waits_for_combat(load)
+  local a = bootButtons(load)
+  a.world.inCombat = true
+  a.ns.UF:Set("buttons", "keys.down", true, "look")
+  assert(keyDown(a) == "0", "CVar written in combat")
+  a.world.inCombat = false
+  a.world:Fire("PLAYER_REGEN_ENABLED")
+  assert(keyDown(a) == "1", "CVar not written after combat")
+end
+
+function T.profile_switch_sets_key_down(load)
+  local a = bootButtons(load)
+  a.ns.UF:Set("buttons", "keys.down", true, "look")
+  assert(a.ns:SetProfile("B"))
+  assert(keyDown(a) == "0", "default profile kept key-down on")
+end
+
+function T.key_down_untouched_when_module_off(load)
+  local a = bootButtons(load, function(a) a.world.cvars.ActionButtonUseKeyDown = "1" end,
+    function(a) a.ns.ActionBars.db.enabled = false end)
+  assert(keyDown(a) == "1", "module off still wrote the CVar")
+end
+
+function T.key_down_on_buttons_page(load)
+  local a = bootButtons(load)
+  local page = openPage(a, "buttons")
+  local found = false
+  for _, r in ipairs(page.rows) do if r.entry.key == "keys.down" then found = true end end
+  assert(found, "no Cast on key down row")
+end
+
 return T

@@ -295,6 +295,9 @@ function M.newWorld()
   G.IsUsableAction = function() return true, false end
   G.IsActionInRange = function() return 1 end
   G.GetSpellCooldown = function() return 0, 0, 1 end
+  world.cvars = {}
+  G.SetCVar = function(name, value) world.cvars[name] = tostring(value) end
+  G.GetCVar = function(name) return world.cvars[name] end
   G.UIParent = newFrame("Frame", "UIParent")
 
   -- Blizzard objects for tests; `protected` frames refuse geometry changes in combat.

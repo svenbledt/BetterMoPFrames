@@ -55,7 +55,7 @@ end
 -- One page per frame: its rows under section headers, scrolling when they run long.
 local function framePage(page, skin, castbars)
   local child = ns.W.ScrollPage(page)
-  local groups = not castbars and { position = true, text = true, color = true, visibility = true } or nil
+  local groups = not castbars and { position = true, text = true, color = true, visibility = true, keys = true } or nil
   local rows, height = ns.Rows.Build(child, skin.key, groups, true)
   child:SetHeight(math.max(height, 1))
   page.rows = rows
