@@ -290,4 +290,27 @@ function T.panel_never_covers_the_manager(load)
   assert(y <= -300, "panel top above the manager's bottom: " .. tostring(y))
 end
 
+function T.attached_box_names_show_on_hover(load)
+  local a = bootBoxes(load)
+  local bar, player = a.ns.Editor.boxes.targetcastbar, a.ns.Editor.boxes.player
+  assert(player.label:IsShown(), "screen box label hidden")
+  assert(not bar.label:IsShown(), "attached label covers its parent's")
+  assert(bar:GetFrameLevel() > player:GetFrameLevel(), "attached box under its parent's")
+  bar.scripts.OnEnter(bar)
+  assert(bar.label:IsShown())
+  bar.scripts.OnLeave(bar)
+  assert(not bar.label:IsShown())
+  bar.scripts.OnMouseDown(bar, "LeftButton")
+  bar.scripts.OnLeave(bar)
+  assert(bar.label:IsShown(), "selected box lost its label")
+end
+
+function T.box_art_comes_from_media(load)
+  local a = bootBoxes(load)
+  local box = a.ns.Editor.boxes.player
+  local corner = box.NineSlice.TopRightCorner
+  assert(corner:GetTexture():find("BetterMoPFrames\\Media\\Editmode\\", 1, true), corner:GetTexture())
+  assert(#{ corner:GetTexCoord() } == 8, "corner not rotated")
+end
+
 return T

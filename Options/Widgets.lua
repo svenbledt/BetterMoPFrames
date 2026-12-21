@@ -21,9 +21,10 @@ local function row(parent, text)
   return f
 end
 
-function W.Window(name, title, w, h)
+-- inset: the options window's framed inner area; small tool windows go without.
+function W.Window(name, title, w, h, inset)
   local f = FUI.CreateWindow(name, UIParent, {
-    width = w, height = h, title = title, inset = true, strata = "DIALOG", escClose = true,
+    width = w, height = h, title = title, inset = inset, strata = "DIALOG", escClose = true,
   })
   f:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
   return f

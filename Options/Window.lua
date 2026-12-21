@@ -49,7 +49,7 @@ local function framePage(page, skin, castbars)
 end
 
 function Options:Build()
-  local win = ns.W.Window("BetterMoPFramesOptions", "BetterMoPFrames", WIDTH, HEIGHT)
+  local win = ns.W.Window("BetterMoPFramesOptions", "BetterMoPFrames", WIDTH, HEIGHT, true)
   self.window = win
   local inset = win.Inset
   local list = ns.W.CategoryList(inset)

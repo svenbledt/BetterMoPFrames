@@ -27,7 +27,9 @@ The folder sits live in the client's `Interface/AddOns`, so `/reload` in game lo
 
 Both target other clients. An API call in either one proves nothing about 5.4.8.
 
-Exception (owner's call, 2026-12-21): DragonUI's ForeverUI kit (window chrome, controls, menu, atlas tables) is vendored under `Options/ForeverUI/`, MIT, credited in its `NOTICE.md`. Edit it only to rename globals to this addon's prefix and record each change there. `Options/Widgets.lua` (`ns.W`) is the only code that calls it. The comment budget skips that folder; the API lint does not. Extract them under `/reference/`, which is git-ignored, or into the scratchpad.
+Exception (owner's calls, 2026-12-21): DragonUI is MIT and its code may be copied, with credit.
+- Its ForeverUI kit (window chrome, controls, menu, atlas tables, Edit Mode box art) is vendored under `Options/ForeverUI/`, credited in its `NOTICE.md`. Edit it only to rename globals to this addon's prefix or repoint paths, and record each change there. Only `Options/Widgets.lua` (`ns.W`) and the editor call it. The comment budget skips that folder; the API lint does not.
+- The rest of the UI (minimap, action bars, chat, bags, micromenu, tooltip, ...) is built by porting DragonUI modules one at a time: each checked against 5.4.8, wired into this addon's profiles (only changed values, `schemaVersion`) and editor, and credited. Our unit-frame engine, settings and editor stay; DragonUI's core, AceDB profiles and editor are not adopted. Extract them under `/reference/`, which is git-ignored, or into the scratchpad.
 
 ## Commands
 

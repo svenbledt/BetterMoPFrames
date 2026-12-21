@@ -55,7 +55,7 @@ StaticPopupDialogs.BETTERMOPFRAMES_RESET_POSITIONS = {
 }
 
 local function buildManager()
-  local m = ns.W.Window("BetterMoPFramesEditor", "Editor mode", 420, 230)
+  local m = ns.W.Window("BetterMoPFramesEditor", "Editor mode", 420, 170)
   m:ClearAllPoints()
   m:SetPoint("TOP", UIParent, "TOP", 0, -60)
   local c = m.Content
@@ -187,59 +187,12 @@ local function pointAfterMove(box, dx, dy, snap)
   return p
 end
 
--- Retail Edit Mode selection art (Blizzard atlas coordinates).
-local ART = {
-  normal = {
-    corner = { 0.03125, 0.53125, 0.285156, 0.347656 }, top = { 0, 0.5, 0.0742188, 0.136719 },
-    bottom = { 0, 0.5, 0.00390625, 0.0664062 }, left = { 0.0078125, 0.132812, 0, 1 },
-    right = { 0.148438, 0.273438, 0, 1 }, center = "Editmode\\editmodeuihighlightbackground",
-  },
-  selected = {
-    corner = { 0.03125, 0.53125, 0.355469, 0.417969 }, top = { 0, 0.5, 0.214844, 0.277344 },
-    bottom = { 0, 0.5, 0.144531, 0.207031 }, left = { 0.289062, 0.414062, 0, 1 },
-    right = { 0.429688, 0.554688, 0, 1 }, center = "Editmode\\editmodeuiselectedbackground",
-  },
-}
-local SHEET, VERTICAL, EDGE = ns.UF.Media("Editmode\\editmodeui"), ns.UF.Media("Editmode\\editmodeuivertical"), 16
-
+-- Box art and selection tint: DragonUI's Edit Mode nine-slice (Options/ForeverUI).
 local function paint(box, look)
-  local art, t = ART[look], box.slices
-  for _, corner in ipairs({ "tl", "tr", "bl", "br" }) do
-    t[corner]:SetTexture(SHEET)
-    t[corner]:SetTexCoord(unpack(art.corner))
-  end
-  t.top:SetTexture(SHEET)
-  t.top:SetTexCoord(unpack(art.top))
-  t.bottom:SetTexture(SHEET)
-  t.bottom:SetTexCoord(unpack(art.bottom))
-  t.left:SetTexture(VERTICAL)
-  t.left:SetTexCoord(unpack(art.left))
-  t.right:SetTexture(VERTICAL)
-  t.right:SetTexCoord(unpack(art.right))
-  t.center:SetTexture(ns.UF.Media(art.center))
-end
-
-local function nineSlice(box)
-  local t = {}
-  local function tex(layer) return box:CreateTexture(nil, layer) end
-  for _, c in ipairs({ { "tl", "TOPLEFT" }, { "tr", "TOPRIGHT" }, { "bl", "BOTTOMLEFT" }, { "br", "BOTTOMRIGHT" } }) do
-    t[c[1]] = tex("BORDER")
-    t[c[1]]:SetSize(EDGE, EDGE)
-    t[c[1]]:SetPoint(c[2], box, c[2], 0, 0)
-  end
-  t.top, t.bottom, t.left, t.right = tex("BORDER"), tex("BORDER"), tex("BORDER"), tex("BORDER")
-  t.top:SetPoint("TOPLEFT", t.tl, "TOPRIGHT")
-  t.top:SetPoint("BOTTOMRIGHT", t.tr, "BOTTOMLEFT")
-  t.bottom:SetPoint("TOPLEFT", t.bl, "TOPRIGHT")
-  t.bottom:SetPoint("BOTTOMRIGHT", t.br, "BOTTOMLEFT")
-  t.left:SetPoint("TOPLEFT", t.tl, "BOTTOMLEFT")
-  t.left:SetPoint("BOTTOMRIGHT", t.bl, "TOPRIGHT")
-  t.right:SetPoint("TOPLEFT", t.tr, "BOTTOMLEFT")
-  t.right:SetPoint("BOTTOMRIGHT", t.br, "TOPRIGHT")
-  t.center = tex("BACKGROUND")
-  t.center:SetPoint("TOPLEFT", t.tl, "BOTTOMRIGHT")
-  t.center:SetPoint("BOTTOMRIGHT", t.br, "TOPLEFT")
-  box.slices = t
+  local art = ns.EditBoxArt
+  art.SetState(box, look == "selected")
+  if look == "selected" then art.ApplyTint(box) else art.ClearTint(box) end
+  if box.label then box.label:SetShown(look == "selected" or box.hover or box.skin.movable ~= "attached") end
 end
 
 local ARROWS = { LEFT = { -1, 0 }, RIGHT = { 1, 0 }, UP = { 0, 1 }, DOWN = { 0, -1 } }
@@ -272,11 +225,18 @@ local function makeBox(skin, frames)
   box:SetClampedToScreen(true)
   box:EnableMouse(true)
   box:RegisterForDrag("LeftButton")
-  nineSlice(box)
-  paint(box, "normal")
+  box:SetFrameLevel(skin.movable == "attached" and 20 or 10)
+  ns.EditBoxArt.Add(box)
   box.label = box:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   box.label:SetPoint("CENTER", box, "CENTER", 0, 0)
   box.label:SetText(skin.label)
+  paint(box, "normal")
+  -- Attached boxes sit inside their parent's box; their name shows on hover only.
+  box:SetScript("OnEnter", function() box.hover = true box.label:Show() end)
+  box:SetScript("OnLeave", function()
+    box.hover = nil
+    if Editor.selected ~= box and skin.movable == "attached" then box.label:Hide() end
+  end)
   box:SetScript("OnMouseDown", function() Editor:Select(box) end)
   box:SetScript("OnDragStart", function()
     Editor:Select(box)

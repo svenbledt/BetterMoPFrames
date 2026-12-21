@@ -34,6 +34,7 @@ Options\ForeverUI\forever_atlas_chrome.lua
 Options\ForeverUI\forever_atlas_controls.lua
 Options\ForeverUI\forever_ui_chrome.lua
 Options\ForeverUI\forever_ui_controls.lua
+Options\ForeverUI\editmode_nineslice.lua
 Options\Widgets.lua
 Options\Rows.lua
 Options\Window.lua
