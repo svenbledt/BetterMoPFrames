@@ -1,0 +1,141 @@
+local T = {}
+
+local MICRO = { "CharacterMicroButton", "SpellbookMicroButton", "TalentMicroButton", "AchievementMicroButton",
+  "QuestLogMicroButton", "GuildMicroButton", "PVPMicroButton", "LFDMicroButton", "CompanionsMicroButton",
+  "EJMicroButton", "StoreMicroButton", "MainMenuMicroButton", "HelpMicroButton" }
+local BAGS = { "CharacterBag0Slot", "CharacterBag1Slot", "CharacterBag2Slot", "CharacterBag3Slot" }
+
+-- Whitemane's 12 shown buttons: MainMenuMicroButton is hidden (owner screenshot 2026-12-22).
+local function boot(load, before)
+  local a = load()
+  for _, name in ipairs(MICRO) do
+    local b = a.world:MakeFrame(name)
+    b:SetSize(28, 58)
+    b:SetNormalTexture("Interface\\Buttons\\UI-MicroButton-Up")
+    if name == "MainMenuMicroButton" then b:Hide() else b:Show() end
+  end
+  a.world:MakeTexture("MicroButtonPortrait")
+  a.world:MakeTexture("GuildMicroButtonTabard")
+  a.world:MakeTexture("PVPMicroButtonTexture")
+  local pack = a.world:MakeFrame("MainMenuBarBackpackButton")
+  pack:Show()
+  a.world:MakeTexture("MainMenuBarBackpackButtonIconTexture")
+  a.world:MakeTexture("MainMenuBarBackpackButtonNormalTexture")
+  for i, name in ipairs(BAGS) do
+    a.world:MakeFrame(name):Show()
+    a.world:MakeTexture(name .. "IconTexture")
+    a.world:MakeTexture(name .. "NormalTexture")
+  end
+  a.G.UpdateMicroButtons = function()
+    a.G.SpellbookMicroButton:SetNormalTexture("Interface\\Buttons\\UI-MicroButton-Spellbook-Up")
+    a.G.HelpMicroButton:ClearAllPoints()
+    a.G.HelpMicroButton:SetPoint("BOTTOMLEFT", a.G.MainMenuMicroButton, "BOTTOMRIGHT", -3, 0)
+  end
+  a.G.MoveMicroButtons = function() end
+  if before then before(a) end
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  return a
+end
+
+local function art(button)
+  local t = button:GetNormalTexture()
+  if not t then return "", {} end
+  return t:GetTexture() or "", { t:GetTexCoord() }
+end
+
+function T.micro_cells_well_formed(load)
+  local a = load()
+  for name, cells in pairs(a.ns.MicroArt.CELLS) do
+    assert(#cells == 4, name .. " needs Up/Down/Highlight/Disabled")
+    for _, c in ipairs(cells) do
+      local l, r, t, b = unpack(c)
+      assert(l >= 0 and r <= 1 and t >= 0 and b <= 1 and l < r and t < b, name .. " cell out of the sheet")
+    end
+  end
+end
+
+function T.micro_buttons_get_retail_art(load)
+  local a = boot(load)
+  local path, coords = art(a.G.SpellbookMicroButton)
+  assert(path:find("uimicromenu2x", 1, true), "spellbook keeps stock art: " .. path)
+  assert(math.abs(coords[1] - 529 / 1024) < 1e-6 and math.abs(coords[3] - 1 / 512) < 1e-6, "spellbook not cell c8r0")
+  local w, h = a.G.SpellbookMicroButton:GetSize()
+  assert(w == 32 and h == 40, "micro button not retail size")
+end
+
+function T.help_gets_game_menu_cell(load)
+  local a = boot(load)
+  local _, coords = art(a.G.HelpMicroButton)
+  assert(math.abs(coords[1] - 133 / 1024) < 1e-6 and math.abs(coords[3] - 421 / 512) < 1e-6, "help not GameMenu c2r5")
+end
+
+function T.chain_skips_hidden_buttons(load)
+  local a = boot(load)
+  local _, rel = a.G.HelpMicroButton:GetPoint(1)
+  assert(rel == a.G.StoreMicroButton, "help not chained to the store past the hidden main menu button")
+  local _, rel2 = a.G.SpellbookMicroButton:GetPoint(1)
+  assert(rel2 == a.G.CharacterMicroButton, "spellbook not chained to character")
+end
+
+function T.micro_art_survives_update(load)
+  local a = boot(load)
+  a.G.UpdateMicroButtons()
+  local path = art(a.G.SpellbookMicroButton)
+  assert(path:find("uimicromenu2x", 1, true), "UpdateMicroButtons put stock art back")
+  local _, rel = a.G.HelpMicroButton:GetPoint(1)
+  assert(rel == a.G.StoreMicroButton, "UpdateMicroButtons broke the chain")
+end
+
+function T.pvp_uses_faction_cell(load)
+  local a = boot(load, function(a) a.G.UnitFactionGroup = function() return "Horde", "Horde" end end)
+  local path, coords = art(a.G.PVPMicroButton)
+  assert(path:find("micropvp", 1, true), "pvp keeps stock art")
+  assert(math.abs(coords[1] - 118 / 256) < 1e-6, "horde not on the horde cell")
+  assert(a.G.PVPMicroButtonTexture:GetAlpha() == 0, "stock faction icon still drawn")
+end
+
+function T.character_shows_portrait_only(load)
+  local a = boot(load)
+  local w, h = a.G.MicroButtonPortrait:GetSize()
+  assert(w == 18 and h == 24, "portrait not retail size")
+  assert(a.G.CharacterMicroButton:GetNormalTexture():GetAlpha() == 0, "stock character frame still drawn")
+end
+
+function T.micro_untouched_when_module_off(load)
+  local a = boot(load, function(a) a.G.IsAddOnLoaded = function(n) return n == "Bartender4" end end)
+  local path = art(a.G.SpellbookMicroButton)
+  assert(not path:find("uimicromenu2x", 1, true), "restyled with the module off")
+end
+
+function T.bags_get_retail_art(load)
+  local a = boot(load)
+  local w = a.G.MainMenuBarBackpackButton:GetSize()
+  assert(w == 50, "backpack not retail size")
+  assert(a.G.MainMenuBarBackpackButtonIconTexture:GetTexture():find("bagslots2x", 1, true), "backpack icon stock")
+  local sw = a.G.CharacterBag0Slot:GetSize()
+  assert(sw == 28, "bag slot not retail size")
+  assert(a.G.CharacterBag0SlotNormalTexture:GetAlpha() == 0, "stock slot square still drawn")
+  local _, rel = a.G.CharacterBag1Slot:GetPoint(1)
+  assert(rel == a.G.CharacterBag0Slot, "bag slots not chained")
+end
+
+function T.bag_collapse_hides_slots(load)
+  local a = boot(load)
+  local toggle = a.ns.MicroArt.bagToggle
+  assert(toggle, "no bag toggle")
+  toggle:Click()
+  for _, name in ipairs(BAGS) do assert(not a.G[name]:IsShown(), name .. " shown while collapsed") end
+  toggle:Click()
+  for _, name in ipairs(BAGS) do assert(a.G[name]:IsShown(), name .. " hidden while open") end
+end
+
+function T.bag_collapse_saved(load)
+  local a = boot(load)
+  a.ns.MicroArt.bagToggle:Click()
+  assert(a.ns.UF:Get("bags", "options.collapsed") == true, "collapse not saved")
+  assert(a.ns:SetProfile("B"))
+  assert(a.G.CharacterBag0Slot:IsShown(), "new profile kept the bags collapsed")
+end
+
+return T

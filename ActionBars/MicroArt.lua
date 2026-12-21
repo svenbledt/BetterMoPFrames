@@ -1,0 +1,229 @@
+local _, ns = ...
+
+-- Retail art on Blizzard's own micro buttons and bag slots. Cells and sizes are DragonflightUI's
+-- (Mixin/Micromenu.mixin.lua) and DragonUI's (modules/micromenu.lua; MIT); the art is Blizzard's.
+local MicroArt = {}
+ns.MicroArt = MicroArt
+
+local SHEET, PVP, BAGS = "Micromenu\\uimicromenu2x", "Micromenu\\micropvp", "Bags\\bagslots2x"
+local function cell(c, r) return { (1 + 66 * c) / 1024, (65 + 66 * c) / 1024, (1 + 84 * r) / 512, (83 + 84 * r) / 512 } end
+local function px(l, r, t, b) return { l / 512, r / 512, t / 128, b / 128 } end
+
+local ORDER = { "CharacterMicroButton", "SpellbookMicroButton", "TalentMicroButton", "AchievementMicroButton",
+  "QuestLogMicroButton", "GuildMicroButton", "PVPMicroButton", "LFDMicroButton", "CompanionsMicroButton",
+  "EJMicroButton", "StoreMicroButton", "MainMenuMicroButton", "HelpMicroButton" }
+local GAME_MENU = { cell(2, 5), cell(2, 3), cell(2, 4), cell(2, 2) }
+-- Up, Down, Highlight, Disabled. On Whitemane "?" opens the game menu, so Help shares its cell.
+MicroArt.CELLS = {
+  SpellbookMicroButton = { cell(8, 0), cell(7, 4), cell(7, 5), cell(7, 3) },
+  TalentMicroButton = { cell(7, 2), cell(7, 0), cell(7, 1), cell(6, 5) },
+  AchievementMicroButton = { cell(0, 3), cell(0, 1), cell(0, 2), cell(0, 0) },
+  QuestLogMicroButton = { cell(6, 0), cell(5, 4), cell(5, 5), cell(5, 3) },
+  GuildMicroButton = { cell(4, 5), cell(3, 5), cell(4, 4), cell(3, 4) },
+  LFDMicroButton = { cell(3, 3), cell(3, 1), cell(3, 2), cell(3, 0) },
+  CompanionsMicroButton = { cell(2, 1), cell(1, 5), cell(2, 0), cell(1, 4) },
+  EJMicroButton = { cell(1, 1), cell(0, 5), cell(1, 0), cell(0, 4) },
+  StoreMicroButton = { cell(6, 4), cell(6, 3), cell(6, 2), cell(6, 1) },
+  MainMenuMicroButton = GAME_MENU,
+  HelpMicroButton = GAME_MENU,
+}
+local BG_UP, BG_DOWN = cell(1, 2), cell(1, 3)
+local STATES = { "Normal", "Pushed", "Highlight", "Disabled" }
+
+local function stateArt(button, kind, file, coords)
+  button["Set" .. kind .. "Texture"](button, ns.UF.Media(file))
+  local t = button["Get" .. kind .. "Texture"](button)
+  if t then t:SetTexCoord(unpack(coords)) end
+  return t
+end
+
+local function background(button)
+  if not button.bmfBG then
+    local bg = button:CreateTexture(nil, "BACKGROUND")
+    bg:SetSize(32, 41)
+    bg:SetPoint("CENTER", button, "CENTER", -1, 1)
+    bg:SetTexture(ns.UF.Media(SHEET))
+    button.bmfBG = bg
+    button:HookScript("OnMouseDown", function() bg:SetTexCoord(unpack(BG_DOWN)) end)
+    button:HookScript("OnMouseUp", function() bg:SetTexCoord(unpack(BG_UP)) end)
+  end
+  button.bmfBG:SetTexCoord(unpack(BG_UP))
+end
+
+local function retailSize(button)
+  button:SetSize(32, 40)
+  button:SetHitRectInsets(0, 0, 0, 0)
+end
+
+local function styleCharacter(button)
+  for _, kind in ipairs({ "Normal", "Pushed", "Disabled" }) do
+    local t = button["Get" .. kind .. "Texture"](button)
+    if t then t:SetAlpha(0) end
+  end
+  local portrait = _G["MicroButtonPortrait"]
+  if portrait then
+    portrait:ClearAllPoints()
+    portrait:SetSize(18, 24)
+    portrait:SetPoint("CENTER", button, "CENTER", 0, -0.5)
+  end
+end
+
+local function stylePVP(button)
+  local horde = UnitFactionGroup("player") == "Horde"
+  local coords = horde and { 118 / 256, 236 / 256, 0, 151 / 256 } or { 0, 118 / 256, 0, 151 / 256 }
+  for _, kind in ipairs(STATES) do
+    local t = stateArt(button, kind, PVP, coords)
+    if t and kind == "Disabled" and t.SetDesaturated then t:SetDesaturated(true) end
+    if t and kind == "Highlight" then t:SetBlendMode("ADD") end
+  end
+  if _G["PVPMicroButtonTexture"] then _G["PVPMicroButtonTexture"]:SetAlpha(0) end
+end
+
+function MicroArt:StyleMicro()
+  for _, name in ipairs(ORDER) do
+    local button = _G[name]
+    if button then
+      retailSize(button)
+      background(button)
+      if name == "CharacterMicroButton" then
+        styleCharacter(button)
+      elseif name == "PVPMicroButton" then
+        stylePVP(button)
+      else
+        for i, kind in ipairs(STATES) do stateArt(button, kind, SHEET, MicroArt.CELLS[name][i]) end
+      end
+    end
+  end
+  if _G["GuildMicroButtonTabard"] then _G["GuildMicroButtonTabard"]:SetAlpha(0) end
+end
+
+-- Character is placed by the `micromenu` skin; the rest follow it, hidden ones left out.
+function MicroArt:Chain()
+  if not ns.ActionBars.MicroOwnSpot() then return end
+  local prev
+  for _, name in ipairs(ORDER) do
+    local button = _G[name]
+    if button and button:IsShown() then
+      if prev then
+        button:ClearAllPoints()
+        button:SetPoint("BOTTOMLEFT", prev, "BOTTOMRIGHT", -3, 0)
+      end
+      prev = button
+    end
+  end
+end
+
+-- Bags ------------------------------------------------------------------------------------
+
+local SLOTS = { "CharacterBag0Slot", "CharacterBag1Slot", "CharacterBag2Slot", "CharacterBag3Slot" }
+local RING, SLOT_BG, SLOT_HL = px(295, 356, 1, 62), px(295, 356, 64, 125), px(358, 419, 1, 62)
+local ARROW = px(484, 504, 1, 33)
+
+local function overlay(button, key, layer, coords, w, h)
+  local t = button[key]
+  if not t then
+    t = button:CreateTexture(nil, layer)
+    t:SetTexture(ns.UF.Media(BAGS))
+    t:SetTexCoord(unpack(coords))
+    button[key] = t
+  end
+  t:ClearAllPoints()
+  if w then
+    t:SetSize(w, h)
+    t:SetPoint("CENTER", button, "CENTER", 0, 0)
+  else
+    t:SetAllPoints(button)
+  end
+end
+
+function MicroArt:StyleBags()
+  local pack = _G["MainMenuBarBackpackButton"]
+  if not pack then return end
+  pack:SetSize(50, 50)
+  if _G["MainMenuBarBackpackButtonNormalTexture"] then _G["MainMenuBarBackpackButtonNormalTexture"]:SetAlpha(0) end
+  local icon = _G["MainMenuBarBackpackButtonIconTexture"]
+  if icon then
+    icon:SetTexture(ns.UF.Media(BAGS))
+    icon:SetTexCoord(unpack(px(1, 97, 1, 97)))
+  end
+  for _, kind in ipairs({ "Highlight", "Checked" }) do
+    local t = stateArt(pack, kind, BAGS, px(99, 195, 1, 97))
+    if t then t:SetBlendMode("ADD") end
+  end
+  local prev
+  for i, name in ipairs(SLOTS) do
+    local slot = _G[name]
+    if slot then
+      slot:SetSize(28, 28)
+      local normal = _G[name .. "NormalTexture"]
+      if normal then normal:SetAlpha(0) end
+      local slotIcon = _G[name .. "IconTexture"]
+      if slotIcon then slotIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92) end
+      overlay(slot, "bmfBG", "BACKGROUND", SLOT_BG)
+      overlay(slot, "bmfRing", "OVERLAY", RING, 34, 34)
+      for _, kind in ipairs({ "Highlight", "Checked" }) do
+        local t = stateArt(slot, kind, BAGS, SLOT_HL)
+        if t then t:SetBlendMode("ADD") end
+      end
+      slot:ClearAllPoints()
+      if i == 1 then
+        slot:SetPoint("RIGHT", pack, "LEFT", -14, -2)
+      else
+        slot:SetPoint("RIGHT", prev, "LEFT", -4, 0)
+      end
+      prev = slot
+    end
+  end
+  self:BagToggle(pack)
+  self:ApplyCollapse()
+end
+
+function MicroArt:BagToggle(pack)
+  if self.bagToggle then return end
+  local toggle = CreateFrame("Button", nil, pack)
+  toggle:SetSize(12, 18)
+  toggle:SetPoint("RIGHT", pack, "LEFT", 0, -2)
+  toggle.tex = toggle:CreateTexture(nil, "ARTWORK")
+  toggle.tex:SetAllPoints(toggle)
+  toggle.tex:SetTexture(ns.UF.Media(BAGS))
+  toggle:SetScript("OnClick", function()
+    ns.UF:Set("bags", "options.collapsed", not ns.UF:Get("bags", "options.collapsed"), "look")
+  end)
+  self.bagToggle = toggle
+end
+
+function MicroArt:ApplyCollapse()
+  if not self.bagToggle then return end
+  local collapsed = ns.UF:Get("bags", "options.collapsed") and true or false
+  for _, name in ipairs(SLOTS) do
+    local slot = _G[name]
+    if slot then
+      if collapsed then slot:Hide() else slot:Show() end
+    end
+  end
+  local l, r, t, b = unpack(ARROW)
+  if collapsed then self.bagToggle.tex:SetTexCoord(l, r, t, b) else self.bagToggle.tex:SetTexCoord(r, l, t, b) end
+end
+
+function MicroArt:Apply()
+  if not ns.ActionBars:Active() then return end
+  self:StyleMicro()
+  self:Chain()
+  self:StyleBags()
+end
+
+ns:RegisterEvent("PLAYER_LOGIN", function()
+  if not ns.ActionBars:Active() then return end
+  MicroArt:Apply()
+  if type(_G["UpdateMicroButtons"]) == "function" then
+    hooksecurefunc("UpdateMicroButtons", function() MicroArt:StyleMicro() MicroArt:Chain() end)
+  end
+  if type(_G["MoveMicroButtons"]) == "function" then hooksecurefunc("MoveMicroButtons", function() MicroArt:Chain() end) end
+  if type(_G["CharacterMicroButton_SetNormal"]) == "function" then
+    hooksecurefunc("CharacterMicroButton_SetNormal", function() styleCharacter(_G["CharacterMicroButton"]) end)
+    hooksecurefunc("CharacterMicroButton_SetPushed", function() styleCharacter(_G["CharacterMicroButton"]) end)
+  end
+end)
+
+hooksecurefunc(ns.UF, "Set", function(_, key) if key == "bags" then MicroArt:ApplyCollapse() end end)
+hooksecurefunc(ns.UF, "OnProfileChanged", function() MicroArt:ApplyCollapse() end)

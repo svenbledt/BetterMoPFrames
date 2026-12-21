@@ -288,6 +288,7 @@ function M.newWorld()
   G.InterfaceOptions_AddCategory = function(panel) world.optionPanels[#world.optionPanels + 1] = panel end
   G.GetAddOnMetadata = function(_, field) if field == "Version" then return "0.1.0" end end
   G.UnitClass = function() return "Warrior", "WARRIOR" end
+  G.UnitFactionGroup = function() return "Alliance", "Alliance" end
   G.UnitExists = function(unit) return unit == "player" end
   G.UnitHasVehicleUI = function() return false end
   G.IsAddOnLoaded = function() return false end
