@@ -10,6 +10,7 @@ ns.UF:RegisterSkin({
   key = "party",
   instances = { pattern = "PartyMemberFrame%d", count = 4 },
   hooks = { "PartyMemberFrame_UpdateMember", "UnitFrameManaBar_UpdateType" },
+  placeHooks = { "PartyMemberFrame_UpdateMember" },
   hide = { F .. "Texture" },
   defaults = {
     scale = 1,

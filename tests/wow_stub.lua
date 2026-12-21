@@ -37,6 +37,7 @@ function M.newWorld()
     function r:Hide() blockedInCombat(self, "Hide") self.shown = false end
     function r:IsShown() return self.shown end
     function r:GetName() return self.name end
+    function r:GetParent() return self.parent end
     function r:IsProtected() return self.protected and true or false end
     if name then G[name] = r end
     return r

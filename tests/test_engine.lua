@@ -401,6 +401,59 @@ function T.unprotected_frame_placed_in_combat(load)
   assert(a.ns.Secure:Pending() == 0)
 end
 
+function T.hook_applies_only_the_frame_it_was_called_for(load)
+  load = engineOnly(load)
+  local a = load()
+  for i = 1, 2 do
+    a.world:MakeFrame("PartyMemberFrame" .. i, true)
+    a.world:MakeTexture("PartyMemberFrame" .. i .. "Texture")
+  end
+  a.G.PartyMemberFrame_UpdateMember = function() end
+  a.ns.UF:RegisterSkin({
+    key = "party", instances = { pattern = "PartyMemberFrame%d", count = 2 },
+    hooks = { "PartyMemberFrame_UpdateMember" }, hide = { "PartyMemberFrame$iTexture" }, defaults = {},
+  })
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  a.G.PartyMemberFrame1Texture:SetAlpha(1)
+  a.G.PartyMemberFrame2Texture:SetAlpha(1)
+  a.G.PartyMemberFrame_UpdateMember(a.G.PartyMemberFrame2)
+  assert(a.G.PartyMemberFrame2Texture:GetAlpha() == 0, "called frame not restyled")
+  assert(a.G.PartyMemberFrame1Texture:GetAlpha() == 1, "restyled a frame the hook was not called for")
+end
+
+function T.visual_hook_does_not_place(load)
+  load = engineOnly(load)
+  local a = boot(load)
+  a.world.inCombat = true
+  a.G.PlayerFrame_ToVehicleArt()
+  assert(a.ns.Secure:Pending() == 0, "a look-only hook queued a placement")
+end
+
+function T.queued_placement_reads_values_when_it_runs(load)
+  load = engineOnly(load)
+  local a, frame = boot(load)
+  a.world.inCombat = true
+  a.ns.UF:Set("player", "scale", 1.5)
+  -- At combat end the profile handler runs before the queue (TOC order).
+  a.world.inCombat = false
+  a.ns.UF.db.overrides["player.scale"] = 2
+  a.ns.UF:OnProfileChanged()
+  a.world:Fire("PLAYER_REGEN_ENABLED")
+  assert(frame:GetScale() == 2, "stale queued scale " .. tostring(frame:GetScale()))
+end
+
+function T.bad_table_override_shape_falls_back(load)
+  load = engineOnly(load)
+  local a = boot(load)
+  a.ns.UF.db.overrides["player.point"] = { "TOP" }
+  a.ns.UF.db.overrides["player.pieces.border.size"] = { "a", "b" }
+  a.ns.UF:OnProfileChanged()
+  local point = a.ns.UF:Get("player", "point")
+  assert(#point == 5, "short point accepted")
+  assert(type(a.ns.UF:Get("player", "pieces.border.size")[1]) == "number", "string size accepted")
+end
+
 function T.rejects_unregistered_names(load)
   load = engineOnly(load)
   local a = load()

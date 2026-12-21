@@ -37,11 +37,23 @@ local function deepEqual(a, b)
   return true
 end
 
+-- A list override (point, size, texcoord...) must match its default's length and
+-- element types; imported data is untrusted and a bad shape would error every update.
+local function sameShape(value, default)
+  if type(value) ~= type(default) then return false end
+  if type(default) ~= "table" or #default == 0 then return true end
+  if #value ~= #default then return false end
+  for i = 1, #default do
+    if type(value[i]) ~= type(default[i]) then return false end
+  end
+  return true
+end
+
 function UF:Get(skinKey, path)
   local skin = self.byKey[skinKey]
   local default = skin and lookup(skin.defaults, path)
   local override = self.db and self.db.overrides[skinKey .. "." .. path]
-  if override ~= nil and type(override) == type(default) then return override end
+  if override ~= nil and sameShape(override, default) then return override end
   return default
 end
 
@@ -256,24 +268,33 @@ local function applyRegions(skin, frame, index, state)
 end
 
 local function place(skin, frame, index)
-  local scale, point, size = UF:Get(skin.key, "scale"), UF:Get(skin.key, "point"), UF:Get(skin.key, "size")
-  if not scale and not point and not size then return end
   local function run()
+    local scale, point, size = UF:Get(skin.key, "scale"), UF:Get(skin.key, "point"), UF:Get(skin.key, "size")
     -- SetUserPlaced errors on an unmovable frame; Blizzard's drag code needs it movable.
     if frame:IsMovable() then frame:SetUserPlaced(false) end
     if scale then frame:SetScale(scale) end
     if size then frame:SetSize(size[1], size[2]) end
     setPoint(frame, point, frame, index)
   end
+  if not (UF:Get(skin.key, "scale") or UF:Get(skin.key, "point") or UF:Get(skin.key, "size")) then return end
   -- Only protected frames are locked in combat; others (castbars) move at once.
   if not frame:IsProtected() then return run() end
   ns.Secure:Run("place:" .. skin.key .. tostring(index), run)
 end
 
-local function eachFrame(skin, fn)
+-- A hook's first argument is usually the frame (or a bar/child of it) Blizzard just
+-- updated; anything else (nil, a boolean) means "all frames of the skin".
+local function concerns(frame, only)
+  if only == nil or type(only) ~= "table" or not only.GetParent then return true end
+  if only == frame then return true end
+  if only:GetParent() == frame then return true end
+  return frame.GetParent ~= nil and frame:GetParent() == only
+end
+
+local function eachFrame(skin, fn, only)
   for _, index in ipairs(instanceIndexes(skin)) do
     local frame = _G[frameName(skin, index)]
-    if frame then fn(frame, index or nil) end
+    if frame and concerns(frame, only) then fn(frame, index or nil) end
   end
 end
 
@@ -286,8 +307,8 @@ local function hookAll(names, skinsByFunction, method, skinKey)
       if not skins then
         skins = {}
         skinsByFunction[fname] = skins
-        hooksecurefunc(fname, function()
-          for key in pairs(skins) do UF[method](UF, key) end
+        hooksecurefunc(fname, function(only)
+          for key in pairs(skins) do UF[method](UF, key, only) end
         end)
       end
       skins[skinKey] = true
@@ -296,13 +317,24 @@ local function hookAll(names, skinsByFunction, method, skinKey)
 end
 
 local function installHooks(skin)
-  hookAll(skin.hooks, hookedSkins, "Apply", skin.key)
+  hookAll(skin.hooks, hookedSkins, "Restyle", skin.key)
   hookAll(skin.placeHooks, placeHookedSkins, "Place", skin.key)
 end
 
-function UF:Place(skinKey)
+function UF:Place(skinKey, only)
   local skin = self.byKey[skinKey]
-  eachFrame(skin, function(frame, index) place(skin, frame, index) end)
+  eachFrame(skin, function(frame, index) place(skin, frame, index) end, only)
+end
+
+-- Look only: what the `hooks` re-run after Blizzard repaints a frame.
+function UF:Restyle(skinKey, only)
+  local skin = self.byKey[skinKey]
+  if not skin or not self.db then return end
+  eachFrame(skin, function(frame, index)
+    local state = skin.select and skin.select(frame, index)
+    applyRegions(skin, frame, index, state)
+    applyPieces(skin, frame, index, state)
+  end, only)
 end
 
 function UF:Apply(skinKey)
@@ -310,12 +342,8 @@ function UF:Apply(skinKey)
   if not skin or not self.db then return end
   installHooks(skin)
   installSharedHooks()
-  eachFrame(skin, function(frame, index)
-    local state = skin.select and skin.select(frame, index)
-    applyRegions(skin, frame, index, state)
-    applyPieces(skin, frame, index, state)
-    place(skin, frame, index)
-  end)
+  self:Restyle(skinKey)
+  self:Place(skinKey)
 end
 
 function UF:ApplyAll()
