@@ -276,11 +276,14 @@ ns:RegisterEvent("PLAYER_LOGIN", function()
     hooksecurefunc("UpdateMicroButtons", function() MicroArt:StyleMicro() MicroArt:Chain() end)
   end
   if type(_G["MoveMicroButtons"]) == "function" then
-    hooksecurefunc("MoveMicroButtons", function(anchor, anchorTo, relAnchor, x, y)
-      if not ns.ActionBars.MicroOwnSpot() and anchor and anchorTo then
-        local character = _G["CharacterMicroButton"]
-        character:ClearAllPoints()
-        character:SetPoint(anchor, anchorTo, relAnchor, x or 0, (y or 0) - STOCK_TOP)
+    hooksecurefunc("MoveMicroButtons", function()
+      local character = _G["CharacterMicroButton"]
+      if not ns.ActionBars.MicroOwnSpot() and character then
+        local point, rel, relPoint, x, y = character:GetPoint(1)
+        if point then
+          character:ClearAllPoints()
+          character:SetPoint(point, rel, relPoint, x, (y or 0) - STOCK_TOP)
+        end
       end
       MicroArt:Chain()
     end)
