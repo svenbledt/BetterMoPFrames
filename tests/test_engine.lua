@@ -654,4 +654,94 @@ function T.bad_layout_values_fall_back(load)
   assert(a.ns.UF:Get("bar", "layout.spacing") == 7, "spacing -5 accepted")
 end
 
+-- Stacked bars ----------------------------------------------------------------------
+
+local STACK_POINT = { "BOTTOMLEFT", "TOPLEFT", 0, 4 }
+
+local function bootStack(load, before)
+  load = engineOnly(load)
+  local a = load()
+  local lead = {}
+  for key, spec in pairs({
+    low = { "ActionButton%d", "MainMenuBarArtFrame" },
+    mid = { "MultiBarBottomLeftButton%d", "MultiBarBottomLeft" },
+    top = { "MultiBarBottomRightButton%d", "MultiBarBottomRight" },
+  }) do
+    local watch = a.world:MakeFrame(spec[2])
+    watch:Show()
+    for i = 1, 2 do
+      local f = a.world:MakeFrame(spec[1]:format(i), true)
+      f:SetParent(watch)
+      if i == 1 then lead[key] = f end
+    end
+  end
+  local function skin(key, pattern, watch, on)
+    a.ns.UF:RegisterSkin({
+      key = key, instances = { pattern = pattern, count = 2 }, layout = true, watch = watch,
+      stack = on and { on = on, point = STACK_POINT } or nil,
+      defaults = { groupPoint = { "BOTTOM", "UIParent", "BOTTOM", 0, 20 }, layout = { columns = 2, spacing = 7 } },
+    })
+  end
+  skin("low", "ActionButton%d", "MainMenuBarArtFrame")
+  skin("mid", "MultiBarBottomLeftButton%d", "MultiBarBottomLeft", { "low" })
+  skin("top", "MultiBarBottomRightButton%d", "MultiBarBottomRight", { "mid", "low" })
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  if before then before(a) end
+  a.world:Fire("PLAYER_LOGIN")
+  return a, lead
+end
+
+local function anchoredTo(frame)
+  local _, rel = frame:GetPoint(1)
+  return rel
+end
+
+function T.stack_anchors_to_bar_below(load)
+  local _, lead = bootStack(load)
+  assert(anchoredTo(lead.top) == lead.mid, "top not on mid")
+  assert(anchoredTo(lead.mid) == lead.low, "mid not on low")
+  local p, _, rp, x, y = lead.top:GetPoint(1)
+  assert(p == "BOTTOMLEFT" and rp == "TOPLEFT" and x == 0 and y == 4)
+end
+
+function T.stack_closes_gap_when_bar_hidden(load)
+  local a, lead = bootStack(load)
+  a.G.MultiBarBottomLeft:Hide()
+  assert(anchoredTo(lead.top) == lead.low, "gap left open")
+  a.G.MultiBarBottomLeft:Show()
+  assert(anchoredTo(lead.top) == lead.mid, "top did not return to mid")
+end
+
+function T.dragged_bar_leaves_stack(load)
+  local a, lead = bootStack(load)
+  a.ns.UF:Set("mid", "groupPoint", { "CENTER", "UIParent", "CENTER", 10, 10 }, "place")
+  a.G.MainMenuBarArtFrame:Hide()
+  local p, rel = lead.mid:GetPoint(1)
+  assert(p == "CENTER" and rel == a.G.UIParent, "dragged bar pulled back into the stack")
+end
+
+function T.reset_rejoins_stack(load)
+  local a, lead = bootStack(load)
+  a.ns.UF:Set("mid", "groupPoint", { "CENTER", "UIParent", "CENTER", 10, 10 }, "place")
+  a.ns.UF:ResetPosition("mid")
+  assert(anchoredTo(lead.mid) == lead.low, "reset bar not back in the stack")
+end
+
+function T.restack_in_combat_waits(load)
+  local a, lead = bootStack(load)
+  a.world.inCombat = true
+  a.G.MultiBarBottomLeft:Hide()
+  assert(anchoredTo(lead.top) == lead.mid, "moved in combat")
+  a.world.inCombat = false
+  a.world:Fire("PLAYER_REGEN_ENABLED")
+  assert(anchoredTo(lead.top) == lead.low, "restack not applied after combat")
+end
+
+function T.profile_switch_restacks(load)
+  local a, lead = bootStack(load)
+  a.ns.UF:Set("mid", "groupPoint", { "CENTER", "UIParent", "CENTER", 10, 10 }, "place")
+  assert(a.ns:SetProfile("B"))
+  assert(anchoredTo(lead.mid) == lead.low, "profile without overrides left mid out of the stack")
+end
+
 return T

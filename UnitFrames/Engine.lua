@@ -483,7 +483,30 @@ local placing = false
 -- Where Blizzard had a group's first frame before we moved it, to hand it back on reset.
 local blizzardPoints = setmetatable({}, { __mode = "k" })
 
+-- A skin counts as shown while its `watch` frame (the Blizzard bar) is, else its lead.
+local function stackShown(key)
+  local skin = UF.byKey[key]
+  if not skin then return false end
+  local watch = skin.watch and _G[skin.watch] or _G[frameName(skin, skin.instances and 1 or nil)]
+  return watch ~= nil and watch:IsShown()
+end
+
+-- `stack` skins sit on the first shown skin in `on`, unless the player dragged them out.
+local function stackPoint(skin)
+  local st = skin.stack
+  if not st or (UF.db and UF.db.overrides[skin.key .. ".groupPoint"] ~= nil) then return nil end
+  for _, key in ipairs(st.on) do
+    local below = UF.byKey[key]
+    if below and stackShown(key) then
+      local p = st.point
+      return { p[1], frameName(below, below.instances and 1 or nil), p[2], p[3], p[4] }
+    end
+  end
+end
+
 local function placeGroupLead(skin, frame)
+  local stacked = stackPoint(skin)
+  if stacked then return setPoint(frame, stacked, frame, 1) end
   local gp = UF:Get(skin.key, "groupPoint")
   if type(gp) == "table" then
     if not blizzardPoints[frame] and frame:GetPoint() then blizzardPoints[frame] = { frame:GetPoint() } end
@@ -644,12 +667,30 @@ local function pin(skin)
   end)
 end
 
+function UF:Restack()
+  for _, skin in ipairs(self.skins or {}) do
+    if skin.stack then self:Place(skin.key) end
+  end
+end
+
+-- Any watched bar showing or hiding re-stacks the bars above it.
+local watched = {}
+local function watchStack(skin)
+  local frame = skin.watch and _G[skin.watch]
+  if not frame or watched[frame] then return end
+  watched[frame] = true
+  local function restack() if UF.enabled then UF:Restack() end end
+  frame:HookScript("OnShow", restack)
+  frame:HookScript("OnHide", restack)
+end
+
 function UF:Apply(skinKey)
   local skin = self.byKey[skinKey]
   if not skin or not self.db then return end
   installHooks(skin)
   installSharedHooks()
   pin(skin)
+  watchStack(skin)
   self:Restyle(skinKey)
   self:Place(skinKey)
 end
