@@ -156,6 +156,13 @@ end
 -- The skin's frames that exist, in instance order.
 function UF:Frames(skinKey)
   local skin, out = self.byKey[skinKey], {}
+  -- `span` names the first and last of a row that is not instances (micro menu, bags).
+  if skin.span then
+    for _, name in ipairs(skin.span) do
+      if _G[name] then out[#out + 1] = _G[name] end
+    end
+    return out
+  end
   for _, index in ipairs(instanceIndexes(skin)) do
     local frame = _G[frameName(skin, index)]
     if frame then out[#out + 1] = frame end
@@ -550,6 +557,7 @@ local function layoutPoint(skin, index)
 end
 
 local function place(skin, frame, index)
+  if skin.placeWhen and not skin.placeWhen() then return end
   guardPoint(skin, frame, index)
   local function run()
     placing = true

@@ -114,7 +114,7 @@ ns.Names = {
     "CastingBarFrame_OnEvent", "Target_Spellbar_AdjustPosition", "UIParent_ManageFramePositions", "PlayerFrame_AttachCastBar",
     "PlayerFrame_DetachCastBar", "LoadAddOn", "UnitFrameManaBar_UpdateType",
     "TextStatusBar_UpdateTextStringWithValues", "HealthBar_OnValueChanged",
-    "MainMenuBar_UpdateExperienceBars", "ReputationWatchBar_Update",
+    "MainMenuBar_UpdateExperienceBars", "ReputationWatchBar_Update", "MoveMicroButtons", "UpdateMicroButtons",
   },
   methods = {
     { object = "PlayerFrame", method = "SetUserPlaced" },
@@ -143,7 +143,7 @@ ns.Names = {
     "GameFontHighlight", "GameFontDisable", "GameFontNormalSmall", "GameFontHighlightLarge", "MouseIsOver",
     "GameTooltip", "SEARCH", "TOOLTIP_DEFAULT_COLOR", "TOOLTIP_DEFAULT_BACKGROUND_COLOR",
     "MultiActionBar_Update", "MainMenuBar_UpdateExperienceBars", "ReputationWatchBar_Update",
-    "MoveMicroButtons", "UpdateMicroButtons", "UnitHasVehicleUI", "C_PetBattles",
+    "UnitHasVehicleUI", "C_PetBattles",
     "GetNumShapeshiftForms", "IsAddOnLoaded",
   },
   addons = { "Blizzard_ArenaUI" },

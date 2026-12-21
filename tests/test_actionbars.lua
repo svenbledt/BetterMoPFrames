@@ -126,4 +126,47 @@ function T.end_caps_choices_well_formed(load)
   error("no end caps setting")
 end
 
+-- Micro menu and bags ---------------------------------------------------------------
+
+local MICRO = { "CharacterMicroButton", "SpellbookMicroButton", "HelpMicroButton" }
+
+local function bootMicro(load, vehicle)
+  return bootBars(load, function(a)
+    for _, n in ipairs(MICRO) do a.world:MakeFrame(n) end
+    for _, n in ipairs({ "MainMenuBarBackpackButton", "CharacterBag3Slot" }) do a.world:MakeFrame(n) end
+    a.G.UnitHasVehicleUI = function() return vehicle and vehicle() or false end
+    a.G.MoveMicroButtons = function(anchor, x, y)
+      a.G.CharacterMicroButton:ClearAllPoints()
+      a.G.CharacterMicroButton:SetPoint("BOTTOMLEFT", a.G.UIParent, anchor, x, y)
+    end
+  end)
+end
+
+function T.micro_menu_bottom_right(load)
+  local a = bootMicro(load)
+  local p, rel, rp = a.G.CharacterMicroButton:GetPoint(1)
+  assert(rel == a.G.UIParent and rp == "BOTTOMRIGHT", "micro menu not bottom right: " .. tostring(rp))
+  local _, brel, brp = a.G.MainMenuBarBackpackButton:GetPoint(1)
+  assert(brel == a.G.UIParent and brp == "BOTTOMRIGHT", "bags not bottom right")
+end
+
+function T.micro_menu_left_alone_in_vehicle(load)
+  local inVehicle = false
+  local a = bootMicro(load, function() return inVehicle end)
+  inVehicle = true
+  a.G.MoveMicroButtons("TOPLEFT", 40, -40)
+  local _, _, rp, x = a.G.CharacterMicroButton:GetPoint(1)
+  assert(rp == "TOPLEFT" and x == 40, "our spot fought Blizzard's vehicle spot")
+  inVehicle = false
+  a.G.MoveMicroButtons("BOTTOMLEFT", 0, 0)
+  _, _, rp = a.G.CharacterMicroButton:GetPoint(1)
+  assert(rp == "BOTTOMRIGHT", "micro menu not back after the vehicle")
+end
+
+function T.span_frames_cover_row(load)
+  local a = bootMicro(load)
+  local frames = a.ns.UF:Frames("micromenu")
+  assert(frames[1] == a.G.CharacterMicroButton and frames[2] == a.G.HelpMicroButton, "span not first..last")
+end
+
 return T

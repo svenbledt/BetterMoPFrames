@@ -27,6 +27,7 @@ UnitFrames\Skins\ClassResources.lua
 UnitFrames\Skins\Castbars.lua
 ActionBars\Bars.lua
 ActionBars\MainBarArt.lua
+ActionBars\MicroBags.lua
 UnitFrames\Auras.lua
 
 Options\ForeverUI\Shim.lua
