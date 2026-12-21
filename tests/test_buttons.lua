@@ -266,4 +266,29 @@ function T.gcd_previewed_in_editor(load)
   assert(not bar:IsShown(), "GCD preview left shown")
 end
 
+-- Options ------------------------------------------------------------------------------------
+
+local function openPage(a, key)
+  a.ns.Options:Toggle()
+  for _, b in ipairs(a.ns.Options.window.list.buttons) do
+    if b.key == key then b:GetScript("OnClick")(b) end
+  end
+  return a.ns.Options.window.pages[key]
+end
+
+function T.buttons_page_says_why_skin_is_off(load)
+  local a = bootButtons(load, function(a)
+    a.G.IsAddOnLoaded = function(name) return name == "Masque" end
+  end)
+  local page = openPage(a, "buttons")
+  assert(page and page.note and page.note:GetText():find("Masque", 1, true), "no Masque note")
+end
+
+function T.buttons_page_listed(load)
+  local a = bootButtons(load)
+  local page = openPage(a, "buttons")
+  assert(page and page.rows and #page.rows > 0, "Buttons page has no rows")
+  assert(page.note == nil, "note without Masque")
+end
+
 return T

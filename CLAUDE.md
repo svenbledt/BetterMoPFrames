@@ -67,6 +67,10 @@ Run all three before claiming work is done. Offline tests prove logic only. Anyt
   - `span = { first, last }` gives the editor box of a row that is not `instances` (micro menu, bags). `placeWhen()` skips re-placing (vehicle, pet battle);
   - `module = "ActionBars"` skips the skin while `ns.ActionBars:Active()` is false: the General-page switch, or Bartender4/Dominos/ElvUI loaded.
   - 5.4.8's XP/reputation art is hidden by walking the bar's regions, since its names differ from 3.3.5's.
+  - A skin with neither `frame` nor `instances` only holds settings: `buttons` carries every button option.
+    `ActionBars/Buttons.lua` (`ns.Buttons`) styles all bar buttons in code (art queued out of combat, text any time),
+    `Cooldowns.lua` hooks each button cooldown's own `SetCooldown`, `GCD.lua` is the movable `gcd` bar.
+    Masque/ButtonFacade loaded: no button art, everything else stays.
 - **Settings, options window and editor.**
   - A new setting is declared in the skin's `defaults` and registered with `ns.Settings` (`UnitFrames/Settings.lua`: group, kind, label). `RegisterMovable(skin, kind, label)` with kind `screen`, `attached` or `group` makes a frame draggable.
   - `ns.W` (`Options/Widgets.lua`) is the only adapter over the vendored ForeverUI kit. `ns.Rows` builds a setting row per registered entry. `Options/Window.lua` is `/bmf`.

@@ -58,6 +58,13 @@ local function framePage(page, skin, castbars)
   local rows, height = ns.Rows.Build(child, skin.key, groups, true)
   child:SetHeight(math.max(height, 1))
   page.rows = rows
+  local blocker = skin.key == "buttons" and ns.Buttons:SkinBlocked()
+  if blocker then
+    page.note = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    page.note:SetPoint("BOTTOMLEFT", page, "BOTTOMLEFT", 0, 4)
+    page.note:SetTextColor(1, 0.82, 0)
+    page.note:SetText("Button art is off while " .. blocker .. " is loaded; text and cooldowns still apply.")
+  end
 end
 
 function Options:Build()
