@@ -217,4 +217,20 @@ function T.character_highlight_is_retail(load)
   assert(hl and hl:GetTexture():find("uimicromenu2x", 1, true), "character keeps the stock highlight")
 end
 
+-- Owner pet battle screenshot 2026-12-22: our 30px buttons sat ~20px above the panel box.
+function T.stacked_spot_drops_below_stock_offset(load)
+  local inBattle = false
+  local a = boot(load, function(a)
+    a.G.UnitHasVehicleUI = function() return inBattle end
+    a.G.MoveMicroButtons = function(anchor, anchorTo, relAnchor, x, y)
+      a.G.CharacterMicroButton:ClearAllPoints()
+      a.G.CharacterMicroButton:SetPoint(anchor, anchorTo, relAnchor, x, y)
+    end
+  end)
+  inBattle = true
+  a.G.MoveMicroButtons("TOPLEFT", a.G.UIParent, "TOPLEFT", 10, -5)
+  local _, _, _, x, y = a.G.CharacterMicroButton:GetPoint(1)
+  assert(x == 10 and y == -31, "character not dropped 26px in Blizzard's spot: " .. tostring(y))
+end
+
 return T

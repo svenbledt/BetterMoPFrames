@@ -28,6 +28,8 @@ MicroArt.CELLS = {
   HelpMicroButton = GAME_MENU,
 }
 local BG_UP, BG_DOWN = cell(1, 2), cell(1, 3)
+-- Blizzard's stacked spot is laid out for 58px buttons with an 18px empty top; ours have none.
+local STOCK_TOP = 26
 local STATES = { "Normal", "Pushed", "Highlight", "Disabled" }
 
 -- Pinned: any later reset of the file, by button or by texture, is undone (late probe 2026-12-22).
@@ -273,7 +275,16 @@ ns:RegisterEvent("PLAYER_LOGIN", function()
   if type(_G["UpdateMicroButtons"]) == "function" then
     hooksecurefunc("UpdateMicroButtons", function() MicroArt:StyleMicro() MicroArt:Chain() end)
   end
-  if type(_G["MoveMicroButtons"]) == "function" then hooksecurefunc("MoveMicroButtons", function() MicroArt:Chain() end) end
+  if type(_G["MoveMicroButtons"]) == "function" then
+    hooksecurefunc("MoveMicroButtons", function(anchor, anchorTo, relAnchor, x, y)
+      if not ns.ActionBars.MicroOwnSpot() and anchor and anchorTo then
+        local character = _G["CharacterMicroButton"]
+        character:ClearAllPoints()
+        character:SetPoint(anchor, anchorTo, relAnchor, x or 0, (y or 0) - STOCK_TOP)
+      end
+      MicroArt:Chain()
+    end)
+  end
   if type(_G["CharacterMicroButton_SetNormal"]) == "function" then
     hooksecurefunc("CharacterMicroButton_SetNormal", function() styleCharacter(_G["CharacterMicroButton"]) end)
     hooksecurefunc("CharacterMicroButton_SetPushed", function() styleCharacter(_G["CharacterMicroButton"]) end)
