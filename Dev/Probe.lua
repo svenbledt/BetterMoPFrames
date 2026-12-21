@@ -50,3 +50,31 @@ local function probe()
 end
 
 ns:RegisterEvent("PLAYER_LOGIN", probe)
+
+-- Five seconds after login, once every layout pass is done: the game menu button as drawn.
+local function lateProbe()
+  local b = _G["MainMenuMicroButton"]
+  if type(b) ~= "table" or not b.GetNormalTexture then return end
+  local n = b:GetNormalTexture()
+  local p, rel, rp, x, y = b:GetPoint(1)
+  local bar = _G["MainMenuBarPerformanceBar"]
+  ns.db.probe.late = {
+    point = tostring(p) .. " " .. tostring(rel and rel.GetName and rel:GetName()) .. " " .. tostring(rp) .. " " .. tostring(x) .. " " .. tostring(y),
+    size = tostring(b:GetWidth()) .. "x" .. tostring(b:GetHeight()),
+    right = tostring(b:GetRight()) .. " of " .. tostring(UIParent:GetRight()),
+    normal = n and (tostring(n:GetTexture()) .. " a=" .. tostring(n:GetAlpha()) .. " shown=" .. tostring(n:IsShown())
+      .. " tc=" .. table.concat({ tostring((n:GetTexCoord())) }, ",")) or "none",
+    enabled = tostring(b:IsEnabled()),
+    bar = bar and (tostring(bar:GetAlpha()) .. " " .. tostring(bar:IsShown())) or "none",
+  }
+end
+
+local waited, waiter = 0, CreateFrame("Frame")
+ns:RegisterEvent("PLAYER_LOGIN", function()
+  waiter:SetScript("OnUpdate", function(self, elapsed)
+    waited = waited + elapsed
+    if waited < 5 then return end
+    self:SetScript("OnUpdate", nil)
+    lateProbe()
+  end)
+end)
