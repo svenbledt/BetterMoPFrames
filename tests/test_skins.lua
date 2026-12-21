@@ -71,4 +71,15 @@ function T.every_piece_has_layer_size_point(load)
   end
 end
 
+function T.rest_flipbook_steps_through_frames(load)
+  local a = load()
+  local coords = a.ns.UF.RestFlipbookCoords
+  local l, r, t, b = coords(0)
+  assert(l == 0 and r == 0.125 and t == 0 and b == 0.125, "first frame")
+  l, r, t, b = coords(7)
+  assert(l == 0.125 and r == 0.25 and t == 0.125 and b == 0.25, "frame 7 is column 1, row 1")
+  l = coords(42)
+  assert(l == 0, "42 frames wrap")
+end
+
 return T

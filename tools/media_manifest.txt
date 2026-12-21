@@ -56,3 +56,5 @@ dfui:Textures/Castbar/CastingBarStandard2.blp -> Castbar/CastingBarStandard2.blp
 dfui:Textures/Castbar/uicastingbar2x.blp -> Castbar/uicastingbar2x.blp   # DragonflightUI
 dfui:Textures/uiunitframeboss2x.blp -> Shared/uiunitframeboss2x.blp   # DragonflightUI
 dfui:Textures/uiactionbar2x.blp -> Shared/uiactionbar2x.blp   # DragonflightUI
+dfui:Textures/uiunitframe.blp -> Shared/uiunitframe.blp   # DragonflightUI
+dfui:Textures/uiunitframerestingflipbook.blp -> Shared/uiunitframerestingflipbook.blp   # DragonflightUI

@@ -24,6 +24,7 @@ ns.UF:RegisterSkin({
     },
     regions = {
       [F .. "Portrait"] = { size = { 37, 37 }, point = { "TOPLEFT", "$parent", "TOPLEFT", 7, -6 } },
+      [F .. "PVPIcon"] = { point = { "CENTER", "$parent", "TOPLEFT", 7, -24 } },
       [F .. "Flash"] = {
         texture = SHEET, texcoord = { 0.480469, 0.925781, 0.453125, 0.636719 }, size = { 114, 47 },
         layer = "ARTWORK", sublevel = 5, point = { "TOPLEFT", "$parent", "TOPLEFT", 2, -2 },

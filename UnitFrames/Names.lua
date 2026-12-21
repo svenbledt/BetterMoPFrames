@@ -22,7 +22,8 @@ add({
   "PlayerLevelText", "PlayerStatusTexture", "PlayerRestIcon", "PlayerAttackIcon",
   "PlayerFrameFlash", "PlayerFrameVehicleTexture", "PlayerFrameHealthBarText",
   "PlayerFrameManaBarText", "PlayerFrameAlternateManaBar", "PlayerFrameGroupIndicator",
-  "PlayerPVPIcon", "PlayerLeaderIcon", "PlayerMasterIcon",
+  "PlayerPVPIcon", "PlayerLeaderIcon", "PlayerMasterIcon", "PlayerRestGlow", "PlayerAttackGlow",
+  "PlayerStatusGlow", "PlayerAttackBackground",
 })
 
 for _, unit in ipairs({ "TargetFrame", "FocusFrame" }) do
@@ -49,7 +50,7 @@ add({
   each("PartyMemberFrame%dManaBar", 4), each("PartyMemberFrame%dTexture", 4),
   each("PartyMemberFrame%dPortrait", 4), each("PartyMemberFrame%dName", 4),
   each("PartyMemberFrame%dFlash", 4), each("PartyMemberFrame%dHealthBarText", 4),
-  each("PartyMemberFrame%dManaBarText", 4), each("PartyMemberFrame%dPetFrame", 4),
+  each("PartyMemberFrame%dManaBarText", 4), each("PartyMemberFrame%dPVPIcon", 4), each("PartyMemberFrame%dPetFrame", 4),
   each("PartyMemberFrame%dPetFrameHealthBar", 4), each("PartyMemberFrame%dPetFramePortrait", 4),
   each("PartyMemberFrame%dPetFrameTexture", 4),
   each("Boss%dTargetFrame", 5), each("Boss%dTargetFrameHealthBar", 5),

@@ -1,6 +1,16 @@
 local _, ns = ...
 
 local BAR = "Unitframe\\UI-HUD-UnitFrame-Player-PortraitOn-Bar-"
+local ATLAS = "Shared\\uiunitframe"
+local REST = "Shared\\uiunitframerestingflipbook"
+local REST_FRAMES, REST_COLUMNS, REST_CELL, REST_SECONDS = 42, 6, 64 / 512, 1.5
+
+-- Frame k of the retail resting "zzz" flipbook: 6 columns x 7 rows of 64px cells.
+function ns.UF.RestFlipbookCoords(k)
+  k = k % REST_FRAMES
+  local col, row = k % REST_COLUMNS, math.floor(k / REST_COLUMNS)
+  return col * REST_CELL, (col + 1) * REST_CELL, row * REST_CELL, (row + 1) * REST_CELL
+end
 local SHEET = "Unitframe2x\\"
 
 ns.UF:RegisterSkin({
@@ -11,7 +21,10 @@ ns.UF:RegisterSkin({
     "UnitFrameManaBar_UpdateType",
   },
   placeHooks = { "PlayerFrame_SetLocked", "PlayerFrame_ResetUserPlacedPosition" },
-  hide = { "PlayerFrameTexture", "PlayerFrameBackground", "PlayerFrameVehicleTexture" },
+  hide = {
+    "PlayerFrameTexture", "PlayerFrameBackground", "PlayerFrameVehicleTexture",
+    "PlayerRestGlow", "PlayerAttackGlow", "PlayerStatusGlow",
+  },
   defaults = {
     scale = 1,
     point = { "TOPLEFT", "UIParent", "TOPLEFT", -19, -4 },
@@ -29,6 +42,18 @@ ns.UF:RegisterSkin({
       },
     },
     regions = {
+      PlayerRestIcon = {
+        texture = REST, texcoord = { ns.UF.RestFlipbookCoords(0) }, size = { 24, 24 },
+        point = { "CENTER", "PlayerPortrait", "TOPRIGHT", -4, 4 },
+      },
+      PlayerAttackIcon = {
+        texture = ATLAS, texcoord = { 0.9775390625, 0.9931640625, 0.259765625, 0.291015625 },
+        size = { 16, 16 }, point = { "BOTTOMRIGHT", "PlayerPortrait", "BOTTOMRIGHT", -3, 0 },
+      },
+      PlayerAttackBackground = {
+        texture = ATLAS, texcoord = { 0.1494140625, 0.1806640625, 0.8203125, 0.8828125 },
+        size = { 32, 32 }, point = { "CENTER", "PlayerAttackIcon", "CENTER", 0, 0 },
+      },
       PlayerPortrait = {
         size = { 57, 57 }, layer = "BACKGROUND", sublevel = -1,
         point = { "TOPLEFT", "$parent", "TOPLEFT", 42, -15 },
@@ -65,3 +90,17 @@ ns.UF:RegisterSkin({
     },
   },
 })
+
+-- 5.4.8 has no flipbook animation, so step the rest icon's texcoords while it shows.
+local restFrame, restTime = 0, 0
+local animator = CreateFrame("Frame")
+animator:SetScript("OnUpdate", function(_, elapsed)
+  local icon = _G.PlayerRestIcon
+  if not icon or not icon:IsVisible() then return end
+  restTime = restTime + elapsed
+  local step = REST_SECONDS / REST_FRAMES
+  if restTime < step then return end
+  restFrame = restFrame + math.floor(restTime / step)
+  restTime = restTime % step
+  icon:SetTexCoord(ns.UF.RestFlipbookCoords(restFrame))
+end)
