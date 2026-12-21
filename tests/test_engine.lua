@@ -382,6 +382,25 @@ function T.variant_bar_texture(load)
   assert(bar.statusBarTexture == MEDIA .. "Unitframe\\Health")
 end
 
+function T.unprotected_frame_placed_in_combat(load)
+  load = engineOnly(load)
+  local a = load()
+  a.world:MakeFrame("CastingBarFrame")
+  a.G.UIParent_ManageFramePositions = function() a.G.CastingBarFrame:SetPoint("TOPLEFT", a.G.PlayerFrame) end
+  a.world:MakeFrame("PlayerFrame", true)
+  a.ns.UF:RegisterSkin({
+    key = "castbar", frame = "CastingBarFrame", placeHooks = { "UIParent_ManageFramePositions" },
+    defaults = { point = { "CENTER", "UIParent", "BOTTOM", 0, 245 } },
+  })
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  a.world.inCombat = true
+  a.G.UIParent_ManageFramePositions()
+  local p, rel = a.G.CastingBarFrame:GetPoint()
+  assert(p == "CENTER" and rel == a.G.UIParent, "unprotected castbar waited for combat end")
+  assert(a.ns.Secure:Pending() == 0)
+end
+
 function T.rejects_unregistered_names(load)
   load = engineOnly(load)
   local a = load()

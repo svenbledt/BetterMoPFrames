@@ -56,10 +56,11 @@ local function castbarSkin(key, f, w, h, icon, point, placeHooks)
   }
 end
 
--- UIParent_ManageFramePositions re-anchors the player and pet castbars.
+-- Blizzard re-anchors the player and pet castbars from these (vehicle: under the player frame).
 local bottom = { "CENTER", "UIParent", "BOTTOM", 0, 245 }
-ns.UF:RegisterSkin(castbarSkin("castbar", "CastingBarFrame", 256, 16, 20, bottom, { "UIParent_ManageFramePositions" }))
-ns.UF:RegisterSkin(castbarSkin("petcastbar", "PetCastingBarFrame", 256, 16, 20, bottom, { "UIParent_ManageFramePositions" }))
+local moved = { "UIParent_ManageFramePositions", "PlayerFrame_AttachCastBar", "PlayerFrame_DetachCastBar" }
+ns.UF:RegisterSkin(castbarSkin("castbar", "CastingBarFrame", 256, 16, 20, bottom, moved))
+ns.UF:RegisterSkin(castbarSkin("petcastbar", "PetCastingBarFrame", 256, 16, 20, bottom, moved))
 
 -- Target_Spellbar_AdjustPosition moves these under the auras on every aura update.
 ns.UF:RegisterSkin(castbarSkin("targetcastbar", "TargetFrameSpellBar", 150, 10, 20,

@@ -258,13 +258,16 @@ end
 local function place(skin, frame, index)
   local scale, point, size = UF:Get(skin.key, "scale"), UF:Get(skin.key, "point"), UF:Get(skin.key, "size")
   if not scale and not point and not size then return end
-  ns.Secure:Run("place:" .. skin.key .. tostring(index), function()
+  local function run()
     -- SetUserPlaced errors on an unmovable frame; Blizzard's drag code needs it movable.
     if frame:IsMovable() then frame:SetUserPlaced(false) end
     if scale then frame:SetScale(scale) end
     if size then frame:SetSize(size[1], size[2]) end
     setPoint(frame, point, frame, index)
-  end)
+  end
+  -- Only protected frames are locked in combat; others (castbars) move at once.
+  if not frame:IsProtected() then return run() end
+  ns.Secure:Run("place:" .. skin.key .. tostring(index), run)
 end
 
 local function eachFrame(skin, fn)
