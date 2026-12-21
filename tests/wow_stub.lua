@@ -58,8 +58,19 @@ function M.newWorld()
     function r:GetEffectiveScale() return 1 end
     function r:SetAlpha(a) self.alpha = a end
     function r:GetAlpha() return self.alpha end
-    function r:Show() blockedInCombat(self, "Show") self.shown = true end
-    function r:Hide() blockedInCombat(self, "Hide") self.shown = false end
+    -- Frames fire OnShow/OnHide on a change of state, as in game.
+    function r:Show()
+      blockedInCombat(self, "Show")
+      local was = self.shown
+      self.shown = true
+      if not was and self.scripts and self.scripts.OnShow then self.scripts.OnShow(self) end
+    end
+    function r:Hide()
+      blockedInCombat(self, "Hide")
+      local was = self.shown
+      self.shown = false
+      if was and self.scripts and self.scripts.OnHide then self.scripts.OnHide(self) end
+    end
     function r:IsShown() return self.shown end
     function r:GetName() return self.name end
     function r:GetParent() return self.parent end
@@ -272,6 +283,7 @@ function M.newWorld()
   G.InterfaceOptions_AddCategory = function(panel) world.optionPanels[#world.optionPanels + 1] = panel end
   G.GetAddOnMetadata = function(_, field) if field == "Version" then return "0.1.0" end end
   G.UnitClass = function() return "Warrior", "WARRIOR" end
+  G.UnitExists = function(unit) return unit == "player" end
   G.UIParent = newFrame("Frame", "UIParent")
 
   -- Blizzard objects for tests; `protected` frames refuse geometry changes in combat.

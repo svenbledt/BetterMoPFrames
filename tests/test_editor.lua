@@ -313,4 +313,76 @@ function T.box_art_comes_from_media(load)
   assert(#{ corner:GetTexCoord() } == 8, "corner not rotated")
 end
 
+-- Previews --------------------------------------------------------------------------
+
+local function unitFrame(a, name, nameText)
+  local f = a.world:MakeFrame(name, true)
+  f:Hide()
+  a.world:MakeFrame(name .. "HealthBar")
+  a.world:MakeFrame(name .. "ManaBar")
+  if nameText then a.world:MakeFontString(name .. nameText) end
+  return f
+end
+
+local function bootPreviews(load, units)
+  local a = load({ skins = false })
+  for i = 1, 4 do
+    unitFrame(a, "PartyMemberFrame" .. i, "Name")
+    unitFrame(a, "PartyMemberFrame" .. i .. "PetFrame")
+    unitFrame(a, "Boss" .. i .. "TargetFrame", "TextureFrameName")
+  end
+  for i = 1, 3 do unitFrame(a, "ArenaEnemyFrame" .. i, "Name") end
+  a.G.UnitExists = function(unit) return units and units[unit] or false end
+  a.G.PartyMemberFrame_UpdateMember = function(frame) frame:Hide() end
+  a.G.PartyMemberFrame_UpdatePet = function() end
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  return a
+end
+
+function T.previews_show_without_group(load)
+  local a = bootPreviews(load)
+  a.ns.Editor:Open()
+  for _, name in ipairs({ "PartyMemberFrame1", "PartyMemberFrame4", "PartyMemberFrame2PetFrame",
+    "Boss1TargetFrame", "Boss4TargetFrame", "ArenaEnemyFrame3" }) do
+    assert(a.G[name]:IsShown(), name .. " not previewed")
+  end
+  assert(a.G.PartyMemberFrame1Name:GetText() == "Party 1")
+  assert(a.G.Boss2TargetFrameTextureFrameName:GetText() == "Boss 2")
+  assert(a.G.ArenaEnemyFrame3Name:GetText() == "Arena 3")
+  local bar = a.G.PartyMemberFrame1HealthBar
+  local _, max = bar:GetMinMaxValues()
+  assert(bar:GetValue() == max, "health bar not full")
+end
+
+function T.previews_hidden_on_close(load)
+  local a = bootPreviews(load)
+  a.ns.Editor:Open()
+  a.ns.Editor:Close()
+  for _, name in ipairs({ "PartyMemberFrame1", "PartyMemberFrame1PetFrame", "Boss1TargetFrame", "ArenaEnemyFrame1" }) do
+    assert(not a.G[name]:IsShown(), name .. " left visible")
+  end
+end
+
+function T.previews_never_touch_frames_with_units(load)
+  local a = bootPreviews(load, { party2 = true, boss1 = true })
+  a.G.PartyMemberFrame2:Show()
+  a.G.PartyMemberFrame2Name:SetText("Realguy")
+  a.ns.Editor:Open()
+  a.ns.Editor:Close()
+  assert(a.G.PartyMemberFrame2:IsShown(), "real party frame hidden on close")
+  assert(a.G.PartyMemberFrame2Name:GetText() == "Realguy", "real name overwritten")
+  assert(not a.G.Boss1TargetFrame:IsShown(), "boss with a unit was shown by the preview")
+end
+
+function T.previews_survive_blizzard_update(load)
+  local a = bootPreviews(load)
+  a.ns.Editor:Open()
+  a.G.PartyMemberFrame_UpdateMember(a.G.PartyMemberFrame1)
+  assert(a.G.PartyMemberFrame1:IsShown(), "Blizzard's update hid the preview")
+  a.ns.Editor:Close()
+  a.G.PartyMemberFrame_UpdateMember(a.G.PartyMemberFrame1)
+  assert(not a.G.PartyMemberFrame1:IsShown(), "preview came back after close")
+end
+
 return T

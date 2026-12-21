@@ -36,6 +36,10 @@ GameFontHighlightSmall UISpecialFrames UIParent_ManageFramePositions
 GetAddOnMetadata SlashCmdList
 # binary 2026-12-21 (C API strings): used by the vendored ForeverUI kit
 CreateFont PlaySound GetTime GetMouseFocus
+# binary 2026-12-21: editor previews
+UnitExists
+# probe 2026-12-21 (UnitFrames/Names.lua api list, all present)
+PartyMemberFrame_UpdateMember PartyMemberFrame_UpdatePet
 # FrameXML globals the kit reads; also in Names.api, so the login probe checks them
 GameFontHighlight GameFontDisable GameFontNormalSmall GameFontHighlightLarge MouseIsOver GameTooltip SEARCH TOOLTIP_DEFAULT_COLOR TOOLTIP_DEFAULT_BACKGROUND_COLOR
 

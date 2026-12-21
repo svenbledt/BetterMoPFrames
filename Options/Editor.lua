@@ -396,12 +396,14 @@ end
 function Editor:OnOpen()
   self.screen:EnableMouse(true)
   self.screen:SetScript("OnMouseDown", function() Editor:Select(nil) end)
+  ns.Previews:Show()
   self:ShowBoxes()
 end
 
 function Editor:OnClose()
   self:Select(nil)
   for _, box in pairs(self.boxes or {}) do box:Hide() end
+  ns.Previews:Hide()
 end
 
 function Editor:OnPositionsReset()
