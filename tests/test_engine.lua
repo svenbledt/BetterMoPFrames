@@ -310,6 +310,11 @@ function T.status_text_short_format(load)
   local other = a.world:MakeFontString(nil)
   a.G.TextStatusBar_UpdateTextStringWithValues(a.G.PlayerFrameHealthBar, other, 245300, 0, 500000)
   assert(other:GetText() == "245300 / 500000", "formatted a text no skin owns")
+  local bar = a.G.PlayerFrameHealthBar
+  bar.unit = "player"
+  a.G.UnitIsDeadOrGhost = function(unit) return unit == "player" end
+  a.G.TextStatusBar_UpdateTextStringWithValues(bar, a.G.PlayerFrameHealthBarText, 0, 0, 500000)
+  assert(a.G.PlayerFrameHealthBarText:GetText() == "", "dead unit text overlaps the Dead label")
 end
 
 function T.bar_color_survives_blizzard_recolor(load)

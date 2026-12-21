@@ -175,9 +175,14 @@ end
 -- Blizzard rewrites status text and re-tints health bars on every value change;
 -- undo that only for the font strings and bars a skin owns.
 local function installSharedHooks()
-  hookOnce("TextStatusBar_UpdateTextStringWithValues", function(_, textString, value, _, max)
+  hookOnce("TextStatusBar_UpdateTextStringWithValues", function(bar, textString, value, _, max)
     local format = formattedTexts[textString]
-    local text = format and UF.StatusText(value, max, format)
+    if not format then return end
+    if bar.unit and UnitIsDeadOrGhost(bar.unit) then
+      textString:SetText("")
+      return
+    end
+    local text = UF.StatusText(value, max, format)
     if text then textString:SetText(text) end
   end)
   hookOnce("HealthBar_OnValueChanged", function(bar)

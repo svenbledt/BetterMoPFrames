@@ -105,6 +105,7 @@ function M.newWorld()
   function world:MakeTexture(name) return newTexture(name) end
   function world:MakeFontString(name) return newFontString(name) end
 
+  G.UnitIsDeadOrGhost = function() return false end
   G.geterrorhandler = function() return function(err) error(err, 0) end end
   G.hooksecurefunc = function(name, fn)
     local orig = G[name]
