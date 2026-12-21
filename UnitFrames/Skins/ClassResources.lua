@@ -9,10 +9,10 @@ local RESOURCES = {
 }
 
 for frame, dy in pairs(RESOURCES) do
-  ns.UF:RegisterSkin({
+  ns.Settings:RegisterMovable({
     key = "classres_" .. frame,
     frame = frame,
     placeHooks = { "PlayerFrame_ToPlayerArt", "PlayerFrame_ToVehicleArt" },
     defaults = { point = { "TOP", "PlayerFrame", "BOTTOMRIGHT", X, Y + dy } },
-  })
+  }, "attached", "Class resource")
 end

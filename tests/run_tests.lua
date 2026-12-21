@@ -11,6 +11,7 @@ local TESTS = {
   "test_engine",
   "test_skins",
   "test_text",
+  "test_settings",
 }
 
 local stub = require("wow_stub")

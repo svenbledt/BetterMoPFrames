@@ -6,7 +6,7 @@ local F = "PartyMemberFrame$i"
 
 -- Members chain to the previous member, not to its pet frame as Blizzard does, so a
 -- pet frame cannot push the list apart. Health art is tintable for offline grey.
-ns.UF:RegisterSkin({
+ns.Settings:RegisterMovable({
   key = "party",
   instances = { pattern = "PartyMemberFrame%d", count = 4 },
   hooks = { "PartyMemberFrame_UpdateMember", "UnitFrameManaBar_UpdateType" },
@@ -51,7 +51,7 @@ ns.UF:RegisterSkin({
       [F .. "ManaBarText"] = { format = "short", point = { "CENTER", F .. "ManaBar", "CENTER", 0, 0 } },
     },
   },
-})
+}, "group", "Party")
 
 -- Party pets: the target-of-target art at 45%; the health bar is stretched over
 -- the art's power slot because party pet frames have no power bar.

@@ -64,13 +64,13 @@ end
 
 local totHooks = { "TargetofTarget_Update", "UnitFrameManaBar_UpdateType" }
 
-ns.UF:RegisterSkin(smallSkin("targettarget", "TargetFrameToT", totNames("TargetFrameToT", "targettarget"),
+ns.Settings:RegisterMovable(smallSkin("targettarget", "TargetFrameToT", totNames("TargetFrameToT", "targettarget"),
   { "BOTTOMRIGHT", "TargetFrame", "BOTTOMRIGHT", -8, -15 }, totHooks, { "TargetFrame_SetLocked" }))
 
-ns.UF:RegisterSkin(smallSkin("focustarget", "FocusFrameToT", totNames("FocusFrameToT", "focustarget"),
+ns.Settings:RegisterMovable(smallSkin("focustarget", "FocusFrameToT", totNames("FocusFrameToT", "focustarget"),
   { "BOTTOMRIGHT", "FocusFrame", "BOTTOMRIGHT", -8, -15 }, totHooks, { "FocusFrame_SetSmallSize" }))
 
-ns.UF:RegisterSkin(smallSkin("pet", "PetFrame", {
+ns.Settings:RegisterMovable(smallSkin("pet", "PetFrame", {
   unit = "pet", portrait = "PetPortrait", name = "PetName", hide = { "PetFrameTexture" },
   texts = {
     PetFrameHealthBarText = { format = "short", point = { "CENTER", "PetFrameHealthBar", "CENTER", 0, 0 } },

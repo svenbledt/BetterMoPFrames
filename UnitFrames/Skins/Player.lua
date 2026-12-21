@@ -13,7 +13,7 @@ function ns.UF.RestFlipbookCoords(k)
 end
 local SHEET = "Unitframe2x\\"
 
-ns.UF:RegisterSkin({
+ns.Settings:RegisterMovable({
   key = "player",
   frame = "PlayerFrame",
   hooks = {
@@ -89,7 +89,7 @@ ns.UF:RegisterSkin({
       },
     },
   },
-})
+}, "screen", "Player")
 
 -- 5.4.8 has no flipbook animation, so step the rest icon's texcoords while it shows.
 local restFrame, restTime = 0, 0

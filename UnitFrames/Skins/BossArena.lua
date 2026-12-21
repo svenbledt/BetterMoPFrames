@@ -7,13 +7,13 @@ boss.frame = nil
 boss.instances = { pattern = "Boss%dTargetFrame", count = 5 }
 boss.placeHooks = nil
 boss.defaults.scale = 0.75
-ns.UF:RegisterSkin(boss)
+ns.Settings:RegisterMovable(boss, "group", "Boss")
 
 local BAR = "Partyframe\\UI-HUD-UnitFrame-Party-PortraitOn-Bar-"
 local F = "ArenaEnemyFrame$i"
 
 -- Arena: bar art only; Blizzard_ArenaUI's compact layout has no reference restyle.
-ns.UF:RegisterSkin({
+ns.Settings:RegisterMovable({
   key = "arena",
   instances = { pattern = "ArenaEnemyFrame%d", count = 5 },
   loadOnDemand = "Blizzard_ArenaUI",
@@ -30,4 +30,4 @@ ns.UF:RegisterSkin({
       },
     },
   },
-})
+}, "group", "Arena")

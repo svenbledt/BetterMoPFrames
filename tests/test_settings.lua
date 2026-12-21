@@ -1,0 +1,140 @@
+local T = {}
+
+local function engineOnly(load) return function() return load({ skins = false }) end end
+
+local function playerSkin()
+  return {
+    key = "player", frame = "PlayerFrame", movable = "screen", label = "Player",
+    defaults = {
+      scale = 1,
+      point = { "TOPLEFT", "UIParent", "TOPLEFT", 20, -20 },
+      options = { fadeOutOfCombat = false },
+    },
+  }
+end
+
+local function groupSkin(key, pattern, count, point)
+  return {
+    key = key, instances = { pattern = pattern, count = count }, movable = "group", label = key,
+    defaults = { scale = 1, point = point, groupPoint = false },
+  }
+end
+
+local function boot(load, skins, before)
+  local a = load()
+  a.world:MakeFrame("PlayerFrame", true):SetMovable(true)
+  if before then before(a) end
+  for _, skin in ipairs(skins) do a.ns.UF:RegisterSkin(skin) end
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  return a
+end
+
+local function makeParty(a)
+  for i = 1, 4 do a.world:MakeFrame("PartyMemberFrame" .. i, true) end
+end
+
+local function raises(fn)
+  local ok = pcall(fn)
+  return not ok
+end
+
+function T.register_rejects_key_without_default(load)
+  load = engineOnly(load)
+  local a = boot(load, { playerSkin() })
+  assert(raises(function()
+    a.ns.Settings:Register("player", { { key = "options.nope", kind = "check", label = "x", scope = "look" } })
+  end), "entry without a default accepted")
+  a.ns.Settings:Register("player", { { key = "options.fadeOutOfCombat", kind = "check", label = "Fade", scope = "look" } })
+  assert(#a.ns.Settings:For("player") == 1)
+  assert(a.ns.Settings:Keys()[1] == "player")
+end
+
+function T.set_scope_look_does_not_place(load)
+  load = engineOnly(load)
+  local a = boot(load, { playerSkin() })
+  a.world.inCombat = true
+  a.ns.UF:Set("player", "options.fadeOutOfCombat", true, "look")
+  assert(a.ns.Secure:Pending() == 0, "look change queued a placement")
+  a.ns.UF:Set("player", "scale", 1.2, "place")
+  assert(a.ns.Secure:Pending() == 1, "place change not queued in combat")
+end
+
+function T.reset_clears_only_that_skin(load)
+  load = engineOnly(load)
+  local a = boot(load, { playerSkin(), groupSkin("party", "PartyMemberFrame%d", 4,
+    { "TOPLEFT", "PartyMemberFrame$prev", "BOTTOMLEFT", 0, -10 }) }, makeParty)
+  local UF = a.ns.UF
+  UF:Set("player", "scale", 1.5)
+  UF:Set("party", "scale", 0.8)
+  assert(UF:IsChanged("player") and UF:IsChanged("party"))
+  UF:Reset("player")
+  assert(not UF:IsChanged("player"), "player still changed")
+  assert(UF:Get("player", "scale") == 1)
+  assert(UF:Get("party", "scale") == 0.8, "reset touched another skin")
+  assert(a.G.PlayerFrame:GetScale() == 1, "reset not applied")
+end
+
+function T.group_point_moves_first_instance_only(load)
+  load = engineOnly(load)
+  local a = boot(load, { groupSkin("party", "PartyMemberFrame%d", 4,
+    { "TOPLEFT", "PartyMemberFrame$prev", "BOTTOMLEFT", 0, -10 }) }, makeParty)
+  a.ns.UF:Set("party", "groupPoint", { "TOPLEFT", "UIParent", "TOPLEFT", 30, -200 })
+  local p, rel, rp, x, y = a.G.PartyMemberFrame1:GetPoint()
+  assert(p == "TOPLEFT" and rel == a.G.UIParent and rp == "TOPLEFT" and x == 30 and y == -200, "first not moved")
+  local _, rel2 = a.G.PartyMemberFrame2:GetPoint()
+  assert(rel2 == a.G.PartyMemberFrame1, "second lost its chain")
+end
+
+function T.group_point_false_leaves_blizzard_position(load)
+  load = engineOnly(load)
+  local a = boot(load, { groupSkin("party", "PartyMemberFrame%d", 4,
+    { "TOPLEFT", "PartyMemberFrame$prev", "BOTTOMLEFT", 0, -10 }) }, function(a)
+    makeParty(a)
+    a.G.PartyMemberFrame1:SetPoint("TOPLEFT", a.G.UIParent, "TOPLEFT", 10, -160)
+  end)
+  local _, _, _, x, y = a.G.PartyMemberFrame1:GetPoint()
+  assert(x == 10 and y == -160, "blizzard position replaced")
+  assert(#a.G.PartyMemberFrame1.points == 1)
+  a.ns.UF:Set("party", "groupPoint", { "TOPLEFT", "UIParent", "TOPLEFT", 30, -200 })
+  a.ns.UF:Reset("party")
+  _, _, _, x, y = a.G.PartyMemberFrame1:GetPoint()
+  assert(x == 10 and y == -160, "reset did not hand back blizzard's position: " .. tostring(x))
+end
+
+function T.bad_group_point_falls_back(load)
+  load = engineOnly(load)
+  local a = boot(load, { groupSkin("party", "PartyMemberFrame%d", 4,
+    { "TOPLEFT", "PartyMemberFrame$prev", "BOTTOMLEFT", 0, -10 }) }, makeParty)
+  a.ns.UF.db.overrides["party.groupPoint"] = { "TOP" }
+  assert(a.ns.UF:Get("party", "groupPoint") == false, "bad group point accepted")
+end
+
+function T.setting_before_frame_exists(load)
+  load = engineOnly(load)
+  local a = boot(load, { groupSkin("arena", "ArenaEnemyFrame%d", 3) })
+  a.ns.UF:Set("arena", "scale", 0.9)
+  for i = 1, 3 do a.world:MakeFrame("ArenaEnemyFrame" .. i, true) end
+  a.ns.UF:Apply("arena")
+  assert(a.G.ArenaEnemyFrame2:GetScale() == 0.9)
+end
+
+function T.blizzard_unlock_is_relocked(load)
+  load = engineOnly(load)
+  local locked = {}
+  local a = boot(load, { playerSkin() }, function(a)
+    for _, fn in ipairs({ "PlayerFrame_SetLocked", "TargetFrame_SetLocked", "FocusFrame_SetLock" }) do
+      a.G[fn] = function(state) locked[fn] = state end
+    end
+  end)
+  a.G.PlayerFrame_SetLocked(false)
+  assert(locked.PlayerFrame_SetLocked == true, "player frame left unlocked")
+  a.world.inCombat = true
+  a.G.FocusFrame_SetLock(false)
+  assert(locked.FocusFrame_SetLock == false, "relocked in combat")
+  a.world.inCombat = false
+  a.world:Fire("PLAYER_REGEN_ENABLED")
+  assert(locked.FocusFrame_SetLock == true, "focus not relocked after combat")
+end
+
+return T

@@ -39,7 +39,16 @@ end
 
 -- A list override (point, size, texcoord...) must match its default's length and
 -- element types; imported data is untrusted and a bad shape would error every update.
+local POINT_TYPES = { "string", "string", "string", "number", "number" }
+
 local function sameShape(value, default)
+  -- A `false` default means "Blizzard places it"; the override is then a full point.
+  if default == false and type(value) == "table" then
+    for i = 1, #POINT_TYPES do
+      if type(value[i]) ~= POINT_TYPES[i] then return false end
+    end
+    return #value == #POINT_TYPES
+  end
   if type(value) ~= type(default) then return false end
   if type(default) ~= "table" or #default == 0 then return true end
   if #value ~= #default then return false end
@@ -57,12 +66,40 @@ function UF:Get(skinKey, path)
   return default
 end
 
-function UF:Set(skinKey, path, value)
+function UF:Default(skinKey, path)
+  local skin = self.byKey[skinKey]
+  return skin and lookup(skin.defaults, path)
+end
+
+-- scope: "look" restyles only, "place" places only, nil/"both" does both.
+function UF:Set(skinKey, path, value, scope)
   local key = skinKey .. "." .. path
   if value == nil or deepEqual(value, lookup(self.byKey[skinKey].defaults, path)) then
     self.db.overrides[key] = nil
   else
     self.db.overrides[key] = value
+  end
+  if scope == "look" then
+    self:Restyle(skinKey)
+  elseif scope == "place" then
+    self:Place(skinKey)
+  else
+    self:Apply(skinKey)
+  end
+end
+
+function UF:IsChanged(skinKey)
+  local prefix = skinKey .. "."
+  for key in pairs(self.db.overrides) do
+    if key:sub(1, #prefix) == prefix then return true end
+  end
+  return false
+end
+
+function UF:Reset(skinKey)
+  local prefix = skinKey .. "."
+  for key in pairs(self.db.overrides) do
+    if key:sub(1, #prefix) == prefix then self.db.overrides[key] = nil end
   end
   self:Apply(skinKey)
 end
@@ -268,6 +305,20 @@ local function applyRegions(skin, frame, index, state)
 end
 
 local placing = false
+-- Where Blizzard had a group's first frame before we moved it, to hand it back on reset.
+local blizzardPoints = setmetatable({}, { __mode = "k" })
+
+local function placeGroupLead(skin, frame)
+  local gp = UF:Get(skin.key, "groupPoint")
+  if type(gp) == "table" then
+    if not blizzardPoints[frame] and frame:GetPoint() then blizzardPoints[frame] = { frame:GetPoint() } end
+    setPoint(frame, gp, frame, 1)
+  elseif blizzardPoints[frame] then
+    frame:ClearAllPoints()
+    frame:SetPoint(unpack(blizzardPoints[frame]))
+    blizzardPoints[frame] = nil
+  end
+end
 
 local function place(skin, frame, index)
   local function run()
@@ -277,10 +328,15 @@ local function place(skin, frame, index)
     if frame:IsMovable() then frame:SetUserPlaced(false) end
     if scale then frame:SetScale(scale) end
     if size then frame:SetSize(size[1], size[2]) end
-    setPoint(frame, point, frame, index)
+    if index == 1 and UF:Default(skin.key, "groupPoint") ~= nil then
+      placeGroupLead(skin, frame)
+    else
+      setPoint(frame, point, frame, index)
+    end
     placing = false
   end
-  if not (UF:Get(skin.key, "scale") or UF:Get(skin.key, "point") or UF:Get(skin.key, "size")) then return end
+  if not (UF:Get(skin.key, "scale") or UF:Get(skin.key, "point") or UF:Get(skin.key, "size")
+    or UF:Get(skin.key, "groupPoint")) then return end
   -- Only protected frames are locked in combat; others (castbars) move at once.
   if not frame:IsProtected() then return run() end
   ns.Secure:Run("place:" .. skin.key .. tostring(index), run)
@@ -369,7 +425,22 @@ function UF:ApplyAll()
   for _, skin in ipairs(self.skins) do self:Apply(skin.key) end
 end
 
+-- Blizzard's unlock (right-click "Unlock Frame") would let its drag fight our placement.
+local LOCKS = { "PlayerFrame_SetLocked", "TargetFrame_SetLocked", "FocusFrame_SetLock" }
+
+local function keepLocked()
+  for _, fname in ipairs(LOCKS) do
+    if type(_G[fname]) == "function" then
+      hooksecurefunc(fname, function(locked)
+        if locked then return end
+        ns.Secure:Run("relock:" .. fname, function() _G[fname](true) end)
+      end)
+    end
+  end
+end
+
 function UF:OnEnable()
+  keepLocked()
   self.enabled = true
   self:ApplyAll()
 end

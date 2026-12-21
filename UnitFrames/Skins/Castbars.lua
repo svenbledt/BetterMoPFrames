@@ -60,11 +60,11 @@ end
 -- Blizzard re-anchors the player and pet castbars from these (vehicle: under the player frame).
 local bottom = { "CENTER", "UIParent", "BOTTOM", 0, 245 }
 local moved = { "UIParent_ManageFramePositions", "PlayerFrame_AttachCastBar", "PlayerFrame_DetachCastBar" }
-ns.UF:RegisterSkin(castbarSkin("castbar", "CastingBarFrame", 256, 16, 20, bottom, moved))
-ns.UF:RegisterSkin(castbarSkin("petcastbar", "PetCastingBarFrame", 256, 16, 20, bottom, moved))
+ns.Settings:RegisterMovable(castbarSkin("castbar", "CastingBarFrame", 256, 16, 20, bottom, moved), "screen", "Player castbar")
+ns.Settings:RegisterMovable(castbarSkin("petcastbar", "PetCastingBarFrame", 256, 16, 20, bottom, moved), "screen", "Pet castbar")
 
 -- Target_Spellbar_AdjustPosition moves these under the auras on every aura update.
-ns.UF:RegisterSkin(castbarSkin("targetcastbar", "TargetFrameSpellBar", 150, 10, 20,
-  { "TOPLEFT", "TargetFrame", "BOTTOMLEFT", 5, -20 }, { "Target_Spellbar_AdjustPosition" }))
-ns.UF:RegisterSkin(castbarSkin("focuscastbar", "FocusFrameSpellBar", 150, 10, 20,
-  { "TOPLEFT", "FocusFrame", "BOTTOMLEFT", 5, -20 }, { "Target_Spellbar_AdjustPosition" }))
+ns.Settings:RegisterMovable(castbarSkin("targetcastbar", "TargetFrameSpellBar", 150, 10, 20,
+  { "TOPLEFT", "TargetFrame", "BOTTOMLEFT", 5, -20 }, { "Target_Spellbar_AdjustPosition" }), "attached", "Target castbar")
+ns.Settings:RegisterMovable(castbarSkin("focuscastbar", "FocusFrameSpellBar", 150, 10, 20,
+  { "TOPLEFT", "FocusFrame", "BOTTOMLEFT", 5, -20 }, { "Target_Spellbar_AdjustPosition" }), "attached", "Focus castbar")
