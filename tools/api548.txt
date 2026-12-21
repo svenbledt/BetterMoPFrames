@@ -26,6 +26,12 @@ UnitPowerType UnitClassification UnitIsDeadOrGhost
 # binary-verified 2026-12-21 (options/editor)
 UnitClass UnitReaction UnitIsPlayer IsInRaid GetNumGroupMembers GetCursorPosition
 GetScreenWidth GetScreenHeight IsShiftKeyDown IsMouseButtonDown
+# in-game probe 2026-12-21 (Dev/Probe.lua, Names.api)
+InterfaceOptions_AddCategory InterfaceOptionsFrame_OpenToCategory UIDropDownMenu_Initialize
+UIDropDownMenu_CreateInfo UIDropDownMenu_AddButton UIDropDownMenu_SetText ToggleDropDownMenu
+StaticPopup_Show StaticPopupDialogs RAID_CLASS_COLORS FACTION_BAR_COLORS
+PlayerFrame_SetLocked TargetFrame_SetLocked FocusFrame_SetLock ChatFontNormal GameFontNormal
+GameFontHighlightSmall UISpecialFrames
 
 # Bundled in Libs/, loaded first by the TOC
 LibStub
