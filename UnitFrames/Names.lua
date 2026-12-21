@@ -36,11 +36,13 @@ for _, unit in ipairs({ "TargetFrame", "FocusFrame" }) do
   })
   local tot = unit .. "ToT"
   add(unitRegions(tot))
-  add({ tot .. "TextureFrameTexture", tot .. "Portrait", tot .. "TextureFrameName" })
+  add({ tot .. "TextureFrameTexture", tot .. "Portrait", tot .. "TextureFrameName", tot .. "Background",
+    tot .. "TextureFrameDeadText" })
 end
 
 add(unitRegions("PetFrame"))
-add({ "PetFrameTexture", "PetPortrait", "PetName" })
+add({ "PetFrameTexture", "PetPortrait", "PetName", "PetFrameHealthBarText", "PetFrameManaBarText",
+  "PetAttackModeTexture" })
 
 add({
   each("PartyMemberFrame%d", 4), each("PartyMemberFrame%dHealthBar", 4),
@@ -74,7 +76,7 @@ ns.Names = {
     "PlayerFrame_ToVehicleArt", "PlayerFrame_ToPlayerArt", "PlayerFrame_UpdateStatus",
     "PlayerFrame_SetLocked", "PlayerFrame_ResetUserPlacedPosition",
     "TargetFrame_CheckClassification", "TargetFrame_CheckFaction",
-    "FocusFrame_SetSmallSize", "TargetFrame_Update", "TargetFrame_UpdateAuras",
+    "FocusFrame_SetSmallSize", "TargetofTarget_Update", "TargetFrame_Update", "TargetFrame_UpdateAuras",
     "TargetFrame_SetLocked", "TargetFrame_ResetUserPlacedPosition",
     "UnitFrame_Update", "PartyMemberFrame_UpdateMember", "PetFrame_Update",
     "CastingBarFrame_OnEvent", "LoadAddOn", "UnitFrameManaBar_UpdateType",

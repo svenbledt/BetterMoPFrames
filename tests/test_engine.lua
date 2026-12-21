@@ -327,6 +327,19 @@ function T.bar_color_survives_blizzard_recolor(load)
   assert(other.statusBarColor[1] == 0, "recoloured a bar no skin owns")
 end
 
+function T.frame_size_is_placed_and_deferred(load)
+  load = engineOnly(load)
+  local a = bootWith(load, function(skin) skin.defaults.size = { 120, 49 } end)
+  local frame = a.G.PlayerFrame
+  assert(frame.width == 120 and frame.height == 49, "size not applied")
+  a.world.inCombat = true
+  a.ns.UF:Set("player", "size", { 130, 50 })
+  assert(frame.width == 120, "secure resize ran in combat")
+  a.world.inCombat = false
+  a.world:Fire("PLAYER_REGEN_ENABLED")
+  assert(frame.width == 130)
+end
+
 function T.rejects_unregistered_names(load)
   load = engineOnly(load)
   local a = load()
