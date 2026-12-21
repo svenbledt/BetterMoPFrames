@@ -197,4 +197,18 @@ function T.general_action_bar_switch_has_width(load)
   assert(check and check:GetNumPoints() >= 2, "switch row has no width, so it never draws")
 end
 
+function T.category_scroll_bar_has_its_own_gutter(load)
+  local a = bootFull(load)
+  a.ns.Options:Toggle()
+  local list = a.ns.Options.window.list
+  local room = list.contentWidth
+  assert(room and room <= 197 - 19, "no gutter left for the scroll bar")
+  for _, h in ipairs(list.headerFrames) do
+    assert(h.Background:GetWidth() <= room, "header banner runs under the scroll bar")
+  end
+  for _, b in ipairs(list.buttons) do
+    assert(7 + b:GetWidth() <= room, "row runs under the scroll bar")
+  end
+end
+
 return T

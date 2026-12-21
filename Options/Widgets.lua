@@ -127,15 +127,17 @@ function W.ScrollPage(parent)
   return child
 end
 
--- The category list: group banners with selectable rows under them (Settings style).
--- It scrolls: unit frames, action bars and castbars together outgrow the window.
+-- The category list (Settings style): banners with rows under them. It scrolls, and rows and banners
+-- end LIST_ROOM in, so the scroll bar has its own gutter instead of covering them.
+local LIST_ROOM = 176
+
 function W.CategoryList(parent)
   local list = CreateFrame("ScrollFrame", nil, parent)
   local child = CreateFrame("Frame", nil, list)
-  child:SetSize(197, 1)
+  child:SetSize(LIST_ROOM, 1)
   list:SetScrollChild(child)
   FUI.CreateScrollBar(parent, { scrollFrame = list, x = -SCROLL_W })
-  list.y, list.buttons, list.headers = 0, {}, 0
+  list.y, list.buttons, list.headers, list.headerFrames, list.contentWidth = 0, {}, 0, {}, LIST_ROOM
   local function grow(self, by)
     self.y = self.y - by
     child:SetHeight(-self.y)
@@ -145,13 +147,16 @@ function W.CategoryList(parent)
     local h = FUI.CreateCategoryHeader(child)
     h:SetPoint("TOPLEFT", child, "TOPLEFT", 0, self.y)
     h:SetIndex(self.headers)
+    h:SetWidth(LIST_ROOM)
+    h.Background:SetWidth(LIST_ROOM)
     h:SetLabel(text)
+    self.headerFrames[#self.headerFrames + 1] = h
     grow(self, 34)
     return h
   end
   function list:AddItem(text, onSelect)
     local b = FUI.CreateCategoryButton(child)
-    b:SetSize(183, 20)
+    b:SetSize(LIST_ROOM - 7, 20)
     b:SetPoint("TOPLEFT", child, "TOPLEFT", 7, self.y)
     b:SetText(text)
     b:SetScript("OnClick", function()
