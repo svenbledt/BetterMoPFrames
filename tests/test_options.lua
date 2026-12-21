@@ -66,4 +66,54 @@ function T.rows_refresh_on_profile_switch(load)
   assert(rowFor(rows, "scale"):GetValue() == 1, "row kept the old profile's value")
 end
 
+local function bootFull(load, class)
+  local a = load()
+  a.G.UnitClass = function() return "x", class or "PALADIN" end
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  return a
+end
+
+local function labels(list)
+  local out = {}
+  for _, b in ipairs(list.buttons) do out[b.text:GetText()] = true end
+  return out
+end
+
+function T.slash_toggles_window(load)
+  local a = bootFull(load)
+  assert(a.G.SLASH_BETTERMOPFRAMES1 == "/bmf")
+  a.G.SlashCmdList.BETTERMOPFRAMES("")
+  assert(a.G.BetterMoPFramesOptions and a.G.BetterMoPFramesOptions:IsShown(), "window not shown")
+  a.G.SlashCmdList.BETTERMOPFRAMES("")
+  assert(not a.G.BetterMoPFramesOptions:IsShown(), "window not toggled off")
+end
+
+function T.slash_edit_calls_editor(load)
+  local a = bootFull(load)
+  local called = false
+  a.ns.Editor = { Toggle = function() called = true end }
+  a.G.SlashCmdList.BETTERMOPFRAMES("edit")
+  assert(called, "editor not toggled")
+end
+
+function T.unit_frames_tab_lists_every_skin(load)
+  local a = bootFull(load, "PALADIN")
+  a.ns.Options:Toggle()
+  local win = a.G.BetterMoPFramesOptions
+  local units, casts = labels(win.lists.units), labels(win.lists.castbars)
+  for _, l in ipairs({ "Player", "Target", "Focus", "Party", "Boss", "Arena", "Pet", "Holy power" }) do
+    assert(units[l], "unit list misses " .. l)
+  end
+  assert(not units["Chi"], "other class's resource listed")
+  assert(not units["Player castbar"] and casts["Player castbar"] and casts["Target castbar"], "castbars misfiled")
+  win.lists.units.buttons[1].scripts.OnClick(win.lists.units.buttons[1])
+  assert(#win.lists.units.rows > 0, "no rows for the selected frame")
+end
+
+function T.interface_options_panel_registered(load)
+  local a = bootFull(load)
+  assert(#a.world.optionPanels == 1 and a.world.optionPanels[1].name == "BetterMoPFrames")
+end
+
 return T

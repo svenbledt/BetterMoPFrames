@@ -49,7 +49,10 @@ end
 
 -- Marks a skin as an editor box ("screen", "attached" or "group"), gives it a
 -- scale default and registers the position settings once it is registered.
+local KINDS = { screen = true, attached = true, group = true }
+
 function Settings.Movable(skin, kind, label)
+  assert(KINDS[kind] and type(label) == "string", "skin " .. tostring(skin.key) .. ": movable needs a kind and a label")
   skin.movable, skin.label = kind, label
   skin.defaults = skin.defaults or {}
   if skin.defaults.scale == nil then skin.defaults.scale = 1 end

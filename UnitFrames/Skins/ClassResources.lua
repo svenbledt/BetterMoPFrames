@@ -4,15 +4,18 @@ local _, ns = ...
 -- player frame. Offsets are TOP of each frame from a point under the player bars.
 local X, Y = -69.5, 35
 local RESOURCES = {
-  PaladinPowerBar = 5, MonkHarmonyBar = 18, WarlockPowerFrame = -7,
-  EclipseBarFrame = -1, PriestBarFrame = 0.5, RuneFrame = -6,
+  PaladinPowerBar = { 5, "PALADIN", "Holy power" }, MonkHarmonyBar = { 18, "MONK", "Chi" },
+  WarlockPowerFrame = { -7, "WARLOCK", "Warlock resource" }, EclipseBarFrame = { -1, "DRUID", "Eclipse" },
+  PriestBarFrame = { 0.5, "PRIEST", "Shadow orbs" }, RuneFrame = { -6, "DEATHKNIGHT", "Runes" },
 }
 
-for frame, dy in pairs(RESOURCES) do
+for frame, info in pairs(RESOURCES) do
+  local dy = info[1]
   ns.Settings:RegisterMovable({
     key = "classres_" .. frame,
     frame = frame,
     placeHooks = { "PlayerFrame_ToPlayerArt", "PlayerFrame_ToVehicleArt" },
     defaults = { point = { "TOP", "PlayerFrame", "BOTTOMRIGHT", X, Y + dy } },
-  }, "attached", "Class resource")
+    class = info[2],
+  }, "attached", info[3])
 end

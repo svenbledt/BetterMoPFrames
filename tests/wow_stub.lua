@@ -156,6 +156,11 @@ function M.newWorld()
     return f
   end
   G.UISpecialFrames = {}
+  G.SlashCmdList = {}
+  world.optionPanels = {}
+  G.InterfaceOptions_AddCategory = function(panel) world.optionPanels[#world.optionPanels + 1] = panel end
+  G.GetAddOnMetadata = function(_, field) if field == "Version" then return "0.1.0" end end
+  G.UnitClass = function() return "Warrior", "WARRIOR" end
   G.UIParent = newFrame("Frame", "UIParent")
 
   -- Blizzard objects for tests; `protected` frames refuse geometry changes in combat.

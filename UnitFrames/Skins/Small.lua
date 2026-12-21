@@ -65,10 +65,10 @@ end
 local totHooks = { "TargetofTarget_Update", "UnitFrameManaBar_UpdateType" }
 
 ns.Settings:RegisterMovable(smallSkin("targettarget", "TargetFrameToT", totNames("TargetFrameToT", "targettarget"),
-  { "BOTTOMRIGHT", "TargetFrame", "BOTTOMRIGHT", -8, -15 }, totHooks, { "TargetFrame_SetLocked" }))
+  { "BOTTOMRIGHT", "TargetFrame", "BOTTOMRIGHT", -8, -15 }, totHooks, { "TargetFrame_SetLocked" }), "screen", "Target of target")
 
 ns.Settings:RegisterMovable(smallSkin("focustarget", "FocusFrameToT", totNames("FocusFrameToT", "focustarget"),
-  { "BOTTOMRIGHT", "FocusFrame", "BOTTOMRIGHT", -8, -15 }, totHooks, { "FocusFrame_SetSmallSize" }))
+  { "BOTTOMRIGHT", "FocusFrame", "BOTTOMRIGHT", -8, -15 }, totHooks, { "FocusFrame_SetSmallSize" }), "screen", "Focus target")
 
 ns.Settings:RegisterMovable(smallSkin("pet", "PetFrame", {
   unit = "pet", portrait = "PetPortrait", name = "PetName", hide = { "PetFrameTexture" },
@@ -84,7 +84,7 @@ ns.Settings:RegisterMovable(smallSkin("pet", "PetFrame", {
   },
 }, { "TOPLEFT", "PlayerFrame", "TOPLEFT", 100, -70 },
   { "PetFrame_Update", "UnitFrameManaBar_UpdateType" },
-  { "PlayerFrame_ToVehicleArt", "PlayerFrame_ToPlayerArt" }))
+  { "PlayerFrame_ToVehicleArt", "PlayerFrame_ToPlayerArt" }), "screen", "Pet")
 
 ns.Settings:RegisterText("targettarget", { name = "TargetFrameToTTextureFrameName" })
 ns.Settings:RegisterText("focustarget", { name = "FocusFrameToTTextureFrameName" })

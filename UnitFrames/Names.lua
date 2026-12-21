@@ -115,7 +115,7 @@ ns.Names = {
     "UIDropDownMenu_SetText", "ToggleDropDownMenu", "StaticPopup_Show", "StaticPopupDialogs",
     "RAID_CLASS_COLORS", "FACTION_BAR_COLORS", "UIParent_ManageFramePositions",
     "PlayerFrame_SetLocked", "TargetFrame_SetLocked", "FocusFrame_SetLock",
-    "ChatFontNormal", "GameFontNormal", "GameFontHighlightSmall", "UISpecialFrames",
+    "ChatFontNormal", "GameFontNormal", "GameFontHighlightSmall", "UISpecialFrames", "SlashCmdList",
   },
   addons = { "Blizzard_ArenaUI" },
 }

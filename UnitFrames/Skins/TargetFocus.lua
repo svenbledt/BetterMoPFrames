@@ -91,10 +91,10 @@ function ns.UF.TargetSkin(key, f, point, extra)
   return skin
 end
 
-ns.Settings:RegisterMovable(ns.UF.TargetSkin("target", "TargetFrame", { "TOPLEFT", "UIParent", "TOPLEFT", 250, -4 }, { unit = "target" }))
+ns.Settings:RegisterMovable(ns.UF.TargetSkin("target", "TargetFrame", { "TOPLEFT", "UIParent", "TOPLEFT", 250, -4 }, { unit = "target" }), "screen", "Target")
 -- FocusFrame_SetSmallSize rescales the focus frame from the fullSizeFocusFrame option.
 ns.Settings:RegisterMovable(ns.UF.TargetSkin("focus", "FocusFrame", { "TOPLEFT", "UIParent", "TOPLEFT", 250, -170 },
-  { unit = "focus", placeHooks = { "FocusFrame_SetSmallSize" } }))
+  { unit = "focus", placeHooks = { "FocusFrame_SetSmallSize" } }), "screen", "Focus")
 
 function ns.UF.TargetTexts(f)
   return {
