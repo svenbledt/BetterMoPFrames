@@ -71,6 +71,8 @@ Run all three before claiming work is done. Offline tests prove logic only. Anyt
     `ActionBars/Buttons.lua` (`ns.Buttons`) styles all bar buttons in code (art queued out of combat, text any time),
     `Cooldowns.lua` hooks each button cooldown's own `SetCooldown`, `GCD.lua` is the movable `gcd` bar.
     Masque/ButtonFacade loaded: no button art, everything else stays.
+  - "Cast on key down" (`buttons` `keys.down`, off by default) writes 5.4.8's own `ActionButtonUseKeyDown` CVar,
+    queued out of combat. No proxy buttons or override bindings: Blizzard keeps vehicle and pet-battle routing.
 - **Settings, options window and editor.**
   - A new setting is declared in the skin's `defaults` and registered with `ns.Settings` (`UnitFrames/Settings.lua`: group, kind, label). `RegisterMovable(skin, kind, label)` with kind `screen`, `attached` or `group` makes a frame draggable.
   - `ns.W` (`Options/Widgets.lua`) is the only adapter over the vendored ForeverUI kit. `ns.Rows` builds a setting row per registered entry. `Options/Window.lua` is `/bmf`.

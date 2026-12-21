@@ -198,6 +198,10 @@ key prefix is chosen once: bar skins are `mainbar`, `bottomleft`, `bottomright`,
 
 ### Phase 3: key-down casting
 
+> **Amended 2026-12-21.** 5.4.8 registers the CVar `ActionButtonUseKeyDown`, and the owner proved
+> in game that it casts on key press. Phase 3 is built on that CVar instead of the proxies below;
+> see `docs/superpowers/plans/2026-12-21-action-bars-phase3.md`. The text below is kept as history.
+
 - A setting "Cast on key down", **off by default**. The owner turns it on, so a
   bad first release cannot break play.
 - When it is on and out of combat:
