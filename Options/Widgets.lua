@@ -6,7 +6,7 @@ local W = {}
 ns.W = W
 
 local FUI = ns.ForeverUI
-local ROW_H, LABEL_W, CONTROL_W = 32, 180, 220
+local ROW_H, LABEL_W, CONTROL_W, SCROLL_W = 32, 180, 220, 19
 W.ROW_H, W.LABEL_W = ROW_H, LABEL_W
 
 -- A row frame with the setting's name in the left column; the control sits right of it.
@@ -128,31 +128,40 @@ function W.ScrollPage(parent)
 end
 
 -- The category list: group banners with selectable rows under them (Settings style).
+-- It scrolls: unit frames, action bars and castbars together outgrow the window.
 function W.CategoryList(parent)
-  local list = CreateFrame("Frame", nil, parent)
+  local list = CreateFrame("ScrollFrame", nil, parent)
+  local child = CreateFrame("Frame", nil, list)
+  child:SetSize(197, 1)
+  list:SetScrollChild(child)
+  FUI.CreateScrollBar(parent, { scrollFrame = list, x = -SCROLL_W })
   list.y, list.buttons, list.headers = 0, {}, 0
+  local function grow(self, by)
+    self.y = self.y - by
+    child:SetHeight(-self.y)
+  end
   function list:AddHeader(text)
     self.headers = self.headers + 1
-    local h = FUI.CreateCategoryHeader(self)
-    h:SetPoint("TOPLEFT", self, "TOPLEFT", 0, self.y)
+    local h = FUI.CreateCategoryHeader(child)
+    h:SetPoint("TOPLEFT", child, "TOPLEFT", 0, self.y)
     h:SetIndex(self.headers)
     h:SetLabel(text)
-    self.y = self.y - 34
+    grow(self, 34)
     return h
   end
   function list:AddItem(text, onSelect)
-    local b = FUI.CreateCategoryButton(self)
+    local b = FUI.CreateCategoryButton(child)
     b:SetSize(183, 20)
-    b:SetPoint("TOPLEFT", self, "TOPLEFT", 7, self.y)
+    b:SetPoint("TOPLEFT", child, "TOPLEFT", 7, self.y)
     b:SetText(text)
     b:SetScript("OnClick", function()
       for _, other in ipairs(self.buttons) do other:SetSelected(other == b) end
       onSelect()
     end)
     self.buttons[#self.buttons + 1] = b
-    self.y = self.y - 20
+    grow(self, 20)
     return b
   end
-  function list:Gap() self.y = self.y - 12 end
+  function list:Gap() grow(self, 12) end
   return list
 end

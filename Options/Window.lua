@@ -40,6 +40,7 @@ local function generalPage(page)
   help:SetText("/bmf opens this window, /bmf edit the editor mode.")
   local bars = ns.W.Check(page, "Action bars (needs /reload)", function(on) ns.ActionBars.db.enabled = on end)
   bars:SetPoint("TOPLEFT", help, "BOTTOMLEFT", 0, -16)
+  bars:SetPoint("RIGHT", page, "RIGHT", 0, 0)
   bars:SetChecked(ns.ActionBars.db.enabled)
   page.actionBars = bars
   local blocker = ns.ActionBars:Blocker()

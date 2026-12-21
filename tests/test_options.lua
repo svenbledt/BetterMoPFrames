@@ -178,4 +178,23 @@ function T.profile_change_in_combat_shows_reason(load)
   assert(P.profile:GetValue() == "Default", "select kept the refused choice")
 end
 
+-- Owner screenshot 2026-12-21: list ran past the window; the action bar switch never drew.
+
+function T.category_list_scrolls(load)
+  local a = bootFull(load)
+  a.ns.Options:Toggle()
+  local list = a.ns.Options.window.list
+  local child = list.GetScrollChild and list:GetScrollChild()
+  assert(child, "category list is not a scroll frame")
+  assert(list.buttons[1]:GetParent() == child, "rows not inside the scrolling child")
+  assert(child:GetHeight() > 0, "scroll child has no height to scroll")
+end
+
+function T.general_action_bar_switch_has_width(load)
+  local a = bootFull(load)
+  a.ns.Options:Toggle()
+  local check = a.ns.Options.window.pages.general.actionBars
+  assert(check and check:GetNumPoints() >= 2, "switch row has no width, so it never draws")
+end
+
 return T
