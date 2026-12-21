@@ -191,8 +191,9 @@ local function barTexture(skin, name, index)
   local unit = UF:Get(skin.key, base .. "powerUnit")
   if not unit then return UF:Get(skin.key, base .. "texture") end
   local _, token = UnitPowerType(concrete(unit, index))
-  return UF:Get(skin.key, base .. "powerTextures." .. tostring(token))
-    or UF:Get(skin.key, base .. "powerTextures.MANA")
+  local texture = token and token ~= "" and UF:Get(skin.key, base .. "powerTextures." .. token)
+  if type(texture) == "string" then return texture end
+  return UF:Get(skin.key, base .. "powerTextures.MANA")
 end
 
 local function restyleRegion(skin, name, region, frame, index)

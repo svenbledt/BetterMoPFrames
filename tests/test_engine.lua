@@ -294,6 +294,10 @@ function T.power_bar_texture_follows_power_type(load)
   a.world.power = "RUNIC_POWER"
   a.ns.UF:Apply("player")
   assert(bar.statusBarTexture == MEDIA .. "Unitframe\\Mana", "unknown power type has no fallback")
+  -- Measured in game 2026-12-21: no target gives an empty power token.
+  a.world.power = ""
+  a.ns.UF:Apply("player")
+  assert(bar.statusBarTexture == MEDIA .. "Unitframe\\Mana", "empty power token")
 end
 
 function T.status_text_short_format(load)
