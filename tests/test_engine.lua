@@ -113,6 +113,25 @@ function T.variant_pieces_override_base(load)
   assert(border(frame):GetTexture() == MEDIA .. "Unitframe\\Border")
 end
 
+function T.variant_shows_hidden_piece(load)
+  load = engineOnly(load)
+  local a = load()
+  blizzardPlayer(a)
+  local skin = playerSkin()
+  skin.defaults.pieces.ring = { layer = "ARTWORK", texture = "Unitframe\\Ring", size = { 80, 79 }, point = { "CENTER" }, hidden = true }
+  skin.defaults.variants.elite.pieces.ring = { hidden = false }
+  a.ns.UF:RegisterSkin(skin)
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  local frame = a.G.PlayerFrame
+  local ring
+  for _, t in ipairs(frame.textures) do if t:GetTexture() == MEDIA .. "Unitframe\\Ring" then ring = t end end
+  assert(ring and ring.shown == false, "hidden piece shown")
+  frame.state = "elite"
+  a.ns.UF:Apply("player")
+  assert(ring.shown == true, "variant did not show piece")
+end
+
 function T.reapplies_after_hook(load)
   load = engineOnly(load)
   local a, frame = boot(load)

@@ -18,3 +18,4 @@ Dev\Probe.lua
 UnitFrames\Engine.lua
 UnitFrames\Text.lua
 UnitFrames\Skins\Player.lua
+UnitFrames\Skins\TargetFocus.lua

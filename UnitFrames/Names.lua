@@ -32,7 +32,7 @@ for _, unit in ipairs({ "TargetFrame", "FocusFrame" }) do
     unit .. "TextureFrameName", unit .. "TextureFrameLevelText", unit .. "NameBackground",
     unit .. "Flash", unit .. "TextureFrameHealthBarText", unit .. "TextureFrameManaBarText",
     unit .. "SpellBar", unit .. "SpellBarBorder", unit .. "SpellBarIcon", unit .. "SpellBarText",
-    unit .. "SpellBarBorderShield", unit .. "SpellBarFlash",
+    unit .. "SpellBarBorderShield", unit .. "SpellBarFlash", unit .. "TextureFrameDeadText",
   })
   local tot = unit .. "ToT"
   add(unitRegions(tot))
@@ -73,7 +73,8 @@ ns.Names = {
   functions = {
     "PlayerFrame_ToVehicleArt", "PlayerFrame_ToPlayerArt", "PlayerFrame_UpdateStatus",
     "PlayerFrame_SetLocked", "PlayerFrame_ResetUserPlacedPosition",
-    "TargetFrame_CheckClassification", "TargetFrame_Update", "TargetFrame_UpdateAuras",
+    "TargetFrame_CheckClassification", "TargetFrame_CheckFaction", "TargetFrame_UpdateLevelTextAnchor",
+    "FocusFrame_SetSmallSize", "TargetFrame_Update", "TargetFrame_UpdateAuras",
     "TargetFrame_SetLocked", "TargetFrame_ResetUserPlacedPosition",
     "UnitFrame_Update", "PartyMemberFrame_UpdateMember", "PetFrame_Update",
     "CastingBarFrame_OnEvent", "LoadAddOn", "UnitFrameManaBar_UpdateType",

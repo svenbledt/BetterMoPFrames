@@ -4,7 +4,7 @@ local UF = ns:NewModule("UnitFrames", { overrides = {} })
 ns.UF = UF
 
 local MEDIA_ROOT = "Interface\\AddOns\\BetterMoPFrames\\Media\\"
-local PIECE_FIELDS = { "layer", "sublevel", "texture", "texcoord", "size", "point" }
+local PIECE_FIELDS = { "layer", "sublevel", "texture", "texcoord", "size", "point", "hidden" }
 
 UF.skins, UF.byKey = {}, {}
 local hookedSkins, placeHookedSkins = {}, {}
@@ -158,6 +158,7 @@ local function applyPieces(skin, frame, index, state)
     if v.texcoord then tex:SetTexCoord(unpack(v.texcoord)) end
     if v.size then tex:SetSize(v.size[1], v.size[2]) end
     setPoint(tex, v.point, frame, index)
+    if v.hidden then tex:Hide() else tex:Show() end
   end
 end
 

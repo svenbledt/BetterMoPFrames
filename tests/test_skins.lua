@@ -1,6 +1,6 @@
 local T = {}
 
-local EXPECTED_SKINS = { "player" }
+local EXPECTED_SKINS = { "player", "target", "focus" }
 
 local function fileExists(path)
   local f = io.open(path, "rb")
