@@ -14,6 +14,7 @@ local TESTS = {
   "test_settings",
   "test_widgets",
   "test_options",
+  "test_editor",
 }
 
 local stub = require("wow_stub")

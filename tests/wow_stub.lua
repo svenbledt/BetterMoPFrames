@@ -251,6 +251,8 @@ function M.newWorld()
     newFont(n)
   end
   G.PlaySound = function() end
+  G.GetScreenWidth = function() return 1920 end
+  G.GetScreenHeight = function() return 1080 end
   G.GetTime = function() return world.time or 0 end
   G.GetMouseFocus = function() return nil end
   G.MouseIsOver = function() return false end

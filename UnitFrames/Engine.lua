@@ -104,6 +104,14 @@ function UF:Reset(skinKey)
   self:Apply(skinKey)
 end
 
+-- Clears only where the frame sits and its scale; the editor's "Reset all positions".
+local POSITION_PATHS = { "point", "groupPoint", "scale" }
+
+function UF:ResetPosition(skinKey)
+  for _, path in ipairs(POSITION_PATHS) do self.db.overrides[skinKey .. "." .. path] = nil end
+  self:Place(skinKey)
+end
+
 local function instanceIndexes(skin)
   if not skin.instances then return { false } end
   local out = {}
