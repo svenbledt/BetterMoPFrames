@@ -193,6 +193,8 @@ local function validate(skin)
     registry = {}
     for _, n in ipairs(ns.Names:Expand()) do registry[n] = true end
   end
+  -- No frame and no instances: a holder for settings that span many frames (`buttons`).
+  if not skin.frame and not skin.instances then return end
   for _, index in ipairs(instanceIndexes(skin)) do
     local fname = frameName(skin, index)
     assert(registry[fname], "skin " .. skin.key .. ": unregistered frame " .. tostring(fname))

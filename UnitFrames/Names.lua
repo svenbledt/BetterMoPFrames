@@ -100,6 +100,15 @@ add({
   "MainMenuBarBackpackButton", "CharacterBag0Slot", "CharacterBag1Slot", "CharacterBag2Slot", "CharacterBag3Slot",
 })
 
+-- Regions of every action button the button skin (ActionBars/Buttons.lua) restyles.
+for _, bar in ipairs({ { "ActionButton%d", 12 }, { "MultiBarBottomLeftButton%d", 12 },
+  { "MultiBarBottomRightButton%d", 12 }, { "MultiBarRightButton%d", 12 }, { "MultiBarLeftButton%d", 12 },
+  { "PetActionButton%d", 10 }, { "StanceButton%d", 10 } }) do
+  for _, part in ipairs({ "Icon", "HotKey", "Count", "Name", "Border", "Flash", "Cooldown", "NormalTexture" }) do
+    add({ each(bar[1] .. part, bar[2]) })
+  end
+end
+
 ns.Names = {
   frames = frames,
   functions = {
@@ -113,6 +122,7 @@ ns.Names = {
     "CastingBarFrame_OnEvent", "Target_Spellbar_AdjustPosition", "UIParent_ManageFramePositions", "PlayerFrame_AttachCastBar",
     "PlayerFrame_DetachCastBar", "LoadAddOn", "UnitFrameManaBar_UpdateType",
     "TextStatusBar_UpdateTextStringWithValues", "HealthBar_OnValueChanged",
+    "ActionButton_Update", "ActionButton_UpdateUsable", "ActionButton_UpdateHotkeys",
     "ReputationWatchBar_Update", "MoveMicroButtons", "UpdateMicroButtons",
   },
   methods = {

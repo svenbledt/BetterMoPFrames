@@ -744,4 +744,14 @@ function T.profile_switch_restacks(load)
   assert(anchoredTo(lead.mid) == lead.low, "profile without overrides left mid out of the stack")
 end
 
+function T.settings_only_skin_registers(load)
+  local a = engineOnly(load)()
+  a.ns.UF:RegisterSkin({ key = "holder", defaults = { text = { size = 12 } } })
+  a.ns.Settings:Register("holder", { { key = "text.size", kind = "slider", label = "Size", min = 8, max = 20 } })
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  a.ns.UF:Set("holder", "text.size", 14, "look")
+  assert(a.ns.UF:Get("holder", "text.size") == 14)
+end
+
 return T
