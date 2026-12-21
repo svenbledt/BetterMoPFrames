@@ -24,6 +24,7 @@ local function texturesOf(skin)
   for _, piece in pairs(d.pieces or {}) do add(piece.texture) end
   for _, bar in pairs(d.bars or {}) do
     add(bar.texture)
+    add(bar.colorTexture)
     for _, t in pairs(bar.powerTextures or {}) do add(t) end
   end
   for _, region in pairs(d.regions or {}) do add(region.texture) end
@@ -66,7 +67,7 @@ end
 function T.every_piece_has_layer_size_point(load)
   for _, skin in ipairs(skins(load)) do
     for key, piece in pairs((skin.defaults or {}).pieces or {}) do
-      assert(piece.layer and piece.size and piece.point and piece.texture, skin.key .. "." .. key .. " incomplete")
+      assert(piece.layer and (piece.size or piece.grow) and piece.point and piece.texture, skin.key .. "." .. key .. " incomplete")
     end
   end
 end
@@ -81,6 +82,77 @@ function T.rest_flipbook_steps_through_frames(load)
   assert(l == cell and r == 2 * cell and t == cell and b == 2 * cell, "frame 7 is column 1, row 1")
   l = coords(42)
   assert(l == 0, "42 frames wrap")
+end
+
+local function bootCastbar(load)
+  local a = load()
+  local bar = a.world:MakeFrame("CastingBarFrame")
+  a.world:MakeFrame("TargetFrame", true)
+  a.world:MakeFrame("TargetFrameSpellBar")
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  return a, bar
+end
+
+function T.castbar_timer_counts_down(load)
+  local a, bar = bootCastbar(load)
+  local timer = a.ns.UF.CastbarTimer(bar)
+  assert(timer, "no timer text on the player castbar")
+  bar.casting, bar.value, bar.maxValue = true, 0.5, 2
+  bar.scripts.OnUpdate(bar, 0.01)
+  assert(timer:GetText() == "1.5", "casting shows " .. tostring(timer:GetText()))
+  bar.casting, bar.channeling, bar.value = nil, true, 3.25
+  bar.scripts.OnUpdate(bar, 0.01)
+  assert(timer:GetText() == "3.3" or timer:GetText() == "3.2", "channel shows " .. tostring(timer:GetText()))
+  bar.channeling = nil
+  bar.scripts.OnUpdate(bar, 0.01)
+  assert(timer:GetText() == "", "idle shows " .. tostring(timer:GetText()))
+end
+
+function T.castbar_timer_off_hides_text(load)
+  local a, bar = bootCastbar(load)
+  a.ns.UF:Set("castbar", "options.timer", false, "look")
+  bar.casting, bar.value, bar.maxValue = true, 0.5, 2
+  bar.scripts.OnUpdate(bar, 0.01)
+  assert(a.ns.UF.CastbarTimer(bar):GetText() == "", "timer shown while off")
+end
+
+function T.attached_offset_keeps_anchor(load)
+  local a = bootCastbar(load)
+  local entry
+  for _, e in ipairs(a.ns.Settings:For("targetcastbar")) do
+    if e.key == "point" and e.index == 4 then entry = e end
+  end
+  assert(entry, "no x offset entry for the target castbar")
+  a.ns.Settings:Write("targetcastbar", entry, 30)
+  local point = a.ns.UF:Get("targetcastbar", "point")
+  local default = a.ns.UF:Default("targetcastbar", "point")
+  for i = 1, 3 do assert(point[i] == default[i], "anchor element " .. i .. " changed") end
+  assert(point[4] == 30 and point[5] == default[5])
+  assert(a.ns.Settings:Read("targetcastbar", entry) == 30)
+end
+
+function T.castbar_size_and_icon_entries(load)
+  local a = bootCastbar(load)
+  local seen = {}
+  for _, e in ipairs(a.ns.Settings:For("castbar")) do seen[e.label] = e end
+  assert(seen["Width"] and seen["Width"].index == 1 and seen["Height"].index == 2, "size entries")
+  assert(seen["Show icon"] and seen["Show icon"].invert, "icon entry")
+  assert(a.ns.Settings:Read("castbar", seen["Show icon"]) == true, "icon shown by default")
+end
+
+function T.castbar_art_follows_size(load)
+  local a = load()
+  a.world:MakeFrame("CastingBarFrame")
+  a.world:MakeTexture("CastingBarFrameBorder")
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  a.ns.UF:Set("castbar", "size", { 300, 20 })
+  local w, h = a.G.CastingBarFrameBorder:GetSize()
+  assert(w == 304 and h == 24, "border " .. tostring(w) .. "x" .. tostring(h))
+  local bg = a.ns.UF.byKey.castbar.built[a.G.CastingBarFrame].background
+  w, h = bg:GetSize()
+  assert(w == 302 and h == 22, "background " .. tostring(w) .. "x" .. tostring(h))
 end
 
 return T

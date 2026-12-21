@@ -4,7 +4,7 @@ local UF = ns:NewModule("UnitFrames", { overrides = {} })
 ns.UF = UF
 
 local MEDIA_ROOT = "Interface\\AddOns\\BetterMoPFrames\\Media\\"
-local PIECE_FIELDS = { "layer", "sublevel", "texture", "texcoord", "size", "point", "hidden" }
+local PIECE_FIELDS = { "layer", "sublevel", "texture", "texcoord", "size", "point", "hidden", "grow" }
 
 UF.skins, UF.byKey = {}, {}
 local hookedSkins, placeHookedSkins = {}, {}
@@ -189,6 +189,13 @@ local function setPoint(region, point, frame, index)
   region:SetPoint(p, rel, rp, x, y)
 end
 
+-- `grow = { dw, dh }` sizes art from the skin's own (player-adjustable) size.
+local function grownSize(skin, size, grow)
+  local base = grow and UF:Get(skin.key, "size")
+  if base then return { base[1] + grow[1], base[2] + grow[2] } end
+  return size
+end
+
 local function pieceValue(skin, state, pieceKey, field)
   local variantPath = "variants." .. tostring(state) .. ".pieces." .. pieceKey .. "." .. field
   if state and lookup(skin.defaults, variantPath) ~= nil then
@@ -214,7 +221,8 @@ local function applyPieces(skin, frame, index, state)
     tex:SetDrawLayer(v.layer or "ARTWORK", v.sublevel)
     tex:SetTexture(UF.Media(v.texture))
     if v.texcoord then tex:SetTexCoord(unpack(v.texcoord)) end
-    if v.size then tex:SetSize(v.size[1], v.size[2]) end
+    local size = grownSize(skin, v.size, v.grow)
+    if size then tex:SetSize(size[1], size[2]) end
     setPoint(tex, v.point, frame, index)
     if v.hidden then tex:Hide() else tex:Show() end
   end
@@ -296,7 +304,8 @@ end
 
 local function restyleRegion(skin, name, region, frame, index)
   local function get(field) return UF:Get(skin.key, "regions." .. name .. "." .. field) end
-  local texture, texcoord, size, layer = get("texture"), get("texcoord"), get("size"), get("layer")
+  local texture, texcoord, layer = get("texture"), get("texcoord"), get("layer")
+  local size = grownSize(skin, get("size"), get("grow"))
   if texture then region:SetTexture(UF.Media(texture)) end
   if texcoord then region:SetTexCoord(unpack(texcoord)) end
   if size then region:SetSize(size[1], size[2]) end

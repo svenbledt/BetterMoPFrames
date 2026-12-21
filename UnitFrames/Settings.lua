@@ -27,6 +27,26 @@ function Settings:Keys()
   return self.order
 end
 
+-- entry.index edits one element of a list value (size, point offsets);
+-- entry.invert shows a "hidden" flag as "Show ...".
+function Settings:Read(skinKey, entry)
+  local value = ns.UF:Get(skinKey, entry.key)
+  if entry.index and type(value) == "table" then value = value[entry.index] end
+  if entry.invert then value = not value end
+  return value
+end
+
+function Settings:Write(skinKey, entry, value)
+  if entry.invert then value = not value end
+  if entry.index then
+    local list = {}
+    for i, v in ipairs(ns.UF:Get(skinKey, entry.key)) do list[i] = v end
+    list[entry.index] = value
+    value = list
+  end
+  ns.UF:Set(skinKey, entry.key, value, entry.scope)
+end
+
 -- Marks a skin as an editor box ("screen", "attached" or "group"), gives it a
 -- scale default and registers the position settings once it is registered.
 function Settings.Movable(skin, kind, label)

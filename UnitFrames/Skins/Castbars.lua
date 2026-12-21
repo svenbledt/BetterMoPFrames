@@ -25,7 +25,7 @@ local function castbarSkin(key, f, w, h, icon, point, placeHooks)
       pieces = {
         background = {
           layer = "BACKGROUND", sublevel = 1, texture = ART,
-          texcoord = { 0.0009765625, 0.4130859375, 0.3671875, 0.41796875 }, size = { w + 2, h + 2 },
+          texcoord = { 0.0009765625, 0.4130859375, 0.3671875, 0.41796875 }, grow = { 2, 2 },
           point = { "CENTER", "$parent", "CENTER", 0, 0 },
         },
       },
@@ -36,16 +36,16 @@ local function castbarSkin(key, f, w, h, icon, point, placeHooks)
       regions = {
         [f .. "Border"] = {
           texture = ART, texcoord = { 0.412109375, 0.828125, 0.001953125, 0.060546875 },
-          size = { w + 4, h + 4 }, point = { "CENTER", "$parent", "CENTER", 0, 0 },
+          grow = { 4, 4 }, point = { "CENTER", "$parent", "CENTER", 0, 0 },
         },
         [f .. "Flash"] = {
           texture = ART, texcoord = { 0.0009765625, 0.4169921875, 0.2421875, 0.30078125 },
-          size = { w + 2, h + 2 }, point = { "CENTER", "$parent", "CENTER", 0, 0 },
+          grow = { 2, 2 }, point = { "CENTER", "$parent", "CENTER", 0, 0 },
         },
         [f .. "Spark"] = {
           texture = ART, texcoord = { 0.076171875, 0.0859375, 0.796875, 0.9140625 }, size = { 6, h + 4 },
         },
-        [f .. "Icon"] = { size = { icon, icon }, point = { "RIGHT", "$parent", "LEFT", -7, 0 } },
+        [f .. "Icon"] = { size = { icon, icon }, point = { "RIGHT", "$parent", "LEFT", -7, 0 }, hidden = false },
         [f .. "BorderShield"] = {
           texture = ART, texcoord = { 0.000976562, 0.0742188, 0.796875, 0.970703 },
           size = { icon * 1.25, icon * 1.43 }, point = { "CENTER", f .. "Icon", "CENTER", 0, -2.25 },
@@ -53,6 +53,7 @@ local function castbarSkin(key, f, w, h, icon, point, placeHooks)
       },
       bars = { [f] = { texture = "Castbar\\CastingBarStandard2", color = { 1, 1, 1 } } },
       texts = { [f .. "Text"] = { point = { "TOP", "$parent", "BOTTOM", 0, -2 } } },
+      options = { timer = true },
     },
   }
 end
@@ -68,3 +69,56 @@ ns.Settings:RegisterMovable(castbarSkin("targetcastbar", "TargetFrameSpellBar", 
   { "TOPLEFT", "TargetFrame", "BOTTOMLEFT", 5, -20 }, { "Target_Spellbar_AdjustPosition" }), "attached", "Target castbar")
 ns.Settings:RegisterMovable(castbarSkin("focuscastbar", "FocusFrameSpellBar", 150, 10, 20,
   { "TOPLEFT", "FocusFrame", "BOTTOMLEFT", 5, -20 }, { "Target_Spellbar_AdjustPosition" }), "attached", "Focus castbar")
+
+local function castbarEntries(key, f, attached)
+  local entries = {
+    { key = "size", index = 1, kind = "slider", label = "Width", min = 100, max = 400, step = 1, group = "castbar", scope = "place" },
+    { key = "size", index = 2, kind = "slider", label = "Height", min = 8, max = 30, step = 1, group = "castbar", scope = "place" },
+    { key = "regions." .. f .. "Icon.hidden", invert = true, kind = "check", label = "Show icon", group = "castbar", scope = "look" },
+    { key = "options.timer", kind = "check", label = "Show timer", group = "castbar", scope = "look" },
+  }
+  if attached then
+    entries[#entries + 1] = { key = "point", index = 4, kind = "slider", label = "Offset X", min = -100, max = 100, step = 1,
+      group = "castbar", scope = "place" }
+    entries[#entries + 1] = { key = "point", index = 5, kind = "slider", label = "Offset Y", min = -100, max = 50, step = 1,
+      group = "castbar", scope = "place" }
+  end
+  ns.Settings:Register(key, entries)
+end
+
+local CASTBARS = {
+  castbar = "CastingBarFrame", petcastbar = "PetCastingBarFrame",
+  targetcastbar = "TargetFrameSpellBar", focuscastbar = "FocusFrameSpellBar",
+}
+for key, f in pairs(CASTBARS) do castbarEntries(key, f, key == "targetcastbar" or key == "focuscastbar") end
+
+-- Remaining cast time, right-aligned in the bar; 5.4.8 bars keep value/maxValue on the frame.
+local timers = {}
+
+function ns.UF.CastbarTimer(bar)
+  return timers[bar]
+end
+
+local function addTimer(key, bar)
+  local text = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  text:SetPoint("RIGHT", bar, "RIGHT", -4, 0)
+  timers[bar] = text
+  bar:HookScript("OnUpdate", function(self)
+    local left
+    if ns.UF:Get(key, "options.timer") then
+      if self.casting and self.maxValue and self.value then
+        left = self.maxValue - self.value
+      elseif self.channeling and self.value then
+        left = self.value
+      end
+    end
+    text:SetText(left and string.format("%.1f", left) or "")
+  end)
+end
+
+ns:RegisterEvent("PLAYER_LOGIN", function()
+  for key, f in pairs(CASTBARS) do
+    local bar = _G[f]
+    if bar and not timers[bar] then addTimer(key, bar) end
+  end
+end)

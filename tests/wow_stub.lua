@@ -72,6 +72,13 @@ function M.newWorld()
     f.scripts, f.events, f.textures, f.scale = {}, {}, {}, 1
     function f:SetScript(script, fn) self.scripts[script] = fn end
     function f:GetScript(script) return self.scripts[script] end
+    function f:HookScript(script, fn)
+      local prev = self.scripts[script]
+      self.scripts[script] = function(...)
+        if prev then prev(...) end
+        fn(...)
+      end
+    end
     function f:RegisterEvent(event) self.events[event] = true end
     function f:UnregisterEvent(event) self.events[event] = nil end
     function f:IsEventRegistered(event) return self.events[event] == true end
