@@ -11,7 +11,8 @@ local function ringVariant(portrait, texcoord, size, x)
   } } }
 end
 
-local function targetSkin(key, f, point, extra)
+-- Shared with Skins/BossArena.lua: boss frames use the target frame template.
+function ns.UF.TargetSkin(key, f, point, extra)
   local health, mana = f .. "HealthBar", f .. "ManaBar"
   local portrait = f .. "Portrait"
   local elite = ringVariant(portrait, { 0.001953125, 0.314453125, 0.322265625, 0.630859375 }, { 80, 79 }, 4)
@@ -90,7 +91,7 @@ local function targetSkin(key, f, point, extra)
   return skin
 end
 
-ns.UF:RegisterSkin(targetSkin("target", "TargetFrame", { "TOPLEFT", "UIParent", "TOPLEFT", 250, -4 }, { unit = "target" }))
+ns.UF:RegisterSkin(ns.UF.TargetSkin("target", "TargetFrame", { "TOPLEFT", "UIParent", "TOPLEFT", 250, -4 }, { unit = "target" }))
 -- FocusFrame_SetSmallSize rescales the focus frame from the fullSizeFocusFrame option.
-ns.UF:RegisterSkin(targetSkin("focus", "FocusFrame", { "TOPLEFT", "UIParent", "TOPLEFT", 250, -170 },
+ns.UF:RegisterSkin(ns.UF.TargetSkin("focus", "FocusFrame", { "TOPLEFT", "UIParent", "TOPLEFT", 250, -170 },
   { unit = "focus", placeHooks = { "FocusFrame_SetSmallSize" } }))
