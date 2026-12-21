@@ -58,6 +58,8 @@ ns.UF:RegisterSkin({
   key = "partypet",
   instances = { pattern = "PartyMemberFrame%dPetFrame", count = 4 },
   hooks = { "PartyMemberFrame_UpdatePet" },
+  -- Blizzard's party art functions put the pet frame back at its own spot.
+  placeHooks = { "PartyMemberFrame_ToPlayerArt", "PartyMemberFrame_ToVehicleArt", "PartyMemberFrame_UpdateMember" },
   hide = { P .. "Texture" },
   defaults = {
     scale = 0.45,
