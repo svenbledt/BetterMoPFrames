@@ -69,6 +69,8 @@ ns.Settings:RegisterMovable({
         texcoord = { 0, 392 / 512, 0, 142 / 256 }, size = { 196, 71 },
         point = { "CENTER", "$parent", "CENTER", 15, 7.05 },
       },
+      -- Shares a frame and ARTWORK 0 with PlayerStatusTexture (probe); one sublevel up wins.
+      PlayerPVPIcon = { layer = "ARTWORK", sublevel = 1 },
       PlayerFrameRoleIcon = { size = { 12, 12 }, point = { "RIGHT", "PlayerLevelText", "LEFT", -2, 0 } },
     },
     bars = {

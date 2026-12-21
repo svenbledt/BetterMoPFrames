@@ -208,4 +208,13 @@ function T.player_role_icon_beside_level(load)
   assert(rel == a.G.PlayerLevelText and p == "RIGHT" and rp == "LEFT", "role icon not beside the level")
 end
 
+-- Probe 2026-12-21: PvP icon and status ring share a frame at ARTWORK 0, so order was undefined.
+function T.pvp_icon_draws_above_rest_ring(load)
+  local player
+  for _, skin in ipairs(skins(load)) do if skin.key == "player" then player = skin end end
+  local pvp, ring = player.defaults.regions.PlayerPVPIcon, player.defaults.regions.PlayerStatusTexture
+  assert(pvp and pvp.layer == "ARTWORK", "PvP icon layer not set")
+  assert((pvp.sublevel or 0) > (ring.sublevel or 0), "PvP icon not above the rest ring")
+end
+
 return T
