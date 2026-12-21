@@ -4,6 +4,7 @@ package.path = "tests/?.lua;" .. package.path
 
 local TESTS = {
   "test_core",
+  "test_auras",
   "test_profiles",
   "test_probe",
   "test_securequeue",

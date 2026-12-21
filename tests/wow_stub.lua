@@ -36,6 +36,7 @@ function M.newWorld()
     function r:Show() blockedInCombat(self, "Show") self.shown = true end
     function r:Hide() blockedInCombat(self, "Hide") self.shown = false end
     function r:IsShown() return self.shown end
+    function r:GetName() return self.name end
     if name then G[name] = r end
     return r
   end
@@ -48,6 +49,8 @@ function M.newWorld()
     function t:GetTexCoord() return unpack(self.texcoord or {}) end
     function t:SetDrawLayer(layer, sub) self.layer, self.sublevel = layer, sub end
     function t:GetDrawLayer() return self.layer, self.sublevel end
+    function t:SetVertexColor(r, g, b) self.vertex = { r, g, b } end
+    function t:GetVertexColor() return unpack(self.vertex or { 1, 1, 1 }) end
     return t
   end
 

@@ -24,3 +24,4 @@ UnitFrames\Skins\Party.lua
 UnitFrames\Skins\BossArena.lua
 UnitFrames\Skins\ClassResources.lua
 UnitFrames\Skins\Castbars.lua
+UnitFrames\Auras.lua

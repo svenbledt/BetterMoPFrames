@@ -122,3 +122,4 @@ dfui:Textures/CastbarMask.blp -> Shared/CastbarMask.blp   # DragonflightUI
 dfui:Textures/roleicons.blp -> Shared/roleicons.blp   # DragonflightUI
 dfui:Textures/lfgrole.blp -> Shared/lfgrole.blp   # DragonflightUI
 dfui:Textures/ui-group-masterlooter.blp -> Shared/ui-group-masterlooter.blp   # DragonflightUI
+dfui:Textures/uiactionbar2x.blp -> Shared/uiactionbar2x.blp   # DragonflightUI
