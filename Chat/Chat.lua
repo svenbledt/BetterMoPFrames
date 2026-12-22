@@ -159,12 +159,14 @@ end
 
 -- Menu, friends and the scroll buttons go transparent and come back while the mouse is on them.
 local function chatButtons()
-  local list = { _G["ChatFrameMenuButton"], _G["FriendsMicroButton"] }
-  for i = 1, _G["NUM_CHAT_WINDOWS"] do
+  local names = { "ChatFrameMenuButton", "FriendsMicroButton" }
+  for i = 1, _G["NUM_CHAT_WINDOWS"] or 0 do
     for _, b in ipairs({ "UpButton", "DownButton", "BottomButton" }) do
-      list[#list + 1] = _G["ChatFrame" .. i .. "ButtonFrame" .. b]
+      names[#names + 1] = "ChatFrame" .. i .. "ButtonFrame" .. b
     end
   end
+  local list = {}
+  for _, name in ipairs(names) do list[#list + 1] = _G[name] end
   return list
 end
 
