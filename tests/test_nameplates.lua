@@ -317,4 +317,85 @@ function T.profile_switch_restyles_plates(load)
   assert(plate.parts.health:GetWidth() == a.ns.UF:Get("plateEnemy", "size.width"), "profile switch kept the old plate size")
 end
 
+-- Aura fixtures: UnitAura rows are { name, icon, count, duration, expires, caster, spellId }.
+local function auraWorld(a)
+  a.guids = { player = "P" }
+  a.auras = {}
+  a.G.UnitGUID = function(u) return a.guids[u] end
+  a.G.UnitAura = function(u, i, filter)
+    local row = (a.auras[u] or {})[i]
+    if not row then return nil end
+    return row[1], "", row[2], row[3], "Magic", row[4], row[5], row[6], false, false, row[7]
+  end
+  a.G.GetSpellTexture = function(id) return "Interface\\Icons\\Spell" .. id end
+end
+
+local function cleu(a, event, src, dst, dstName, spell)
+  a.world:Fire("COMBAT_LOG_EVENT_UNFILTERED", 0, event, false, src, "src", 0, 0, dst, dstName, 0, 0, spell, "x", 1, "DEBUFF")
+end
+
+function T.unit_scan_fills_store(load)
+  local a = boot(load, auraWorld)
+  a.world.time = 100
+  a.guids.target = "G1"
+  a.auras.target = { { "Corruption", "icon1", 0, 18, 115, "player", 172 }, { "Sap", "icon2", 0, 60, 150, "party1", 6770 },
+    { "Rend", "icon3", 0, 15, 110, "party1", 772 } }
+  a.world:Fire("PLAYER_TARGET_CHANGED")
+  local store = a.ns.PlateAuras.Store.G1
+  assert(store and store[172] and store[172].expires == 115, "own debuff not stored")
+  assert(store[6770], "crowd control from another player not stored")
+  assert(not store[772], "another player's debuff stored")
+end
+
+function T.combat_log_tracks_own_debuffs(load)
+  local a = boot(load, auraWorld)
+  a.world.time = 100
+  a.guids.target = "G1"
+  a.auras.target = { { "Corruption", "icon1", 0, 18, 115, "player", 172 } }
+  a.world:Fire("PLAYER_TARGET_CHANGED")
+  a.world.time = 200
+  cleu(a, "SPELL_AURA_APPLIED", "P", "G2", "Wolf", 172)
+  cleu(a, "SPELL_AURA_APPLIED", "P", "G2", "Wolf", 999)
+  cleu(a, "SPELL_AURA_APPLIED", "X", "G2", "Wolf", 1234)
+  local store = a.ns.PlateAuras.Store.G2
+  assert(store[172].duration == 18 and store[172].expires == 218, "learnt duration not used")
+  assert(store[999] and store[999].duration == 0, "unknown duration should show with no timer")
+  assert(not store[1234], "another player's apply tracked")
+  cleu(a, "SPELL_AURA_REMOVED", "P", "G2", "Wolf", 172)
+  assert(not store[172], "removed debuff kept")
+  a.world:Fire("COMBAT_LOG_EVENT_UNFILTERED", 0, "UNIT_DIED", false, "", "", 0, 0, "G2", "Wolf", 0, 0)
+  assert(not a.ns.PlateAuras.Store.G2, "dead unit's auras kept")
+end
+
+function T.target_plate_binds_guid(load)
+  local a = boot(load, auraWorld)
+  local plate = styledPlate(a, 1)
+  plate.parts.health:SetStatusBarColor(1, 0, 0)
+  a.guids.target = "G1"
+  a.G.UnitExists = function(u) return u == "target" or u == "player" end
+  a.ns.PlateStyle:Sync()
+  assert(a.ns.PlateAuras.guid[plate] == "G1", "target plate not bound")
+end
+
+function T.same_name_plates_stay_bare(load)
+  local a = boot(load, auraWorld)
+  local p1, p2 = styledPlate(a, 1), styledPlate(a, 2)
+  p1.parts.name:SetText("Wolf")
+  p2.parts.name:SetText("Wolf")
+  cleu(a, "SPELL_AURA_APPLIED", "P", "G2", "Wolf", 172)
+  assert(not a.ns.PlateAuras.guid[p1] and not a.ns.PlateAuras.guid[p2], "guessed a plate in a same-name pack")
+  p2:Hide()
+  cleu(a, "SPELL_AURA_APPLIED", "P", "G2", "Wolf", 172)
+  assert(a.ns.PlateAuras.guid[p1] == "G2", "only plate with the name not bound")
+end
+
+function T.recycled_plate_drops_guid(load)
+  local a = boot(load, auraWorld)
+  local plate = styledPlate(a, 1)
+  a.ns.PlateAuras:Bind(plate, "G1")
+  plate:Hide()
+  plate:GetScript("OnHide")(plate)
+  assert(not a.ns.PlateAuras.guid[plate], "reused plate kept the old mob")
+end
+
 return T
