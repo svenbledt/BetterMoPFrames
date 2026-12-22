@@ -3,7 +3,7 @@
 Prints the bounding boxes of its opaque pieces, so skin and widget coordinates are
 measured from the art itself. With --png it also writes a PNG preview.
 
-    python -I tools/measure_atlas.py Media/ForeverUI/controls-basic.tga [--png out.png] [--alpha 40]
+    python -I tools/measure_atlas.py Media/Settings/options.tga [--png out.png] [--alpha 40]
 """
 import struct
 import sys

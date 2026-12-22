@@ -1,6 +1,6 @@
 local T = {}
 
-local MEDIA = "Interface\\AddOns\\BetterMoPFrames\\Media\\ForeverUI\\"
+local MEDIA = "Interface\\AddOns\\BetterMoPFrames\\Media\\"
 
 local function boot(load)
   local a = load({ skins = false })
@@ -123,7 +123,7 @@ function T.widgets_use_media_textures(load)
       end
     end
   end
-  assert(count > 20, "too few ForeverUI textures found: " .. count)
+  assert(count > 20, "too few retail textures found: " .. count)
 end
 
 function T.window_closes_on_escape(load)

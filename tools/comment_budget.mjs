@@ -8,7 +8,7 @@ export const LIMIT = 2;
 export const GLOBS = ['*.lua', '**/*.lua', '*.xml', '**/*.xml', 'tools/**/*.mjs'];
 
 // Third-party libraries are kept verbatim so they stay diffable against upstream.
-export const EXCLUDE = /(^|\/)(Libs|node_modules|Options\/ForeverUI)\//;
+export const EXCLUDE = /(^|\/)(Libs|node_modules)\//;
 
 const LUA = /\.lua$/;
 const XML = /\.xml$/;

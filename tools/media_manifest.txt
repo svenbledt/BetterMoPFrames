@@ -63,12 +63,6 @@ dfui:Textures/Editmode/editmodeui.blp -> Editmode/editmodeui.blp   # Dragonfligh
 dfui:Textures/Editmode/editmodeuihighlightbackground.blp -> Editmode/editmodeuihighlightbackground.blp   # DragonflightUI
 dfui:Textures/Editmode/editmodeuiselectedbackground.blp -> Editmode/editmodeuiselectedbackground.blp   # DragonflightUI
 dfui:Textures/Editmode/editmodeuivertical.blp -> Editmode/editmodeuivertical.blp   # DragonflightUI
-dragonui:DragonUI/Textures/ForeverUI/chrome-buttons.tga -> ForeverUI/chrome-buttons.tga   # DragonUI (WoW Forever art)
-dragonui:DragonUI/Textures/ForeverUI/chrome-dialog.tga -> ForeverUI/chrome-dialog.tga   # DragonUI (WoW Forever art)
-dragonui:DragonUI/Textures/ForeverUI/chrome-frame.tga -> ForeverUI/chrome-frame.tga   # DragonUI (WoW Forever art)
-dragonui:DragonUI/Textures/ForeverUI/chrome-options.tga -> ForeverUI/chrome-options.tga   # DragonUI (WoW Forever art)
-dragonui:DragonUI/Textures/ForeverUI/controls-basic.tga -> ForeverUI/controls-basic.tga   # DragonUI (WoW Forever art)
-dragonui:DragonUI/Textures/ForeverUI/controls-dropdown.tga -> ForeverUI/controls-dropdown.tga   # DragonUI (WoW Forever art)
 dragonui:DragonUI/Textures/ActionBars/uiactionbar2x_.blp -> ActionBars/uiactionbar2x_.blp   # DragonUI (pretty_actionbar; Blizzard art)
 dragonui:DragonUI/Textures/ActionBars/uiactionbar2x_forever.blp -> ActionBars/uiactionbar2x_forever.blp   # DragonUI (WoW Forever end caps; Blizzard art)
 dragonui:DragonUI/Textures/ActionBars/uiactionbar2x_new.blp -> ActionBars/uiactionbar2x_new.blp   # DragonUI (pretty_actionbar; Blizzard art)
@@ -156,3 +150,11 @@ dfui:Textures/groupfinder-eye-flipbook-mouseover.blp -> Minimap/groupfinder-eye-
 dfui:Textures/groupfinder-eye-flipbook-found-initial.blp -> Minimap/groupfinder-eye-flipbook-found-initial.blp   # DragonflightUI
 dfui:Textures/groupfinder-eye-flipbook-found-loop.blp -> Minimap/groupfinder-eye-flipbook-found-loop.blp   # DragonflightUI
 dfui:Textures/minimap-trackingborder.blp -> Minimap/minimap-trackingborder.blp   # DragonflightUI
+# Retail Settings panel art, extracted from a local retail install: powershell.exe -File tools\extract_retail.ps1
+retail:1318750/interface/optionsframe/options.blp -> Settings/options.tga   # retail client
+retail:4567914/interface/buttons/minimalsliderbar.blp -> Settings/minimalsliderbar.tga   # retail client
+retail:4614134/interface/common/minimalcheckbox.blp -> Settings/minimalcheckbox.tga   # retail client
+retail:5390329/interface/common/commondropdown.blp -> Settings/commondropdown.tga   # retail client
+retail:4331838/interface/buttons/minimalscrollbarproportional.blp -> Settings/minimalscrollbarproportional.tga   # retail client
+retail:5142787/interface/buttons/minimalscrollbarsmallproportional.blp -> Settings/minimalscrollbarsmallproportional.tga   # retail client
+retail:5142784/interface/buttons/minimalscrollbarsmallvertical.blp -> Settings/minimalscrollbarsmallvertical.tga   # retail client

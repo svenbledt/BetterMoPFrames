@@ -24,6 +24,8 @@ for (const raw of lines) {
   const line = raw.replace(/#.*$/, '').trim();
   if (!line) continue;
   const m = /^(\w+):(\S+)\s*->\s*(\S+)$/.exec(line);
+  // Retail art comes out of a local install, not a clone: tools/extract_retail.ps1.
+  if (m && m[1] === 'retail') continue;
   if (!m || !SOURCES[m[1]]) throw new Error(`bad manifest line: ${raw}`);
   const src = resolve(ensureClone(SOURCES[m[1]]), m[2]);
   const dst = resolve(root, 'Media', m[3]);

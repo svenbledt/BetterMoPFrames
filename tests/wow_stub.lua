@@ -35,7 +35,7 @@ function M.newWorld()
     function r:SetHeight(h) self.height = h end
     function r:SetAllPoints(rel) self.points = { { "TOPLEFT", rel }, { "BOTTOMRIGHT", rel } } end
     function r:SetJustifyH(j) self.justify = j end
-    -- Cosmetic calls of the vendored ForeverUI kit: accepted, not modelled.
+    -- Cosmetic calls of the options kit: accepted, not modelled.
     for _, m in ipairs({ "SetJustifyV", "SetDesaturated", "SetBlendMode", "SetShadowColor", "SetShadowOffset",
       "SetWordWrap", "SetNonSpaceWrap", "SetSpacing", "SetHorizTile", "SetVertTile", "SetGradient",
       "SetGradientAlpha", "SetRotation", "SetMaxLines", "SetIndentedWordWrap" }) do

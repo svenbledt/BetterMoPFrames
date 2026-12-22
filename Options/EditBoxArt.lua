@@ -1,9 +1,9 @@
--- Copyright (c) 2026 NeticSoul. Licensed under the MIT License; see LICENSE.txt.
--- Vendored from DragonUI core/api.lua (nine-slice) and core/editor_panel.lua (selection tint).
+-- The editor's frame boxes: retail Edit Mode nine-slice art (Media/Editmode) and the selection tint, ported from
+-- DragonUI core/api.lua and core/editor_panel.lua (MIT License, (c) 2026 NeticSoul).
 
 local addon = select(2, ...)
 
-local EDITMODE_TEXTURE_BASE = addon._dir .. 'Editmode\\'
+local EDITMODE_TEXTURE_BASE = "Interface\\AddOns\\BetterMoPFrames\\Media\\Editmode\\"
 local ApplySelectionTint, ClearSelectionTint
 
 -- Nineslice texture coordinates

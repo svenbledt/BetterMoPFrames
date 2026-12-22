@@ -91,6 +91,8 @@ local UI_DIRS = {
   "DarkMode/",
 }
 local function uiModule(path)
+  -- The retail window chrome is a shared helper the options kit draws with, not a module.
+  if path == "Windows/Chrome.lua" then return false end
   for _, dir in ipairs(UI_DIRS) do
     if path:sub(1, #dir) == dir then return true end
   end

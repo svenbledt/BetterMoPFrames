@@ -187,7 +187,7 @@ local function pointAfterMove(box, dx, dy, snap)
   return p
 end
 
--- Box art and selection tint: DragonUI's Edit Mode nine-slice (Options/ForeverUI).
+-- Box art and selection tint: DragonUI's Edit Mode nine-slice (Options/EditBoxArt.lua).
 local function paint(box, look)
   local art = ns.EditBoxArt
   art.SetState(box, look == "selected")

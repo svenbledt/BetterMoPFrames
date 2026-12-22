@@ -34,7 +34,7 @@ PlayerFrame_SetLocked TargetFrame_SetLocked FocusFrame_SetLock ChatFontNormal Ga
 GameFontHighlightSmall UISpecialFrames UIParent_ManageFramePositions
 # binary 2026-12-21; SlashCmdList: used by BigWigs/AceConsole running on this client, also in Names.api
 GetAddOnMetadata SlashCmdList
-# binary 2026-12-21 (C API strings): used by the vendored ForeverUI kit
+# binary 2026-12-21 (C API strings): used by the options kit
 CreateFont PlaySound GetTime GetMouseFocus
 # binary 2026-12-21: editor previews
 UnitExists

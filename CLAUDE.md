@@ -28,7 +28,7 @@ The folder sits live in the client's `Interface/AddOns`, so `/reload` in game lo
 Both target other clients. An API call in either one proves nothing about 5.4.8.
 
 Exception (owner's calls, 2026-12-21): DragonUI is MIT and its code may be copied, with credit.
-- Its ForeverUI kit (window chrome, controls, menu, atlas tables, Edit Mode box art) is vendored under `Options/ForeverUI/`, credited in its `NOTICE.md`. Edit it only to rename globals to this addon's prefix or repoint paths, and record each change there. Only `Options/Widgets.lua` (`ns.W`) and the editor call it. The comment budget skips that folder; the API lint does not.
+- The options UI draws retail's Settings panel (owner, 2026-12-22: DragonUI's ForeverUI kit is gone). `Options/Kit.lua` (`ns.Kit`) cuts its pieces from the retail client's own sheets in `Media/Settings/` (manifest `retail:` lines, `tools/extract_retail.ps1`). Only `Options/Widgets.lua` (`ns.W`) and the window call it. The editor's Edit Mode boxes are `Options/EditBoxArt.lua` (DragonUI, MIT).
 - The rest of the UI (minimap, action bars, chat, bags, micromenu, tooltip, ...) is built by porting DragonUI modules one at a time: each checked against 5.4.8, wired into this addon's profiles (only changed values, `schemaVersion`) and editor, and credited. Our unit-frame engine, settings and editor stay; DragonUI's core, AceDB profiles and editor are not adopted. Extract them under `/reference/`, which is git-ignored, or into the scratchpad.
 
 ## Commands
@@ -88,7 +88,7 @@ Run all three before claiming work is done. Offline tests prove logic only. Anyt
     `GameTooltip_SetDefaultAnchor`. Spell IDs are skipped when another addon already shows the number.
 - **Settings, options window and editor.**
   - A new setting is declared in the skin's `defaults` and registered with `ns.Settings` (`UnitFrames/Settings.lua`: group, kind, label). `RegisterMovable(skin, kind, label)` with kind `screen`, `attached` or `group` makes a frame draggable.
-  - `ns.W` (`Options/Widgets.lua`) is the only adapter over the vendored ForeverUI kit. `ns.Rows` builds a setting row per registered entry. `Options/Window.lua` is `/bmf`.
+  - `ns.W` (`Options/Widgets.lua`) is the only adapter over the retail kit (`ns.Kit`). `ns.Rows` builds a setting row per registered entry. `Options/Window.lua` is `/bmf`.
   - `ns.Editor` (`Options/Editor.lua`) is `/bmf edit`: boxes over movable frames, drag/snap/nudge, a per-frame panel, closed in combat. `ns.Previews` shows Blizzard's empty party/boss/arena frames with dummy values while it is open (`docs/2026-12-21-editor-previews.md`).
   - Placed frames re-place after any foreign `SetPoint`, because stock code re-anchors without clearing and stretched moved frames.
 - **Every Blizzard name a skin touches is listed in `UnitFrames/Names.lua`.** `RegisterSkin` refuses a name missing from it. `Dev/Probe.lua` checks the whole list at login and writes `probe = { present, missing }` to SavedVariables. Read it from there after a client restart; its header records the last result.
