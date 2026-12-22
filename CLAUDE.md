@@ -12,7 +12,7 @@ The folder sits live in the client's `Interface/AddOns`, so `/reload` in game lo
 
 ## Design decisions (owner's calls, 2026-12-21)
 
-- **Restyle Blizzard's frames; do not replace them.** Reposition, reskin and extend the stock 5.4.8 unit frames and action bars, as BetterBlizzFrames does, rather than building new secure frames and hiding Blizzard's.
+- **Restyle Blizzard's frames; do not replace them.** Reposition, reskin and extend the stock 5.4.8 unit frames and action bars, as BetterBlizzFrames does, rather than building new secure frames and hiding Blizzard's. Exception (owner, 2026-12-22): where DragonUI replaces a Blizzard frame, a replacement is allowed too. When unsure, match the references (DragonUI, DragonflightUI, BetterBlizzFrames).
 - **Retail-inspired look**, a Dragonflight-style layout like DragonUI's.
 - **Art is Blizzard's retail art**, copied from DragonflightUI's cut textures (fall back to DragonUI's) into `Media/`, with a credit in `Media/NOTICE.md`. The repo is public on GitHub with this art included (owner's call, 2026-12-21; a takedown notice is the accepted risk). Pieces missing from both are extracted from the owner's Battle.net install. MoP class resources keep the 5.4.8 client's own art. Copy only Blizzard art, never code.
 - **Positions are this addon's own.** Blizzard's drag/unlock for restyled frames is turned off.
