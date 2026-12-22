@@ -69,3 +69,4 @@ Each section's own list (more detail) is in the port's doc page under `docs/2026
 35. Nameplate casts keep their art colour: normal casts gold, uninterruptible ones (shield shown, e.g. Crypt Crawler's Crypt Scarabs) grey-white, not green.
 36. Uninterruptible enemy casts: the small shield sits where the spell icon is (icon hidden meanwhile), not under the bar.
 37. Enemy cast start: no single frame with the bar lower/wider and a big shield; the first frame already shows our layout.
+38. Guild window (J): retail frame like the other windows, guild emblem in the portrait ring (no square tabard around it), five retail tabs in one strip that stay laid out after reopening; "Retail frame on Guild" off restores the stock window and tab overlap.

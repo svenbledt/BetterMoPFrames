@@ -26,6 +26,12 @@ local WINDOWS = {
   { frame = "MacroFrame", label = "Macros", addon = "Blizzard_MacroUI" },
   { frame = "EncounterJournal", label = "Dungeon journal", addon = "Blizzard_EncounterJournal" },
   { frame = "PetJournalParent", label = "Mounts and pets", addon = "Blizzard_PetJournal" },
+  -- No reference styles 5.4.8's guild window (DragonUI has none, DFUI only retail's CommunitiesFrame): the same
+  -- chrome, the tabard emblem in the ring, and retail tabs re-laid after GuildFrame_OnShow re-anchors them.
+  { frame = "GuildFrame", label = "Guild", addon = "Blizzard_GuildUI",
+    opts = { portrait = { "$parentTabardEmblem" }, hide = { "$parentTabardBackground", "$parentTabardBorder" } },
+    tabs = { prefix = "GuildFrameTab", count = 5, after = "GuildFrame_OnShow", first = { "BOTTOMLEFT", 11, -30 },
+      overlap = -15 } },
   { frame = "TimeManagerFrame", label = "Clock", addon = "Blizzard_TimeManager",
     opts = { portrait = { "TimeManagerGlobe" } } },
 }
@@ -40,14 +46,54 @@ end
 ns.UF:RegisterSkin({ key = "windows", module = "WindowsUI", label = "Windows", defaults = { frames = defaults } })
 ns.Settings:Register("windows", entries)
 
+local function tabList(spec)
+  local out = {}
+  for i = 1, spec.count do out[#out + 1] = _G[spec.prefix .. i] end
+  return out
+end
+
+-- The XML chain (Blizzard_GuildUI.xml 18414): the first tab under the frame, each next one overlapping.
+local function stockTabs(spec, frame, list)
+  list[1]:ClearAllPoints()
+  list[1]:SetPoint(spec.first[1], frame, spec.first[1], spec.first[2], spec.first[3])
+  for i = 2, #list do
+    list[i]:ClearAllPoints()
+    list[i]:SetPoint("LEFT", list[i - 1], "RIGHT", spec.overlap, 0)
+  end
+end
+
+local tabsOn = {}
+
+local function refreshTabs(w, frame, on)
+  local spec = w.tabs
+  local list = tabList(spec)
+  if #list < spec.count then return end
+  if on then
+    for _, t in ipairs(list) do ns.RetailTabs.Skin(t) end
+    ns.RetailTabs.Chain(list, frame)
+  elseif tabsOn[w] then
+    for _, t in ipairs(list) do ns.RetailTabs.Restore(t) end
+    stockTabs(spec, frame, list)
+  end
+  tabsOn[w] = on
+  if not spec.hooked and _G[spec.after] then
+    spec.hooked = true
+    hooksecurefunc(spec.after, function()
+      if tabsOn[w] then ns.RetailTabs.Chain(tabList(spec), frame) end
+    end)
+  end
+end
+
 function WindowsUI:Refresh(w)
   local frame = _G[w.frame]
   if not frame then return end
-  if self:Active() and ns.UF:Get("windows", "frames." .. w.frame) then
+  local on = self:Active() and ns.UF:Get("windows", "frames." .. w.frame)
+  if on then
     ns.Chrome.Apply(frame, "PortraitFrameTemplate", w.opts)
   else
     ns.Chrome.Restore(frame)
   end
+  if w.tabs then refreshTabs(w, frame, on) end
 end
 
 function WindowsUI:RefreshAll()

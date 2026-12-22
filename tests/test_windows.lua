@@ -112,6 +112,69 @@ function T.load_on_demand_window_styled_when_its_addon_loads(load)
   assert(stockHidden(a, "PlayerTalentFrame"), "talent frame stock border kept")
 end
 
+-- GuildFrame (Blizzard_GuildUI.xml, build 18414): ButtonFrameTemplate, the tabard as its portrait, five
+-- CharacterFrameTabButtonTemplate tabs; GuildFrame_OnShow re-anchors them 15 px into each other.
+local function guildTab(a, i, f)
+  local G, name = a.G, "GuildFrameTab" .. i
+  local t = G.CreateFrame("Button", name, f)
+  t:SetSize(10, 32)
+  for _, part in ipairs({ "Left", "Middle", "Right" }) do
+    t:CreateTexture(name .. part, "BACKGROUND"):SetSize(part == "Middle" and 88 or 20, 32)
+    t:CreateTexture(name .. part .. "Disabled", "BACKGROUND"):SetSize(part == "Middle" and 88 or 20, 35)
+  end
+  t:CreateFontString(name .. "Text"):SetText(name)
+  return t
+end
+
+local function guildChain(G)
+  G.GuildFrameTab1:ClearAllPoints()
+  G.GuildFrameTab1:SetPoint("BOTTOMLEFT", G.GuildFrame, "BOTTOMLEFT", 11, -30)
+  for i = 2, 5 do
+    G["GuildFrameTab" .. i]:ClearAllPoints()
+    G["GuildFrameTab" .. i]:SetPoint("LEFT", G["GuildFrameTab" .. (i - 1)], "RIGHT", -15, 0)
+  end
+end
+
+local function openGuild(a)
+  local G = a.G
+  local f = window(a, "GuildFrame", true)
+  for _, n in ipairs({ "TabardBackground", "TabardEmblem", "TabardBorder" }) do f:CreateTexture("GuildFrame" .. n, "ARTWORK") end
+  G.GuildFrameTabardEmblem:SetSize(64, 64)
+  for i = 1, 5 do guildTab(a, i, f) end
+  G.PanelTemplates_TabResize = function() end
+  G.PanelTemplates_SelectTab = function() end
+  G.PanelTemplates_DeselectTab = function() end
+  G.GuildFrame_OnShow = function() guildChain(G) end
+  guildChain(G)
+  a.loaded.Blizzard_GuildUI = true
+  a.world:Fire("ADDON_LOADED", "Blizzard_GuildUI")
+  return f
+end
+
+function T.guild_window_gets_retail_frame_and_tabs(load)
+  local a = boot(load)
+  local G = a.G
+  openGuild(a)
+  assert(styled(a, "GuildFrame"), "guild window kept the stock frame")
+  assert(G.GuildFrameTabardEmblem:GetWidth() == 56, "guild emblem not fitted into the ring")
+  assert(G.GuildFrameTabardBorder:GetAlpha() == 0 and G.GuildFrameTabardBackground:GetAlpha() == 0,
+    "square tabard art left around the ring")
+  local function retailChain()
+    for i = 2, 5 do
+      local p, rel, rp, x = G["GuildFrameTab" .. i]:GetPoint(1)
+      if not (p == "TOPLEFT" and rel == G["GuildFrameTab" .. (i - 1)] and rp == "TOPRIGHT" and x == 1) then return false end
+    end
+    return tostring(G.GuildFrameTab3Left:GetTexture()):find("uiframetabs", 1, true) ~= nil
+  end
+  assert(retailChain(), "guild tabs not in the retail strip")
+  G.GuildFrame_OnShow(G.GuildFrame)
+  assert(retailChain(), "GuildFrame_OnShow put the stock overlap back")
+  a.ns.UF:Set("windows", "frames.GuildFrame", false, "look")
+  local p, rel, rp, x = G.GuildFrameTab2:GetPoint(1)
+  assert(p == "LEFT" and rel == G.GuildFrameTab1 and rp == "RIGHT" and x == -15, "stock guild tab chain not restored")
+  assert(G.GuildFrameTabardBorder:GetAlpha() == 1, "tabard border not restored")
+end
+
 function T.load_on_demand_window_loaded_before_login(load)
   local a = boot(load, { loaded = { Blizzard_TimeManager = true } })
   assert(styled(a, "TimeManagerFrame"), "clock window loaded before login not styled")

@@ -158,7 +158,7 @@ add({ "BuffFrame", "ConsolidatedBuffs", "TemporaryEnchantFrame", each("TempEncha
 
 -- Windows Windows/Windows.lua gives retail chrome; load-on-demand ones (talents, macros, journals, PvP) not probed.
 for _, w in ipairs({ { "FriendsFrame", true }, { "PVEFrame" }, { "MailFrame", true }, { "MerchantFrame", true },
-  { "TimeManagerFrame", true }, { "SpellBookFrame", true } }) do
+  { "TimeManagerFrame", true }, { "SpellBookFrame", true }, { "GuildFrame", true } }) do
   for _, s in ipairs({ "", "CloseButton", "Portrait", "PortraitFrame", "TopRightCorner", "TopLeftCorner", "TopBorder",
     "BotLeftCorner", "BotRightCorner", "BottomBorder", "LeftBorder", "RightBorder", "Bg" }) do
     add({ w[1] .. s })
@@ -166,6 +166,8 @@ for _, w in ipairs({ { "FriendsFrame", true }, { "PVEFrame" }, { "MailFrame", tr
   if w[2] then add({ w[1] .. "BtnCornerLeft", w[1] .. "BtnCornerRight", w[1] .. "ButtonBottomBorder" }) end
 end
 add({ "FriendsFrameIcon", "TimeManagerGlobe" })
+add({ "GuildFrameTabardBackground", "GuildFrameTabardEmblem", "GuildFrameTabardBorder", "GuildFrame_OnShow",
+  each("GuildFrameTab%d", 5), each("GuildFrameTab%dMiddleDisabled", 5) })
 add({ "LootFrame", "GroupLootContainer", each("LootButton%d", 4), each("LootButton%dNameFrame", 4) })
 add({ "BetterMoPFramesLowHealthFlash",
   "BetterMoPFramesPersonalResource", "BetterMoPFramesSwingMainHand", "BetterMoPFramesSwingOffHand",
@@ -377,7 +379,7 @@ ns.Names = {
     "MicroButtonTooltipText", "GameTooltip_AddNewbieTip", "SLASH_CLICK1", "SLASH_PET_AUTOCASTTOGGLE1", "PAGE_NUMBER",
     "SPELLBOOK_AVAILABLE_AT", "SPELLBOOK_ABILITIES_BUTTON", "NEWBIE_TOOLTIP_SPELLBOOK", "TRADE_SKILLS",
   },
-  addons = { "Blizzard_ArenaUI", "Blizzard_TimeManager" },
+  addons = { "Blizzard_ArenaUI", "Blizzard_TimeManager", "Blizzard_GuildUI" },
 }
 
 function ns.Names:Expand()
