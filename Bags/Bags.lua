@@ -18,13 +18,15 @@ function Bags:Active()
 end
 
 ns.UF:RegisterSkin({ key = "bagWindow", module = "Bags", label = "Bag windows",
-  defaults = { options = { skin = true, unusable = true, newItems = true, sort = true } } })
+  defaults = { options = { skin = true, unusable = true, newItems = true, sort = true, combined = false } } })
 ns.Settings:Register("bagWindow", {
   { key = "options.skin", kind = "check", label = "Retail look (needs /reload)", group = "features", scope = "look" },
   { key = "options.unusable", kind = "check", label = "Tint items you cannot use red", group = "features",
     scope = "look" },
   { key = "options.newItems", kind = "check", label = "Glow on new items", group = "features", scope = "look" },
   { key = "options.sort", kind = "check", label = "Sort button on the backpack", group = "features", scope = "look" },
+  { key = "options.combined", kind = "check", label = "Combined bag window (all bags and the bank in one)",
+    group = "features", scope = "look" },
 })
 local function opt(key) return ns.UF:Get("bagWindow", "options." .. key) end
 Bags.opt = opt
@@ -95,6 +97,7 @@ function Bags:Build()
   self:StyleBank()
   if ns.BagItems then ns.BagItems:Install() end
   if ns.BagSort then ns.BagSort:Install() end
+  if ns.Bagster then ns.Bagster:Install() end
 end
 
 ns:RegisterEvent("PLAYER_LOGIN", function()

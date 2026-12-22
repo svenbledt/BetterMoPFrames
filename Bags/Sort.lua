@@ -217,6 +217,7 @@ local function button(parent, icon, tip, onClick)
   b:SetScript("OnLeave", GameTooltip_Hide)
   return b
 end
+BagSort.Button = button
 
 local backpackButtons = setmetatable({}, { __mode = "k" })
 BagSort.backpackButtons = backpackButtons

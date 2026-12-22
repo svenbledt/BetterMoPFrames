@@ -130,7 +130,11 @@ add({ { pattern = "ChatFrame%dBackground", count = 10 }, { pattern = "ChatFrame%
 
 -- Our own frames that skins place (created by this addon, so always present).
 add({ "BetterMoPFramesGCD", "BetterMoPFramesTooltipAnchor", "BetterMoPFramesBuffAnchor", "BetterMoPFramesEnchantAnchor",
-  "BetterMoPFramesLootRollAnchor" })
+  "BetterMoPFramesLootRollAnchor", "BetterMoPFramesBagster" })
+-- Combined bag window (Bags/Bagster.lua); FrameXML 18414 names it calls or hooks.
+add({ "UpdateContainerFrameAnchors", "IsBagOpen", "CloseAllBags", "CloseBankFrame", "ContainerFrame_UpdateCooldown",
+  "SetItemButtonTexture", "SetItemButtonCount", "SetItemButtonDesaturated", "SetItemButtonTextureVertexColor",
+  "BANK_BAG", "BANK_BAG_PURCHASE", "BANKSLOTPURCHASE", "BankFrame" })
 
 -- Player auras (Buffs/Buffs.lua) and the quest tracker (Tracker/Tracker.lua); BuffButton%d are made on demand.
 add({ "BuffFrame", "ConsolidatedBuffs", "TemporaryEnchantFrame", each("TempEnchant%d", 3), each("TempEnchant%dBorder", 3),

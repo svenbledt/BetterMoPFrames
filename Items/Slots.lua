@@ -18,6 +18,7 @@ end
 local function paint(button, link, context)
   for _, fn in ipairs(Slots.painters) do fn(button, link, context) end
 end
+Slots.Paint = paint
 
 function Slots.Context(bag)
   if bag == BANK_CONTAINER or bag > NUM_BAGS then return "bank" end
@@ -71,6 +72,7 @@ end
 -- Settings changed or an item finished loading: repaint what is on screen with our own handlers.
 function Slots:Repaint()
   if not self.installed then return end
+  if ns.Bagster then ns.Bagster:UpdateAll() end
   for i = 1, 13 do
     local frame = _G["ContainerFrame" .. i]
     if frame and frame:IsShown() then Slots.PaintContainer(frame) end
