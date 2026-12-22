@@ -1,5 +1,5 @@
 -- Addon minimap buttons dressed like DragonUI's (modules/minimap.lua BuildAddonIconLayout, ShowAddonIconLayout,
--- UnskinAddonButton; MIT, (c) NeticSoul): stock border and background hidden, icon cropped and inset, a ring on top.
+-- UnskinAddonButton; MIT, (c) NeticSoul): stock border hidden, backing disk and icon inset under a ring.
 -- The ring is DragonflightUI's minimap-trackingborder (Blizzard art), cut to the ring itself.
 local _, ns = ...
 
@@ -9,6 +9,8 @@ ns.MinimapRings = Rings
 local RING = "Minimap\\minimap-trackingborder"
 local RING_COORDS = { 4 / 64, 36 / 64, 3 / 64, 35 / 64 }
 local DECORATION = { "Border", "Background", "AlphaMask" }
+-- Round backing disks stay, laid under the icon: WIM tints its disk and prints the unread count on it.
+local DISC = { "background", "alphamask" }
 -- DragonUI's collector size (NormalizeSkinned: 21 button, 25 ring). A square icon inset 2 keeps its corners
 -- under the ring's band; DragonUI's edge-to-edge stateful icons stuck out of it.
 local SIDE, INSET = 21, 2
@@ -31,6 +33,14 @@ local function decoration(region)
   local path = tostring(region:GetTexture() or ""):lower()
   for _, word in ipairs(DECORATION) do
     if path:find(word:lower(), 1, true) then return true end
+  end
+  return false
+end
+
+local function disc(region)
+  local path = tostring(region:GetTexture() or ""):lower()
+  for _, word in ipairs(DISC) do
+    if path:find(word, 1, true) then return true end
   end
   return false
 end
@@ -82,7 +92,8 @@ local function build(button)
   local normal, pushed, hover = button:GetNormalTexture(), button:GetPushedTexture(), button:GetHighlightTexture()
   local stateful = isTexture(normal) and isTexture(pushed) and normal:GetTexture() and pushed:GetTexture() and true
     or false
-  local state = { stateful = stateful, icons = {}, highlights = {}, decorations = {}, primary = {}, extra = {} }
+  local state = { stateful = stateful, icons = {}, highlights = {}, decorations = {}, primary = {}, extra = {},
+    discs = {} }
   local w, h = button:GetSize()
   state.w, state.h = w, h
   local taken = {}
@@ -98,6 +109,8 @@ local function build(button)
     if isTexture(region) then
       if region == hover or region:GetDrawLayer() == "HIGHLIGHT" then
         adopt(region, state.highlights)
+      elseif disc(region) then
+        adopt(region, state.discs)
       elseif decoration(region) or (named and region ~= named) then
         taken[region] = true
         state.decorations[#state.decorations + 1] = { region = region, alpha = region:GetAlpha() }
@@ -145,6 +158,12 @@ function Rings:Skin(button)
     region:SetDrawLayer("ARTWORK")
   end
   applying = false
+  for _, region in ipairs(state.discs) do
+    region:ClearAllPoints()
+    region:SetPoint("TOPLEFT", button, "TOPLEFT", inset, -inset)
+    region:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -inset, inset)
+    region:SetDrawLayer("BACKGROUND")
+  end
   for _, region in ipairs(state.highlights) do
     region:ClearAllPoints()
     region:SetAllPoints(button)
@@ -182,6 +201,10 @@ function Rings:Unskin(button)
   end
   applying = false
   for _, region in ipairs(state.highlights) do put(region) end
+  for _, region in ipairs(state.discs) do
+    put(region)
+    if saved[region].layer then region:SetDrawLayer(saved[region].layer) end
+  end
   state.ring:Hide()
 end
 

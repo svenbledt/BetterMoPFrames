@@ -62,3 +62,4 @@ Each section's own list (more detail) is in the port's doc page under `docs/2026
 28. "Professions" tab: Blizzard's book opens on its professions page; craft from it (no "action blocked"). From there
     Blizzard's own Spellbook tab still shows off-spec tabs. Book option off: `P` opens Blizzard's book as before.
 30. Quest greeting: accept quests from an NPC with several; the "Current Quests" icons are the retail ones right away (no stock or oddly cropped icon until reopening).
+31. WIM with unread messages: the tinted disk and the count sit inside its gold ring (not spilling to the bottom-right). Details and other see-through icons have a dark disk behind them.
