@@ -39,6 +39,7 @@ local MODULES = {
   { key = "WindowsUI", label = "Windows", field = "windows", section = "Windows", tab = "windows" },
   { key = "WorldMapUI", label = "World map", field = "worldMap", section = "World map", tab = "windows" },
   { key = "CollectionsUI", label = "Collections", field = "collections", section = "Collections", tab = "windows" },
+  { key = "ProfessionsUI", label = "Professions", field = "professions", section = "Professions", tab = "windows" },
 }
 
 -- Owner 2026-12-22: one list grew too long; a module's `tab` picks where its section goes.

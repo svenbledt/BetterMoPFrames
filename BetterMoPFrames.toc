@@ -51,6 +51,7 @@ WorldMap\NavBar.lua
 WorldMap\Extras.lua
 Collections\Tabs.lua
 Collections\Collections.lua
+Professions\Professions.lua
 
 Options\ForeverUI\Shim.lua
 Options\ForeverUI\menu.lua

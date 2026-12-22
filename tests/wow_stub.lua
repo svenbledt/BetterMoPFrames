@@ -121,6 +121,8 @@ function M.newWorld()
       end
     end
     function f:SetID(id) self.id = id end
+    function f:SetAttribute(k, v) self.attributes = self.attributes or {} self.attributes[k] = v end
+    function f:GetAttribute(k) return self.attributes and self.attributes[k] end
     function f:GetID() return self.id or 0 end
     function f:RegisterEvent(event) self.events[event] = true end
     function f:UnregisterEvent(event) self.events[event] = nil end
