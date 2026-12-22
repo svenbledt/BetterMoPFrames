@@ -126,4 +126,14 @@ function T.sort_button_on_backpack_only(load)
   assert(not a.ns.BagSort.backpackButtons[other], "sort button on a plain bag")
 end
 
+-- One sell-junk implementation: the bag button sells through the merchant window's (Dialogs/Merchant.lua).
+function T.bag_sell_junk_uses_the_merchant_one(load)
+  local a = boot(load, {})
+  local calls = 0
+  a.ns.DialogsUI.Merchant.SellJunk = function() calls = calls + 1 return 0, 0 end
+  a.world:MakeFrame("MerchantFrame"):Show()
+  a.ns.BagSort:SellJunk()
+  assert(calls == 1, "the bag button kept its own junk filter")
+end
+
 return T

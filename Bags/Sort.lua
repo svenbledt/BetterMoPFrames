@@ -190,17 +190,12 @@ function BagSort:Sort(bank)
   runner:Show()
 end
 
--- DragonUI's scrap button: sells grey items while a merchant is open.
+-- DragonUI's scrap button: sells grey items while a merchant is open, through the merchant window's
+-- own sale (Dialogs/Merchant.lua) so both buttons agree on what counts as junk.
 function BagSort:SellJunk()
   local merchant = _G["MerchantFrame"]
   if not merchant or not merchant:IsShown() then return print("|cff33ff99BetterMoPFrames|r: open a merchant first.") end
-  for bag = 0, NUM_BAGS do
-    for slot = 1, GetContainerNumSlots(bag) or 0 do
-      local id = GetContainerItemID(bag, slot)
-      local _, _, quality, _, _, _, _, _, _, _, price = GetItemInfo(id or 0)
-      if id and quality == 0 and price and price > 0 then UseContainerItem(bag, slot) end
-    end
-  end
+  ns.DialogsUI.Merchant.SellJunk()
 end
 
 local function button(parent, icon, tip, onClick)
