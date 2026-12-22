@@ -357,7 +357,9 @@ local function flatColor(skin, name, index)
 end
 
 local function flatTexture(skin)
-  return ns.Media.Path("statusbar", UF:Get(skin.key, "options.barTexture"))
+  local chosen = ns.Media.Path("statusbar", UF:Get(skin.key, "options.barTexture"))
+  if chosen then return chosen end
+  if UF.PixelLook and UF.PixelLook(skin) then return UF.PixelBarTexture() end
 end
 
 -- colorMode "class" (NPCs fall back to reaction), "reaction" or "owner" (the player's class, for pets).

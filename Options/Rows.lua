@@ -34,7 +34,7 @@ end
 
 local GROUP_TITLES = {
   position = "Position", text = "Text", color = "Colours", visibility = "Visibility", castbar = "Castbar",
-  keys = "Key presses", features = "Features", size = "Size", filter = "Filters", sort = "Order", glow = "Glows",
+  keys = "Key presses", features = "Features", style = "Frame style", size = "Size", filter = "Filters", sort = "Order", glow = "Glows",
   lists = "Aura lists",
 }
 

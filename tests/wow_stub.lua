@@ -3,7 +3,7 @@
 local M = {}
 
 function M.newWorld()
-  local world = { frames = {} }
+  local world = { frames = {}, solid = setmetatable({}, { __mode = "k" }) }
   local G = setmetatable({}, { __index = _G })
   G._G = G
   world.G = G
@@ -82,7 +82,10 @@ function M.newWorld()
 
   local function newTexture(name)
     local t = newRegion("Texture", name)
-    function t:SetTexture(path) self.texture = path end
+    function t:SetTexture(path, g, b, a)
+      self.texture = path
+      world.solid[self] = type(path) == "number" and { path, g, b, a } or nil
+    end
     function t:GetTexture() return self.texture end
     function t:SetTexCoord(...) self.texcoord = { ... } end
     function t:GetTexCoord() return unpack(self.texcoord or {}) end

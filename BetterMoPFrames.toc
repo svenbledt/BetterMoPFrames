@@ -31,6 +31,7 @@ UnitFrames\Skins\Castbars.lua
 UnitFrames\Skins\AuraRules.lua
 UnitFrames\Skins\CastbarFeatures.lua
 UnitFrames\MirrorTimers.lua
+UnitFrames\PixelBorder.lua
 UnitFrames\Skins\Portraits.lua
 UnitFrames\Skins\Indicators.lua
 UnitFrames\Skins\ArenaNames.lua
