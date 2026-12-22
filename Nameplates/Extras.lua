@@ -27,7 +27,7 @@ local COMBO = "Interface\\ComboFrame\\ComboPoint"
 local TOTEM_SPELLS = { 2062, 2484, 2894, 3599, 5394, 8143, 8177, 8190, 16190, 51485, 98008, 108269, 108270,
   108273, 108280, 120668 }
 
-local questNames, totems = {}, nil
+local questNames, tipNames, totems = {}, {}, nil
 
 -- Unfinished kill objectives read "<Name> slain: n/m" on the English client; several mobs share one.
 function Extras:ReadQuests()
@@ -46,6 +46,22 @@ function Extras:ReadQuests()
   end
 end
 
+-- Loot objectives never name the mob; its tooltip lists them ("Torn Murloc Fin: 0/8"), so a hovered
+-- mob's name is learnt (and dropped once its objectives are done).
+function Extras:ReadTooltip(tip)
+  local name, unit = tip:GetUnit()
+  if not name or not unit or UnitIsPlayer(unit) then return end
+  local open = nil
+  for i = 2, tip:NumLines() do
+    local line = _G["GameTooltipTextLeft" .. i]
+    if line then
+      local have, need = (line:GetText() or ""):match(":%s*(%d+)/(%d+)%s*$")
+      if have and tonumber(have) < tonumber(need) then open = true end
+    end
+  end
+  tipNames[name] = open
+end
+
 function Extras:Totem(p)
   if not get("options.totems") then return nil end
   if not totems then
@@ -60,7 +76,8 @@ end
 
 -- Questie draws its own (better informed) quest icons on plates.
 local function quest(plate, p)
-  local on = get("options.quest") and not IsAddOnLoaded("Questie") and questNames[p.name:GetText() or ""]
+  local name = p.name:GetText() or ""
+  local on = get("options.quest") and not IsAddOnLoaded("Questie") and (questNames[name] or tipNames[name])
   if on and not p.quest then
     p.quest = p.art:CreateTexture(nil, "OVERLAY")
     p.quest:SetTexture(QUEST_ICON)
@@ -164,6 +181,8 @@ ns:RegisterEvent("QUEST_LOG_UPDATE", function()
   if ns.Nameplates.active then Extras:ReadQuests() end
 end)
 ns:RegisterEvent("PLAYER_LOGIN", function()
-  if ns.Nameplates.active then Extras:ReadQuests() end
+  if not ns.Nameplates.active then return end
+  Extras:ReadQuests()
+  GameTooltip:HookScript("OnTooltipSetUnit", function(tip) Extras:ReadTooltip(tip) end)
 end)
 

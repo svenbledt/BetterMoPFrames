@@ -698,4 +698,33 @@ function T.quest_read_ignores_title_fields(load)
   assert(p.quest and p.quest:IsShown(), "quest skipped as a header")
 end
 
+-- Owner screenshot 2026-12-22: loot objectives ("Torn Murloc Fin: 0/8") never name the mob; the unit
+-- tooltip does, so a hovered mob's name is learnt from it.
+local function tooltipWorld(a)
+  extrasWorld(a)
+  local tt = a.world:MakeFrame("GameTooltip")
+  a.tipLines = {}
+  function tt:NumLines() return #a.tipLines end
+  function tt:GetUnit() return a.tipName, "mouseover" end
+  for n = 1, 4 do a.world:MakeFontString("GameTooltipTextLeft" .. n) end
+  a.G.UnitIsPlayer = function() return false end
+  a.showTip = function(name, lines)
+    a.tipName, a.tipLines = name, lines
+    for n = 1, 4 do a.G["GameTooltipTextLeft" .. n]:SetText(lines[n]) end
+    tt:GetScript("OnTooltipSetUnit")(tt)
+  end
+end
+
+function T.loot_quest_mob_learnt_from_tooltip(load)
+  local a = boot(load, tooltipWorld)
+  local plate, p = styledPlate(a, 1)
+  plate.parts.name:SetText("Murloc Lurker")
+  a.showTip("Murloc Lurker", { "Murloc Lurker", "Level 10 Humanoid", "Bounty on Murlocs", " - Torn Murloc Fin: 0/8" })
+  a.ns.PlateStyle:Sync()
+  assert(p.quest and p.quest:IsShown(), "loot quest mob not marked after its tooltip")
+  a.showTip("Murloc Lurker", { "Murloc Lurker", "Level 10 Humanoid", "Bounty on Murlocs", " - Torn Murloc Fin: 8/8" })
+  a.ns.PlateStyle:Sync()
+  assert(not p.quest:IsShown(), "mark kept once the loot objective was done")
+end
+
 return T

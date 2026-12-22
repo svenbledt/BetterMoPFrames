@@ -125,8 +125,9 @@ function T.tooltip_spell_id_and_caster_lines(load)
   assert(not hasLine(a.tip, "1459"), "spell id with the option off")
 end
 
+-- Plater too: the nameplate module reads unit tooltips for quest mobs, which is not the tooltip skin.
 function T.tooltip_untouched_when_module_off(load)
-  local a = boot(load, function(a) a.G.IsAddOnLoaded = function(n) return n == "TipTac" end end)
+  local a = boot(load, function(a) a.G.IsAddOnLoaded = function(n) return n == "TipTac" or n == "Plater" end end)
   assert(a.tip:GetScript("OnTooltipSetUnit") == nil, "hooked with TipTac loaded")
   assert(a.tip.backdrop == nil, "restyled with TipTac loaded")
 end
