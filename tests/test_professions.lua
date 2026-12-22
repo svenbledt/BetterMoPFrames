@@ -378,6 +378,39 @@ function T.details_card_product_ring_and_reagent_frames(load)
   assert(isCell(a, L.slots[1], "slot-frame-green") and isCell(a, L.slots[2], "square-frame"), "reagent frames")
 end
 
+-- Rank bar --------------------------------------------------------------------------------------------------
+
+function T.rank_bar_draws_the_profession_fill(load)
+  local a = boot(load)
+  open(a)
+  local bar = a.ns.ProfessionsUI.rankbar
+  assert(bar.frame:IsShown() and bar.frame:GetParent() == a.G.TradeSkillRankFrame, "no retail bar on the rank frame")
+  assert(a.G.TradeSkillRankFrameBorder:GetAlpha() == 0 and a.G.TradeSkillRankFrameSkillRank:GetAlpha() == 0,
+    "stock bar art kept")
+  assert(isCell(a, bar.fill, "rankbar-fill-Alchemy") or bar.fill.texture == a.ns.ProfessionsArt.ATLAS["rankbar-fill-Alchemy"][1],
+    "Alchemy bar not on the Alchemy fill")
+  assert(math.abs(bar.fill:GetWidth() - bar.WIDTH * 500 / 600) < 0.01, "fill not at 500/600")
+  assert(bar.text:GetText() == "Alchemy 500/600", "rank text " .. tostring(bar.text:GetText()))
+end
+
+function T.rank_bar_grows_to_a_new_rank(load)
+  local a = boot(load)
+  open(a)
+  local bar = a.ns.ProfessionsUI.rankbar
+  a.world.rank, a.world.time = 560, 10
+  a.world:Fire("SKILL_LINES_CHANGED")
+  local start = bar.fill:GetWidth()
+  assert(start < bar.WIDTH * 560 / 600 - 1, "bar jumped instead of growing")
+  a.world.time = 10.25
+  bar.driver.scripts.OnUpdate(bar.driver, 0.25)
+  local mid = bar.fill:GetWidth()
+  assert(mid > start and mid < bar.WIDTH * 560 / 600, "bar not easing up")
+  a.world.time = 11
+  bar.driver.scripts.OnUpdate(bar.driver, 0.75)
+  assert(math.abs(bar.fill:GetWidth() - bar.WIDTH * 560 / 600) < 0.01, "bar did not settle on the new rank")
+  assert(bar.text:GetText() == "Alchemy 560/600", "rank text not updated")
+end
+
 function T.layout_and_rank_bar_options_restore_stock(load)
   local a = boot(load)
   open(a)
@@ -389,6 +422,10 @@ function T.layout_and_rank_bar_options_restore_stock(load)
   assert(not L.card[1]:IsShown() and not L.star:IsShown(), "card kept")
   a.G.TradeSkillFrame_Update()
   assert(not row(a, 1).header[1]:IsShown(), "rows restyled after the option went off")
+  a.ns.UF:Set("professions", "options.rankbar", false, "look")
+  assert(not a.ns.ProfessionsUI.rankbar.frame:IsShown(), "retail bar kept")
+  assert(a.G.TradeSkillRankFrameBorder:GetAlpha() == 1 and a.G.TradeSkillRankFrameSkillRank:GetAlpha() == 1,
+    "stock bar not back")
 end
 
 return T

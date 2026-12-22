@@ -78,6 +78,7 @@ Collections\Collections.lua
 Professions\Art.lua
 Professions\Professions.lua
 Professions\Layout.lua
+Professions\RankBar.lua
 Spellbook\Spellbook.lua
 Spellbook\Cards.lua
 Dialogs\Dialogs.lua
