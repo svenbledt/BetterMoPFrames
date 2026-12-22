@@ -1,0 +1,138 @@
+-- ns.RetailTabs: retail's bottom tab art on any CharacterFrameTabButtonTemplate tab (5.4.8 names its regions
+-- $parentLeft/Middle/Right and their *Disabled selected twins). DragonUI's modules/characterpanel/tabs.lua
+-- (MIT, (c) NeticSoul): its uiframetabs cells, overhangs and widths. Restore puts the stock art back.
+local _, ns = ...
+
+local Tabs = {}
+ns.RetailTabs = Tabs
+
+local SHEET = ns.UF.Media("Windows\\uiframetabs")
+local TAB_H, CAP, ACTIVE_L, ACTIVE_R, TEXT_PAD, MIN_W = 32, 5, 4, 6, 30, 62
+local CAPS = {
+  { key = "Left", w = 35, h = 36, tc = { 0.015625, 0.5625, 0.816406, 0.957031 }, p = "TOPLEFT", x = -CAP },
+  { key = "Right", w = 37, h = 36, tc = { 0.015625, 0.59375, 0.667969, 0.808594 }, p = "TOPRIGHT", x = CAP },
+  { key = "LeftDisabled", w = 35, h = 42, tc = { 0.015625, 0.5625, 0.496094, 0.660156 }, p = "TOPLEFT", x = -ACTIVE_L },
+  { key = "RightDisabled", w = 37, h = 42, tc = { 0.015625, 0.59375, 0.324219, 0.488281 }, p = "TOPRIGHT", x = ACTIVE_R },
+}
+local MIDDLES = {
+  { key = "Middle", cap = "", h = 36, tc = { 0, 0.015625, 0.175781, 0.316406 } },
+  { key = "MiddleDisabled", cap = "Disabled", h = 42, tc = { 0, 0.015625, 0.00390625, 0.16796875 } },
+}
+local PARTS = { "Left", "Right", "LeftDisabled", "RightDisabled", "Middle", "MiddleDisabled" }
+
+local saved = setmetatable({}, { __mode = "k" })
+
+local function points(region)
+  local out = {}
+  for i = 1, region:GetNumPoints() do out[i] = { region:GetPoint(i) } end
+  return out
+end
+
+local function load(region, list)
+  region:ClearAllPoints()
+  for _, p in ipairs(list) do region:SetPoint(unpack(p)) end
+end
+
+local function region(tab, key) return _G[tab:GetName() .. key] end
+
+function Tabs.IsSkinned(tab) return saved[tab] ~= nil end
+
+-- Selected art is 42 tall against 36, both hung from the top, so the label drops with it (DragonUI's numbers).
+local function sync(tab)
+  local active = region(tab, "MiddleDisabled")
+  local selected = active and active:IsShown()
+  local text = region(tab, "Text")
+  if text then
+    text:ClearAllPoints()
+    text:SetPoint("CENTER", tab, "CENTER", -2, selected and -7 or 0)
+  end
+  local owner = tab:GetParent()
+  if owner then tab:SetFrameLevel(owner:GetFrameLevel() + (selected and 4 or 1)) end
+end
+
+local function resize(tab)
+  local text = region(tab, "Text")
+  if not text then return end
+  text:SetWidth(0)
+  tab:SetWidth(math.floor(math.max(MIN_W, text:GetStringWidth() + TEXT_PAD) + 0.5))
+  tab:SetHeight(TAB_H)
+  sync(tab)
+end
+
+-- PanelTemplates re-size and re-select every tab; only skinned ones are put back to retail's numbers.
+local hooked
+local function hook()
+  if hooked then return end
+  hooked = true
+  hooksecurefunc("PanelTemplates_TabResize", function(tab) if saved[tab] then resize(tab) end end)
+  hooksecurefunc("PanelTemplates_SelectTab", function(tab) if saved[tab] then sync(tab) end end)
+  hooksecurefunc("PanelTemplates_DeselectTab", function(tab) if saved[tab] then sync(tab) end end)
+end
+
+function Tabs.Skin(tab)
+  if not tab or saved[tab] then return end
+  hook()
+  local s = { width = tab:GetWidth(), height = tab:GetHeight(), parts = {} }
+  for _, key in ipairs(PARTS) do
+    local r = region(tab, key)
+    if r then
+      s.parts[key] = { r, r:GetTexture(), { r:GetTexCoord() }, r:GetWidth(), r:GetHeight(), points(r) }
+    end
+  end
+  local text = region(tab, "Text")
+  if text then s.text = points(text) end
+  saved[tab] = s
+  for _, c in ipairs(CAPS) do
+    local r = region(tab, c.key)
+    if r then
+      r:ClearAllPoints()
+      r:SetTexture(SHEET)
+      r:SetTexCoord(unpack(c.tc))
+      r:SetSize(c.w, c.h)
+      r:SetPoint(c.p, tab, c.p, c.x, 0)
+    end
+  end
+  for _, m in ipairs(MIDDLES) do
+    local r, left, right = region(tab, m.key), region(tab, "Left" .. m.cap), region(tab, "Right" .. m.cap)
+    if r and left and right then
+      r:ClearAllPoints()
+      r:SetTexture(SHEET)
+      r:SetTexCoord(unpack(m.tc))
+      r:SetHorizTile(true)
+      r:SetHeight(m.h)
+      r:SetPoint("TOPLEFT", left, "TOPRIGHT")
+      r:SetPoint("TOPRIGHT", right, "TOPLEFT")
+    end
+  end
+  resize(tab)
+end
+
+function Tabs.Restore(tab)
+  local s = tab and saved[tab]
+  if not s then return end
+  saved[tab] = nil
+  for _, p in pairs(s.parts) do
+    local r, tex, tc, w, h, pts = unpack(p)
+    r:SetTexture(tex)
+    if #tc > 0 then r:SetTexCoord(unpack(tc)) else r:SetTexCoord(0, 1, 0, 1) end
+    r:SetHorizTile(false)
+    r:SetSize(w, h)
+    load(r, pts)
+  end
+  local text = region(tab, "Text")
+  if text and s.text then load(text, s.text) end
+  tab:SetSize(s.width, s.height)
+end
+
+-- Retail hangs the strip off the window's bottom edge, 1 px apart; Blizzard overlapped them by 16.
+function Tabs.Chain(tabs, owner, x, y)
+  local prev
+  for _, tab in ipairs(tabs) do
+    if tab:IsShown() then
+      tab:ClearAllPoints()
+      if prev then tab:SetPoint("TOPLEFT", prev, "TOPRIGHT", 1, 0) else tab:SetPoint("TOPLEFT", owner, "BOTTOMLEFT", x or 11, y or 2) end
+      prev = tab
+    end
+  end
+end
+

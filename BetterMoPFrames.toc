@@ -49,6 +49,8 @@ Windows\Windows.lua
 WorldMap\WorldMap.lua
 WorldMap\NavBar.lua
 WorldMap\Extras.lua
+Collections\Tabs.lua
+Collections\Collections.lua
 
 Options\ForeverUI\Shim.lua
 Options\ForeverUI\menu.lua

@@ -106,3 +106,4 @@ dragonui:DragonUI/Textures/UI/uiframe-inner-vertical.blp -> Windows/uiframe-inne
 dragonui:DragonUI/Textures/WorldMap/navbar.blp -> WorldMap/navbar.blp   # DragonUI (cut from retail map sheets)
 dragonui:DragonUI/Textures/WorldMap/navbar-tile.blp -> WorldMap/navbar-tile.blp   # DragonUI (cut from retail map sheets)
 dragonui:DragonUI/Textures/WorldMap/squarebuttons.blp -> WorldMap/squarebuttons.blp   # DragonUI (cut from retail map sheets)
+dfui:Textures/UI/uiframetabs.blp -> Windows/uiframetabs.blp   # DragonflightUI
