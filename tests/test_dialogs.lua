@@ -97,7 +97,12 @@ local function questFrames(a)
   end
   titleButtons(a, "QuestTitleButton", "QuestIcon", G.QuestFrameGreetingPanel)
   local gossip = G.GossipFrame
-  gossip:CreateTexture("GossipFrameBg", "BACKGROUND")
+  -- GossipFrame.xml names its QuestBG page GossipFrameBg, as ButtonFrameTemplate names the window's marble
+  -- ground ($parentBg, parentKey Bg): in game the global ends on the ground.
+  gossip.page = gossip:CreateTexture(nil, "BACKGROUND")
+  gossip.page:SetTexture("Interface\\QuestFrame\\QuestBG")
+  gossip.Bg = gossip:CreateTexture("GossipFrameBg", "BACKGROUND")
+  gossip.Bg:SetTexture("Interface\\FrameGeneral\\UI-Background-Marble")
   local panel = G.CreateFrame("Frame", "GossipFrameGreetingPanel", gossip)
   scrollFrame(a, "GossipGreetingScrollFrame", panel)
   panelButton(a, "GossipFrameGreetingGoodbyeButton", panel)
@@ -349,7 +354,8 @@ function T.quest_and_gossip_retail_page_and_buttons(load)
   for _, f in ipairs({ G.QuestFrame, G.GossipFrame }) do
     assert(a.ns.Chrome.IsApplied(f), f:GetName() .. ": no retail chrome")
   end
-  assert(G.QuestFrameDetailPanelBg:GetAlpha() == 0 and G.GossipFrameBg:GetAlpha() == 0, "stock QuestBG page kept")
+  assert(G.QuestFrameDetailPanelBg:GetAlpha() == 0 and G.GossipFrame.page:GetAlpha() == 0, "stock QuestBG page kept")
+  assert(G.GossipFrame.Bg:GetAlpha() == 1, "gossip window ground hidden: the window shows through")
   local found
   for _, t in ipairs(G.QuestFrameDetailPanel.textures) do
     if tostring(t:GetTexture()):find("Dialogs\\questbackgroundparchment", 1, true) and t:IsShown() then found = t end

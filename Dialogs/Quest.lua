@@ -165,13 +165,24 @@ local function dressQuest(ledger, window)
   for _, entry in ipairs(QUEST_BUTTONS) do DialogsUI.CornerButton(ledger, window, entry[1], entry[2]) end
 end
 
+-- GossipFrame.xml's QuestBG page and the template's window ground are both "GossipFrameBg"; the global ends
+-- on the ground, so the page is found by its file and the ground stays.
+local function gossipPage(window)
+  for _, region in ipairs({ window:GetRegions() }) do
+    local path = region:GetObjectType() == "Texture" and region:GetTexture()
+    if region ~= window.Bg and type(path) == "string" and path:lower():find("questframe\\questbg") then
+      return region
+    end
+  end
+end
+
 local function dressGossip(ledger)
   local window = GossipFrame
   if not window then return end
   ns.Chrome.Apply(window, "PortraitFrameTemplate")
   ledger:Undo(function() ns.Chrome.Restore(window) end)
   dressTitle(ledger, window, GossipNpcNameFrame, GossipFrameNpcNameText)
-  DialogsUI.Parchment(ledger, window, GossipFrameBg)
+  DialogsUI.Parchment(ledger, window, gossipPage(window))
   DialogsUI.HideScrollTrim(ledger, GossipGreetingScrollFrame)
   DialogsUI.CornerButton(ledger, window, "GossipFrameGreetingGoodbyeButton", "BOTTOMRIGHT")
 end
