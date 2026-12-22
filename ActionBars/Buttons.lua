@@ -2,7 +2,7 @@ local _, ns = ...
 
 -- Retail art on Blizzard's own action buttons. Atlas rects and the 79-cell canvas are
 -- DragonUI's (modules/buttons.lua, utils/atlas.lua; MIT, (c) NeticSoul); the art is Blizzard's.
-local Buttons = { art = {} }
+local Buttons = { art = {}, overlays = {} }
 ns.Buttons = Buttons
 
 local NEW, NEW2 = "ActionBars\\uiactionbar2x_new", "ActionBars\\uiactionbar2x_new2"
@@ -15,7 +15,7 @@ local SKINNERS = { "Masque", "ButtonFacade" }
 ns.UF:RegisterSkin({
   key = "buttons", module = "ActionBars", label = "Buttons",
   defaults = { text = { hotkey = true, short = true, hotkeySize = 12, macro = true, countSize = 14 }, tint = true,
-    keys = { down = false } },
+    rangeStyle = "icon", zoom = false, hideEquipped = false, keys = { down = false } },
 })
 ns.Settings:Register("buttons", {
   { key = "text.hotkey", kind = "check", label = "Show key bindings", group = "text", scope = "look" },
@@ -25,7 +25,12 @@ ns.Settings:Register("buttons", {
   { key = "text.macro", kind = "check", label = "Show macro names", group = "text", scope = "look" },
   { key = "text.countSize", kind = "slider", label = "Count size", min = 8, max = 20, step = 1,
     group = "text", scope = "look" },
-  { key = "tint", kind = "check", label = "Red icon out of range", group = "color", scope = "look" },
+  { key = "tint", kind = "check", label = "Range colour", group = "color", scope = "look" },
+  { key = "rangeStyle", kind = "select", label = "Out of range", group = "color", scope = "look",
+    choices = { { value = "icon", label = "Red icon" }, { value = "overlay", label = "Red overlay" },
+      { value = "desaturate", label = "Grey icon" } } },
+  { key = "zoom", kind = "check", label = "Zoom icons", group = "text", scope = "look" },
+  { key = "hideEquipped", kind = "check", label = "Hide equipped item border", group = "text", scope = "look" },
   { key = "keys.down", kind = "check", label = "Cast on key down", group = "keys", scope = "look" },
 })
 
@@ -88,8 +93,6 @@ local function skinButton(button, bar)
   end
   dress(_G[name .. "Border"], button, NEW2, EQUIPPED)
   dress(_G[name .. "Flash"], button, NEW2, FLASH)
-  local icon = _G[name .. "Icon"]
-  if icon then icon:SetTexCoord(0.05, 0.95, 0.05, 0.95) end
 end
 
 -- Shortest form first: whole key names, then modifier prefixes (English client).
@@ -117,37 +120,73 @@ local function styleHotkey(button)
   if get("text.short") and text then hotkey:SetText(Buttons.ShortKey(text)) end
 end
 
--- Font strings are not protected, so text follows settings even in combat.
+-- Regions are not protected, so text, icon crop and the equipped border follow settings even in combat.
 local function styleText(button)
   styleHotkey(button)
   local name = button:GetName()
   local macro, count = _G[name .. "Name"], _G[name .. "Count"]
   if macro then macro:SetAlpha(get("text.macro") and 1 or 0) end
   if count then count:SetFont(FONT, get("text.countSize"), "OUTLINE") end
+  local icon, border = _G[name .. "Icon"], _G[name .. "Border"]
+  if icon and not Buttons:SkinBlocked() then
+    local c = get("zoom") and 0.12 or 0.05
+    icon:SetTexCoord(c, 1 - c, c, 1 - c)
+  end
+  if border then border:SetAlpha(get("hideEquipped") and 0 or 1) end
 end
 
 function Buttons:RefreshText()
   if ns.ActionBars:Active() then self:Each(styleText) end
 end
 
--- Out of mana blue first, then out of range red (DragonUI's rage_indicator.lua order).
+local function overlay(button, icon)
+  local tex = Buttons.overlays[button]
+  if not tex then
+    tex = button:CreateTexture(nil, "OVERLAY")
+    tex:SetTexture(1, 0, 0, 0.35)
+    tex:SetAllPoints(icon)
+    Buttons.overlays[button] = tex
+  end
+  return tex
+end
+
+local function clearRange(button, icon)
+  if icon.SetDesaturated then icon:SetDesaturated(false) end
+  local tex = Buttons.overlays[button]
+  if tex then tex:Hide() end
+end
+
+-- Out of mana blue first, then out of range (DragonUI's rage_indicator.lua order) in the chosen style.
 local function tint(button)
   local action = button.action
   if type(action) ~= "number" or not button:IsVisible() then return end
   local icon = _G[button:GetName() .. "Icon"]
   local usable, noMana = IsUsableAction(action)
+  local far = usable and not noMana and IsActionInRange(action) == 0
+  local style = get("rangeStyle")
+  clearRange(button, icon)
   if noMana then
     icon:SetVertexColor(0.5, 0.5, 1)
-  elseif usable and IsActionInRange(action) == 0 then
+  elseif far and style == "icon" then
     icon:SetVertexColor(0.8, 0.2, 0.2)
   elseif usable then
     icon:SetVertexColor(1, 1, 1)
+    if far and style == "overlay" then overlay(button, icon):Show() end
+    if far and style == "desaturate" then icon:SetDesaturated(true) end
   else
     icon:SetVertexColor(0.4, 0.4, 0.4)
   end
 end
 
 local function tinting() return ns.ActionBars:Active() and get("tint") end
+
+function Buttons:RefreshRange()
+  self:Each(function(button)
+    local icon = _G[button:GetName() .. "Icon"]
+    if not icon then return end
+    if tinting() then tint(button) else clearRange(button, icon) end
+  end)
+end
 
 local elapsed = 0
 Buttons.ticker = CreateFrame("Frame")
@@ -177,6 +216,7 @@ for _, method in ipairs({ "Set", "Reset" }) do
   hooksecurefunc(ns.UF, method, function(_, key)
     if key == "buttons" and ns.UF.enabled then
       Buttons:RefreshText()
+      Buttons:RefreshRange()
       Buttons:ApplyKeyDown()
     end
   end)

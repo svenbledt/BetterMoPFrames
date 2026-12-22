@@ -143,4 +143,90 @@ function T.tooltip_spell_id_not_doubled(load)
   assert(not hasLine(a.tip, "Spell ID:"), "spell id added a second time")
 end
 
+-- BetterBlizzFrames tooltip tweaks and hide tooltip (package E) --------------------------------
+
+local function unitLines(a, texts)
+  a.tip.lines = {}
+  for i, text in ipairs(texts) do
+    a.tip.lines[i] = { text }
+    local line = a.G["GameTooltipTextLeft" .. i] or a.world:MakeFontString("GameTooltipTextLeft" .. i)
+    line:SetText(text)
+    line:SetTextColor(1, 1, 1)
+    line:Show()
+  end
+end
+
+local function tweakBoot(load)
+  return boot(load, function(a)
+    a.G.LEVEL, a.G.PVP, a.G.FACTION_ALLIANCE, a.G.FACTION_HORDE = "Level", "PvP", "Alliance", "Horde"
+    a.G.FACTION_BAR_COLORS = { [2] = { r = 0.8, g = 0.3, b = 0.22 }, [5] = { r = 0, g = 0.6, b = 0.1 } }
+    a.G.GetQuestDifficultyColor = function() return { r = 1, g = 0.1, b = 0.1 } end
+    a.G.GetGuildInfo = function(unit) return unit == "mouseover" and a.units.mouseover.guild or nil end
+    a.G.UnitLevel = function() return 92 end
+    a.G.UnitIsTapped = function() return false end
+    a.G.UnitIsTappedByPlayer = function() return false end
+  end)
+end
+
+function T.tooltip_tweaks_off_by_default(load)
+  local a = tweakBoot(load)
+  a.units = { mouseover = { name = "Hogger" } }
+  unitLines(a, { "Hogger", "Level 92 Elite", "PvP" })
+  hover(a, "mouseover")
+  assert(a.G.GameTooltipTextLeft3:IsShown(), "PvP line hidden by default")
+  assert(a.G.GameTooltipTextLeft2:GetText() == "Level 92 Elite", "level line changed by default")
+end
+
+function T.tooltip_npc_reaction_colour(load)
+  local a = tweakBoot(load)
+  a.ns.UF:Set("tooltip", "options.reaction", true, "look")
+  a.units = { mouseover = { name = "Hogger" } }
+  unitLines(a, { "Hogger" })
+  hover(a, "mouseover")
+  local r, g = a.G.GameTooltipTextLeft1:GetTextColor()
+  assert(r == 0.8 and g == 0.3, "NPC name not in its reaction colour")
+end
+
+function T.tooltip_level_guild_faction_pvp(load)
+  local a = tweakBoot(load)
+  for _, k in ipairs({ "levelColor", "guildColor", "hideFaction", "hidePvp" }) do
+    a.ns.UF:Set("tooltip", "options." .. k, true, "look")
+  end
+  a.units = { mouseover = { name = "Jaina", class = "MAGE", guild = "Kirin Tor" } }
+  unitLines(a, { "Jaina", "Kirin Tor", "Level 90 Human Mage (Player)", "Alliance", "PvP" })
+  hover(a, "mouseover")
+  local _, g = a.G.GameTooltipTextLeft2:GetTextColor()
+  assert(g == 1, "guild line not green")
+  assert(a.G.GameTooltipTextLeft3:GetText():find("^|cffff1919Level 90|r"), "level not difficulty coloured: "
+    .. a.G.GameTooltipTextLeft3:GetText())
+  assert(not a.G.GameTooltipTextLeft4:IsShown(), "faction line kept")
+  assert(not a.G.GameTooltipTextLeft5:IsShown(), "PvP line kept")
+end
+
+function T.tooltip_health_bar_hides(load)
+  local a = tweakBoot(load)
+  a.ns.UF:Set("tooltip", "options.hideHealth", true, "look")
+  local bar = a.G.GameTooltipStatusBar
+  bar:Hide()
+  bar:Show()
+  assert(not bar:IsShown(), "health bar shown")
+end
+
+function T.tooltip_hidden_in_combat_and_arena(load)
+  local a = tweakBoot(load)
+  a.ns.UF:Set("tooltip", "options.hideInCombat", true, "look")
+  a.world.inCombat = true
+  a.tip:Hide()
+  a.tip:Show()
+  assert(not a.tip:IsShown(), "tooltip shown in combat")
+  a.world.inCombat = false
+  a.tip:Show()
+  assert(a.tip:IsShown(), "tooltip hidden out of combat")
+  a.ns.UF:Set("tooltip", "options.hideInArena", true, "look")
+  a.G.IsInInstance = function() return 1, "arena" end
+  a.tip:Hide()
+  a.tip:Show()
+  assert(not a.tip:IsShown(), "tooltip shown in arena")
+end
+
 return T

@@ -46,3 +46,37 @@ for _, bar in ipairs(BARS) do
   ns.Settings:RegisterLayout(bar.key, bar.count)
   ns.Settings:RegisterVisibility(bar.key, {})
 end
+
+-- BetterBlizzFrames' hide pet/stance bar: the secure buttons move under a hidden frame (out of combat),
+-- so Blizzard can keep showing its bar frame; the engine's stack treats the bar as gone.
+local hiddenParent = CreateFrame("Frame")
+hiddenParent:Hide()
+local HIDEABLE = { stancebar = "Hide the stance bar", petbar = "Hide the pet bar" }
+local moved = {}
+
+local function applyHide(bar)
+  ns.Secure:Run("bars:hide:" .. bar.key, function()
+    local on = ns.ActionBars:Active() and ns.UF:Get(bar.key, "options.hideBar") == true
+    if on == (moved[bar.key] == true) then return end
+    for i = 1, bar.count do
+      local button = _G[bar.pattern:format(i)]
+      if button then button:SetParent(on and hiddenParent or _G[bar.watch]) end
+    end
+    moved[bar.key] = on or nil
+    ns.UF:Place(bar.key)
+    for _, other in ipairs(BARS) do
+      if other.on then ns.UF:Place(other.key) end
+    end
+  end)
+end
+
+for _, bar in ipairs(BARS) do
+  if HIDEABLE[bar.key] then
+    ns.UF.byKey[bar.key].defaults.options.hideBar = false
+    ns.Settings:Register(bar.key, { { key = "options.hideBar", kind = "check", label = HIDEABLE[bar.key],
+      group = "visibility", scope = "look" } })
+    hooksecurefunc(ns.UF, "Restyle", function(_, key) if key == bar.key then applyHide(bar) end end)
+    hooksecurefunc(ns.UF, "OnProfileChanged", function() applyHide(bar) end)
+    ns:RegisterEvent("PLAYER_LOGIN", function() applyHide(bar) end)
+  end
+end

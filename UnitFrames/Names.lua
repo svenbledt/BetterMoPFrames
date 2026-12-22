@@ -346,6 +346,25 @@ ns.Names = {
     -- BBF package D (party/arena/raid, queue timer, loss of control)
     "GetArenaOpponentSpec", "GetSpecializationInfoByID", "GetUnitName", "GetBattlefieldPortExpiration",
     "PVPReadyDialog", "LFGDungeonReadyPopup", "C_LossOfControl",
+    -- BetterBlizzFrames package E: chat spam strings and buttons (GlobalStrings/FloatingChatFrame.xml, 18414)
+    "ERR_LEARN_SPELL_S", "ERR_LEARN_ABILITY_S", "ERR_LEARN_PASSIVE_S", "ERR_SPELL_UNLEARNED_S",
+    "ERR_PET_LEARN_ABILITY_S", "ERR_PET_LEARN_SPELL_S", "ERR_PET_SPELL_UNLEARNED_S", "ERR_GROUP_DISBANDED",
+    "ERR_UNINVITE_YOU", "ERR_INSTANCE_GROUP_ADDED_S", "ERR_INSTANCE_GROUP_REMOVED_S",
+    "ERR_INSTANCE_GROUP_JOINED_WITH_PARTY", "ERR_LFG_JOINED_QUEUE", "ERR_LFG_ROLE_CHECK_INITIATED",
+    "ERR_LOOT_SPEC_CHANGED_S", "ERR_DUNGEON_DIFFICULTY_CHANGED_S", "ERR_RAID_DIFFICULTY_CHANGED_S",
+    "ERR_PLAYER_DIFFICULTY_CHANGED_S", "ERR_PLAYER_JOINED_BATTLE_D", "CHAT_YELL_UNKNOWN", "CHAT_YELL_UNKNOWN_FEMALE",
+    "CHAT_EMOTE_UNKNOWN", "CHAT_SAY_UNKNOWN", "DURABILITYDAMAGE_DEATH", "ChatFrameMenuButton", "FriendsMicroButton",
+    "ChatFrame1ButtonFrameUpButton", "ChatFrame1ButtonFrameDownButton", "ChatFrame1ButtonFrameBottomButton",
+    "IsActiveBattlefieldArena",
+    -- tooltip tweaks (UIParent.lua, GlobalStrings.lua, 18414)
+    "GetQuestDifficultyColor", "LEVEL", "PVP", "FACTION_ALLIANCE", "FACTION_HORDE", "GetGuildInfo",
+    -- minimap and error frame (Minimap.xml, UIErrorsFrame.lua, GlobalStrings.lua, 18414)
+    "MinimapCluster", "Minimap", "UIErrorsFrame", "ERR_INV_FULL", "ERR_QUEST_LOG_FULL",
+    -- combo points, totems, eclipse, chi (ComboFrame/TotemFrame/EclipseBarFrame.xml, UIParent.lua, 18414)
+    "ComboFrame_Update", "ComboPoint1", "ComboPoint1Highlight", "ComboPoint1Shine", "ComboPoint5Highlight",
+    "UIFrameFadeRemoveFrame", "TotemFrameTotem1", "TotemFrameTotem1Duration", "TotemFrameTotem1IconCooldown",
+    "EclipseBarFramePowertext", "GetQuestLogRewardXP", "SelectQuestLogEntry", "GetQuestLogSelection",
+    "MirrorTimer1Border", "MirrorTimer2Border", "MirrorTimer3Border", "LootSlot",
   },
   addons = { "Blizzard_ArenaUI", "Blizzard_TimeManager" },
 }

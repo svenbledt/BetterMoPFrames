@@ -367,4 +367,87 @@ function T.key_down_released_when_module_goes_off(load)
   assert(keyDown(a) == "1", "kept rewriting the CVar while off")
 end
 
+-- BetterBlizzFrames options (package E) ------------------------------------------------------
+
+function T.range_desaturate_style(load)
+  local a = bootButtons(load, actionState(true, false, 0))
+  a.ns.UF:Set("buttons", "rangeStyle", "desaturate", "look")
+  a.G.ActionButton_UpdateUsable(a.G.ActionButton1)
+  assert(a.G.ActionButton1Icon.desaturated, "not grey out of range")
+  a.G.IsActionInRange = function() return 1 end
+  a.G.ActionButton_UpdateUsable(a.G.ActionButton1)
+  assert(not a.G.ActionButton1Icon.desaturated, "stays grey back in range")
+end
+
+function T.range_overlay_style(load)
+  local a = bootButtons(load, actionState(true, false, 0))
+  a.ns.UF:Set("buttons", "rangeStyle", "overlay", "look")
+  a.G.ActionButton_UpdateUsable(a.G.ActionButton1)
+  local overlay = a.ns.Buttons.overlays[a.G.ActionButton1]
+  assert(overlay and overlay:IsShown(), "no red overlay out of range")
+  assert(iconColor(a, "ActionButton1") == 1, "icon tinted under the overlay")
+  a.ns.UF:Set("buttons", "tint", false, "look")
+  assert(not overlay:IsShown(), "overlay left with range colour off")
+end
+
+function T.icon_zoom(load)
+  local a = bootButtons(load)
+  a.ns.UF:Set("buttons", "zoom", true, "look")
+  assert(select(1, a.G.ActionButton1Icon:GetTexCoord()) > 0.05, "icon not zoomed")
+  a.ns.UF:Set("buttons", "zoom", false, "look")
+  assert(select(1, a.G.ActionButton1Icon:GetTexCoord()) == 0.05, "zoom not undone")
+end
+
+function T.equipped_overlay_hides(load)
+  local a = bootButtons(load)
+  a.ns.UF:Set("buttons", "hideEquipped", true, "look")
+  assert(a.G.ActionButton1Border:GetAlpha() == 0, "equipped border shown")
+  a.ns.UF:Set("buttons", "hideEquipped", false, "look")
+  assert(a.G.ActionButton1Border:GetAlpha() == 1, "equipped border not back")
+end
+
+function T.cooldown_colour_thresholds(load)
+  local a = bootButtons(load)
+  local fmt = a.ns.CooldownText.Format
+  local s, r, g = fmt(8, 10, true)
+  assert(s == "8.0" and r == 1 and g == 0, "under the low threshold not red tenths: " .. s)
+  s = fmt(4.3, 5, false)
+  assert(s == "5", "tenths shown with tenths off: " .. s)
+  a.ns.UF:Set("buttons", "cooldown.low", 10, "look")
+  a.world.time = 100
+  a.G.ActionButton3Cooldown:SetCooldown(100, 8)
+  assert(cdText(a, "ActionButton3"):GetText() == "8.0", "low threshold setting ignored")
+end
+
+local function hideBar(a, key)
+  a.ns.UF:Set(key, "options.hideBar", true, "look")
+end
+
+function T.pet_and_stance_bars_hide(load)
+  local a = bootButtons(load)
+  hideBar(a, "petbar")
+  hideBar(a, "stancebar")
+  assert(not a.G.PetActionButton1:GetParent():IsShown(), "pet bar still visible")
+  assert(not a.G.StanceButton3:GetParent():IsShown(), "stance bar still visible")
+  a.ns.UF:Set("petbar", "options.hideBar", false, "look")
+  assert(a.G.PetActionButton1:GetParent() == a.G.PetActionBarFrame, "pet buttons not handed back")
+end
+
+function T.bar_hide_waits_for_combat(load)
+  local a = bootButtons(load)
+  a.world.inCombat = true
+  hideBar(a, "stancebar")
+  assert(a.G.StanceButton1:GetParent() == a.G.StanceBarFrame, "secure buttons moved in combat")
+  a.world.inCombat = false
+  a.world:Fire("PLAYER_REGEN_ENABLED")
+  assert(a.G.StanceButton1:GetParent() ~= a.G.StanceBarFrame, "hide not applied after combat")
+end
+
+function T.hidden_bar_leaves_the_stack(load)
+  local a = bootButtons(load)
+  hideBar(a, "stancebar")
+  local p = { a.G.PetActionButton1:GetPoint(1) }
+  assert(p[2] ~= a.G.StanceButton1, "pet bar still stacked on the hidden stance bar")
+end
+
 return T

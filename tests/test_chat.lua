@@ -186,4 +186,75 @@ function T.chat_skin_left_alone_when_module_off(load)
   assert(a.G.ChatFrame1TopLeftTexture:GetTexture() ~= nil, "skinned with Prat loaded")
 end
 
+-- BetterBlizzFrames spam filters and chat buttons (package E) ------------------------------------
+
+local function spamBoot(load, extra)
+  return boot(load, function(a)
+    a.all = {}
+    a.G.ChatFrame_AddMessageEventFilter = function(event, fn)
+      a.all[event] = a.all[event] or {}
+      table.insert(a.all[event], fn)
+      a.filters[event] = a.filters[event] or fn
+    end
+    a.G.ERR_LEARN_SPELL_S = "You have learned a new spell: %s."
+    a.G.ERR_GROUP_DISBANDED = "Your group has been disbanded."
+    a.G.CHAT_YELL_UNKNOWN = "yells at his team members."
+    a.G.DURABILITYDAMAGE_DEATH = "Your equipped items suffer a %d%% durability loss."
+    a.G.IsActiveBattlefieldArena = function() return a.arena end
+    for _, name in ipairs({ "ChatFrameMenuButton", "FriendsMicroButton" }) do a.world:MakeFrame(name):Show() end
+    if extra then extra(a) end
+  end)
+end
+
+local function blocked(a, event, msg)
+  for _, fn in ipairs(a.all[event] or {}) do
+    if fn(a.G.ChatFrame1, event, msg, "Someone") == true then return true end
+  end
+  return false
+end
+
+function T.spam_filters_off_by_default(load)
+  local a = spamBoot(load)
+  assert(not blocked(a, "CHAT_MSG_SYSTEM", "You have learned a new spell: Fireball."), "filtered by default")
+end
+
+function T.spam_filters_each_kind(load)
+  local a = spamBoot(load)
+  for _, k in ipairs({ "talent", "system", "emote", "gladius", "arenaNpc", "durability" }) do
+    a.ns.UF:Set("chat", "filters." .. k, true, "look")
+  end
+  assert(blocked(a, "CHAT_MSG_SYSTEM", "You have learned a new spell: Fireball."), "talent spam kept")
+  assert(blocked(a, "CHAT_MSG_SYSTEM", "Your group has been disbanded."), "system spam kept")
+  assert(not blocked(a, "CHAT_MSG_SYSTEM", "Welcome to Whitemane."), "plain system text filtered")
+  assert(blocked(a, "CHAT_MSG_TEXT_EMOTE", "Orc yells at his team members."), "emote spam kept")
+  assert(blocked(a, "CHAT_MSG_PARTY", "LOW HEALTH: Bob"), "Gladius spam kept")
+  assert(not blocked(a, "CHAT_MSG_PARTY", "low health on me, heal pls"), "party talk filtered")
+  assert(not blocked(a, "CHAT_MSG_MONSTER_SAY", "Fight!"), "NPC talk filtered outside arena")
+  a.arena = 1
+  assert(blocked(a, "CHAT_MSG_MONSTER_SAY", "Fight!"), "arena NPC talk kept")
+  assert(blocked(a, "CHAT_MSG_COMBAT_MISC_INFO", "Your equipped items suffer a 10% durability loss."),
+    "durability line kept")
+end
+
+function T.spam_pattern_from_format(load)
+  local a = spamBoot(load)
+  local p = a.ns.ChatUI.Pattern("You have learned a new spell: %s.")
+  assert(("You have learned a new spell: Arcane Blast."):find(p), "pattern does not match: " .. p)
+  assert(not ("You have learned a new spell: X!"):find(p), "dot not literal")
+end
+
+function T.chat_buttons_hide_and_show_on_hover(load)
+  local a = spamBoot(load)
+  a.ns.UF:Set("chat", "options.hideButtons", true, "look")
+  local menu = a.G.ChatFrameMenuButton
+  assert(menu:GetAlpha() == 0, "menu button shown")
+  assert(a.G.ChatFrame1ButtonFrameBottomButton:GetAlpha() == 0, "bottom button shown")
+  menu:GetScript("OnEnter")(menu)
+  assert(menu:GetAlpha() == 1, "not shown on hover")
+  menu:GetScript("OnLeave")(menu)
+  assert(menu:GetAlpha() == 0, "not hidden after hover")
+  a.ns.UF:Set("chat", "options.hideButtons", false, "look")
+  assert(a.G.FriendsMicroButton:GetAlpha() == 1, "friends button not back")
+end
+
 return T

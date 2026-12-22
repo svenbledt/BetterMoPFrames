@@ -19,3 +19,146 @@ for frame, info in pairs(RESOURCES) do
     class = info[2],
   }, "attached", info[3])
 end
+
+-- BetterBlizzFrames' combo point, totem, eclipse and chi options, written fresh for 5.4.8. The stock
+-- ComboFrame already sits on the target frame here (BBF's "legacy" look), so its options go on that page.
+local UF = ns.UF
+local COMBO, ANTICIPATION, BLUE = 5, 115189, { 0.25, 0.55, 1 }
+
+local function addOptions(key, path, defaults, entries)
+  local d = UF.byKey[key].defaults
+  d[path] = d[path] or {}
+  for name, value in pairs(defaults) do
+    if d[path][name] == nil then d[path][name] = value end
+  end
+  for _, e in ipairs(entries) do
+    e.key, e.group, e.scope, e.kind = path .. "." .. e.key, "features", "look", e.kind or "check"
+  end
+  ns.Settings:Register(key, entries)
+end
+
+addOptions("target", "combo", { instant = false, classColor = false, anticipation = false, always = false }, {
+  { key = "instant", label = "Combo points light at once" },
+  { key = "classColor", label = "Combo points in class colour" },
+  { key = "anticipation", label = "Anticipation stacks in blue" },
+  { key = "always", label = "Show empty combo points" },
+})
+addOptions("player", "options", { totemTimer = true, totemSwipe = true, totemScale = 1 }, {
+  { key = "totemTimer", label = "Totem timers" },
+  { key = "totemSwipe", label = "Totem cooldown swipe" },
+  { key = "totemScale", label = "Totem size", kind = "slider", min = 0.5, max = 2, step = 0.05 },
+})
+addOptions("classres_EclipseBarFrame", "options", { hideText = false }, { { key = "hideText", label = "Hide the text" } })
+addOptions("classres_MonkHarmonyBar", "options", { hideBackground = false },
+  { { key = "hideBackground", label = "Hide the background" } })
+
+local function combo(name) return UF:Get("target", "combo." .. name) == true end
+local tinted = false
+
+local function anticipationStacks()
+  if not combo("anticipation") then return 0 end
+  local name = GetSpellInfo(ANTICIPATION)
+  local _, _, _, count = UnitBuff("player", name or "")
+  return count or 0
+end
+
+local function comboColor(i, stacks)
+  if i <= stacks then return BLUE end
+  if combo("classColor") then
+    local _, class = UnitClass("player")
+    local c = class and _G["RAID_CLASS_COLORS"][class]
+    if c then return { c.r, c.g, c.b } end
+  end
+end
+
+local function hasComboClass()
+  local _, class = UnitClass("player")
+  return class == "ROGUE" or class == "DRUID"
+end
+
+local function afterComboUpdate()
+  local frame = _G["ComboFrame"]
+  if not frame then return end
+  local points, stacks = GetComboPoints("player", "target"), anticipationStacks()
+  local instant = combo("instant")
+  if points == 0 and combo("always") and UnitExists("target") and UnitCanAttack("player", "target")
+    and hasComboClass() then
+    frame:Show()
+    instant = true
+  end
+  if instant and frame:IsShown() then
+    _G["UIFrameFadeRemoveFrame"](frame)
+    frame:SetAlpha(1)
+  end
+  local recolour = tinted or stacks > 0 or combo("classColor")
+  tinted = false
+  for i = 1, COMBO do
+    local point = _G["ComboPoint" .. i]
+    local light, shine = _G["ComboPoint" .. i .. "Highlight"], _G["ComboPoint" .. i .. "Shine"]
+    if instant and light then
+      if points == 0 and point then point:Show() end
+      _G["UIFrameFadeRemoveFrame"](light)
+      if shine then _G["UIFrameFadeRemoveFrame"](shine) shine:SetAlpha(0) end
+      light:SetAlpha(i <= points and 1 or 0)
+    end
+    if recolour and light then
+      local c = comboColor(i, stacks)
+      if c then tinted = true end
+      c = c or { 1, 1, 1 }
+      light:SetVertexColor(c[1], c[2], c[3])
+    end
+  end
+end
+
+local function each(fn)
+  for i = 1, 4 do fn("TotemFrameTotem" .. i) end
+end
+
+local function applyTotems()
+  local timer, swipe = UF:Get("player", "options.totemTimer"), UF:Get("player", "options.totemSwipe")
+  each(function(name)
+    local duration, cd = _G[name .. "Duration"], _G[name .. "IconCooldown"]
+    if duration then duration:SetAlpha(timer and 1 or 0) end
+    if cd then cd:SetAlpha(swipe and 1 or 0) end
+  end)
+  local frame, scale = _G["TotemFrame"], UF:Get("player", "options.totemScale")
+  if frame and frame:GetScale() ~= scale then
+    ns.Secure:Run("totems:scale", function() frame:SetScale(UF:Get("player", "options.totemScale")) end)
+  end
+end
+
+local function applyEclipse()
+  local text = _G["EclipseBarFramePowertext"]
+  if text then text:SetAlpha(UF:Get("classres_EclipseBarFrame", "options.hideText") and 0 or 1) end
+end
+
+local function applyChi()
+  local bar = _G["MonkHarmonyBar"]
+  if not bar then return end
+  local alpha = UF:Get("classres_MonkHarmonyBar", "options.hideBackground") and 0 or 1
+  for _, region in ipairs({ bar:GetRegions() }) do
+    if region:GetObjectType() == "Texture" then region:SetAlpha(alpha) end
+  end
+end
+
+-- Anticipation stacks change on UNIT_AURA; kept off the shared bus (raid floods) and only while asked for.
+local auras = CreateFrame("Frame")
+auras:SetScript("OnEvent", function(_, _, unit) if unit == "player" then afterComboUpdate() end end)
+local function applyCombo()
+  if combo("anticipation") then auras:RegisterEvent("UNIT_AURA") else auras:UnregisterEvent("UNIT_AURA") end
+  afterComboUpdate()
+end
+
+local APPLY = { target = applyCombo, player = applyTotems, classres_EclipseBarFrame = applyEclipse,
+  classres_MonkHarmonyBar = applyChi }
+local function applyAll()
+  for _, fn in pairs(APPLY) do fn() end
+end
+for _, method in ipairs({ "Set", "Reset" }) do
+  hooksecurefunc(UF, method, function(_, key) if APPLY[key] then APPLY[key]() end end)
+end
+hooksecurefunc(UF, "OnProfileChanged", applyAll)
+ns:RegisterEvent("PLAYER_LOGIN", function()
+  if type(_G["ComboFrame_Update"]) == "function" then hooksecurefunc("ComboFrame_Update", afterComboUpdate) end
+  applyAll()
+end)

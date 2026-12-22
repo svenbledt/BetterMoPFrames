@@ -110,3 +110,66 @@ for key, name in pairs(SWING) do
   end)
 end
 
+
+-- BetterBlizzFrames' extra dark-mode targets (package E): the same tint on art this addon or Blizzard draws.
+local DarkMode = ns.DarkMode
+local function painting() return DarkMode.applied end
+
+-- Party castbars: the small castbar template's Border and BorderShield (CastingBarFrame.xml 18414).
+Register({ "partycastbar" }, function(paint)
+  pieces("partycastbar", paint)
+  for i = 1, 4 do
+    paint(_G["BetterMoPFramesPartyCastbar" .. i .. "Border"])
+    paint(_G["BetterMoPFramesPartyCastbar" .. i .. "BorderShield"])
+  end
+end)
+
+-- Breath, fatigue and feign-death timer bars (MirrorTimer.xml 18414).
+Register(nil, function(paint)
+  for i = 1, 3 do paint(_G["MirrorTimer" .. i .. "Border"]) end
+end)
+
+-- The buff collapse arrow (Buffs/) and the tracker's header art (Tracker/).
+Register({ "buffs" }, function(paint)
+  local toggle = _G["BetterMoPFramesBuffToggle"]
+  if toggle then paint(toggle.tex) end
+end)
+Register({ "tracker" }, function(paint)
+  if ns.TrackerUI then paint(ns.TrackerUI.header) end
+end)
+
+-- Retail buff borders on target, focus and player buffs; debuff and enchant borders carry a colour and stay.
+local function auraBorders(paint)
+  if not DarkMode:Opt("auras") then return end
+  for button, border in pairs(ns.AuraBorders or {}) do
+    local name = button:GetName() or ""
+    if not name:find("Debuff", 1, true) and not name:find("TempEnchant", 1, true) then paint(border) end
+  end
+end
+Register({ "target", "focus", "buffs" }, auraBorders)
+
+-- Nameplate bar and castbar frames (Nameplates/ slices) and the combo points' empty sockets.
+local function plate(paint, p)
+  for _, slice in ipairs({ p.bg or {}, p.castFrame or {} }) do
+    for i = 1, 9 do paint(slice[i]) end
+  end
+  for _, point in ipairs(p.combo or {}) do paint(point) end
+end
+local function plates(paint)
+  if not DarkMode:Opt("nameplates") or not ns.Nameplates then return end
+  for _, p in pairs(ns.Nameplates.plates) do plate(paint, p) end
+end
+Register({ "plateEnemy", "plateFriendly", "plateCast" }, plates)
+
+ns:RegisterEvent("PLAYER_LOGIN", function()
+  for _, fn in ipairs({ "TargetFrame_UpdateAuras", "BuffFrame_UpdateAllBuffAnchors" }) do
+    if type(_G[fn]) == "function" then
+      hooksecurefunc(fn, function() if painting() then auraBorders(DarkMode.Paint) end end)
+    end
+  end
+  if ns.PlateStyle then
+    hooksecurefunc(ns.PlateStyle, "Apply", function(_, p)
+      if painting() and DarkMode:Opt("nameplates") and p then plate(DarkMode.Paint, p) end
+    end)
+  end
+end)

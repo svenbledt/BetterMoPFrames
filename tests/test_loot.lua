@@ -70,4 +70,26 @@ function T.loot_off_with_elvui(load)
   assert(not a.ns.LootUI.borders[a.G.LootButton1], "loot restyled with ElvUI")
 end
 
+-- BetterBlizzFrames fast loot: with auto loot on, every slot is taken the moment the window opens (package E).
+local function lootWorld(a)
+  a.taken = {}
+  a.G.GetNumLootItems = function() return 3 end
+  a.G.LootSlot = function(i) a.taken[#a.taken + 1] = i end
+end
+
+function T.fast_loot_off_by_default(load)
+  local a = boot(load, lootWorld)
+  a.world:Fire("LOOT_OPENED", 1)
+  assert(#a.taken == 0, "looted with fast loot off")
+end
+
+function T.fast_loot_takes_every_slot_on_auto_loot(load)
+  local a = boot(load, lootWorld)
+  a.ns.UF:Set("lootWindow", "options.fastLoot", true, "look")
+  a.world:Fire("LOOT_OPENED", 0)
+  assert(#a.taken == 0, "looted without auto loot")
+  a.world:Fire("LOOT_OPENED", 1)
+  assert(#a.taken == 3 and a.taken[1] == 3 and a.taken[3] == 1, "not every slot, last first")
+end
+
 return T

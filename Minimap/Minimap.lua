@@ -22,13 +22,18 @@ ns.Settings:RegisterMovable({
   key = "minimap", module = "MinimapUI", frame = "MinimapCluster", guardDefault = true,
   defaults = { point = { "TOPRIGHT", "UIParent", "TOPRIGHT", -10, -16 },
     options = { clock = true, calendar = true, zoom = true, wheel = true, ping = true, collector = true,
-      collectorAngle = 203 } },
+      collectorAngle = 203, hide = false, hideInArena = false, unclamp = false } },
 }, "screen", "Minimap")
 ns.Settings:Register("minimap", {
   { key = "options.clock", kind = "check", label = "Show clock", group = "visibility", scope = "look" },
   { key = "options.calendar", kind = "check", label = "Show calendar", group = "visibility", scope = "look" },
   { key = "options.zoom", kind = "check", label = "Show zoom buttons", group = "visibility", scope = "look" },
   { key = "options.wheel", kind = "check", label = "Zoom with the mouse wheel", group = "visibility", scope = "look" },
+  { key = "options.hide", kind = "check", label = "Hide the minimap", group = "visibility", scope = "look" },
+  { key = "options.hideInArena", kind = "check", label = "Hide the minimap in arena", group = "visibility",
+    scope = "look" },
+  { key = "options.unclamp", kind = "check", label = "Let it move past the screen edge", group = "features",
+    scope = "look" },
   { key = "options.ping", kind = "check", label = "Name of whoever pings the minimap", group = "features", scope = "look" },
   { key = "options.collector", kind = "check", label = "Collect addon buttons behind one button", group = "features",
     scope = "look" },
@@ -250,18 +255,44 @@ local function shown(frame, on)
   if on then frame:Show() else frame:Hide() end
 end
 
+-- BetterBlizzFrames' hide, hide in arena and unclamp; the stock clamp is remembered to hand back.
+function MinimapUI:Visibility()
+  local cluster, map = _G["MinimapCluster"], _G["Minimap"]
+  local hide = opt("hide") or (opt("hideInArena") and select(2, IsInInstance()) == "arena")
+  if hide then
+    cluster:Hide()
+    self.hidden = true
+  elseif self.hidden then
+    cluster:Show()
+    self.hidden = nil
+  end
+  if opt("unclamp") then
+    self.clamp = self.clamp or { cluster:IsClampedToScreen(), map:IsClampedToScreen() }
+    cluster:SetClampedToScreen(false)
+    map:SetClampedToScreen(false)
+  elseif self.clamp then
+    cluster:SetClampedToScreen(self.clamp[1])
+    map:SetClampedToScreen(self.clamp[2])
+    self.clamp = nil
+  end
+end
+
 function MinimapUI:Refresh()
   if not self.border then return end
   shown(_G["TimeManagerClockButton"], opt("clock"))
   shown(self.calendar, opt("calendar"))
   shown(_G["MinimapZoomIn"], opt("zoom"))
   shown(_G["MinimapZoomOut"], opt("zoom"))
+  self:Visibility()
 end
 
 ns:RegisterEvent("PLAYER_LOGIN", function()
   if MinimapUI:Active() then MinimapUI:Build() end
 end)
-ns:RegisterEvent("PLAYER_ENTERING_WORLD", function() MinimapUI:UpdateDay() end)
+ns:RegisterEvent("PLAYER_ENTERING_WORLD", function()
+  MinimapUI:UpdateDay()
+  if MinimapUI.border then MinimapUI:Visibility() end
+end)
 for _, method in ipairs({ "Set", "Reset" }) do
   hooksecurefunc(ns.UF, method, function(_, key) if key == "minimap" then MinimapUI:Refresh() end end)
 end

@@ -55,6 +55,7 @@ local MODULES = {
   { key = "KeyBind", label = "Keybinding mode (/bmf kb)", field = "keyBind", section = "Extras", tab = "ui" },
   { key = "QueueTimer", label = "Queue timer", field = "queueTimer", section = "Extras", tab = "ui" },
   { key = "LossOfControl", label = "Loss of control tweaks", field = "lossOfControl", section = "Extras", tab = "ui" },
+  { key = "HideErrors", label = "Hide red error messages", field = "hideErrors", section = "Extras", tab = "ui" },
   { key = "CharacterUI", label = "Character window", field = "character", section = "Character window", tab = "windows" },
   { key = "WorldMapUI", label = "World map", field = "worldMap", section = "World map", tab = "windows" },
   { key = "CollectionsUI", label = "Collections", field = "collections", section = "Collections", tab = "windows" },

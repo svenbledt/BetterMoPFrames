@@ -319,4 +319,45 @@ function T.micro_flash_covers_its_button(load)
   assert(tostring(flash:GetTexture()):find("uimicromenu2x", 1, true), "flash not retail art")
 end
 
+-- BetterBlizzFrames quest XP and bar texture on the XP/rep bar skins (package E) --------------------
+
+-- QuestLogFrame.lua 18414: GetQuestLogTitle(i) -> title, level, tag, group, isHeader, collapsed, isComplete;
+-- GetQuestLogRewardXP() reads the selected entry.
+local function questWorld(a)
+  a.quests = { { "Header", true }, { "Done", false, 1, 3000 }, { "Open", false, nil, 5000 }, { "Done2", false, 1, 1000 } }
+  a.selected = 3
+  a.G.GetNumQuestLogEntries = function() return #a.quests end
+  a.G.GetQuestLogTitle = function(i)
+    local q = a.quests[i]
+    return q[1], 90, nil, nil, q[2], false, q[3]
+  end
+  a.G.GetQuestLogSelection = function() return a.selected end
+  a.G.SelectQuestLogEntry = function(i) a.selected = i end
+  a.G.GetQuestLogRewardXP = function() return a.quests[a.selected][4] or 0 end
+  a.G.UnitXP = function() return 10000 end
+  a.G.UnitXPMax = function() return 20000 end
+end
+
+function T.quest_xp_bar(load)
+  local a = bootBars(load, questWorld)
+  a.ns.UF:Set("xpbar", "options.questXP", true, "look")
+  local q = a.ns.QuestXP
+  assert(q.Total() == 4000, "completed quest XP wrong: " .. tostring(q.Total()))
+  assert(a.selected == 3, "quest log selection not handed back")
+  a.ns.QuestXP:Update()
+  local tex = q.texture
+  local want = a.G.MainMenuExpBar:GetWidth() * 0.7
+  assert(tex and tex:IsShown() and math.abs(tex:GetWidth() - want) < 0.01, "overlay width wrong: " .. tex:GetWidth())
+  a.ns.UF:Set("xpbar", "options.questXP", false, "look")
+  assert(not tex:IsShown(), "overlay left with the option off")
+end
+
+function T.xp_bar_texture_choice(load)
+  local a = bootBars(load)
+  assert(a.G.MainMenuExpBar.statusBarTexture == nil, "texture changed by default")
+  a.ns.UF:Set("xpbar", "options.texture", "flat", "look")
+  assert(a.G.MainMenuExpBar.statusBarTexture == "Interface\\Buttons\\WHITE8X8", "xp texture not set")
+  assert(a.G.ReputationWatchStatusBar.statusBarTexture == "Interface\\Buttons\\WHITE8X8", "rep texture not set")
+end
+
 return T

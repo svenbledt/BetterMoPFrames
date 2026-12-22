@@ -24,9 +24,10 @@ ns.Settings:Register("lootRoll", {
     group = "features", scope = "look" },
 })
 ns.UF:RegisterSkin({ key = "lootWindow", module = "LootUI", label = "Loot window",
-  defaults = { options = { quality = true } } })
+  defaults = { options = { quality = true, fastLoot = false } } })
 ns.Settings:Register("lootWindow", {
   { key = "options.quality", kind = "check", label = "Quality borders and names", group = "features", scope = "look" },
+  { key = "options.fastLoot", kind = "check", label = "Fast auto loot", group = "features", scope = "look" },
 })
 
 local borders = setmetatable({}, { __mode = "k" })
@@ -98,4 +99,11 @@ end
 
 ns:RegisterEvent("PLAYER_LOGIN", function()
   if LootUI:Active() then LootUI:Build() end
+end)
+
+-- BetterBlizzFrames' fast loot: LOOT_OPENED's argument is 1 when auto loot opened it (LootFrame.lua 18414).
+-- Last slot first, as BetterBlizzFrames does.
+ns:RegisterEvent("LOOT_OPENED", function(_, autoLoot)
+  if autoLoot ~= 1 or not LootUI:Active() or not ns.UF:Get("lootWindow", "options.fastLoot") then return end
+  for i = GetNumLootItems(), 1, -1 do LootSlot(i) end
 end)

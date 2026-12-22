@@ -163,11 +163,13 @@ function M.newWorld()
     end
     -- Widget methods the options UI calls; only state the tests read is kept.
     for _, m in ipairs({ "SetFrameStrata", "SetFrameLevel", "RegisterForDrag", "RegisterForClicks",
-      "SetClampedToScreen", "SetHitRectInsets", "SetAutoFocus", "SetMultiLine", "SetFontObject",
+      "SetHitRectInsets", "SetAutoFocus", "SetMultiLine", "SetFontObject",
       "SetTextInsets", "SetMaxLetters", "HighlightText", "SetFocus", "ClearFocus", "SetOrientation",
       "SetJustifyH", "EnableKeyboard", "SetPropagateKeyboardInput", "SetToplevel" }) do
       f[m] = f[m] or function() end
     end
+    function f:SetClampedToScreen(on) self.clamped = on and true or false end
+    function f:IsClampedToScreen() return self.clamped == true end
     function f:EnableMouse(on) self.mouse = on end
     function f:IsMouseEnabled() return self.mouse and true or false end
     function f:StartMoving() self.moving = true end
@@ -351,6 +353,12 @@ function M.newWorld()
   G.UnitIsDeadOrGhost = function() return false end
   G.UnitHealth = function() return 1 end
   G.UnitHealthMax = function() return 1 end
+  G.GetGuildInfo = function() return nil end
+  G.UnitLevel = function() return 90 end
+  G.UnitIsTapped = function() return false end
+  G.UnitIsTappedByPlayer = function() return false end
+  G.IsInInstance = function() return nil, "none" end
+  G.IsActiveBattlefieldArena = function() return nil end
   G.geterrorhandler = function() return function(err) error(err, 0) end end
   G.hooksecurefunc = function(a, b, c)
     local tbl, name, fn = G, a, b

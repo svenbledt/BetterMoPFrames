@@ -39,6 +39,7 @@ local TESTS = {
   "test_skins",
   "test_bbf_castbars",
   "test_bbf_unitframes",
+  "test_bbf_misc",
   "test_text",
   "test_settings",
   "test_widgets",

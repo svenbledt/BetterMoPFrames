@@ -22,7 +22,8 @@ ns.Settings:RegisterMovable({
   key = "tooltip", module = "TooltipUI", frame = "BetterMoPFramesTooltipAnchor",
   defaults = { point = { "BOTTOMRIGHT", "UIParent", "BOTTOMRIGHT", -100, 140 },
     options = { skin = true, classColors = true, health = true, target = true, cursor = false, ids = true,
-      caster = true } },
+      caster = true, reaction = false, levelColor = false, guildColor = false, hideFaction = false, hidePvp = false,
+      hideHealth = false, hideInCombat = false, hideInArena = false } },
 }, "screen", "Tooltip")
 ns.Settings:Register("tooltip", {
   { key = "options.skin", kind = "check", label = "Retail look (needs /reload)", group = "features", scope = "look" },
@@ -33,6 +34,19 @@ ns.Settings:Register("tooltip", {
   { key = "options.cursor", kind = "check", label = "Tooltip at the mouse", group = "features", scope = "look" },
   { key = "options.ids", kind = "check", label = "Spell IDs", group = "features", scope = "look" },
   { key = "options.caster", kind = "check", label = "Who cast a buff", group = "features", scope = "look" },
+  { key = "options.reaction", kind = "check", label = "NPC names in their reaction colour", group = "color",
+    scope = "look" },
+  { key = "options.levelColor", kind = "check", label = "Level in its difficulty colour", group = "color",
+    scope = "look" },
+  { key = "options.guildColor", kind = "check", label = "Green guild name", group = "color", scope = "look" },
+  { key = "options.hideFaction", kind = "check", label = "Hide the faction line", group = "visibility",
+    scope = "look" },
+  { key = "options.hidePvp", kind = "check", label = "Hide the PvP line", group = "visibility", scope = "look" },
+  { key = "options.hideHealth", kind = "check", label = "Hide the health bar", group = "visibility", scope = "look" },
+  { key = "options.hideInCombat", kind = "check", label = "Hide tooltips in combat", group = "visibility",
+    scope = "look" },
+  { key = "options.hideInArena", kind = "check", label = "Hide tooltips in arena", group = "visibility",
+    scope = "look" },
 })
 
 local function opt(key) return ns.UF:Get("tooltip", "options." .. key) end
@@ -56,9 +70,53 @@ local function tipUnit(tt)
   if unit and UnitExists(unit) then return unit end
 end
 
+local GUILD = { 0.25, 1, 0.25 }
+
+local function hideLine(line)
+  line:SetText("")
+  line:Hide()
+end
+
+-- The client writes unit lines itself, so each is recognised by the 5.4.8 strings it is built from.
+local function tweakLines(tt, unit)
+  local guild, level = GetGuildInfo(unit), UnitLevel(unit)
+  local levelWord, pvp = _G["LEVEL"], _G["PVP"]
+  local factions = { [_G["FACTION_ALLIANCE"] or ""] = true, [_G["FACTION_HORDE"] or ""] = true }
+  local name = tt:GetName()
+  for i = 2, tt:NumLines() do
+    local line = _G[name .. "TextLeft" .. i]
+    local text = line and line:GetText()
+    if text and text ~= "" then
+      if guild and opt("guildColor") and (text == guild or text == "<" .. guild .. ">") then
+        line:SetTextColor(GUILD[1], GUILD[2], GUILD[3])
+      elseif levelWord and opt("levelColor") and text:find("^" .. levelWord .. " ") then
+        local c = _G["GetQuestDifficultyColor"]((level and level > 0) and level or 999)
+        line:SetText((text:gsub("^(" .. levelWord .. " %S+)", hex(c) .. "%1|r", 1)))
+      elseif opt("hideFaction") and factions[text] then
+        hideLine(line)
+      elseif pvp and opt("hidePvp") and text == pvp then
+        hideLine(line)
+      end
+    end
+  end
+end
+
+local function reactionColor(unit)
+  if UnitIsPlayer(unit) or not opt("reaction") then return nil end
+  if UnitIsTapped(unit) and not UnitIsTappedByPlayer(unit) then return { r = 0.6, g = 0.6, b = 0.6 } end
+  local reaction = UnitReaction(unit, "player")
+  return reaction and _G["FACTION_BAR_COLORS"][reaction]
+end
+
 local function onUnit(tt)
   local unit = tipUnit(tt)
   if not unit then return end
+  tweakLines(tt, unit)
+  local npc = reactionColor(unit)
+  if npc then
+    _G["GameTooltipTextLeft1"]:SetTextColor(npc.r, npc.g, npc.b)
+    if TooltipUI.skinned then tt:SetBackdropBorderColor(npc.r, npc.g, npc.b) end
+  end
   local c = classColor(unit)
   if c and opt("classColors") then
     _G["GameTooltipTextLeft1"]:SetTextColor(c.r, c.g, c.b)
@@ -103,12 +161,21 @@ local function onAura(tt, unit, index, filter)
   addId(tt, id)
 end
 
+-- Dark mode (DarkMode/) supplies a dark edge while it is on; class and reaction colours still win.
+local function edge()
+  return ns.DarkMode and ns.DarkMode:TooltipEdge() or EDGE
+end
+
 local function skin(tt)
   tt:SetBackdrop(BACKDROP)
   tt:SetBackdropColor(BG[1], BG[2], BG[3], BG[4])
-  tt:SetBackdropBorderColor(EDGE[1], EDGE[2], EDGE[3])
+  local e = edge()
+  tt:SetBackdropBorderColor(e[1], e[2], e[3])
   tt:HookScript("OnShow", function(self) self:SetBackdropColor(BG[1], BG[2], BG[3], BG[4]) end)
-  tt:HookScript("OnTooltipCleared", function(self) self:SetBackdropBorderColor(EDGE[1], EDGE[2], EDGE[3]) end)
+  tt:HookScript("OnTooltipCleared", function(self)
+    local c = edge()
+    self:SetBackdropBorderColor(c[1], c[2], c[3])
+  end)
 end
 
 local function styleBar()
@@ -124,6 +191,12 @@ local function styleBar()
     local c = TooltipUI.barColor
     if c then self:SetStatusBarColor(c.r, c.g, c.b) end
   end)
+  bar:HookScript("OnShow", function(self) if opt("hideHealth") then self:Hide() end end)
+end
+
+function TooltipUI.Suppressed()
+  if opt("hideInCombat") and InCombatLockdown() then return true end
+  return opt("hideInArena") and select(2, IsInInstance()) == "arena"
 end
 
 local function place(tooltip, parent)
@@ -146,6 +219,8 @@ function TooltipUI:Build()
     self.skinned = true
   end
   styleBar()
+  tt:HookScript("OnShow", function(self) if TooltipUI.Suppressed() then self:Hide() end end)
+  ns:RegisterEvent("PLAYER_REGEN_DISABLED", function() if opt("hideInCombat") then tt:Hide() end end)
   tt:HookScript("OnTooltipSetUnit", onUnit)
   tt:HookScript("OnTooltipSetSpell", function(self) addId(self, select(3, self:GetSpell())) end)
   hooksecurefunc(tt, "SetUnitBuff", function(self, unit, index, filter)
