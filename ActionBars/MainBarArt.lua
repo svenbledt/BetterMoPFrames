@@ -185,8 +185,14 @@ ns.Settings:Register("xpbar", {
   { key = "options.questXP", kind = "check", label = "Show XP from completed quests", group = "features",
     scope = "look" },
   { key = "options.texture", kind = "select", label = "Bar texture", group = "features", scope = "look",
-    choices = { { value = "default", label = "Blizzard" }, { value = "smooth", label = "Smooth" },
-      { value = "raid", label = "Raid frame" }, { value = "flat", label = "Flat" } } },
+    choices = function()
+      local out = { { value = "default", label = "Blizzard" }, { value = "smooth", label = "Smooth" },
+        { value = "raid", label = "Raid frame" }, { value = "flat", label = "Flat" } }
+      for _, c in ipairs(ns.Media.Choices("statusbar", "")()) do
+        if c.value ~= "" then out[#out + 1] = c end
+      end
+      return out
+    end },
 })
 local function xpOpt(key) return ns.UF:Get("xpbar", "options." .. key) end
 
@@ -227,7 +233,7 @@ end
 
 local originalTex = {}
 local function applyTexture()
-  local choice = TEXTURES[xpOpt("texture")]
+  local choice = TEXTURES[xpOpt("texture")] or ns.Media.Path("statusbar", xpOpt("texture"))
   for _, name in ipairs({ "MainMenuExpBar", "ReputationWatchStatusBar" }) do
     local bar = _G[name]
     if bar and choice and ns.ActionBars:Active() then

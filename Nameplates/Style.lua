@@ -143,7 +143,7 @@ local function castIcon(p)
   spell:SetPoint("LEFT", icon, "RIGHT", 2, 0)
   spell:SetPoint("RIGHT", cast, "RIGHT", -4, 0)
   spell:SetJustifyH("LEFT")
-  spell:SetFont(FONT, CAST_FONT, "OUTLINE")
+  spell:SetFont(ns.Media.Font(FONT), CAST_FONT, "OUTLINE")
 end
 
 local function castFill(p)
@@ -210,9 +210,10 @@ function Style.Size(plate, p)
     cast:SetPoint("TOP", health, "BOTTOM", 0, -CAST_GAP)
     cast:SetSize(w, castH)
   end
-  if p.sizeKey ~= key or resized then
-    p.sizeKey = key
-    p.name:SetFont(p.font or FONT, get(key, "text.name"), p.fontFlags)
+  local face = ns.Media.Font(p.font or FONT)
+  if p.sizeKey ~= key or p.face ~= face or resized then
+    p.sizeKey, p.face = key, face
+    p.name:SetFont(face, get(key, "text.name"), p.fontFlags)
     local level = get(key, "options.level")
     if p.level then
       p.level:SetWidth(level and p.levelWidth or 0.001)

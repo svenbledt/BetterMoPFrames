@@ -114,7 +114,7 @@ local function get(path) return ns.UF:Get("buttons", path) end
 local function styleHotkey(button)
   local hotkey = _G[button:GetName() .. "HotKey"]
   if not hotkey then return end
-  hotkey:SetFont(FONT, get("text.hotkeySize"), "OUTLINE")
+  hotkey:SetFont(ns.Media.Font(FONT), get("text.hotkeySize"), "OUTLINE")
   hotkey:SetAlpha(get("text.hotkey") and 1 or 0)
   local text = hotkey:GetText()
   if get("text.short") and text then hotkey:SetText(Buttons.ShortKey(text)) end
@@ -126,7 +126,7 @@ local function styleText(button)
   local name = button:GetName()
   local macro, count = _G[name .. "Name"], _G[name .. "Count"]
   if macro then macro:SetAlpha(get("text.macro") and 1 or 0) end
-  if count then count:SetFont(FONT, get("text.countSize"), "OUTLINE") end
+  if count then count:SetFont(ns.Media.Font(FONT), get("text.countSize"), "OUTLINE") end
   local icon, border = _G[name .. "Icon"], _G[name .. "Border"]
   if icon and not Buttons:SkinBlocked() then
     local c = get("zoom") and 0.12 or 0.05
@@ -243,6 +243,7 @@ for _, method in ipairs({ "Set", "Reset" }) do
   end)
 end
 ns:RegisterEvent("UPDATE_BINDINGS", function() Buttons:RefreshText() end)
+ns.Media.Use(function() if ns.UF.enabled then Buttons:RefreshText() end end)
 hooksecurefunc(ns.UF, "OnProfileChanged", function()
   Buttons:RefreshText()
   Buttons:ApplyKeyDown()

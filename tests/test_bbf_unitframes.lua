@@ -256,6 +256,33 @@ function T.flat_bar_texture_colours_the_bars(load)
   assert(UF:Get("player", "options.barTexture") == "", "unknown texture accepted")
 end
 
+-- Owner 2026-12-23: every font and texture comes from LibSharedMedia-3.0 (copied into Libs/), by media name.
+function T.shared_media_fonts_and_textures_by_name(load)
+  local a = boot(load)
+  local UF, G = a.ns.UF, a.G
+  G.PlayerName:SetFont("Fonts\\FRIZQT__.TTF", 10, "")
+  local LSM = G.LibStub("LibSharedMedia-3.0")
+  LSM:Register("font", "Test Serif", "Interface\\AddOns\\SharedMedia\\fonts\\serif.ttf")
+  local offered
+  for _, e in ipairs(a.ns.Settings:For("player")) do
+    if e.key == "options.font" then
+      for _, c in ipairs(e.choices()) do if c.value == "Test Serif" then offered = true end end
+    end
+  end
+  assert(offered, "another addon's registered font not offered")
+  UF:Set("player", "options.font", "Morpheus", "look")
+  assert(G.PlayerName:GetFont() == LSM:Fetch("font", "Morpheus"), "font by media name not applied")
+  UF:Set("player", "options.font", "Test Serif", "look")
+  assert(G.PlayerName:GetFont() == "Interface\\AddOns\\SharedMedia\\fonts\\serif.ttf", "registered font not applied")
+  UF:Set("player", "options.barTexture", "Blizzard Raid Bar", "look")
+  assert(G.PlayerFrameHealthBar.statusBarTexture == "Interface\\RaidFrame\\Raid-Bar-Hp-Fill", "texture by name not applied")
+  UF:Set("player", "options.font", "", "look")
+  UF:Set("media", "options.font", "Arial Narrow", "look")
+  assert(G.PlayerName:GetFont() == "Fonts\\ARIALN.TTF", "addon-wide font not used by a frame left on Default")
+  UF:Set("media", "options.font", "", "look")
+  assert(G.PlayerName:GetFont() == "Fonts\\FRIZQT__.TTF", "own font not back")
+end
+
 local CIRCLES = "Interface\\TargetingFrame\\UI-Classes-Circles"
 
 local function portraitWorld(a)

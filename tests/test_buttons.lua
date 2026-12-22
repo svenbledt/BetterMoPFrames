@@ -100,6 +100,20 @@ local function withHotkeyUpdate(a)
   a.G.ActionButton_UpdateHotkeys = function() end
 end
 
+function T.addon_font_and_bar_texture_reach_plain_elements(load)
+  local a = bootButtons(load)
+  local G = a.G
+  local hotkey = G.ActionButton1HotKey
+  assert(hotkey:GetFont() == "Fonts\\ARIALN.TTF", "hotkey font default changed")
+  a.ns.UF:Set("media", "options.font", "Morpheus", "look")
+  assert(hotkey:GetFont() == G.LibStub("LibSharedMedia-3.0"):Fetch("font", "Morpheus"), "addon-wide font not on the hotkeys")
+  assert(G.BetterMoPFramesGCD.statusBarTexture == "Interface\\TargetingFrame\\UI-StatusBar", "GCD default changed")
+  a.ns.UF:Set("media", "options.barTexture", "Blizzard Raid Bar", "look")
+  assert(G.BetterMoPFramesGCD.statusBarTexture == "Interface\\RaidFrame\\Raid-Bar-Hp-Fill", "GCD bar ignores the addon texture")
+  a.ns.UF:Set("media", "options.font", "", "look")
+  assert(hotkey:GetFont() == "Fonts\\ARIALN.TTF", "hotkey font not back")
+end
+
 function T.hotkey_text_follows_settings(load)
   local a = bootButtons(load, withHotkeyUpdate)
   local hotkey = a.G.ActionButton1HotKey

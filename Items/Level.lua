@@ -44,7 +44,7 @@ local function text(button)
     texts[button] = fs
   end
   local p = POSITIONS[opt("position")] or POSITIONS.BOTTOM
-  fs:SetFont("Fonts\\FRIZQT__.TTF", opt("size"), "OUTLINE")
+  fs:SetFont(ns.Media.Font("Fonts\\FRIZQT__.TTF"), opt("size"), "OUTLINE")
   fs:ClearAllPoints()
   fs:SetPoint(p[1], button, p[1], p[2], p[3])
   return fs
@@ -80,3 +80,4 @@ end)
 for _, method in ipairs({ "Set", "Reset" }) do
   hooksecurefunc(ns.UF, method, function(_, key) if key == "itemLevel" then ns.ItemSlots:Repaint() end end)
 end
+ns.Media.Use(function() if ns.UF.enabled then ns.ItemSlots:Repaint() end end)

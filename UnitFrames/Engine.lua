@@ -76,24 +76,11 @@ local RANGES = { scale = { SCALE_MIN, SCALE_MAX }, ["layout.columns"] = { 1, 12 
   ["cooldown.min"] = { 0, 10 }, ["cooldown.size"] = { 10, 24 },
   ["options.nameX"] = { -40, 40 }, ["options.nameY"] = { -20, 20 } }
 
--- Font faces and flat bar textures the client ships (FrameXML-18414 Fonts.xml, PlayerFrame.xml, PaperDollFrame.xml).
-UF.FONTS = {
-  { value = "", label = "Default" }, { value = "Fonts\\FRIZQT__.TTF", label = "Friz Quadrata" },
-  { value = "Fonts\\ARIALN.TTF", label = "Arial Narrow" }, { value = "Fonts\\MORPHEUS.ttf", label = "Morpheus" },
-  { value = "Fonts\\skurri.ttf", label = "Skurri" },
-}
-UF.BAR_TEXTURES = {
-  { value = "", label = "Frame art" }, { value = "Interface\\TargetingFrame\\UI-StatusBar", label = "Blizzard" },
-  { value = "Interface\\PaperDollInfoFrame\\UI-Character-Skills-Bar", label = "Skill bar" },
-}
-local CHOICES = { ["options.font"] = UF.FONTS, ["options.barTexture"] = UF.BAR_TEXTURES }
+-- Fonts and bar textures are LibSharedMedia names (UnitFrames/Media.lua).
+local MEDIA = { ["options.font"] = "font", ["options.barTexture"] = "statusbar" }
 
 local function saneValue(skin, path, value)
-  local choices = CHOICES[path]
-  if choices then
-    for _, c in ipairs(choices) do if c.value == value then return true end end
-    return false
-  end
+  if MEDIA[path] then return ns.Media.Valid(MEDIA[path], value) end
   local range = RANGES[path]
   if range then return value >= range[1] and value <= range[2] end
   if (path == "point" or path == "groupPoint") and type(value) == "table" then
@@ -370,8 +357,7 @@ local function flatColor(skin, name, index)
 end
 
 local function flatTexture(skin)
-  local flat = UF:Get(skin.key, "options.barTexture")
-  return flat ~= nil and flat ~= "" and flat or nil
+  return ns.Media.Path("statusbar", UF:Get(skin.key, "options.barTexture"))
 end
 
 -- colorMode "class" (NPCs fall back to reaction), "reaction" or "owner" (the player's class, for pets).
@@ -420,7 +406,7 @@ local function applyFont(text, face, size)
   if not originalFonts[text] and text:GetFont() then originalFonts[text] = { text:GetFont() } end
   local orig = originalFonts[text]
   if not orig then return end
-  local path = face and face ~= "" and face or orig[1]
+  local path = ns.Media.Path("font", face) or ns.Media.Font(orig[1])
   text:SetFont(path, size and size > 0 and size or orig[2], orig[3])
 end
 

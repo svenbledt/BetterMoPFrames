@@ -55,7 +55,7 @@ local function started(cd, start, duration)
     return
   end
   CT.active[cd] = start + duration
-  text:SetFont(FONT, get("cooldown.size"), "OUTLINE")
+  text:SetFont(ns.Media.Font(FONT), get("cooldown.size"), "OUTLINE")
   update(cd, GetTime())
 end
 
@@ -77,7 +77,7 @@ local function attach(button)
   holder:SetAllPoints(cd)
   holder:SetFrameLevel(cd:GetFrameLevel() + 2)
   local text = holder:CreateFontString(nil, "OVERLAY")
-  text:SetFont(FONT, get("cooldown.size"), "OUTLINE")
+  text:SetFont(ns.Media.Font(FONT), get("cooldown.size"), "OUTLINE")
   text:SetPoint("CENTER", holder, "CENTER", 0, 1)
   text:Hide()
   CT.texts[cd] = text

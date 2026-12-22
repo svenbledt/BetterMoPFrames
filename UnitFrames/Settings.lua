@@ -100,7 +100,7 @@ function Settings:RegisterText(skinKey, texts)
   end
   entries[#entries + 1] = { key = "options.fontSize", kind = "slider", label = "Text size", min = 0, max = 18,
     step = 1, zeroLabel = "Default", group = "text", scope = "look" }
-  entries[#entries + 1] = { key = "options.font", kind = "select", label = "Font", choices = ns.UF.FONTS,
+  entries[#entries + 1] = { key = "options.font", kind = "select", label = "Font", choices = ns.Media.Choices("font", "Default"),
     group = "text", scope = "look" }
   self:Register(skinKey, entries)
 end
@@ -177,7 +177,7 @@ function Settings:RegisterColor(skinKey, healthBar, nameText, owner)
     d.options = d.options or {}
     if d.options.barTexture == nil then d.options.barTexture = "" end
     entries[#entries + 1] = { key = "options.barTexture", kind = "select", label = "Bar texture",
-      choices = ns.UF.BAR_TEXTURES, group = "color", scope = "look" }
+      choices = ns.Media.Choices("statusbar", "Frame art"), group = "color", scope = "look" }
   end
   if nameText then
     local t = ensure(ensure(d, "texts"), nameText)

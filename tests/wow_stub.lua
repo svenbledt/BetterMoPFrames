@@ -400,6 +400,21 @@ function M.newWorld()
   G.IsInInstance = function() return nil, "none" end
   G.IsActiveBattlefieldArena = function() return nil end
   G.geterrorhandler = function() return function(err) error(err, 0) end end
+  G.GetLocale = function() return "enUS" end
+  -- 5.4.8's bitlib; LibSharedMedia reads it through getfenv(0), the harness's own globals.
+  local function bitwise(test)
+    return function(x, y)
+      local out, place = 0, 1
+      while x > 0 or y > 0 do
+        if test(x % 2, y % 2) then out = out + place end
+        x, y, place = math.floor(x / 2), math.floor(y / 2), place * 2
+      end
+      return out
+    end
+  end
+  G.bit = { band = bitwise(function(a, b) return a == 1 and b == 1 end),
+    bor = bitwise(function(a, b) return a == 1 or b == 1 end) }
+  rawset(getfenv(0), "bit", G.bit)
   G.hooksecurefunc = function(a, b, c)
     local tbl, name, fn = G, a, b
     if type(a) == "table" then tbl, name, fn = a, b, c end

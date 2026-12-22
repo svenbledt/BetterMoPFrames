@@ -72,7 +72,7 @@ local function newIcon(plate)
   icon.time:SetPoint("CENTER", icon, "CENTER", 0, 0)
   icon.count = icon.top:CreateFontString(nil, "OVERLAY")
   icon.count:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", 1, 0)
-  icon.count:SetFont("Fonts\\FRIZQT__.TTF", 9, "OUTLINE")
+  icon.count:SetFont(ns.Media.Font("Fonts\\FRIZQT__.TTF"), 9, "OUTLINE")
   return icon
 end
 
@@ -110,10 +110,11 @@ function Auras:Render(plate)
       icon.tex:SetTexture(aura.icon)
     end
     icon.count:SetText(aura.count > 1 and tostring(aura.count) or "")
-    local font = get("text.time")
-    if icon.font ~= font then
-      icon.font = font
-      icon.time:SetFont("Fonts\\FRIZQT__.TTF", font, "OUTLINE")
+    local font, face = get("text.time"), ns.Media.Font("Fonts\\FRIZQT__.TTF")
+    if icon.font ~= font or icon.face ~= face then
+      icon.font, icon.face = font, face
+      icon.time:SetFont(face, font, "OUTLINE")
+      icon.count:SetFont(face, 9, "OUTLINE")
     end
     icon.aura = aura
     shade(icon, aura, now)

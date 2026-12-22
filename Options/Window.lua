@@ -201,6 +201,7 @@ function Options:Build()
     return b
   end
   local first = add("general", "general", "General", generalPage)
+  add("general", "media", "Fonts and textures", function(page) framePage(page, ns.UF.byKey.media, false) end)
   add("general", "profiles", "Profiles", function(page) Options:BuildProfiles(page) end)
   byKey.unit.list:AddHeader("Unit frames")
   for _, skin in ipairs(listedSkins(false)) do

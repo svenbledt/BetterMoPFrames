@@ -58,7 +58,7 @@ local function update(cd)
     return text:Hide()
   end
   local value, r, g, b = label(remaining)
-  text:SetFont("Fonts\\FRIZQT__.TTF", get("size.font"), "THINOUTLINE")
+  text:SetFont(ns.Media.Font("Fonts\\FRIZQT__.TTF"), get("size.font"), "THINOUTLINE")
   text:SetText(value)
   text:SetTextColor(r, g, b)
   text:Show()

@@ -6,7 +6,7 @@ local GCD_SPELL = 61304
 
 local bar = CreateFrame("StatusBar", "BetterMoPFramesGCD", UIParent)
 bar:SetMinMaxValues(0, 1)
-bar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
+ns.Media.Use(function() bar:SetStatusBarTexture(ns.Media.Bar("Interface\\TargetingFrame\\UI-StatusBar")) end)
 bar:SetStatusBarColor(1, 0.7, 0)
 local back = bar:CreateTexture(nil, "BACKGROUND")
 back:SetAllPoints(bar)

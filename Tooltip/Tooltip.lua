@@ -182,7 +182,7 @@ local function styleBar()
   local bar = _G["GameTooltipStatusBar"]
   if not bar then return end
   bar:SetHeight(6)
-  bar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
+  ns.Media.Use(function() bar:SetStatusBarTexture(ns.Media.Bar("Interface\\TargetingFrame\\UI-StatusBar")) end)
   local bg = bar:CreateTexture(nil, "BACKGROUND")
   bg:SetAllPoints(bar)
   bg:SetTexture(0, 0, 0, 0.6)

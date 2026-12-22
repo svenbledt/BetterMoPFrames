@@ -47,7 +47,8 @@ function T.register_rejects_key_without_default(load)
   end), "entry without a default accepted")
   a.ns.Settings:Register("player", { { key = "options.fadeOutOfCombat", kind = "check", label = "Fade", scope = "look" } })
   assert(#a.ns.Settings:For("player") == 1)
-  assert(a.ns.Settings:Keys()[1] == "player")
+  local keys = a.ns.Settings:Keys()
+  assert(keys[#keys] == "player")
 end
 
 function T.set_scope_look_does_not_place(load)

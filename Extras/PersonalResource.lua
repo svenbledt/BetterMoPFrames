@@ -54,7 +54,7 @@ local function makeBar()
   A.ShowSlice(holder.bg, true)
   local bar = CreateFrame("StatusBar", nil, holder)
   bar:SetAllPoints(holder)
-  bar:SetStatusBarTexture(FILL)
+  ns.Media.Use(function() bar:SetStatusBarTexture(ns.Media.Bar(FILL)) end)
   bar:SetMinMaxValues(0, 1)
   holder.bar = bar
   holder.left = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
