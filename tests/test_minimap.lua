@@ -1,0 +1,96 @@
+local T = {}
+
+local FRAMES = { "MinimapCluster", "Minimap", "MinimapZoneTextButton", "MiniMapWorldMapButton", "GameTimeFrame",
+  "MinimapZoomIn", "MinimapZoomOut", "MiniMapTracking", "MiniMapTrackingButton", "MiniMapMailFrame",
+  "MiniMapInstanceDifficulty", "TimeManagerClockButton" }
+local TEXTURES = { "MinimapBorder", "MinimapBorderTop", "MinimapNorthTag", "MiniMapTrackingIcon",
+  "MiniMapTrackingBackground", "MiniMapTrackingButtonBorder", "MiniMapMailBorder", "MiniMapMailIcon" }
+
+local function boot(load, before)
+  local a = load()
+  for _, n in ipairs(FRAMES) do a.world:MakeFrame(n):Show() end
+  for _, n in ipairs(TEXTURES) do a.world:MakeTexture(n):Show() end
+  a.world:MakeFontString("MinimapZoneText")
+  a.world:MakeFontString("TimeManagerClockTicker"):SetFont("Fonts\\FRIZQT__.TTF", 12, "")
+  a.G.MinimapZoneText:SetFont("Fonts\\FRIZQT__.TTF", 12, "")
+  local map = a.G.Minimap
+  map.zoom = 0
+  function map:SetZoom(z) self.zoom = z end
+  function map:GetZoom() return self.zoom end
+  function map:GetZoomLevels() return 6 end
+  a.G.CalendarGetDate = function() return 3, 12, 22, 2026 end
+  a.G.GameTimeFrame_OnClick = function() a.calendarOpened = true end
+  if before then before(a) end
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  return a
+end
+
+function T.minimap_gets_retail_border(load)
+  local a = boot(load)
+  local border = a.ns.MinimapUI.border
+  assert(border and border:GetTexture():find("uiminimap2x", 1, true), "no retail border")
+  local w, h = border:GetSize()
+  assert(w == 156 and h == 162, "border not retail size")
+end
+
+function T.minimap_stock_art_hidden(load)
+  local a = boot(load)
+  for _, n in ipairs({ "MinimapBorder", "MinimapBorderTop", "MinimapNorthTag", "MiniMapWorldMapButton", "GameTimeFrame" }) do
+    assert(not a.G[n]:IsShown(), n .. " still shown")
+  end
+  a.G.MinimapNorthTag:Show()
+  assert(not a.G.MinimapNorthTag:IsShown(), "north tag came back")
+end
+
+function T.minimap_info_bar_holds_zone_text(load)
+  local a = boot(load)
+  local bar = a.ns.MinimapUI.bar
+  assert(bar, "no info bar")
+  local _, rel = a.G.MinimapZoneTextButton:GetPoint(1)
+  assert(rel == bar, "zone text not on the bar")
+  local _, rel2 = a.G.TimeManagerClockButton:GetPoint(1)
+  assert(rel2 == bar, "clock not on the bar")
+  local _, rel3 = a.G.MiniMapTracking:GetPoint(1)
+  assert(rel3 == bar, "tracking not beside the bar")
+end
+
+function T.minimap_calendar_shows_day_and_opens(load)
+  local a = boot(load)
+  local cal = a.ns.MinimapUI.calendar
+  assert(cal and cal.day:GetText() == "22", "calendar day wrong: " .. tostring(cal and cal.day:GetText()))
+  cal:Click()
+  assert(a.calendarOpened, "calendar click did nothing")
+end
+
+function T.minimap_wheel_zooms(load)
+  local a = boot(load)
+  local map = a.G.Minimap
+  map:GetScript("OnMouseWheel")(map, 1)
+  assert(map:GetZoom() == 1, "wheel up did not zoom in")
+  map:GetScript("OnMouseWheel")(map, -1)
+  assert(map:GetZoom() == 0, "wheel down did not zoom out")
+  a.ns.UF:Set("minimap", "options.wheel", false, "look")
+  map:GetScript("OnMouseWheel")(map, 1)
+  assert(map:GetZoom() == 0, "wheel zoomed with the option off")
+end
+
+function T.minimap_options_toggle_pieces(load)
+  local a = boot(load)
+  a.ns.UF:Set("minimap", "options.clock", false, "look")
+  assert(not a.G.TimeManagerClockButton:IsShown(), "clock shown with the option off")
+  a.ns.UF:Set("minimap", "options.zoom", false, "look")
+  assert(not a.G.MinimapZoomIn:IsShown(), "zoom shown with the option off")
+  a.ns.UF:Set("minimap", "options.calendar", false, "look")
+  assert(not a.ns.MinimapUI.calendar:IsShown(), "calendar shown with the option off")
+  assert(a.ns:SetProfile("B"))
+  assert(a.G.TimeManagerClockButton:IsShown(), "new profile kept the clock hidden")
+end
+
+function T.minimap_untouched_when_module_off(load)
+  local a = boot(load, function(a) a.G.IsAddOnLoaded = function(n) return n == "SexyMap" end end)
+  assert(a.G.MinimapBorder:IsShown(), "restyled with SexyMap loaded")
+  assert(not a.ns.MinimapUI.border, "border built with the module off")
+end
+
+return T

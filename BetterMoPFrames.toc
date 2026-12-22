@@ -30,6 +30,7 @@ ActionBars\Bars.lua
 ActionBars\MainBarArt.lua
 ActionBars\MicroBags.lua
 ActionBars\MicroArt.lua
+Minimap\Minimap.lua
 ActionBars\Buttons.lua
 ActionBars\Cooldowns.lua
 ActionBars\GCD.lua

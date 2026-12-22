@@ -108,6 +108,13 @@ add({ "CharacterBag1SlotIconTexture", "CharacterBag1SlotNormalTexture" })
 add({ "CharacterBag2SlotIconTexture", "CharacterBag2SlotNormalTexture" })
 add({ "CharacterBag3SlotIconTexture", "CharacterBag3SlotNormalTexture" })
 
+-- Minimap pieces Minimap/Minimap.lua restyles (TimeManager ones load with Blizzard_TimeManager).
+add({ "MinimapCluster", "Minimap", "MinimapBorder", "MinimapBorderTop", "MinimapNorthTag", "MiniMapWorldMapButton",
+  "GameTimeFrame", "MinimapZoneTextButton", "MinimapZoneText", "MinimapZoomIn", "MinimapZoomOut",
+  "MiniMapTracking", "MiniMapTrackingButton", "MiniMapTrackingIcon", "MiniMapTrackingBackground",
+  "MiniMapTrackingButtonBorder", "MiniMapMailFrame", "MiniMapMailBorder", "MiniMapMailIcon",
+  "MiniMapInstanceDifficulty", "TimeManagerClockButton", "TimeManagerClockTicker" })
+
 -- Our own frames that skins place (created by this addon, so always present).
 add({ "BetterMoPFramesGCD" })
 
@@ -136,7 +143,7 @@ ns.Names = {
     "TextStatusBar_UpdateTextStringWithValues", "HealthBar_OnValueChanged",
     "ActionButton_Update", "ActionButton_UpdateUsable", "ActionButton_UpdateHotkeys",
     "ReputationWatchBar_Update", "MoveMicroButtons", "UpdateMicroButtons",
-    "CharacterMicroButton_SetPushed", "CharacterMicroButton_SetNormal",
+    "CharacterMicroButton_SetPushed", "CharacterMicroButton_SetNormal", "GameTimeFrame_OnClick",
   },
   methods = {
     { object = "PlayerFrame", method = "SetUserPlaced" },
@@ -168,7 +175,7 @@ ns.Names = {
     "UnitHasVehicleUI", "C_PetBattles",
     "GetNumShapeshiftForms", "IsAddOnLoaded",
   },
-  addons = { "Blizzard_ArenaUI" },
+  addons = { "Blizzard_ArenaUI", "Blizzard_TimeManager" },
 }
 
 function ns.Names:Expand()
