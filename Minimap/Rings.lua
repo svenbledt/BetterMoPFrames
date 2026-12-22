@@ -1,0 +1,174 @@
+-- Addon minimap buttons dressed like DragonUI's (modules/minimap.lua BuildAddonIconLayout, ShowAddonIconLayout,
+-- UnskinAddonButton; MIT, (c) NeticSoul): stock border and background hidden, icon cropped and inset, a ring on top.
+-- The ring is DragonflightUI's minimap-trackingborder (Blizzard art), cut to the ring itself.
+local _, ns = ...
+
+local Rings = { skinned = {} }
+ns.MinimapRings = Rings
+
+local RING = "Minimap\\minimap-trackingborder"
+local RING_COORDS = { 4 / 64, 36 / 64, 3 / 64, 35 / 64 }
+local DECORATION = { "Border", "Background", "AlphaMask" }
+
+-- Saved looks live here, keyed weakly, rather than as fields on other addons' textures.
+local saved = setmetatable({}, { __mode = "k" })
+local applying = false
+
+local function on()
+  return ns.MinimapUI.border ~= nil and ns.MinimapUI:Active() and ns.UF:Get("minimap", "options.buttonRing")
+end
+
+local function isTexture(region)
+  return region ~= nil and region:GetObjectType() == "Texture"
+end
+
+local function decoration(region)
+  local path = tostring(region:GetTexture() or "")
+  for _, word in ipairs(DECORATION) do
+    if path:find(word, 1, true) then return true end
+  end
+  return false
+end
+
+local function snapshot(region)
+  local points = {}
+  for i = 1, region:GetNumPoints() do points[i] = { region:GetPoint(i) } end
+  local w, h = region:GetSize()
+  saved[region] = { points = points, w = w, h = h, layer = region:GetDrawLayer(), alpha = region:GetAlpha(),
+    coords = { region:GetTexCoord() } }
+end
+
+local function crop(region)
+  local s = saved[region]
+  if s and s.stateful and #s.coords > 0 then
+    region:SetTexCoord(unpack(s.coords))
+  else
+    region:SetTexCoord(0.1, 0.9, 0.1, 0.9)
+  end
+end
+
+-- LibDBIcon re-crops its icon on every press and drag; a skinned icon gets our crop back.
+local function guardCrop(region)
+  hooksecurefunc(region, "SetTexCoord", function(self)
+    local s = saved[self]
+    if applying or not (s and s.active) then return end
+    applying = true
+    crop(self)
+    applying = false
+  end)
+end
+
+local function build(button)
+  local normal, pushed, hover = button:GetNormalTexture(), button:GetPushedTexture(), button:GetHighlightTexture()
+  local stateful = isTexture(normal) and isTexture(pushed) and normal:GetTexture() and pushed:GetTexture() and true
+    or false
+  local state = { stateful = stateful, icons = {}, highlights = {}, decorations = {}, primary = {}, extra = {} }
+  local w, h = button:GetSize()
+  state.w, state.h = w, h
+  local taken = {}
+  local function adopt(region, list)
+    if taken[region] then return end
+    taken[region] = true
+    snapshot(region)
+    saved[region].stateful = stateful
+    list[#list + 1] = region
+  end
+  for _, region in ipairs({ button:GetRegions() }) do
+    if isTexture(region) then
+      if region == hover or region:GetDrawLayer() == "HIGHLIGHT" then
+        adopt(region, state.highlights)
+      elseif decoration(region) then
+        taken[region] = true
+        state.decorations[#state.decorations + 1] = { region = region, alpha = region:GetAlpha() }
+      else
+        adopt(region, state.icons)
+      end
+    end
+  end
+  if isTexture(normal) then adopt(normal, state.icons) end
+  if isTexture(pushed) then adopt(pushed, state.icons) end
+  if isTexture(hover) then adopt(hover, state.highlights) end
+  if stateful then
+    state.primary = { normal, isTexture(pushed) and pushed or nil }
+    for _, region in ipairs(state.icons) do
+      if region ~= normal and region ~= pushed then state.extra[#state.extra + 1] = region end
+    end
+  else
+    state.primary = state.icons
+  end
+  for _, region in ipairs(state.primary) do guardCrop(region) end
+  state.ring = button:CreateTexture(nil, "OVERLAY")
+  state.ring:SetTexture(ns.UF.Media(RING))
+  state.ring:SetTexCoord(unpack(RING_COORDS))
+  state.ring:SetPoint("CENTER", button, "CENTER", 0, 0)
+  Rings.skinned[button] = state
+  return state
+end
+
+function Rings:Skin(button)
+  local state = self.skinned[button] or build(button)
+  local inset = state.stateful and 0 or 2
+  local side = state.stateful and 24 or 21
+  button:SetSize(side, side)
+  for _, d in ipairs(state.decorations) do d.region:SetAlpha(0) end
+  for _, region in ipairs(state.extra) do region:SetAlpha(0) end
+  applying = true
+  for _, region in ipairs(state.primary) do
+    saved[region].active = true
+    region:SetAlpha(1)
+    region:ClearAllPoints()
+    region:SetPoint("TOPLEFT", button, "TOPLEFT", inset, -inset)
+    region:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -inset, inset)
+    crop(region)
+    region:SetDrawLayer("ARTWORK")
+  end
+  applying = false
+  for _, region in ipairs(state.highlights) do
+    region:ClearAllPoints()
+    region:SetAllPoints(button)
+  end
+  state.ring:SetSize(side + 2, side + 2)
+  state.ring:Show()
+  state.active = true
+end
+
+local function put(region)
+  local s = saved[region]
+  region:ClearAllPoints()
+  if #s.points > 0 then
+    for _, p in ipairs(s.points) do region:SetPoint(unpack(p)) end
+  else
+    region:SetAllPoints(region:GetParent())
+  end
+  if s.w then region:SetSize(s.w, s.h) end
+end
+
+function Rings:Unskin(button)
+  local state = self.skinned[button]
+  if not (state and state.active) then return end
+  state.active = false
+  button:SetSize(state.w, state.h)
+  for _, d in ipairs(state.decorations) do d.region:SetAlpha(d.alpha) end
+  applying = true
+  for _, region in ipairs(state.icons) do
+    local s = saved[region]
+    s.active = false
+    region:SetAlpha(s.alpha)
+    if #s.coords > 0 then region:SetTexCoord(unpack(s.coords)) else region:SetTexCoord(0, 1, 0, 1) end
+    if s.layer then region:SetDrawLayer(s.layer) end
+    put(region)
+  end
+  applying = false
+  for _, region in ipairs(state.highlights) do put(region) end
+  state.ring:Hide()
+end
+
+function Rings:Refresh()
+  if on() then
+    for _, button in ipairs(ns.MinimapCollector:Launchers()) do self:Skin(button) end
+  else
+    for button in pairs(self.skinned) do self:Unskin(button) end
+  end
+end
+
+hooksecurefunc(ns.MinimapCollector, "Refresh", function() Rings:Refresh() end)

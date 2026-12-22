@@ -22,6 +22,10 @@ A file that was cropped, repacked or re-encoded on the way here is still Blizzar
 | `Dialogs/` | DragonUI by NeticSoul: `redbutton3slice` (retail's red panel button, from DragonflightUI / DragonUI_NewEra frame chrome), the quest-giver icons (`*questicon*`, via New Era by Ashgaroth; `repeatablequesticon` is retail's `DailyActiveQuestIcon`), `merchant-pack` and `commonicons` and the class dressing-room backdrops `DressingRoom/` (via DragonUI_NewEra), `dragonbreath.tga` (the dragon head of WoW Forever's elite dragon sheet with its jaw re-posed, plus two fire sprites DragonUI generated); `questbackgroundparchment` via DragonflightUI by Karl-Heinz Schneider. The red-button slices and the dragon animation are ported from DragonUI's `utils/redbutton.lua` and `modules/gamemenu_dragons.lua` (MIT) |
 | `XP/`, `Reputation/` | DragonUI by NeticSoul: DragonflightUI's experience and reputation art; `uiexperiencebar.blp` via pretty_actionbar / RetailUI |
 
+`Minimap/` also holds retail's queue eye flipbooks (`groupfinder-eye-flipbook-*`) and the gold button ring
+(`minimap-trackingborder`), from DragonflightUI's `Textures/`; the flipbook grids and rates in `Minimap/QueueEye.lua`
+are DragonflightUI's `Mixin/LFG.mixin.lua` (MIT), the button layout in `Minimap/Rings.lua` DragonUI's (MIT).
+
 The addons named here are credited as conduits, not as authors of the art.
 
 The piece coordinates for the `ForeverUI/` sheets live in DragonUI's atlas files, vendored with its ForeverUI kit under `Options/ForeverUI/` (MIT License, © NeticSoul; see `Options/ForeverUI/NOTICE.md`).

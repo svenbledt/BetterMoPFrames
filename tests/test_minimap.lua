@@ -276,4 +276,230 @@ function T.minimap_unclamp(load)
   assert(a.G.MinimapCluster:IsClampedToScreen(), "clamp not handed back")
 end
 
+-- Retail queue eye (DragonflightUI LFG.mixin.lua flipbooks) on 5.4.8's QueueStatusMinimapButton ---------
+
+local function fileExists(path)
+  local f = io.open(path, "rb")
+  if f then f:close() return true end
+  return false
+end
+
+-- QueueStatusFrame.xml (18414): a 33px button on MinimapBackdrop, its Border texture and an EyeTemplate child.
+local function eyeWorld(a)
+  a.G.Minimap:SetSize(140, 140)
+  local backdrop = a.world:MakeFrame("MinimapBackdrop")
+  local button = a.G.CreateFrame("Button", "QueueStatusMinimapButton", backdrop)
+  button:SetSize(33, 33)
+  button:SetPoint("TOPLEFT", backdrop, "TOPLEFT", 22, -100)
+  button:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+  button:CreateTexture("QueueStatusMinimapButtonBorder", "OVERLAY"):SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+  local eye = a.G.CreateFrame("Frame", "QueueStatusMinimapButtonIcon", button)
+  eye.texture = eye:CreateTexture("QueueStatusMinimapButtonIconTexture", "ARTWORK")
+  eye.texture:SetTexture("Interface\\LFGFrame\\LFG-Eye")
+  button.Eye = eye
+  a.G.EyeTemplate_StartAnimating = function(e) e:SetScript("OnUpdate", function() end) end
+  a.G.EyeTemplate_StopAnimating = function(e) e:SetScript("OnUpdate", nil) end
+end
+
+local function tick(a, seconds)
+  local f = a.ns.MinimapEye.frame
+  local run = f:GetScript("OnUpdate")
+  if run then run(f, seconds) end
+end
+
+function T.queue_eye_gets_retail_flipbook(load)
+  local a = boot(load, eyeWorld)
+  local e, button = a.ns.MinimapEye, a.G.QueueStatusMinimapButton
+  assert(e.frame and e.frame:IsShown(), "no retail eye")
+  assert(a.G.QueueStatusMinimapButtonBorder:GetAlpha() == 0, "stock border still shown")
+  assert(a.G.QueueStatusMinimapButtonIconTexture:GetAlpha() == 0, "stock eye still shown")
+  assert(e.texture:GetTexture():find("groupfinder%-eye%-flipbook%-searching"), "eye not the retail flipbook")
+  local p, rel, rp, x, y = button:GetPoint(1)
+  assert(p == "CENTER" and rel == a.G.Minimap and rp == "CENTER" and x < 0 and y < 0, "eye not at the lower left")
+  assert(button:GetNumPoints() == 1, "stock anchor kept")
+  for _, name in ipairs({ "initial", "searching", "mouseover", "found-initial", "found-loop" }) do
+    local rel2 = "Minimap/groupfinder-eye-flipbook-" .. name
+    assert(fileExists("Media/" .. rel2 .. ".blp"), "missing " .. rel2)
+  end
+end
+
+function T.queue_eye_follows_blizzard_start_and_stop(load)
+  local a = boot(load, eyeWorld)
+  local e, eye = a.ns.MinimapEye, a.G.QueueStatusMinimapButton.Eye
+  assert(e.cur == "static" and not e.frame:GetScript("OnUpdate"), "eye animates before any queue")
+  a.G.EyeTemplate_StartAnimating(eye)
+  assert(e.cur == "searching" and e.frame:GetScript("OnUpdate"), "eye not searching when queued")
+  local l0 = e.texture:GetTexCoord()
+  tick(a, 0.5)
+  local l1, r1, t1 = e.texture:GetTexCoord()
+  assert(l1 ~= l0, "searching flipbook did not advance")
+  assert(math.abs(l1 - 9 * 44 / 512) < 1e-6 and math.abs(t1 - 44 / 512) < 1e-6, "wrong flipbook cell at 0.5s")
+  a.G.EyeTemplate_StopAnimating(eye)
+  assert(e.cur == "static" and not e.frame:GetScript("OnUpdate"), "eye kept animating after Blizzard stopped it")
+end
+
+function T.queue_eye_ignores_other_eyes(load)
+  local a = boot(load, eyeWorld)
+  a.G.EyeTemplate_StartAnimating(a.G.CreateFrame("Frame"))
+  assert(a.ns.MinimapEye.cur == "static", "another eye drove the minimap eye")
+end
+
+function T.queue_eye_found_on_proposal(load)
+  local a = boot(load, eyeWorld)
+  local e, eye = a.ns.MinimapEye, a.G.QueueStatusMinimapButton.Eye
+  a.G.EyeTemplate_StartAnimating(eye)
+  a.G.EyeTemplate_StopAnimating(eye)
+  a.world:Fire("LFG_PROPOSAL_SHOW")
+  assert(e.cur == "foundInit" and e.texture:GetTexture():find("found%-initial"), "no found animation")
+  tick(a, 2.1)
+  assert(e.cur == "found" and e.texture:GetTexture():find("found%-loop"), "found did not settle into its loop")
+  a.G.EyeTemplate_StartAnimating(eye)
+  a.world:Fire("LFG_PROPOSAL_FAILED")
+  assert(e.cur == "searching", "eye not back to searching after a failed proposal")
+end
+
+function T.queue_eye_plays_intro_and_mouseover(load)
+  local a = boot(load, eyeWorld)
+  local e, button = a.ns.MinimapEye, a.G.QueueStatusMinimapButton
+  button:Hide()
+  button:Show()
+  assert(e.cur == "initial", "no intro when the eye appears")
+  a.G.EyeTemplate_StartAnimating(button.Eye)
+  assert(e.cur == "initial", "intro cut short")
+  tick(a, 1.6)
+  assert(e.cur == "searching", "intro did not hand over to searching")
+  button:GetScript("OnEnter")(button)
+  assert(e.cur == "hover" and e.texture:GetTexture():find("mouseover"), "no mouseover eye")
+  button:GetScript("OnLeave")(button)
+  assert(e.cur == "searching", "mouseover did not end")
+end
+
+function T.queue_eye_option_off_restores_blizzard(load)
+  local a = boot(load, eyeWorld)
+  local e, button = a.ns.MinimapEye, a.G.QueueStatusMinimapButton
+  a.ns.UF:Set("minimap", "options.queueEye", false, "look")
+  assert(not e.frame:IsShown(), "retail eye still shown")
+  assert(a.G.QueueStatusMinimapButtonBorder:GetAlpha() == 1, "stock border not back")
+  assert(a.G.QueueStatusMinimapButtonIconTexture:GetAlpha() == 1, "stock eye not back")
+  assert(button:GetHighlightTexture():GetAlpha() == 1, "stock highlight not back")
+  local p, rel, _, x, y = button:GetPoint(1)
+  assert(p == "TOPLEFT" and rel == a.G.MinimapBackdrop and x == 22 and y == -100, "stock spot not back")
+  a.ns.UF:Set("minimap", "options.queueEye", true, "look")
+  assert(e.frame:IsShown() and a.G.QueueStatusMinimapButtonBorder:GetAlpha() == 0, "retail eye not back")
+end
+
+function T.queue_eye_untouched_when_module_off(load)
+  local a = boot(load, function(a)
+    eyeWorld(a)
+    a.G.IsAddOnLoaded = function(n) return n == "SexyMap" end
+  end)
+  assert(not a.ns.MinimapEye.frame, "retail eye built with the module off")
+  assert(a.G.QueueStatusMinimapButtonBorder:GetAlpha() == 1, "stock border hidden with the module off")
+  a.G.EyeTemplate_StartAnimating(a.G.QueueStatusMinimapButton.Eye)
+end
+
+-- DragonUI's addon button skin (minimap.lua ApplyAddonIconSkin) with DragonflightUI's gold ring ----------
+
+-- LibDBIcon-1.0 r34 createButton: 31px button, 53px tracking border, background, 17px icon.
+local function dbIcon(a, name, parent)
+  local b = addonButton(a, name, parent)
+  b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+  local overlay = b:CreateTexture(nil, "OVERLAY")
+  overlay:SetSize(53, 53)
+  overlay:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+  overlay:SetPoint("TOPLEFT", b, "TOPLEFT", 0, 0)
+  local background = b:CreateTexture(nil, "BACKGROUND")
+  background:SetSize(20, 20)
+  background:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
+  background:SetPoint("TOPLEFT", b, "TOPLEFT", 7, -5)
+  local icon = b:CreateTexture(nil, "ARTWORK")
+  icon:SetSize(17, 17)
+  icon:SetTexture("Interface\\Icons\\INV_Misc_Bag_08")
+  icon:SetPoint("TOPLEFT", b, "TOPLEFT", 7, -6)
+  icon:SetTexCoord(0.05, 0.95, 0.05, 0.95)
+  b.icon, b.overlay, b.background = icon, overlay, background
+  return b
+end
+
+local function ringWorld(a)
+  collectorWorld(a)
+  a.bars = dbIcon(a, "LibDBIcon10_Bars")
+end
+
+local function rings(button)
+  local n, ring = 0, nil
+  for _, t in ipairs({ button:GetRegions() }) do
+    if (t:GetTexture() or ""):find("minimap-trackingborder", 1, true) then n, ring = n + 1, t end
+  end
+  return n, ring
+end
+
+function T.addon_buttons_get_gold_ring(load)
+  local a = boot(load, ringWorld)
+  local b = a.bars
+  local n, ring = rings(b)
+  assert(n == 1 and ring:IsShown(), "no gold ring")
+  assert(fileExists("Media/Minimap/minimap-trackingborder.blp"), "ring art missing")
+  local p, rel, rp = ring:GetPoint(1)
+  assert(p == "CENTER" and rel == b and rp == "CENTER", "ring not centred")
+  assert(b.overlay:GetAlpha() == 0 and b.background:GetAlpha() == 0, "stock border or background still shown")
+  local l, r, t, bt = b.icon:GetTexCoord()
+  assert(l == 0.1 and r == 0.9 and t == 0.1 and bt == 0.9, "icon not cropped like DragonUI")
+  assert(b:GetWidth() == 21 and b:GetHeight() == 21, "button not DragonUI size")
+  a.ns.MinimapCollector:Refresh()
+  a.ns.MinimapCollector:Refresh()
+  assert(rings(b) == 1, "ring added more than once")
+end
+
+function T.ring_skips_blizzard_buttons_and_pins(load)
+  local a = boot(load, function(a)
+    ringWorld(a)
+    a.gather2 = dbIcon(a, "GatherMatePin7")
+    a.queue = dbIcon(a, "QueueStatusMinimapButton")
+  end)
+  assert(rings(a.gather2) == 0 and a.gather2.overlay:GetAlpha() == 1, "map pin skinned")
+  assert(rings(a.queue) == 0, "Blizzard button skinned")
+end
+
+function T.ring_on_buttons_outside_the_collector(load)
+  local a = boot(load, ringWorld)
+  a.ns.UF:Set("minimap", "options.collector", false, "look")
+  assert(a.bars:GetParent() == a.G.Minimap, "button still in the box")
+  local n, ring = rings(a.bars)
+  assert(n == 1 and ring:IsShown(), "ring lost outside the collector")
+end
+
+function T.ring_keeps_icon_crop_after_libdbicon_recrops(load)
+  local a = boot(load, ringWorld)
+  a.bars.icon:SetTexCoord(0.05, 0.95, 0.05, 0.95)
+  local l = a.bars.icon:GetTexCoord()
+  assert(l == 0.1, "LibDBIcon's crop won")
+end
+
+function T.ring_option_off_restores_buttons(load)
+  local a = boot(load, ringWorld)
+  local b = a.bars
+  a.ns.UF:Set("minimap", "options.buttonRing", false, "look")
+  local _, ring = rings(b)
+  assert(not ring:IsShown(), "ring still shown")
+  assert(b.overlay:GetAlpha() == 1 and b.background:GetAlpha() == 1, "stock border not back")
+  local l, r = b.icon:GetTexCoord()
+  assert(l == 0.05 and r == 0.95, "icon crop not handed back")
+  local p, _, _, x, y = b.icon:GetPoint(1)
+  assert(p == "TOPLEFT" and x == 7 and y == -6, "icon spot not handed back")
+  assert(b:GetWidth() == 31, "size not handed back")
+  b.icon:SetTexCoord(0, 1, 0, 1)
+  assert(b.icon:GetTexCoord() == 0, "crop guard still active after unskin")
+  a.ns.UF:Set("minimap", "options.buttonRing", true, "look")
+  assert(rings(b) == 1 and select(2, rings(b)):IsShown(), "ring not back")
+end
+
+function T.ring_untouched_when_module_off(load)
+  local a = boot(load, function(a)
+    ringWorld(a)
+    a.G.IsAddOnLoaded = function(n) return n == "SexyMap" end
+  end)
+  assert(rings(a.bars) == 0 and a.bars.overlay:GetAlpha() == 1, "skinned with the module off")
+end
+
 return T

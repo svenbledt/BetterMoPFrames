@@ -148,3 +148,9 @@ dragonui:DragonUI/Textures/WorldMap/whitecircle-raidblips.tga -> WorldMap/whitec
 dragonui:DragonUI/Textures/WorldMap/whitedotcircle-raidblips.tga -> WorldMap/whitedotcircle-raidblips.tga   # DragonUI (cut from retail map sheets)
 dragonui:DragonUI/Textures/WorldMap/questlog-background.blp -> WorldMap/questlog-background.blp   # DragonUI (cut from retail map sheets)
 dragonui:DragonUI/Textures/WorldMap/questcollapse.blp -> WorldMap/questcollapse.blp   # DragonUI (cut from retail map sheets)
+dfui:Textures/groupfinder-eye-flipbook-initial.blp -> Minimap/groupfinder-eye-flipbook-initial.blp   # DragonflightUI
+dfui:Textures/groupfinder-eye-flipbook-searching.blp -> Minimap/groupfinder-eye-flipbook-searching.blp   # DragonflightUI
+dfui:Textures/groupfinder-eye-flipbook-mouseover.blp -> Minimap/groupfinder-eye-flipbook-mouseover.blp   # DragonflightUI
+dfui:Textures/groupfinder-eye-flipbook-found-initial.blp -> Minimap/groupfinder-eye-flipbook-found-initial.blp   # DragonflightUI
+dfui:Textures/groupfinder-eye-flipbook-found-loop.blp -> Minimap/groupfinder-eye-flipbook-found-loop.blp   # DragonflightUI
+dfui:Textures/minimap-trackingborder.blp -> Minimap/minimap-trackingborder.blp   # DragonflightUI
