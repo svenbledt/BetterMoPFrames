@@ -39,6 +39,8 @@ ActionBars\MicroArt.lua
 Minimap\Minimap.lua
 Minimap\Ping.lua
 Minimap\Collector.lua
+Minimap\Rings.lua
+Minimap\QueueEye.lua
 Chat\Chat.lua
 Tooltip\Tooltip.lua
 Nameplates\Plates.lua

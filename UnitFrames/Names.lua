@@ -124,6 +124,9 @@ add({ "MinimapCluster", "Minimap", "MinimapBorder", "MinimapBorderTop", "Minimap
   "MiniMapTracking", "MiniMapTrackingButton", "MiniMapTrackingIcon", "MiniMapTrackingBackground",
   "MiniMapTrackingButtonBorder", "MiniMapMailFrame", "MiniMapMailBorder", "MiniMapMailIcon",
   "MiniMapInstanceDifficulty", "TimeManagerClockButton", "TimeManagerClockTicker", "MinimapBackdrop" })
+-- Queue eye Minimap/QueueEye.lua dresses (QueueStatusFrame.xml, Minimap.lua, 18414).
+add({ "QueueStatusMinimapButton", "QueueStatusMinimapButtonBorder", "QueueStatusMinimapButtonIcon",
+  "QueueStatusMinimapButtonIconTexture", "EyeTemplate_StartAnimating", "EyeTemplate_StopAnimating" })
 
 -- Chat frames Chat/Chat.lua hooks (5.4.8 builds ChatFrame1-10 in XML).
 add({ { pattern = "ChatFrame%d", count = 10 }, { pattern = "ChatFrame%dTab", count = 10 },

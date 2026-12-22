@@ -42,3 +42,9 @@ Each section's own list (more detail) is in the port's doc page under `docs/2026
 20. BBF B auras: `docs/2026-12-23-bbf-auras.md`. C castbars: `docs/2026-12-23-bbf-castbars.md`.
     D party/arena: `docs/2026-12-23-bbf-party.md` (queue alarm with sound effects off). E misc: `docs/2026-12-23-bbf-misc.md`.
 21. With "Show XP from completed quests" on: the quest log doesn't flicker and the tracker doesn't refresh twice a second.
+22. Minimap queue eye and addon-button rings (client restart: new files and art): `docs/2026-12-23-minimap-eye-rings.md`.
+    Queue for a dungeon: the retail eye at the minimap's lower left plays its intro, then searches; hover shows the
+    mouseover eye; a proposal plays the found eye; right-click menu and the status tooltip are Blizzard's. No green
+    eye or square border behind it. Addon buttons (BigWigs, AtlasLoot, BugSack) show the icon in a gold ring, in and
+    out of the collector; drag one still works. Minimap page "Retail queue eye" / "Gold ring on addon buttons" off
+    hands the stock look back live.

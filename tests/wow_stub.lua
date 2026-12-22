@@ -205,7 +205,8 @@ function M.newWorld()
     for _, kind in ipairs({ "Normal", "Pushed", "Disabled", "Highlight", "Checked", "DisabledChecked" }) do
       f["Set" .. kind .. "Texture"] = function(self, tex)
         if type(tex) == "table" then self[kind] = tex return end
-        self[kind] = self[kind] or self:CreateTexture()
+        -- In game a button's highlight texture draws on the HIGHLIGHT layer.
+        self[kind] = self[kind] or self:CreateTexture(nil, kind == "Highlight" and "HIGHLIGHT" or nil)
         self[kind]:SetTexture(tex)
       end
       f["Get" .. kind .. "Texture"] = function(self) return self[kind] end

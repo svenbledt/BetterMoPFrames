@@ -212,6 +212,21 @@ function Collector:Toggle()
   end
 end
 
+-- Every addon launcher on the minimap or in the box, once each; Minimap/Rings.lua dresses the same set.
+function Collector:Launchers()
+  local found, list, seen = {}, {}, {}
+  if _G["Minimap"] then scan(_G["Minimap"], found) end
+  if _G["MinimapBackdrop"] then scan(_G["MinimapBackdrop"], found) end
+  for button in pairs(self.managed) do found[#found + 1] = button end
+  for _, button in ipairs(found) do
+    if not seen[button] then
+      seen[button] = true
+      list[#list + 1] = button
+    end
+  end
+  return list
+end
+
 local refreshing = false
 function Collector:Refresh()
   if refreshing then return end
@@ -236,23 +251,16 @@ function Collector:Rebuild()
   placeToggle(self.toggle, opt("collectorAngle"))
   self.box:ClearAllPoints()
   self.box:SetPoint("TOPRIGHT", self.toggle, "TOPLEFT", -5, 0)
-  local found = {}
-  scan(_G["Minimap"], found)
-  if _G["MinimapBackdrop"] then scan(_G["MinimapBackdrop"], found) end
-  for button in pairs(self.managed) do found[#found + 1] = button end
-  local list, seen = {}, {}
-  for _, button in ipairs(found) do
-    if not seen[button] then
-      seen[button] = true
-      guard(button)
-      if button.db and button.db.hide then
-        if self.managed[button] then
-          restore(button)
-          button:Hide()
-        end
-      elseif self.managed[button] or button:IsShown() then
-        list[#list + 1] = button
+  local list = {}
+  for _, button in ipairs(self:Launchers()) do
+    guard(button)
+    if button.db and button.db.hide then
+      if self.managed[button] then
+        restore(button)
+        button:Hide()
       end
+    elseif self.managed[button] or button:IsShown() then
+      list[#list + 1] = button
     end
   end
   table.sort(list, function(x, y) return x:GetName():lower() < y:GetName():lower() end)

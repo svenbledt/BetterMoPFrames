@@ -112,3 +112,5 @@ TradeSkillFrameBg TradeSkillFrameInset TradeSkillHorizontalBarLeft TradeSkillExp
 GetArenaOpponentSpec GetSpecializationInfoByID GetUnitName CompactRaidFrameManager CompactRaidFrameContainer CompactPartyFrame LFGDungeonReadyPopup LFGDungeonReadyDialog PVPReadyDialog LossOfControlFrame GetBattlefieldPortExpiration PVPReadyDialog_Display LossOfControlFrame_SetUpDisplay
 # binary 2026-12-23 (C API strings in Wow-64-rebuffed.exe): BBF package E (chat, tooltip, minimap, loot, XP bar)
 IsActiveBattlefieldArena GetGuildInfo UnitIsTapped UnitIsTappedByPlayer SelectQuestLogEntry GetQuestLogSelection GetQuestLogRewardXP UnitXP UnitXPMax LootSlot
+# FrameXML build 18414 (wow-ui-source 86e516d0): QueueStatusFrame.xml/.lua (queue button, Border, Icon = EyeTemplate), Minimap.lua (EyeTemplate_*); minimap eye; probed via Names.lua
+QueueStatusMinimapButton QueueStatusMinimapButtonBorder QueueStatusMinimapButtonIcon QueueStatusMinimapButtonIconTexture EyeTemplate_StartAnimating EyeTemplate_StopAnimating

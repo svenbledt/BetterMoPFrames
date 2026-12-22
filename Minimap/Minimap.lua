@@ -22,7 +22,7 @@ ns.Settings:RegisterMovable({
   key = "minimap", module = "MinimapUI", frame = "MinimapCluster", guardDefault = true,
   defaults = { point = { "TOPRIGHT", "UIParent", "TOPRIGHT", -10, -16 },
     options = { clock = true, calendar = true, zoom = true, wheel = true, ping = true, collector = true,
-      collectorAngle = 203, hide = false, hideInArena = false, unclamp = false } },
+      collectorAngle = 203, hide = false, hideInArena = false, unclamp = false, queueEye = true, buttonRing = true } },
 }, "screen", "Minimap")
 ns.Settings:Register("minimap", {
   { key = "options.clock", kind = "check", label = "Show clock", group = "visibility", scope = "look" },
@@ -37,6 +37,8 @@ ns.Settings:Register("minimap", {
   { key = "options.ping", kind = "check", label = "Name of whoever pings the minimap", group = "features", scope = "look" },
   { key = "options.collector", kind = "check", label = "Collect addon buttons behind one button", group = "features",
     scope = "look" },
+  { key = "options.buttonRing", kind = "check", label = "Gold ring on addon buttons", group = "features", scope = "look" },
+  { key = "options.queueEye", kind = "check", label = "Retail queue eye", group = "features", scope = "look" },
 })
 
 local function opt(key) return ns.UF:Get("minimap", "options." .. key) end
