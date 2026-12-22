@@ -174,6 +174,7 @@ add({ "DressUpFrame", "DressUpFramePortrait", "DressUpFrameCloseButton", "DressU
 add({ "TradeFrame", "TradeFramePortrait", "TradeFramePlayerPortrait", "TradeFrameRecipientPortrait",
   "TradeRecipientPortraitFrame", "TradeRecipientBotLeftCorner", "TradeRecipientLeftBorder", "TradeRecipientBG",
   "TradeFramePlayerNameText", "TradeFrameTradeButton", "TradeFrameCancelButton" })
+add({ "InboxFrame", "OpenMailFrame" })
 
 -- Tooltips Tooltip/Tooltip.lua restyles.
 add({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "GameTooltipStatusBar",

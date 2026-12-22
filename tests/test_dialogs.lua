@@ -189,6 +189,44 @@ local function trade(a)
   panelButton(a, "TradeFrameCancelButton", f)
 end
 
+-- MailFrame.xml / MailFrame.lua and the inbox C API, over a list of letters in a.letters.
+local function mail(a)
+  local G = a.G
+  local f = buttonFrame(a, "MailFrame", 338, 424)
+  local inbox = G.CreateFrame("Frame", "InboxFrame", f)
+  inbox:SetSize(384, 512)
+  a.world:MakeFrame("OpenMailFrame"):Hide()
+  a.letters, a.free = {}, 10
+  G.ATTACHMENTS_MAX_RECEIVE, G.NUM_BAG_SLOTS = 16, 4
+  G.ERR_INV_FULL, G.ERR_ITEM_MAX_COUNT, G.ERR_TOO_MUCH_GOLD = "Inventory is full.", "Too many.", "Too much gold."
+  G.GetInboxNumItems = function() return #a.letters, #a.letters + (a.onServer or 0) end
+  G.GetInboxHeaderInfo = function(i)
+    local l = a.letters[i]
+    if not l then return end
+    local count = 0
+    for _ in pairs(l.items or {}) do count = count + 1 end
+    return nil, nil, l.sender, l.subject, l.money or 0, l.cod or 0, 30, count, false, false, false, true, l.gm
+  end
+  G.GetInboxItem = function(i, slot) return a.letters[i] and a.letters[i].items and a.letters[i].items[slot] end
+  local function tidy(i)
+    local l = a.letters[i]
+    if (l.money or 0) == 0 and not next(l.items or {}) then table.remove(a.letters, i) end
+  end
+  G.TakeInboxMoney = function(i)
+    a.gold = (a.gold or 0) + a.letters[i].money
+    a.letters[i].money = 0
+    tidy(i)
+  end
+  G.TakeInboxItem = function(i, slot)
+    a.taken = (a.taken or 0) + 1
+    a.letters[i].items[slot] = nil
+    tidy(i)
+  end
+  G.GetContainerNumFreeSlots = function(bag) return bag == 0 and a.free or 0, 0 end
+  G.CheckInbox = function() a.checked = true end
+  G.StaticPopup_Hide = function() end
+end
+
 local function boot(load, opts)
   opts = opts or {}
   local a = load()
@@ -202,6 +240,7 @@ local function boot(load, opts)
   taxi(a)
   dressUp(a)
   trade(a)
+  mail(a)
   if opts.fakes then opts.fakes(a) end
   a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
   if opts.before then opts.before(a) end
@@ -412,6 +451,59 @@ function T.trade_window_two_retail_rings(load)
   set(a, "trade", false)
   assert(not ring:IsShown() and G.TradeRecipientPortraitFrame:GetAlpha() == 1, "recipient ring not put back")
   assert(G.TradeFrameRecipientPortrait:GetWidth() == 60, "recipient portrait size not back")
+end
+
+local function runMail(a)
+  local driver = a.G.BetterMoPFramesOpenAllMailButton.children[1]
+  for _ = 1, 200 do
+    if not driver:IsShown() then return end
+    driver.scripts.OnUpdate(driver, 0.1)
+  end
+end
+
+function T.mail_open_all_takes_gold_and_items_skipping_cod_and_gm(load)
+  local a = boot(load)
+  a.letters = {
+    { sender = "Ann", subject = "Gold", money = 500 },
+    { sender = "Bob", subject = "COD", cod = 100, items = { [1] = "Sword" } },
+    { sender = "GM", subject = "Note", money = 9, gm = true },
+    { sender = "Cid", subject = "Stuff", items = { [1] = "Ore", [2] = "Herb" } },
+  }
+  local b = a.G.BetterMoPFramesOpenAllMailButton
+  assert(b and b:IsShown() and b:GetText() == "Open All", "no Open All button on the inbox")
+  assert(a.ns.DialogsUI.IsRed(b), "Open All not red")
+  b:Click()
+  assert(b:GetText() == "Opening..." and not b:IsEnabled(), "button not busy while opening")
+  runMail(a)
+  assert(a.gold == 500 and a.taken == 2, "not everything lootable was taken")
+  assert(#a.letters == 2, "COD or GM letter touched")
+  assert(b:IsEnabled() and b:GetText() == "Open All", "button not back after the run")
+end
+
+function T.mail_open_all_stops_on_full_bags_and_skips_capped_items(load)
+  local a = boot(load)
+  a.letters = { { sender = "Ann", subject = "Ore", items = { [1] = "Ore", [2] = "Gem" } } }
+  a.free = 0
+  a.G.BetterMoPFramesOpenAllMailButton:Click()
+  runMail(a)
+  assert(not a.taken, "took an item into full bags")
+  a.free = 10
+  local real = a.G.TakeInboxItem
+  a.G.TakeInboxItem = function(i, slot)
+    if a.letters[i].items[slot] == "Gem" then return a.world:Fire("UI_ERROR_MESSAGE", "Too many.") end
+    real(i, slot)
+  end
+  a.G.BetterMoPFramesOpenAllMailButton:Click()
+  runMail(a)
+  assert(a.taken == 1 and a.letters[1].items[2] == "Gem", "capped item not skipped, or run stuck on it")
+end
+
+function T.mail_open_all_hidden_with_postal_or_check_off(load)
+  local a = boot(load, { loaded = { Postal = true } })
+  assert(not a.G.BetterMoPFramesOpenAllMailButton:IsShown(), "Open All shown next to Postal's")
+  a = boot(load)
+  set(a, "mail", false)
+  assert(not a.G.BetterMoPFramesOpenAllMailButton:IsShown(), "Open All shown with the check off")
 end
 
 function T.module_off_leaves_windows_stock(load)
