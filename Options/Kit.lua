@@ -86,10 +86,9 @@ end
 
 -- Window ----------------------------------------------------------------------------------------------------
 
-local ROCK = "Interface\\FrameGeneral\\UI-Background-Rock"
 
--- opts: width, height, title, inset, strata, escClose. Retail's ButtonFrameTemplateNoPortrait: rock ground,
--- metal border, red close button; with inset, the Settings panel's inner frame (category column and page).
+-- opts: width, height, title, inset, strata, escClose. Retail's ButtonFrameTemplateNoPortrait: metal border,
+-- red close button, flat ground (Lua-set tiling smears on 5.4.8); with inset, the Settings inner frame.
 function Kit.CreateWindow(name, parent, opts)
   local f = CreateFrame("Frame", name, parent or UIParent)
   f:SetSize(opts.width, opts.height)
@@ -102,9 +101,7 @@ function Kit.CreateWindow(name, parent, opts)
   f:SetScript("OnDragStart", f.StartMoving)
   f:SetScript("OnDragStop", f.StopMovingOrSizing)
   local bg = f:CreateTexture(nil, "BACKGROUND", nil, -6)
-  bg:SetTexture(ROCK)
-  bg:SetHorizTile(true)
-  bg:SetVertTile(true)
+  bg:SetTexture(0.08, 0.08, 0.08, 0.97)
   bg:SetPoint("TOPLEFT", f, "TOPLEFT", 2, -21)
   bg:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -2, 2)
   local top = f:CreateTexture(nil, "BACKGROUND", nil, -5)

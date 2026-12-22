@@ -343,4 +343,15 @@ function T.extras_list_names_only_registered_options(load)
   end
 end
 
+-- 5.4.8's SearchBoxTemplate writes SEARCH into the box as its placeholder; that is no query.
+function T.search_placeholder_is_not_a_query(load)
+  local a = bootFull(load)
+  a.ns.Options:Toggle()
+  local win = a.G.BetterMoPFramesOptions
+  a.ns.Options:Select("general")
+  win.search:SetText(a.G.SEARCH)
+  win.search.scripts.OnTextChanged(win.search, false)
+  assert(win.page == win.pages.general, "the placeholder ran a search")
+end
+
 return T

@@ -319,7 +319,11 @@ end
 -- The kit's search box (magnifier, hint, clear button); onChange(text) on every edit.
 function W.Search(parent, width, hint, onChange)
   local box = Kit.CreateSearchBox(parent, width, hint)
-  box:HookScript("OnTextChanged", function(self) onChange(self:GetText() or "") end)
+  -- 5.4.8's template writes SEARCH into an empty box as its placeholder.
+  box:HookScript("OnTextChanged", function(self)
+    local text = self:GetText() or ""
+    onChange(text == SEARCH and "" or text)
+  end)
   return box
 end
 
