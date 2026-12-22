@@ -189,9 +189,17 @@ function Auras:ScanUnit(unit)
   self:Changed(guid)
 end
 
+-- Names seen in the combat log: a guid, or SHARED once two mobs carry it (owner's call: strict).
+local SHARED, seen = {}, {}
+local function note(guid, name)
+  if not name or guid == Auras.player then return end
+  local had = seen[name]
+  if had == nil then seen[name] = guid elseif had ~= guid then seen[name] = SHARED end
+end
+
 -- A combat-log target is bound to a plate only when exactly one shown plate can carry its name.
 local function bindByName(guid, name)
-  if not name or Auras.plateOf[guid] then return end
+  if not name or Auras.plateOf[guid] or seen[name] == SHARED then return end
   local match
   for plate, p in pairs(ns.Nameplates.plates) do
     local bound = Auras.guid[plate]
@@ -203,7 +211,9 @@ local function bindByName(guid, name)
   if match then Auras:Bind(match, guid) end
 end
 
-function Auras:Combat(_, sub, _, src, _, _, _, dst, dstName, _, _, spellId, _, _, auraType)
+function Auras:Combat(_, sub, _, src, srcName, _, _, dst, dstName, _, _, spellId, _, _, auraType)
+  note(src, srcName)
+  note(dst, dstName)
   if sub == "UNIT_DIED" or sub == "UNIT_DESTROYED" then
     if self.Store[dst] then
       self.Store[dst] = nil
@@ -211,7 +221,7 @@ function Auras:Combat(_, sub, _, src, _, _, _, dst, dstName, _, _, spellId, _, _
     end
     return
   end
-  if src ~= UnitGUID("player") or auraType ~= "DEBUFF" then return end
+  if src ~= self.player or auraType ~= "DEBUFF" then return end
   if sub == "SPELL_AURA_APPLIED" or sub == "SPELL_AURA_REFRESH" then
     local duration = self.durations[spellId] or 0
     local store = self.Store[dst] or {}
@@ -232,10 +242,10 @@ end
 
 -- Target and mouseover plates, read in the same pass as the target border.
 function Auras:Sync()
-  local hasTarget = UnitExists("target")
+  local target = ns.PlateStyle.target
   for plate, p in pairs(ns.Nameplates.plates) do
     if plate:IsShown() then
-      if hasTarget and plate:GetAlpha() > 0.99 then self:Bind(plate, UnitGUID("target")) end
+      if plate == target then self:Bind(plate, UnitGUID("target")) end
       if p.highlight:IsShown() and UnitExists("mouseover") then self:Bind(plate, UnitGUID("mouseover")) end
     end
   end
@@ -250,10 +260,23 @@ end
 on("PLAYER_TARGET_CHANGED", function() Auras:ScanUnit("target") end)
 on("PLAYER_FOCUS_CHANGED", function() Auras:ScanUnit("focus") end)
 on("UPDATE_MOUSEOVER_UNIT", function() Auras:ScanUnit("mouseover") end)
-on("UNIT_AURA", function(_, unit)
-  if unit == "target" or unit == "focus" or unit == "mouseover" then Auras:ScanUnit(unit) end
+-- Raid-sized floods: their own frame, registered only while the module runs (the shared bus allocates per event).
+local SCANNED = { target = true, focus = true, mouseover = true }
+local flood = CreateFrame("Frame")
+flood:SetScript("OnEvent", function(_, event, a1, ...)
+  if event == "UNIT_AURA" then
+    if SCANNED[a1] then Auras:ScanUnit(a1) end
+  else
+    Auras:Combat(a1, ...)
+  end
 end)
-on("COMBAT_LOG_EVENT_UNFILTERED", function(_, ...) Auras:Combat(...) end)
+ns:RegisterEvent("PLAYER_REGEN_ENABLED", function() wipe(seen) end)
+ns:RegisterEvent("PLAYER_LOGIN", function()
+  Auras.player = UnitGUID("player")
+  if not ns.Nameplates.active then return end
+  flood:RegisterEvent("UNIT_AURA")
+  flood:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
+end)
 
 ns.Nameplates:OnPlate(function(plate)
   plate:HookScript("OnHide", function() Auras:Bind(plate, nil) end)

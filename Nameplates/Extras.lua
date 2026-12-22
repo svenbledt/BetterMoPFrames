@@ -30,12 +30,15 @@ local TOTEM_SPELLS = { 2062, 2484, 2894, 3599, 5394, 8143, 8177, 8190, 16190, 51
 local questNames, tipNames, totems = {}, {}, nil
 
 -- Unfinished kill objectives read "<Name> slain: n/m" on the English client; several mobs share one.
+local openItems = ""
 function Extras:ReadQuests()
   questNames = {}
+  local items = ""
   -- Headers have no objectives, so no header test (GetQuestLogTitle's fields differ across clients).
   for i = 1, GetNumQuestLogEntries() do
     for j = 1, GetNumQuestLeaderBoards(i) do
       local text, kind, finished = GetQuestLogLeaderBoard(j, i)
+      if kind ~= "monster" and not finished and text then items = items .. "|" .. (text:match("^(.-):") or text) end
       local names = kind == "monster" and not finished and text and text:match("^(.-) slain:")
       if names then
         -- "Prowler or Forest Wolf", "Kobold, Murloc or Gnoll": one mark per mob.
@@ -43,6 +46,11 @@ function Extras:ReadQuests()
         for name in names:gmatch("[^,]+") do questNames[name] = true end
       end
     end
+  end
+  -- An item objective finished, added or dropped: what tooltips taught may be stale (counts alone don't count).
+  if items ~= openItems then
+    openItems = items
+    wipe(tipNames)
   end
 end
 
@@ -159,9 +167,9 @@ function Extras:Update(plate, p, isTarget)
 end
 
 function Extras:Sync()
-  local hasTarget = UnitExists("target")
+  local target = ns.PlateStyle.target
   for plate, p in pairs(ns.Nameplates.plates) do
-    if plate:IsShown() then self:Update(plate, p, hasTarget and plate:GetAlpha() > 0.99) end
+    if plate:IsShown() then self:Update(plate, p, plate == target) end
   end
 end
 hooksecurefunc(ns.PlateStyle, "Sync", function() Extras:Sync() end)

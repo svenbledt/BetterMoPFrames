@@ -58,6 +58,7 @@ function A.LayoutSlice(slice, key, anchor, w, h, padL, padT, padR, padB)
   end
   local scale = math.min(1, rectH / k[7])
   local capL, capT, capR, capB = k[8] * scale, k[9] * scale, k[10] * scale, k[11] * scale
+  slice.fastAnchor = nil
   if capL + capR > rectW then
     local f = rectW / (capL + capR)
     capL, capR = capL * f, capR * f
@@ -83,5 +84,25 @@ function A.LayoutSlice(slice, key, anchor, w, h, padL, padT, padR, padB)
     end
   end
   slice.key = key
+  if midW > 0 and capL + capR <= rectW then
+    slice.fastAnchor, slice.fastH, slice.padL, slice.capL, slice.capR = anchor, rectH, padL, capL, capR
+    slice.rowY = slice.rowY or {}
+    for row = 1, 3 do slice.rowY[row] = rows[row][1] end
+  end
   A.ShowSlice(slice, slice.on)
+end
+
+-- Width-only change (a health tick): stretch the middle column, move the right one; caps keep their size.
+function A.ResizeSlice(slice, key, anchor, w, h, padL, padT, padR, padB)
+  local rectW, rectH = w + padL + padR, h + padT + padB
+  if slice.key ~= key or slice.fastAnchor ~= anchor or slice.fastH ~= rectH or slice.padL ~= padL then return false end
+  local midW = rectW - slice.capL - slice.capR
+  if midW <= 0 then return false end
+  for row = 1, 3 do
+    if not slice.empty[row * 3 - 1] then
+      slice[row * 3 - 1]:SetWidth(midW)
+      slice[row * 3]:SetPoint("TOPLEFT", anchor, "TOPLEFT", -padL + slice.capL + midW, slice.rowY[row])
+    end
+  end
+  return true
 end

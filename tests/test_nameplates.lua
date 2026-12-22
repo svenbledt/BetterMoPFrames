@@ -727,4 +727,88 @@ function T.loot_quest_mob_learnt_from_tooltip(load)
   assert(not p.quest:IsShown(), "mark kept once the loot objective was done")
 end
 
+-- Final review 2026-12-22 (1): raid-sized event floods stay off the shared bus, and off entirely with a blocker.
+function T.combat_events_skip_the_bus(load)
+  local a = boot(load, function(a) a.G.IsAddOnLoaded = function(n) return n == "Plater" end end)
+  for _, f in ipairs(a.world.frames) do
+    assert(not f.events.COMBAT_LOG_EVENT_UNFILTERED and not f.events.UNIT_AURA, "combat events with Plater loaded")
+  end
+end
+
+-- (2): settings are read many times per pass; the path split must not allocate each time.
+function T.settings_reads_do_not_split_paths(load)
+  local a = boot(load)
+  styledPlate(a, 1)
+  styledPlate(a, 2)
+  a.ns.PlateStyle:Sync()
+  local real, calls = string.gmatch, 0
+  string.gmatch = function(...) calls = calls + 1 return real(...) end
+  a.ns.PlateStyle:Sync()
+  string.gmatch = real
+  assert(calls == 0, "paths split " .. calls .. " times in one pass")
+end
+
+-- (3): a health tick only stretches the middle of the fill; no full nine-piece relayout.
+function T.health_tick_does_not_relayout_fill(load)
+  local a = boot(load)
+  local plate, p = styledPlate(a, 1)
+  local health = plate.parts.health
+  health:SetMinMaxValues(0, 100)
+  health:SetValue(100)
+  local cleared = 0
+  for i = 1, 9 do
+    local tex = p.fill[i]
+    local real = tex.ClearAllPoints
+    tex.ClearAllPoints = function(self) cleared = cleared + 1 return real(self) end
+  end
+  health:SetValue(40)
+  assert(cleared == 0, "fill re-anchored " .. cleared .. " times on one tick")
+  local full = p.fill[4]:GetWidth() + p.fill[5]:GetWidth() + p.fill[6]:GetWidth()
+  assert(math.abs(full - health:GetWidth() * 0.4) < 0.01, "fill width " .. full)
+end
+
+-- (4): with the target off screen the client may leave every plate at full alpha.
+function T.target_needs_its_name(load)
+  local a = boot(load, auraWorld)
+  local p1, d1 = styledPlate(a, 1)
+  local p2, d2 = styledPlate(a, 2)
+  p1.parts.name:SetText("Wolf")
+  p2.parts.name:SetText("Bear")
+  a.guids.target = "ME"
+  a.G.UnitExists = function(u) return u == "target" or u == "player" end
+  a.G.UnitName = function(u) return u == "target" and "Healer" or nil end
+  p1:SetAlpha(1)
+  p2:SetAlpha(1)
+  a.ns.PlateStyle:Sync()
+  assert(not d1.selected[5]:IsShown() and not d2.selected[5]:IsShown(), "border on a plate that is not the target")
+  assert(a.ns.PlateAuras.guid[p1] == nil and a.ns.PlateAuras.guid[p2] == nil, "target guid bound to a stranger")
+  a.G.UnitName = function(u) return u == "target" and "Wolf" or nil end
+  a.ns.PlateStyle:Sync()
+  assert(d1.selected[5]:IsShown() and not d2.selected[5]:IsShown(), "named target not found")
+end
+
+-- (5) Owner's call "Strict": once two mobs share a name, only target or mouseover binds that name.
+function T.shared_names_bind_only_by_target(load)
+  local a = boot(load, auraWorld)
+  local plate = styledPlate(a, 1)
+  plate.parts.name:SetText("Wolf")
+  a.world:Fire("COMBAT_LOG_EVENT_UNFILTERED", 0, "SWING_DAMAGE", false, "GA", "Wolf", 0, 0, "P", "Tester", 0, 0)
+  cleu(a, "SPELL_AURA_APPLIED", "P", "GB", "Wolf", 172)
+  assert(a.ns.PlateAuras.guid[plate] == nil, "off-screen wolf's debuff put on another wolf")
+end
+
+-- (6): loot marks learnt from tooltips drop once the quest log's item objectives change.
+function T.loot_marks_clear_when_quest_done(load)
+  local a = boot(load, tooltipWorld)
+  local plate, p = styledPlate(a, 1)
+  plate.parts.name:SetText("Murloc Lurker")
+  a.objectives = { { "Torn Murloc Fin: 0/8", "item", nil } }
+  a.world:Fire("QUEST_LOG_UPDATE")
+  a.showTip("Murloc Lurker", { "Murloc Lurker", "Level 10 Humanoid", "Bounty on Murlocs", " - Torn Murloc Fin: 0/8" })
+  a.objectives = {}
+  a.world:Fire("QUEST_LOG_UPDATE")
+  a.ns.PlateStyle:Sync()
+  assert(not (p.quest and p.quest:IsShown()), "loot mark kept after the quest was turned in")
+end
+
 return T

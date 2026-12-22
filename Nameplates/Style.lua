@@ -53,7 +53,10 @@ local function layoutFill(p)
   local value = health:GetValue() or 0
   local fraction = (hi and lo and hi > lo) and (value - lo) / (hi - lo) or 1
   local w, h = health:GetWidth(), health:GetHeight()
-  A.LayoutSlice(p.fill, "barFill", health, w * math.max(0, math.min(1, fraction)), h, 0, 0, 0, 0)
+  local fw = w * math.max(0, math.min(1, fraction))
+  if not A.ResizeSlice(p.fill, "barFill", health, fw, h, 0, 0, 0, 0) then
+    A.LayoutSlice(p.fill, "barFill", health, fw, h, 0, 0, 0, 0)
+  end
 end
 
 -- 5.4.8 plates carry no unit: the client's own bar colour says what the plate is.
@@ -247,13 +250,27 @@ function Style.Mark(p)
   p.mark:Show()
 end
 
--- Target and mouseover have no event per plate in 5.4.8: the target is the plate the client
--- leaves at full alpha, the mouseover the one whose stock highlight is shown. Read ten times a second.
+-- Target and mouseover have no event per plate in 5.4.8: the target is the one full-alpha plate
+-- carrying the target's name (an off-screen target can leave all at full alpha).
+local function findTarget()
+  if not UnitExists("target") then return nil end
+  local name, found = UnitName("target"), nil
+  for plate, p in pairs(ns.Nameplates.plates) do
+    if plate:IsShown() and plate:GetAlpha() > 0.99 and p.name:GetText() == name then
+      if found then return nil end
+      found = plate
+    end
+  end
+  return found
+end
+
+-- Read ten times a second; Style.target is shared with the aura and extras passes.
 function Style:Sync()
-  local hasTarget = UnitExists("target")
+  local target = findTarget()
+  Style.target = target
   ns.Nameplates:Each(function(plate, p)
     if p.bg and plate:IsShown() then
-      A.ShowSlice(p.selected, hasTarget and plate:GetAlpha() > 0.99)
+      A.ShowSlice(p.selected, plate == target)
       if p.highlight:IsShown() then p.mouse:Show() else p.mouse:Hide() end
       if Style.Size(plate, p) then Style.Layout(p) end
       colorFill(p)
