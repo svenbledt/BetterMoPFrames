@@ -305,4 +305,110 @@ function T.flip_portrait_mirrors_the_texture(load)
   assert(UF:Default("target", "options.flipPortrait") == false and UF:Default("player", "options.flipPortrait") == nil)
 end
 
+local function indicatorWorld(a)
+  local target = a.G.TargetFrame
+  target.portrait = a.world:MakeTexture("TargetFramePortrait")
+  target.healthbar = a.G.TargetFrameHealthBar
+  target.healthbar.width, target.healthbar.height = 120, 20
+  target.myHealPredictionBar = a.world:MakeTexture("TargetFrameMyHealPredictionBar")
+  target.otherHealPredictionBar = a.world:MakeTexture("TargetFrameOtherHealPredictionBar")
+  target.myHealPredictionBar:SetVertexColor(0, 0.827, 0.765)
+  a.G.PlayerFrame.portrait = a.world:MakeTexture("PlayerPortrait")
+  a.G.UnitExists = function() return true end
+  a.world.absorb, a.world.health, a.world.race = 0, 90, "Scourge"
+  a.G.UnitGetTotalAbsorbs = function() return a.world.absorb end
+  a.G.UnitHealth = function() return a.world.health end
+  a.G.UnitHealthMax = function() return 100 end
+  a.G.UnitRace = function() return "Undead", a.world.race end
+  a.G.GetSpellTexture = function(id) return "icon:" .. id end
+  a.G.UnitClass = function() return "Paladin", "PALADIN" end
+  a.G.CLASS_ICON_TCOORDS = { PALADIN = { 0, 0.25, 0.5, 0.75 } }
+  a.G.IsStealthed = function() return a.world.stealthed end
+  a.G.UnitFrameHealPredictionBars_Update = function() end
+end
+
+local function part(a, frame, key)
+  for _, t in ipairs(frame.textures) do if t.indicator == key then return t end end
+end
+
+local function shownTextures(frame)
+  local out = {}
+  for _, t in ipairs(frame.textures) do if t:IsShown() then out[#out + 1] = tostring(t.texture) end end
+  return table.concat(out, "|")
+end
+
+function T.indicators_default_off(load)
+  local a = boot(load, indicatorWorld)
+  for _, key in ipairs({ "combatIndicator", "absorbIndicator", "overshield", "barBackground" }) do
+    assert(a.ns.UF:Default("target", "options." .. key) == false, key .. " should default off")
+  end
+  local shown = shownTextures(a.G.TargetFrame)
+  assert(not shown:find("StateIcon") and not shown:find("icon:"), "indicator shown by default: " .. shown)
+end
+
+function T.combat_indicator_follows_unit_flags(load)
+  local a = boot(load, indicatorWorld)
+  a.ns.UF:Set("target", "options.combatIndicator", true, "look")
+  assert(shownTextures(a.G.TargetFrame):find("icon:6770"), "out-of-combat (Sap) icon missing")
+  a.world.inCombat = true
+  a.world:Fire("UNIT_FLAGS", "target")
+  assert(shownTextures(a.G.TargetFrame):find("UI%-StateIcon"), "combat swords missing")
+end
+
+function T.class_and_racial_indicators(load)
+  local a = boot(load, indicatorWorld)
+  a.ns.UF:Set("target", "options.classIndicator", true, "look")
+  a.ns.UF:Set("target", "options.racialIndicator", true, "look")
+  local shown = shownTextures(a.G.TargetFrame)
+  assert(shown:find("UI%-Classes%-Circles"), "class icon missing")
+  assert(shown:find("icon:7744"), "Will of the Forsaken missing: " .. shown)
+  a.world.race = "Tauren"
+  a.ns.UF:Restyle("target")
+  assert(not shownTextures(a.G.TargetFrame):find("icon:"), "racial icon for a race without one")
+end
+
+function T.absorb_amount_and_overshield(load)
+  local a = boot(load, indicatorWorld)
+  local UF = a.ns.UF
+  UF:Set("target", "options.absorbIndicator", true, "look")
+  UF:Set("target", "options.overshield", true, "look")
+  assert(not shownTextures(a.G.TargetFrame):find("Shield"), "absorb shown with none")
+  a.world.absorb = 30000
+  a.G.UnitHealthMax = function() return 100000 end
+  a.world.health = 90000
+  a.world:Fire("UNIT_ABSORB_AMOUNT_CHANGED", "target")
+  assert(shownTextures(a.G.TargetFrame):find("Shield%-Overlay"), "absorb icon missing")
+  local over
+  for _, t in ipairs(a.G.TargetFrameHealthBar.textures) do if t:IsShown() and t.texture == "Interface\\RaidFrame\\Shield-Overlay" then over = t end end
+  assert(over and math.abs(over.width - a.G.TargetFrameHealthBar:GetWidth() * 0.2) < 0.01, "overshield width " .. tostring(over and over.width))
+  a.world.absorb = 5000
+  a.G.UnitFrameHealPredictionBars_Update(a.G.TargetFrame)
+  assert(not over:IsShown(), "overshield shown when the absorb fits")
+end
+
+function T.heal_prediction_green_hide_restore(load)
+  local a = boot(load, indicatorWorld)
+  local UF, mine = a.ns.UF, a.G.TargetFrameMyHealPredictionBar
+  UF:Set("target", "options.healPrediction", "green", "look")
+  assert(mine.vertex[1] == 0 and mine.vertex[2] == 1, "not green")
+  UF:Set("target", "options.healPrediction", "hide", "look")
+  assert(mine:GetAlpha() == 0, "not hidden")
+  UF:Set("target", "options.healPrediction", "default", "look")
+  assert(mine:GetAlpha() == 1 and mine.vertex[2] == 0.827, "stock colour not restored")
+end
+
+function T.stealth_border_and_player_elite(load)
+  local a = boot(load, indicatorWorld)
+  local UF = a.ns.UF
+  UF:Set("player", "options.stealthIndicator", true, "look")
+  assert(not shownTextures(a.G.PlayerFrame):find("Status"), "stealth border without stealth")
+  a.world.stealthed = true
+  a.world:Fire("UPDATE_STEALTH")
+  assert(shownTextures(a.G.PlayerFrame):find("PortraitOn%-Status"), "stealth border missing")
+  UF:Set("player", "options.eliteFrame", "rare", "look")
+  assert(shownTextures(a.G.PlayerFrame):find("uiunitframeboss2x"), "elite ring missing")
+  UF:Set("player", "options.eliteFrame", "none", "look")
+  assert(not shownTextures(a.G.PlayerFrame):find("uiunitframeboss2x"), "elite ring stays")
+end
+
 return T

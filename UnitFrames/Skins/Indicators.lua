@@ -1,0 +1,246 @@
+-- Icons and overlays drawn on the player, target and focus skins: combat, class, racial and
+-- absorb indicators, overshields, heal-prediction colour, stealth border, player elite ring.
+local _, ns = ...
+
+local UF = ns.UF
+local STATE_ICON = "Interface\\CharacterFrame\\UI-StateIcon"
+local CIRCLES = "Interface\\TargetingFrame\\UI-Classes-Circles"
+local SHIELD = "Interface\\RaidFrame\\Shield-Overlay"
+local RING = UF.Media("Shared\\uiunitframeboss2x")
+local SAP = 6770
+-- Racial abilities that matter in PvP, by UnitRace token (spell IDs checked in the 5.4.8 spell data).
+local RACIALS = { Human = 59752, Scourge = 7744, NightElf = 58984, Orc = 20572 }
+-- The target skin's elite/rare ring coords, mirrored for the player's portrait on the left.
+local ELITE = { elite = { 0.314453125, 0.001953125, 0.322265625, 0.630859375 },
+  rare = { 0.31640625, 0.00390625, 0.64453125, 0.953125 } }
+
+-- side: where the portrait's outer edge is; indicators sit beyond it.
+local FRAMES = {
+  player = { portrait = "PlayerPortrait", outer = "LEFT", health = "PlayerFrameHealthBar", mana = "PlayerFrameManaBar" },
+  target = { portrait = "TargetFramePortrait", outer = "RIGHT", health = "TargetFrameHealthBar", mana = "TargetFrameManaBar" },
+  focus = { portrait = "FocusFramePortrait", outer = "RIGHT", health = "FocusFrameHealthBar", mana = "FocusFrameManaBar" },
+}
+local OTHER = { LEFT = "RIGHT", RIGHT = "LEFT" }
+
+local parts = setmetatable({}, { __mode = "k" })
+local owners = setmetatable({}, { __mode = "k" })
+
+local function on(skin, option) return UF:Get(skin.key, "options." .. option) == true end
+
+local function texture(frame, key, layer, size)
+  local p = parts[frame] or {}
+  parts[frame] = p
+  if not p[key] then
+    p[key] = frame:CreateTexture(nil, layer or "OVERLAY")
+    if size then p[key]:SetSize(size, size) end
+  end
+  return p[key]
+end
+
+-- Beyond the portrait's outer edge, `row` icons down from its middle.
+local function besidePortrait(tex, skin, row)
+  local spec = FRAMES[skin.key]
+  local x = spec.outer == "RIGHT" and 2 or -2
+  tex:ClearAllPoints()
+  tex:SetPoint(OTHER[spec.outer], _G[spec.portrait], spec.outer, x, 12 - row * 22)
+end
+
+local function combat(skin, frame, unit)
+  local tex = texture(frame, "combat", "OVERLAY", 20)
+  if not (on(skin, "combatIndicator") and UnitExists(unit)) then return tex:Hide() end
+  besidePortrait(tex, skin, 0)
+  if UnitAffectingCombat(unit) then
+    tex:SetTexture(STATE_ICON)
+    tex:SetTexCoord(0.5, 1, 0, 0.5)
+  else
+    tex:SetTexture(GetSpellTexture(SAP))
+    tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+  end
+  tex:Show()
+end
+
+local function classIcon(skin, frame, unit)
+  local tex = texture(frame, "class", "OVERLAY", 20)
+  if not (on(skin, "classIndicator") and UnitIsPlayer(unit)) then return tex:Hide() end
+  local _, class = UnitClass(unit)
+  local c = class and CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[class]
+  if not c then return tex:Hide() end
+  besidePortrait(tex, skin, 1)
+  tex:SetTexture(CIRCLES)
+  tex:SetTexCoord(c[1], c[2], c[3], c[4])
+  tex:Show()
+end
+
+local function racial(skin, frame, unit)
+  local tex = texture(frame, "racial", "OVERLAY", 20)
+  if not (on(skin, "racialIndicator") and UnitIsPlayer(unit)) then return tex:Hide() end
+  local _, race = UnitRace(unit)
+  local icon = race and RACIALS[race] and GetSpellTexture(RACIALS[race])
+  if not icon then return tex:Hide() end
+  besidePortrait(tex, skin, 2)
+  tex:SetTexture(icon)
+  tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+  tex:Show()
+end
+
+local function absorb(skin, frame, unit)
+  local icon = texture(frame, "absorbIcon", "OVERLAY", 14)
+  local p = parts[frame]
+  if not p.absorbText then
+    p.absorbText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    p.absorbText:SetPoint("LEFT", icon, "RIGHT", 1, 0)
+  end
+  local amount = on(skin, "absorbIndicator") and UnitGetTotalAbsorbs(unit) or 0
+  if amount <= 0 then
+    icon:Hide()
+    return p.absorbText:Hide()
+  end
+  icon:SetTexture(SHIELD)
+  icon:ClearAllPoints()
+  icon:SetPoint("BOTTOMLEFT", _G[FRAMES[skin.key].health], "TOPLEFT", 0, 14)
+  p.absorbText:SetText(UF.FormatShort(amount))
+  icon:Show()
+  p.absorbText:Show()
+end
+
+-- Blizzard draws only the absorb that fits; the rest shows from the bar's right end inward.
+local function overshield(skin, frame, unit)
+  local bar = frame.healthbar
+  if not bar then return end
+  local tex = texture(bar, "over", "OVERLAY")
+  if not on(skin, "overshield") then return tex:Hide() end
+  local max = UnitHealthMax(unit) or 0
+  local extra = max > 0 and UnitHealth(unit) + (UnitGetTotalAbsorbs(unit) or 0) - max or 0
+  if extra <= 0 then return tex:Hide() end
+  local width = bar:GetWidth() * math.min(extra / max, 1)
+  tex:SetTexture(SHIELD, true, true)
+  tex:SetTexCoord(0, width / 32, 0, bar:GetHeight() / 32)
+  tex:ClearAllPoints()
+  tex:SetPoint("TOPRIGHT", bar, "TOPRIGHT", 0, 0)
+  tex:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", 0, 0)
+  tex:SetWidth(width)
+  tex:Show()
+end
+
+local GREEN = { mine = { 0, 1, 0 }, other = { 0, 0.7, 0 } }
+local stockColors = setmetatable({}, { __mode = "k" })
+
+local function healPrediction(skin, frame)
+  local mode = UF:Get(skin.key, "options.healPrediction")
+  if mode == "default" and not stockColors[frame.myHealPredictionBar] then return end
+  for which, tex in pairs({ mine = frame.myHealPredictionBar, other = frame.otherHealPredictionBar }) do
+    if not stockColors[tex] then stockColors[tex] = { tex:GetVertexColor() } end
+    local c = mode == "green" and GREEN[which] or stockColors[tex]
+    tex:SetVertexColor(c[1], c[2], c[3])
+    tex:SetAlpha(mode == "hide" and 0 or 1)
+  end
+end
+
+local function playerOnly(skin, frame)
+  if skin.key ~= "player" then return end
+  local stealth = texture(frame, "stealth", "OVERLAY")
+  if on(skin, "stealthIndicator") and IsStealthed() then
+    stealth:SetTexture(UF.Media("Unitframe2x\\UI-HUD-UnitFrame-Player-PortraitOn-Status"))
+    stealth:SetTexCoord(0, 392 / 512, 0, 142 / 256)
+    stealth:SetSize(196, 71)
+    stealth:ClearAllPoints()
+    stealth:SetPoint("CENTER", frame, "CENTER", 15, 7.05)
+    stealth:SetVertexColor(0.3, 0.6, 1)
+    stealth:Show()
+  else
+    stealth:Hide()
+  end
+  local ring = texture(frame, "elite", "ARTWORK")
+  local coords = ELITE[UF:Get(skin.key, "options.eliteFrame")]
+  if not coords then return ring:Hide() end
+  ring:SetDrawLayer("ARTWORK", 3)
+  ring:SetTexture(RING)
+  ring:SetTexCoord(coords[1], coords[2], coords[3], coords[4])
+  ring:SetSize(80, 79)
+  ring:ClearAllPoints()
+  ring:SetPoint("CENTER", _G.PlayerPortrait, "CENTER", -4, 1)
+  ring:Show()
+end
+
+local function barBackground(skin, frame)
+  local spec = FRAMES[skin.key]
+  local bg = texture(frame, "barBg", "BACKGROUND")
+  if not on(skin, "barBackground") then return bg:Hide() end
+  bg:SetTexture(0, 0, 0, 0.5)
+  bg:ClearAllPoints()
+  bg:SetPoint("TOPLEFT", _G[spec.health], "TOPLEFT", 0, 0)
+  bg:SetPoint("BOTTOMRIGHT", _G[spec.mana], "BOTTOMRIGHT", 0, 0)
+  bg:Show()
+end
+
+local function update(skin, frame)
+  local unit = frame.unit
+  if not unit then return end
+  combat(skin, frame, unit)
+  classIcon(skin, frame, unit)
+  racial(skin, frame, unit)
+  absorb(skin, frame, unit)
+  overshield(skin, frame, unit)
+  if frame.myHealPredictionBar and frame.otherHealPredictionBar then healPrediction(skin, frame) end
+  playerOnly(skin, frame)
+  barBackground(skin, frame)
+end
+
+local hooked = false
+UF.restylers[#UF.restylers + 1] = function(skin, frame)
+  if not FRAMES[skin.key] then return end
+  owners[frame] = skin
+  if not hooked and type(UnitFrameHealPredictionBars_Update) == "function" then
+    hooked = true
+    hooksecurefunc("UnitFrameHealPredictionBars_Update", function(f)
+      if owners[f] then overshield(owners[f], f, f.unit) end
+    end)
+  end
+  update(skin, frame)
+end
+
+local function refreshUnit(_, unit)
+  for frame, skin in pairs(owners) do
+    if unit == nil or frame.unit == unit then update(skin, frame) end
+  end
+end
+
+for _, event in ipairs({ "UNIT_FLAGS", "UNIT_ABSORB_AMOUNT_CHANGED" }) do ns:RegisterEvent(event, refreshUnit) end
+for _, event in ipairs({ "UPDATE_STEALTH", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED" }) do
+  ns:RegisterEvent(event, function() refreshUnit(nil, nil) end)
+end
+
+local PREDICTION = {
+  { value = "default", label = "Default" }, { value = "green", label = "Green" }, { value = "hide", label = "Hidden" },
+}
+local ELITE_CHOICES = {
+  { value = "none", label = "None" }, { value = "elite", label = "Elite (gold)" }, { value = "rare", label = "Rare (silver)" },
+}
+local CHECKS = {
+  { "combatIndicator", "Combat indicator" }, { "classIndicator", "Class indicator", true },
+  { "racialIndicator", "Racial indicator", true }, { "absorbIndicator", "Absorb amount" },
+  { "overshield", "Overshields" }, { "barBackground", "Dark bar background" },
+}
+
+for key in pairs(FRAMES) do
+  local d = UF.byKey[key].defaults
+  d.options = d.options or {}
+  local entries = {}
+  for _, c in ipairs(CHECKS) do
+    if not (c[3] and key == "player") then
+      d.options[c[1]] = false
+      entries[#entries + 1] = { key = "options." .. c[1], kind = "check", label = c[2], group = "features", scope = "look" }
+    end
+  end
+  d.options.healPrediction = "default"
+  entries[#entries + 1] = { key = "options.healPrediction", kind = "select", label = "Heal prediction",
+    choices = PREDICTION, group = "features", scope = "look" }
+  if key == "player" then
+    d.options.stealthIndicator, d.options.eliteFrame = false, "none"
+    entries[#entries + 1] = { key = "options.stealthIndicator", kind = "check", label = "Stealth border",
+      group = "features", scope = "look" }
+    entries[#entries + 1] = { key = "options.eliteFrame", kind = "select", label = "Elite frame",
+      choices = ELITE_CHOICES, group = "features", scope = "look" }
+  end
+  ns.Settings:Register(key, entries)
+end
