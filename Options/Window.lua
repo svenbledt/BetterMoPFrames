@@ -53,6 +53,7 @@ local MODULES = {
   { key = "PersonalResource", label = "Personal resource", field = "personalResource", section = "Extras", tab = "ui" },
   { key = "SwingTimer", label = "Swing timer", field = "swingTimer", section = "Extras", tab = "ui" },
   { key = "KeyBind", label = "Keybinding mode (/bmf kb)", field = "keyBind", section = "Extras", tab = "ui" },
+  { key = "CharacterUI", label = "Character window", field = "character", section = "Character window", tab = "windows" },
 }
 
 -- Owner 2026-12-22: one list grew too long; a module's `tab` picks where its section goes.

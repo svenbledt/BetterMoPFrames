@@ -156,6 +156,43 @@ add({ "BetterMoPFramesLowHealthFlash",
 add({ "InterfaceOptionsCameraPanelMaxDistanceSlider", each("ContainerFrame%dMoneyFrameGoldButton", 13),
   each("ContainerFrame%dMoneyFrameSilverButton", 13), each("ContainerFrame%dMoneyFrameCopperButton", 13) })
 
+-- Character window (Character/); the currency tab (Blizzard_TokenUI) loads on demand and is not probed.
+for _, s in ipairs({ "", "CloseButton", "Portrait", "PortraitFrame", "TopRightCorner", "TopLeftCorner", "TopBorder",
+  "BotLeftCorner", "BotRightCorner", "BottomBorder", "LeftBorder", "RightBorder", "Bg", "TopTileStreaks",
+  "BtnCornerLeft", "BtnCornerRight", "ButtonBottomBorder", "Inset", "InsetRight" }) do
+  add({ "CharacterFrame" .. s })
+end
+for i = 1, 4 do
+  for _, s in ipairs({ "", "Left", "Middle", "Right", "LeftDisabled", "MiddleDisabled", "RightDisabled", "Text" }) do
+    add({ "CharacterFrameTab" .. i .. s })
+  end
+end
+for _, s in ipairs({ "Head", "Neck", "Shoulder", "Back", "Chest", "Shirt", "Tabard", "Wrist", "Hands", "Waist", "Legs",
+  "Feet", "Finger0", "Finger1", "Trinket0", "Trinket1", "MainHand", "SecondaryHand" }) do
+  add({ "Character" .. s .. "Slot" })
+end
+for _, s in ipairs({ "TopLeft", "TopRight", "BotLeft", "BotRight", "Overlay" }) do
+  add({ "CharacterModelFrameBackground" .. s })
+end
+for _, s in ipairs({ "", "ZoomInButton", "ZoomOutButton", "PanButton", "RotateLeftButton", "RotateRightButton",
+  "RotateResetButton" }) do
+  add({ "CharacterModelFrameControlFrame" .. s })
+end
+for _, s in ipairs({ "TopLeft", "TopRight", "BottomLeft", "BottomRight", "Left", "Right", "Top", "Bottom", "Bottom2" }) do
+  add({ "PaperDollInnerBorder" .. s })
+end
+for _, s in ipairs({ "", "BgTop", "BgBottom", "BgMiddle", "BgMinimized", "CollapsedIcon", "ExpandedIcon", "NameText",
+  "Toolbar" }) do
+  add({ each("CharacterStatsPaneCategory%d" .. s, 7) })
+end
+for _, s in ipairs({ "", "FactionName", "ExpandOrCollapseButton" }) do add({ each("ReputationBar%d" .. s, 15) }) end
+add({ "PaperDollFrame", "CharacterModelFrame", "CharacterStatsPane", "ReputationFrame", "ReputationListScrollFrame",
+  "ReputationFrameFactionLabel", "ReputationFrameStandingLabel", "ReputationDetailFrame", "ReputationDetailCorner",
+  "ReputationDetailCloseButton", "CharacterFrame_UpdatePortrait", "PanelTemplates_TabResize",
+  "PanelTemplates_SelectTab", "PanelTemplates_DeselectTab", "PaperDollItemSlotButton_Update", "PaperDollBgDesaturate",
+  "SetPaperDollBackground", "ReputationFrame_Update", "FauxScrollFrame_GetOffset", "HybridScrollFrame_GetOffset",
+  "CLASS_ICON_TCOORDS", "NUM_FACTIONS_DISPLAYED" })
+
 -- Tooltips Tooltip/Tooltip.lua restyles.
 add({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "GameTooltipStatusBar",
   "GameTooltipTextLeft1" })

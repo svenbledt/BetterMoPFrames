@@ -1,0 +1,357 @@
+local T = {}
+
+-- Fakes shaped as FrameXML build 18414 builds them: CharacterFrame.xml (ButtonFrameTemplate, CharacterFrameTab1-4),
+-- PaperDollFrame.xml, ReputationFrame.xml and Blizzard_TokenUI.xml; only the regions the module touches.
+local TEMPLATE = { "Bg", "TitleBg", "Portrait", "PortraitFrame", "TopRightCorner", "TopLeftCorner", "TopBorder",
+  "TopTileStreaks", "BotLeftCorner", "BotRightCorner", "BottomBorder", "LeftBorder", "RightBorder", "BtnCornerLeft",
+  "BtnCornerRight", "ButtonBottomBorder" }
+local TAB_PARTS = { "Left", "Middle", "Right", "LeftDisabled", "MiddleDisabled", "RightDisabled" }
+local TAB_TEXT = { "Character", "Pet", "Reputation", "Currency" }
+local SLOTS = { Head = 1, Neck = 2, Shoulder = 3, Shirt = 4, Chest = 5, Waist = 6, Legs = 7, Feet = 8, Wrist = 9,
+  Hands = 10, Finger0 = 11, Finger1 = 12, Trinket0 = 13, Trinket1 = 14, Back = 15, MainHand = 16, SecondaryHand = 17,
+  Tabard = 19 }
+local MODEL_BG = { "TopLeft", "TopRight", "BotLeft", "BotRight" }
+local CONTROLS = { "ZoomInButton", "ZoomOutButton", "PanButton", "RotateLeftButton", "RotateRightButton",
+  "RotateResetButton" }
+local INNER = { "TopLeft", "TopRight", "BottomLeft", "BottomRight", "Left", "Right", "Top", "Bottom", "Bottom2" }
+local STAT_PARTS = { "BgTop", "BgBottom", "BgMiddle", "BgMinimized", "CollapsedIcon", "ExpandedIcon" }
+
+local function tab(G, i)
+  local name = "CharacterFrameTab" .. i
+  local t = G.CreateFrame("Button", name, G.CharacterFrame)
+  for _, p in ipairs(TAB_PARTS) do t:CreateTexture(name .. p, "BACKGROUND") end
+  t:SetHighlightTexture("Interface\\PaperDollInfoFrame\\UI-Character-Tab-Highlight")
+  local text = t:CreateFontString(name .. "Text")
+  text:SetText(TAB_TEXT[i])
+  t:SetFontString(text)
+  t:SetPoint("LEFT", G["CharacterFrameTab" .. (i - 1)] or G.CharacterFrame, "RIGHT", -15, 0)
+  return t
+end
+
+-- UIPanelTemplates.lua (build 18414): Select/Deselect swap the two art sets; TabResize sets width only.
+local function panelTemplates(G)
+  local function swap(t, selected)
+    local name = t:GetName()
+    for _, p in ipairs({ "Left", "Middle", "Right" }) do
+      G[name .. p]:SetShown(not selected)
+      G[name .. p .. "Disabled"]:SetShown(selected)
+    end
+    G[name .. "Text"]:SetPoint("CENTER", t, "CENTER", 0, selected and -3 or 2)
+  end
+  G.PanelTemplates_SelectTab = function(t) swap(t, true) end
+  G.PanelTemplates_DeselectTab = function(t) swap(t, false) end
+  G.PanelTemplates_TabResize = function(t, padding) t:SetWidth(200 + (padding or 0)) end
+end
+
+local function characterFrame(a)
+  local G, world = a.G, a.world
+  local cf = world:MakeFrame("CharacterFrame")
+  for _, s in ipairs(TEMPLATE) do cf:CreateTexture("CharacterFrame" .. s, "BORDER") end
+  G.CharacterFramePortrait:SetSize(60, 60)
+  G.CharacterFramePortrait:SetPoint("TOPLEFT", cf, "TOPLEFT", -6, 7)
+  local close = G.CreateFrame("Button", "CharacterFrameCloseButton", cf)
+  close:SetSize(32, 32)
+  close:SetNormalTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Up")
+  close:SetHighlightTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight")
+  cf.CloseButton = close
+  local inset = G.CreateFrame("Frame", "CharacterFrameInset", cf)
+  cf.Inset = inset
+  local right = G.CreateFrame("Frame", "CharacterFrameInsetRight", cf)
+  for i = 1, 4 do tab(G, i) end
+  G.CharacterFrameTab4:Hide()
+
+  local pd = G.CreateFrame("Frame", "PaperDollFrame", cf)
+  local model = G.CreateFrame("PlayerModel", "CharacterModelFrame", pd)
+  for _, s in ipairs(MODEL_BG) do model:CreateTexture("CharacterModelFrameBackground" .. s, "BACKGROUND") end
+  model:CreateTexture("CharacterModelFrameBackgroundOverlay", "BORDER")
+  local controls = G.CreateFrame("Frame", "CharacterModelFrameControlFrame", model)
+  controls:Hide()
+  for _, s in ipairs(CONTROLS) do G.CreateFrame("Button", "CharacterModelFrameControlFrame" .. s, controls) end
+  for _, s in ipairs(INNER) do model:CreateTexture("PaperDollInnerBorder" .. s, "OVERLAY") end
+  for slot, id in pairs(SLOTS) do
+    local b = G.CreateFrame("Button", "Character" .. slot .. "Slot", pd)
+    b:SetID(id)
+    b:SetSize(37, 37)
+  end
+
+  local pane = G.CreateFrame("ScrollFrame", "CharacterStatsPane", right)
+  for i = 1, 7 do
+    local name = "CharacterStatsPaneCategory" .. i
+    local cat = G.CreateFrame("Frame", name, pane)
+    for _, p in ipairs(STAT_PARTS) do cat:CreateTexture(name .. p, "BACKGROUND") end
+    cat:CreateFontString(name .. "NameText"):SetPoint("TOPLEFT", cat, "TOPLEFT", 15, -3)
+    G.CreateFrame("Button", name .. "Toolbar", cat)
+  end
+
+  local rep = G.CreateFrame("Frame", "ReputationFrame", cf)
+  rep:Hide()
+  for _, s in ipairs({ "FactionLabel", "StandingLabel" }) do rep:CreateFontString("ReputationFrame" .. s) end
+  for i = 1, 15 do
+    local name = "ReputationBar" .. i
+    local row = G.CreateFrame("Button", name, rep)
+    row:SetSize(295, 20)
+    row:SetID(i)
+    row:CreateFontString(name .. "FactionName")
+    local button = G.CreateFrame("Button", name .. "ExpandOrCollapseButton", row)
+    button:SetNormalTexture("Interface\\Buttons\\UI-MinusButton-UP")
+    G.CreateFrame("StatusBar", name .. "ReputationBar", row)
+    row:SetScript("OnClick", function() world.repDetailClicks = (world.repDetailClicks or 0) + 1 end)
+    row:Hide()
+  end
+  G.CreateFrame("ScrollFrame", "ReputationListScrollFrame", rep)
+  local detail = G.CreateFrame("Frame", "ReputationDetailFrame", rep)
+  detail:CreateTexture("ReputationDetailCorner", "ARTWORK")
+  G.CreateFrame("Button", "ReputationDetailCloseButton", detail)
+  G.NUM_FACTIONS_DISPLAYED = 15
+end
+
+-- GetFactionInfo shape (build 18414): name, description, standingID, barMin, barMax, barValue, atWarWith,
+-- canToggleAtWar, isHeader, isCollapsed, hasRep, isWatched, isChild.
+local FACTIONS = {
+  { "Mists of Pandaria", true, false, false, false },
+  { "Golden Lotus", false, false, true, false },
+  { "Shado-Pan Assault", true, true, false, true },
+}
+
+local function blizzardFunctions(a)
+  local G, world = a.G, a.world
+  panelTemplates(G)
+  world.portraitUpdates = 0
+  G.CharacterFrame_UpdatePortrait = function()
+    world.portraitUpdates = world.portraitUpdates + 1
+    G.SetPortraitToTexture(G.CharacterFramePortrait, "Interface\\Icons\\Ability_Warrior_DefensiveStance")
+  end
+  G.PaperDollItemSlotButton_Update = function() end
+  G.PaperDollBgDesaturate = function(on)
+    for _, s in ipairs(MODEL_BG) do G["CharacterModelFrameBackground" .. s]:SetDesaturated(on) end
+  end
+  G.SetPaperDollBackground = function()
+    G.CharacterModelFrameBackgroundOverlay:SetAlpha(0.7)
+  end
+  G.GetInventoryItemQuality = function(_, id) return world.quality and world.quality[id] end
+  G.GetInventoryItemLink = function(_, id) return nil end
+  G.GetItemQualityColor = function(q) return q / 10, 0.5, 1 end
+  G.CLASS_ICON_TCOORDS = { WARRIOR = { 0, 0.25, 0, 0.25 } }
+  G.SetPortraitTexture = function(texture, unit) texture.portraitUnit = unit end
+  G.FauxScrollFrame_GetOffset = function() return 0 end
+  G.GetNumFactions = function() return #FACTIONS end
+  G.GetFactionInfo = function(index)
+    local f = FACTIONS[index]
+    if not f then return nil end
+    return f[1], "", 5, 0, 1, 1, false, true, f[2], f[3], f[4], false, f[5]
+  end
+  G.ExpandFactionHeader = function(index) world.expanded = index end
+  G.CollapseFactionHeader = function(index) world.collapsed = index end
+  G.ReputationFrame_Update = function()
+    for i = 1, 15 do G["ReputationBar" .. i]:SetShown(FACTIONS[i] ~= nil) end
+  end
+end
+
+local function boot(load, opts)
+  opts = opts or {}
+  local a = load()
+  local loaded = opts.loaded or {}
+  a.G.IsAddOnLoaded = function(n) return loaded[n] == true end
+  characterFrame(a)
+  blizzardFunctions(a)
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  if opts.before then opts.before(a) end
+  a.world:Fire("PLAYER_LOGIN")
+  a.loaded = loaded
+  return a
+end
+
+local function set(a, key, value) a.ns.UF:Set("character", "options." .. key, value, "look") end
+local function has(tex, file) return tex ~= nil and tostring(tex:GetTexture()):find(file, 1, true) ~= nil end
+
+function T.retail_chrome_on_character_frame(load)
+  local a = boot(load)
+  local pieces = a.ns.Chrome.Pieces(a.G.CharacterFrame)
+  assert(pieces and has(pieces.TopLeftCorner, "Windows\\uiframemetal2x"), "no retail nine-slice")
+  assert(a.G.CharacterFrameTopBorder:GetAlpha() == 0, "stock border still drawn")
+  assert(has(a.G.CharacterFrameCloseButton:GetNormalTexture(), "Windows\\redbutton2x"), "close button not red")
+  assert(a.G.CharacterFramePortrait:GetWidth() == 56, "portrait not fitted into the ring")
+end
+
+function T.tabs_get_retail_art_and_chain_over_hidden_ones(load)
+  local a = boot(load)
+  local G = a.G
+  for i = 1, 4 do
+    assert(has(G["CharacterFrameTab" .. i .. "Left"], "Windows\\uiframetabs"), "tab " .. i .. " left cap stock")
+    assert(has(G["CharacterFrameTab" .. i .. "MiddleDisabled"], "Windows\\uiframetabs"), "tab " .. i .. " active art")
+  end
+  local p, rel, relPoint, x = G.CharacterFrameTab1:GetPoint(1)
+  assert(p == "TOPLEFT" and rel == G.CharacterFrame and relPoint == "BOTTOMLEFT" and x == 11, "first tab not placed")
+  G.CharacterFrameTab2:Hide()
+  rel = select(2, G.CharacterFrameTab3:GetPoint(1))
+  assert(G.CharacterFrameTab3:GetNumPoints() == 1 and rel == G.CharacterFrameTab1, "hidden pet tab left a gap")
+  assert(G.CharacterFrameTab1:GetHighlightTexture():GetAlpha() == 0, "stock tab glow kept")
+end
+
+function T.blizzard_tab_resize_and_select_keep_retail_geometry(load)
+  local a = boot(load)
+  local G = a.G
+  local t = G.CharacterFrameTab3
+  G.PanelTemplates_TabResize(t, 0)
+  assert(t:GetWidth() < 200 and t:GetWidth() >= 62, "Blizzard's width kept: " .. t:GetWidth())
+  G.PanelTemplates_SelectTab(t)
+  local _, _, _, x, y = G.CharacterFrameTab3Text:GetPoint(1)
+  assert(G.CharacterFrameTab3Text:GetNumPoints() == 1 and x == -2 and y == -7, "active label not dropped")
+  G.PanelTemplates_DeselectTab(t)
+  x, y = select(4, G.CharacterFrameTab3Text:GetPoint(1))
+  assert(x == -2 and y == 0, "inactive label not centred")
+end
+
+function T.slot_quality_border_follows_item_and_settings(load)
+  local a = boot(load)
+  a.ns.UF:Set("itemQuality", "options.character", false, "look")
+  local G, world = a.G, a.world
+  local head, ring = G.CharacterHeadSlot, G.CharacterFinger0Slot
+  world.quality = { [1] = 4, [11] = 1 }
+  G.PaperDollItemSlotButton_Update(head)
+  G.PaperDollItemSlotButton_Update(ring)
+  local border = a.ns.CharacterUI.QualityBorder(head)
+  assert(border and border:IsShown(), "epic helm has no border")
+  local r = border:GetVertexColor()
+  assert(math.abs(r - 0.4) < 1e-6, "border not in the item's quality colour")
+  local ringBorder = a.ns.CharacterUI.QualityBorder(ring)
+  assert(not (ringBorder and ringBorder:IsShown()), "common ring bordered under the green minimum")
+  set(a, "minQuality", 1)
+  assert(a.ns.CharacterUI.QualityBorder(ring):IsShown(), "minimum quality setting ignored")
+  set(a, "quality", false)
+  assert(not border:IsShown(), "borders kept with the setting off")
+  world.quality = {}
+  set(a, "quality", true)
+  assert(not border:IsShown(), "border kept on an emptied slot")
+end
+
+function T.slot_quality_leaves_slots_to_item_quality_module(load)
+  local a = boot(load)
+  assert(a.ns.ItemQuality:Active() and a.ns.UF:Get("itemQuality", "options.character"), "item quality module not painting slots")
+  a.world.quality = { [1] = 4 }
+  a.G.PaperDollItemSlotButton_Update(a.G.CharacterHeadSlot)
+  local border = a.ns.CharacterUI.QualityBorder(a.G.CharacterHeadSlot)
+  assert(not (border and border:IsShown()), "second border drawn over the bags port's one")
+end
+
+function T.portrait_styles(load)
+  local a = boot(load)
+  local G, p = a.G, a.G.CharacterFramePortrait
+  assert(p.portrait and p.portrait:find("DefensiveStance"), "spec style replaced the stock spec icon")
+  set(a, "portrait", "class")
+  assert(p:GetTexture() == "Interface\\TargetingFrame\\UI-Classes-Circles", "class style: no class circle")
+  assert(p.texcoord[2] == 0.25, "class circle not cut to the class")
+  set(a, "portrait", "character")
+  assert(p.portraitUnit == "player" and p.texcoord[2] == 1, "character style: no face")
+  G.CharacterFrame_UpdatePortrait()
+  assert(p.portraitUnit == "player" and p.texcoord[2] == 1, "spec change put the spec icon back")
+end
+
+function T.dark_background_tints_the_body_only(load)
+  local a = boot(load)
+  local G = a.G
+  set(a, "dark", true)
+  assert(G.CharacterFrameBg:GetVertexColor() < 1, "body not darkened")
+  assert(G.CharacterFrameTopTileStreaks:GetAlpha() < 1, "streaks not faded")
+  set(a, "dark", false)
+  assert(G.CharacterFrameBg:GetVertexColor() == 1 and G.CharacterFrameTopTileStreaks:GetAlpha() == 1, "tint not undone")
+end
+
+function T.model_backdrop_colour_and_controls(load)
+  local a = boot(load)
+  local G = a.G
+  set(a, "greyModel", false)
+  G.SetPaperDollBackground()
+  G.PaperDollBgDesaturate(1)
+  assert(not G.CharacterModelFrameBackgroundTopLeft.desaturated, "backdrop still grey with the setting off")
+  assert(G.CharacterModelFrameBackgroundOverlay:GetAlpha() == 0, "backdrop still shaded with the setting off")
+  set(a, "greyModel", true)
+  assert(G.CharacterModelFrameBackgroundTopLeft.desaturated, "grey not restored")
+  assert(G.CharacterModelFrameBackgroundOverlay:GetAlpha() == 0.7, "stock shade not restored")
+
+  local controls = G.CharacterModelFrameControlFrame
+  set(a, "modelControls", "hide")
+  controls:Show()
+  assert(not controls:IsShown(), "model controls shown with hide on")
+  set(a, "modelControls", "reset")
+  controls:Show()
+  assert(controls:IsShown() and G.CharacterModelFrameControlFrameRotateResetButton:IsShown(), "reset button gone")
+  assert(not G.CharacterModelFrameControlFrameZoomInButton:IsShown(), "zoom kept with reset only")
+  set(a, "modelControls", "show")
+  assert(G.CharacterModelFrameControlFrameZoomInButton:IsShown(), "zoom not back")
+end
+
+function T.paperdoll_ground_trim_and_stat_headers(load)
+  local a = boot(load)
+  local G, CUI = a.G, a.ns.CharacterUI
+  assert(has(CUI.ground, "Character\\characterpanelbackground") and CUI.ground:IsShown(), "no retail paperdoll ground")
+  G.PaperDollFrame:Hide()
+  assert(not CUI.ground:IsShown(), "paperdoll ground kept on another tab")
+  G.PaperDollFrame:Show()
+  assert(CUI.ground:IsShown(), "paperdoll ground not back")
+  assert(G.PaperDollInnerBorderTopLeft:GetAlpha() == 0, "stock model trim kept")
+  for i = 1, 7 do
+    local name = "CharacterStatsPaneCategory" .. i
+    assert(G[name .. "BgTop"]:GetAlpha() == 0 and G[name .. "ExpandedIcon"]:GetAlpha() == 0, name .. " stock art kept")
+    assert(has(CUI.StatHeader(G[name]), "Character\\characterinfoclasses-a"), name .. " no retail title bar")
+  end
+  assert(has(CUI.classPlate, "Character\\characterinfoclasses-a") and CUI.classPlate:GetAlpha() == 0.55, "no class crest")
+end
+
+function T.reputation_headers_get_retail_bars(load)
+  local a = boot(load)
+  local G, world, CUI = a.G, a.world, a.ns.CharacterUI
+  G.ReputationFrame_Update()
+  local header, entry, child = G.ReputationBar1, G.ReputationBar2, G.ReputationBar3
+  assert(CUI.ListBar(header) and CUI.ListBar(header).left:IsShown(), "top header has no retail bar")
+  assert(has(CUI.ListBar(header).right, "Character\\listexpand"), "header bar art")
+  assert(G.ReputationBar1ExpandOrCollapseButton:GetAlpha() == 0, "stock minus kept on a top header")
+  assert(not (CUI.ListBar(entry) and CUI.ListBar(entry).left:IsShown()), "faction row got a header bar")
+  assert(not (CUI.ListBar(child) and CUI.ListBar(child).left:IsShown()), "child header got a top bar")
+  assert(G.ReputationBar3ExpandOrCollapseButton:GetAlpha() == 1, "child header lost its +/-")
+  header:Click()
+  assert(world.collapsed == 1, "clicking a top header did not collapse it")
+  assert(world.repDetailClicks == 1, "Blizzard's own row click did not run")
+end
+
+function T.currency_headers_styled_when_tokenui_loads(load)
+  local a = boot(load)
+  local G, CUI = a.G, a.ns.CharacterUI
+  local container = G.CreateFrame("ScrollFrame", "TokenFrameContainer", G.CharacterFrame)
+  local bar = G.CreateFrame("Slider", "TokenFrameContainerScrollBar", container)
+  for i = 1, 2 do
+    local name = "TokenFrameContainerButton" .. i
+    local b = G.CreateFrame("Button", name, container)
+    for _, s in ipairs({ "CategoryLeft", "CategoryRight", "CategoryMiddle", "ExpandIcon" }) do b:CreateTexture(name .. s) end
+    b:CreateFontString(name .. "Name")
+  end
+  G.CreateFrame("Frame", "TokenFramePopup", G.CharacterFrame):CreateTexture("TokenFramePopupCorner")
+  G.CreateFrame("Button", "TokenFramePopupCloseButton", G.TokenFramePopup)
+  G.HybridScrollFrame_GetOffset = function() return 0 end
+  G.GetCurrencyListInfo = function(i)
+    if i == 1 then return "Dungeon and Raid", true, true end
+    if i == 2 then return "Valor Points", false, false, false, false, 100, "icon" end
+  end
+  G.TokenFrame_Update = function() end
+  a.loaded.Blizzard_TokenUI = true
+  a.world:Fire("ADDON_LOADED", "Blizzard_TokenUI")
+  G.TokenFrame_Update()
+  assert(CUI.ListBar(G.TokenFrameContainerButton1) and CUI.ListBar(G.TokenFrameContainerButton1).left:IsShown(),
+    "currency header has no retail bar")
+  assert(G.TokenFrameContainerButton1CategoryLeft:GetAlpha() == 0, "stock header art kept")
+  assert(not (CUI.ListBar(G.TokenFrameContainerButton2) and CUI.ListBar(G.TokenFrameContainerButton2).left:IsShown()),
+    "currency row got a header bar")
+  assert(a.ns.Chrome.IsApplied(G.TokenFramePopup), "currency popup kept its stock border")
+  assert(bar:GetScript("OnValueChanged") ~= nil, "scrolling does not repaint the headers")
+end
+
+function T.module_off_or_elvui_leaves_frame_untouched(load)
+  for _, opts in ipairs({ { before = function(a) a.ns.CharacterUI.db.enabled = false end },
+    { loaded = { ElvUI = true } } }) do
+    local a = boot(load, opts)
+    assert(not a.ns.Chrome.IsApplied(a.G.CharacterFrame), "chrome applied while off")
+    assert(a.G.CharacterFrameTab1Left:GetTexture() == nil, "tabs restyled while off")
+  end
+end
+
+return T

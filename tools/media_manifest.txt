@@ -106,3 +106,8 @@ dragonui:DragonUI/Textures/UI/uiframe-inner-vertical.blp -> Windows/uiframe-inne
 dfui:Textures/UI/bagsitemslot2x.blp -> Bags/bagsitemslot2x.blp   # DragonflightUI (bag window port)
 dfui:Textures/UI/bagsitembankslot2x.blp -> Bags/bagsitembankslot2x.blp   # DragonflightUI (bag window port)
 dfui:Textures/UI/UI-Background-RockCata.blp -> Bags/UI-Background-RockCata.blp   # DragonflightUI (bag window port)
+dfui:Textures/UI/uiframetabs.blp -> Windows/uiframetabs.blp   # DragonflightUI
+dragonui:DragonUI/Textures/CharacterPanel/characterpanelbackground.blp -> Character/characterpanelbackground.blp   # DragonUI (DragonUI_NewEra)
+dragonui:DragonUI/Textures/CharacterPanel/characterinfoclasses-a.blp -> Character/characterinfoclasses-a.blp   # DragonUI (DragonUI_NewEra)
+dragonui:DragonUI/Textures/CharacterPanel/characterinfoclasses-b.blp -> Character/characterinfoclasses-b.blp   # DragonUI (DragonUI_NewEra)
+dragonui:DragonUI/Textures/CharacterPanel/listexpand.blp -> Character/listexpand.blp   # DragonUI (DragonUI_NewEra)
