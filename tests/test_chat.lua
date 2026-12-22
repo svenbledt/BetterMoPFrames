@@ -13,10 +13,20 @@ local function boot(load, before)
     frame:SetScript("OnHyperlinkClick", function(_, link) a.blizzardLink = link end)
     frame:SetScript("OnMouseWheel", function() a.blizzardWheel = true end)
     a.world:MakeFrame("ChatFrame" .. i .. "Tab")
+    for _, part in ipairs({ "Background", "TopLeftTexture", "BottomTexture", "TabLeft", "TabMiddle",
+      "TabSelectedMiddle", "TabHighlightMiddle", "ButtonFrameBackground", "EditBoxLeft", "EditBoxMid",
+      "EditBoxFocusMid" }) do
+      a.world:MakeTexture("ChatFrame" .. i .. part):SetTexture("Interface\\ChatFrame\\" .. part)
+    end
+    for _, b in ipairs({ "ButtonFrameUpButton", "ButtonFrameDownButton", "ButtonFrameBottomButton" }) do
+      a.world:MakeFrame("ChatFrame" .. i .. b):Show()
+    end
     local box = a.world:MakeFrame("ChatFrame" .. i .. "EditBox")
     box:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", -5, -2)
   end
   a.filters, a.classColor, a.sent = {}, {}, {}
+  G.FCFTab_UpdateColors = function() end
+  G.FCF_SetWindowColor = function(frame, r, g, b) G[frame:GetName() .. "Background"]:SetVertexColor(r, g, b) end
   G.ChatFrame_AddMessageEventFilter = function(event, fn) a.filters[event] = fn end
   G.ToggleChatColorNamesByClassGroup = function(on, group) a.classColor[group] = on end
   G.CHAT_CONFIG_CHAT_LEFT = { { type = "SAY" }, { type = "GUILD" }, { type = "SYSTEM", noClassColor = 1 } }
@@ -119,6 +129,41 @@ function T.chat_untouched_when_module_off(load)
   local a = boot(load, function(a) a.G.IsAddOnLoaded = function(n) return n == "Prat-3.0" end end)
   assert(next(a.filters) == nil, "filters added with Prat loaded")
   assert(next(a.classColor) == nil, "class colours changed with Prat loaded")
+end
+
+local SKINNED = { "TopLeftTexture", "BottomTexture", "TabLeft", "TabMiddle", "TabSelectedMiddle",
+  "TabHighlightMiddle", "ButtonFrameBackground", "EditBoxLeft", "EditBoxMid", "EditBoxFocusMid" }
+
+function T.chat_skin_clears_stock_art(load)
+  local a = boot(load)
+  for _, part in ipairs(SKINNED) do
+    assert(a.G["ChatFrame1" .. part]:GetTexture() == nil, "stock art kept: " .. part)
+  end
+  assert(not a.G.ChatFrame1ButtonFrameUpButton:IsShown(), "scroll up button shown")
+  assert(not a.G.ChatFrame1ButtonFrameDownButton:IsShown(), "scroll down button shown")
+  assert(a.G.ChatFrame1ButtonFrameBottomButton:IsShown(), "jump-to-bottom button hidden")
+  assert(a.G.ChatFrame1EditBox.backdrop, "edit box has no frame")
+end
+
+function T.chat_skin_background_stays_dark(load)
+  local a = boot(load)
+  a.G.FCF_SetWindowColor(a.G.ChatFrame1, 1, 0, 0)
+  local r, g, b = a.G.ChatFrame1Background:GetVertexColor()
+  assert(r == 0 and g == 0 and b == 0, "background not dark")
+end
+
+function T.chat_skin_underlines_selected_tab(load)
+  local a = boot(load)
+  local tab = a.G.ChatFrame1Tab
+  a.G.FCFTab_UpdateColors(tab, true)
+  assert(tab.bmfLine and tab.bmfLine:IsShown(), "selected tab not underlined")
+  a.G.FCFTab_UpdateColors(tab, false)
+  assert(not tab.bmfLine:IsShown(), "unselected tab underlined")
+end
+
+function T.chat_skin_left_alone_when_module_off(load)
+  local a = boot(load, function(a) a.G.IsAddOnLoaded = function(n) return n == "Prat-3.0" end end)
+  assert(a.G.ChatFrame1TopLeftTexture:GetTexture() ~= nil, "skinned with Prat loaded")
 end
 
 return T

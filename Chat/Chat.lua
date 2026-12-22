@@ -16,9 +16,10 @@ end
 
 ns.UF:RegisterSkin({
   key = "chat", module = "ChatUI", label = "Chat",
-  defaults = { options = { classColors = true, urls = true, copy = true, wheel = true, editTop = false } },
+  defaults = { options = { skin = true, classColors = true, urls = true, copy = true, wheel = true, editTop = false } },
 })
 ns.Settings:Register("chat", {
+  { key = "options.skin", kind = "check", label = "Retail look (needs /reload)", group = "features", scope = "look" },
   { key = "options.classColors", kind = "check", label = "Class-coloured names", group = "features", scope = "look" },
   { key = "options.urls", kind = "check", label = "Clickable links to copy", group = "features", scope = "look" },
   { key = "options.copy", kind = "check", label = "Double-click a tab to copy it", group = "features", scope = "look" },
@@ -153,6 +154,82 @@ function ChatUI:Refresh()
   self:ApplyEditBoxes()
 end
 
+-- Retail-like look drawn in code (no reference has chat art): stock edges cleared, dark background,
+-- flat tabs with a gold line under the selected one. Clearing the texture survives Blizzard's alpha fades.
+local FRAME_ART = { "TopLeftTexture", "BottomLeftTexture", "TopRightTexture", "BottomRightTexture",
+  "LeftTexture", "RightTexture", "BottomTexture", "TopTexture" }
+local TAB_ART = { "Left", "Middle", "Right", "SelectedLeft", "SelectedMiddle", "SelectedRight",
+  "HighlightLeft", "HighlightMiddle", "HighlightRight" }
+local EDIT_ART = { "Left", "Mid", "Right", "FocusLeft", "FocusMid", "FocusRight" }
+local GOLD = { 1, 0.82, 0 }
+
+local function clear(name)
+  local t = _G[name]
+  if t and t.SetTexture then t:SetTexture(nil) end
+end
+
+local function skinTab(tab)
+  for _, part in ipairs(TAB_ART) do clear(tab:GetName() .. part) end
+  local bg = tab:CreateTexture(nil, "BACKGROUND")
+  bg:SetTexture(0, 0, 0, 0.45)
+  bg:SetPoint("TOPLEFT", tab, "TOPLEFT", 3, -8)
+  bg:SetPoint("BOTTOMRIGHT", tab, "BOTTOMRIGHT", -3, 0)
+  local line = tab:CreateTexture(nil, "ARTWORK")
+  line:SetTexture(GOLD[1], GOLD[2], GOLD[3], 1)
+  line:SetHeight(2)
+  line:SetPoint("BOTTOMLEFT", bg, "BOTTOMLEFT", 0, 0)
+  line:SetPoint("BOTTOMRIGHT", bg, "BOTTOMRIGHT", 0, 0)
+  line:Hide()
+  tab.bmfLine = line
+end
+
+local function skinFrame(i)
+  local name = "ChatFrame" .. i
+  local frame = _G[name]
+  if not frame then return end
+  for _, part in ipairs(FRAME_ART) do
+    clear(name .. part)
+    clear(name .. "ButtonFrame" .. part)
+  end
+  clear(name .. "ButtonFrameBackground")
+  local bg = _G[name .. "Background"]
+  if bg then bg:SetVertexColor(0, 0, 0) end
+  for _, b in ipairs({ "ButtonFrameUpButton", "ButtonFrameDownButton" }) do
+    local button = _G[name .. b]
+    if button then
+      button:Hide()
+      hooksecurefunc(button, "Show", button.Hide)
+    end
+  end
+  local tab = _G[name .. "Tab"]
+  if tab then skinTab(tab) end
+  local box = _G[name .. "EditBox"]
+  if box then
+    for _, part in ipairs(EDIT_ART) do clear(name .. "EditBox" .. part) end
+    box:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8",
+      edgeSize = 1, insets = { left = 1, right = 1, top = 1, bottom = 1 } })
+    box:SetBackdropColor(0, 0, 0, 0.6)
+    box:SetBackdropBorderColor(0.35, 0.35, 0.35, 1)
+  end
+end
+
+function ChatUI:ApplySkin()
+  for i = 1, _G["NUM_CHAT_WINDOWS"] do skinFrame(i) end
+  if _G["FCF_SetWindowColor"] then
+    hooksecurefunc("FCF_SetWindowColor", function(frame)
+      local bg = frame and _G[(frame:GetName() or "") .. "Background"]
+      if bg then bg:SetVertexColor(0, 0, 0) end
+    end)
+  end
+  if _G["FCFTab_UpdateColors"] then
+    hooksecurefunc("FCFTab_UpdateColors", function(tab, selected)
+      if tab and tab.bmfLine then
+        if selected then tab.bmfLine:Show() else tab.bmfLine:Hide() end
+      end
+    end)
+  end
+end
+
 local function tellTarget(msg)
   if not UnitIsPlayer("target") then
     print("|cff3fa7ffBetterMoPFrames|r: /tt needs a player target.")
@@ -167,6 +244,7 @@ function ChatUI:Build()
   if self.history then return end
   self.history = {}
   for i = 1, _G["NUM_CHAT_WINDOWS"] do setupFrame(i) end
+  if opt("skin") then self:ApplySkin() end
   local addFilter = _G["ChatFrame_AddMessageEventFilter"]
   for _, event in ipairs(URL_EVENTS) do addFilter(event, urlFilter) end
   SLASH_BETTERMOPFRAMESTT1 = "/tt"
