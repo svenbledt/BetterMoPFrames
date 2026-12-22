@@ -139,7 +139,7 @@ add({ { pattern = "ChatFrame%dBackground", count = 10 }, { pattern = "ChatFrame%
 
 -- Our own frames that skins place (created by this addon, so always present).
 add({ "BetterMoPFramesGCD", "BetterMoPFramesTooltipAnchor", "BetterMoPFramesBuffAnchor", "BetterMoPFramesEnchantAnchor",
-  "BetterMoPFramesLootRollAnchor", "BetterMoPFramesBagster" })
+  "BetterMoPFramesLootRollAnchor", "BetterMoPFramesBagster", "BetterMoPFramesMaelstrom" })
 -- Party castbars (UnitFrames/Skins/Castbars.lua), made from SmallCastingBarFrameTemplate at ADDON_LOADED.
 add({ each("BetterMoPFramesPartyCastbar%d", 4), each("BetterMoPFramesPartyCastbar%dBorder", 4),
   each("BetterMoPFramesPartyCastbar%dIcon", 4), each("BetterMoPFramesPartyCastbar%dText", 4),

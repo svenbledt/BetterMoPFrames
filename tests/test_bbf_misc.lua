@@ -133,4 +133,28 @@ function T.eclipse_text_and_chi_background(load)
   assert(select(1, a.G.MonkHarmonyBar:GetRegions()):GetAlpha() == 1, "chi background not back")
 end
 
+-- BBF Maelstrom Weapon points: five pips from the stacks of buff 53817, shown while there are any.
+function T.maelstrom_weapon_points(load)
+  local a = boot(load, function(a)
+    a.stacks = 0
+    a.G.UnitClass = function() return "Shaman", "SHAMAN" end
+    a.G.GetSpellInfo = function(id) if id == 53817 then return "Maelstrom Weapon" end end
+    a.G.UnitBuff = function(_, name)
+      if name == "Maelstrom Weapon" and a.stacks > 0 then return name, "", "icon", a.stacks end
+    end
+  end)
+  local f = a.G.BetterMoPFramesMaelstrom
+  assert(f, "no Maelstrom frame")
+  a.ns.UF:Set("classres_Maelstrom", "options.enabled", true, "look")
+  assert(not f:IsShown(), "shown without stacks")
+  a.stacks = 3
+  a.ns.Maelstrom.Update()
+  assert(f:IsShown(), "not shown with stacks")
+  local lit = 0
+  for _, pip in ipairs(f.pips) do if pip.fill:IsShown() then lit = lit + 1 end end
+  assert(lit == 3, "lit pips: " .. lit)
+  a.ns.UF:Set("classres_Maelstrom", "options.enabled", false, "look")
+  assert(not f:IsShown(), "shown with the option off")
+end
+
 return T

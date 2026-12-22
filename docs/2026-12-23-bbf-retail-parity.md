@@ -50,3 +50,5 @@ centred and moved names (Settings).
 - Step 4 (part): bar colours on the Fonts and textures page, with a new `color` setting kind (swatch → 5.4.8
   ColorPickerFrame). They apply to bars whose Health colour is Class or Reaction; NPC melee/caster colours skipped
   (5.4.8 gives NPCs no role). One power colour applies to flat bar textures (retail art carries its own colour).
+- Step 4 done: healer icon (group role, arena spec, own spec; others unknown on 5.4.8), Maelstrom Weapon pips
+  (stock combo point art tinted blue, off by default, own UNIT_AURA frame only while on).

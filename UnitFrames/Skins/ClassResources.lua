@@ -162,3 +162,63 @@ ns:RegisterEvent("PLAYER_LOGIN", function()
   if type(_G["ComboFrame_Update"]) == "function" then hooksecurefunc("ComboFrame_Update", afterComboUpdate) end
   applyAll()
 end)
+
+-- BBF Maelstrom Weapon points (from BetterBlizzFrames): five pips in the stock combo point art
+-- (ComboFrame.xml 18414) from the stacks of buff 53817; UNIT_AURA stays off the shared bus.
+local MAELSTROM, PIP = 53817, "Interface\\ComboFrame\\ComboPoint"
+local mw = CreateFrame("Frame", "BetterMoPFramesMaelstrom", UIParent)
+mw:SetSize(5 * 13, 16)
+mw.pips = {}
+for i = 1, 5 do
+  local pip = CreateFrame("Frame", nil, mw)
+  pip:SetSize(12, 16)
+  pip:SetPoint("LEFT", mw, "LEFT", (i - 1) * 13, 0)
+  local back = pip:CreateTexture(nil, "BACKGROUND")
+  back:SetAllPoints(pip)
+  back:SetTexture(PIP)
+  back:SetTexCoord(0, 0.375, 0, 1)
+  pip.fill = pip:CreateTexture(nil, "ARTWORK")
+  pip.fill:SetSize(8, 16)
+  pip.fill:SetPoint("TOPLEFT", pip, "TOPLEFT", 2, 0)
+  pip.fill:SetTexture(PIP)
+  pip.fill:SetTexCoord(0.375, 0.5625, 0, 1)
+  pip.fill:SetVertexColor(0.3, 0.6, 1)
+  mw.pips[i] = pip
+end
+mw:Hide()
+
+ns.Settings:RegisterMovable({
+  key = "classres_Maelstrom",
+  frame = "BetterMoPFramesMaelstrom",
+  placeHooks = { "PlayerFrame_ToPlayerArt", "PlayerFrame_ToVehicleArt" },
+  defaults = { point = { "TOP", "PlayerFrame", "BOTTOMRIGHT", X, Y }, options = { enabled = false } },
+  class = "SHAMAN",
+}, "attached", "Maelstrom Weapon")
+ns.Settings:Register("classres_Maelstrom", {
+  { key = "options.enabled", kind = "check", label = "Show Maelstrom Weapon points", group = "visibility", scope = "look" },
+})
+
+local Maelstrom = {}
+ns.Maelstrom = Maelstrom
+local function enabled()
+  local _, class = UnitClass("player")
+  return class == "SHAMAN" and UF:Get("classres_Maelstrom", "options.enabled") == true
+end
+
+function Maelstrom.Update()
+  local name = enabled() and GetSpellInfo(MAELSTROM)
+  local stacks = name and select(4, UnitBuff("player", name)) or 0
+  if stacks <= 0 then return mw:Hide() end
+  for i, pip in ipairs(mw.pips) do
+    if i <= stacks then pip.fill:Show() else pip.fill:Hide() end
+  end
+  mw:Show()
+end
+
+local mwEvents = CreateFrame("Frame")
+mwEvents:SetScript("OnEvent", function(_, _, unit) if unit == "player" then Maelstrom.Update() end end)
+local function applyMaelstrom()
+  if enabled() then mwEvents:RegisterEvent("UNIT_AURA") else mwEvents:UnregisterEvent("UNIT_AURA") end
+  Maelstrom.Update()
+end
+APPLY.classres_Maelstrom = applyMaelstrom
