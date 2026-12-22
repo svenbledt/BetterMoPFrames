@@ -131,6 +131,11 @@ add({ { pattern = "ChatFrame%dBackground", count = 10 }, { pattern = "ChatFrame%
 -- Our own frames that skins place (created by this addon, so always present).
 add({ "BetterMoPFramesGCD", "BetterMoPFramesTooltipAnchor", "BetterMoPFramesBuffAnchor", "BetterMoPFramesEnchantAnchor",
   "BetterMoPFramesLootRollAnchor" })
+-- Party castbars (UnitFrames/Skins/Castbars.lua), made from SmallCastingBarFrameTemplate at ADDON_LOADED.
+add({ each("BetterMoPFramesPartyCastbar%d", 4), each("BetterMoPFramesPartyCastbar%dBorder", 4),
+  each("BetterMoPFramesPartyCastbar%dIcon", 4), each("BetterMoPFramesPartyCastbar%dText", 4),
+  each("BetterMoPFramesPartyCastbar%dFlash", 4), each("BetterMoPFramesPartyCastbar%dBorderShield", 4),
+  each("BetterMoPFramesPartyCastbar%dSpark", 4), "CastingBarFrame_OnLoad" })
 
 -- Player auras (Buffs/Buffs.lua) and the quest tracker (Tracker/Tracker.lua); BuffButton%d are made on demand.
 add({ "BuffFrame", "ConsolidatedBuffs", "TemporaryEnchantFrame", each("TempEnchant%d", 3), each("TempEnchant%dBorder", 3),
