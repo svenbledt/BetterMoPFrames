@@ -61,45 +61,7 @@ local function types(...)
   return out
 end
 
--- Owner 2026-12-23: channels on enemy plates kept the cast art. Records what the client feeds a plate's
--- cast bar (range, values over time, the fill's own crop) and, for the target, UnitChannelInfo.
-local castLog
-local function sample(p, rec)
-  local fill = p.cast:GetStatusBarTexture()
-  local l, _, _, _, r = fill:GetTexCoord()
-  rec.values[#rec.values + 1] = string.format("%.2f v=%.3f fillW=%.1f/%.1f tc=%.2f-%.2f", GetTime() - rec.t0,
-    p.cast:GetValue() or -1, fill:GetWidth(), p.cast:GetWidth(), l or -1, r or -1)
-end
-
-local function probeCast(p)
-  local cast = p.cast
-  local rec
-  cast:HookScript("OnShow", function()
-    if not (ns.db and ns.db.probe) then return end
-    castLog = castLog or {}
-    ns.db.probe.casts = castLog
-    local lo, hi = cast:GetMinMaxValues()
-    rec = { t0 = GetTime(), spell = p.spell and p.spell:GetText(), name = p.name:GetText(),
-      range = tostring(lo) .. "-" .. tostring(hi), shield = p.shield and p.shield:IsShown(), values = {} }
-    if UnitExists("target") and UnitName("target") == rec.name then
-      rec.targetChannel = tostring((UnitChannelInfo("target")))
-      rec.targetCast = tostring((UnitCastingInfo("target")))
-    end
-    table.insert(castLog, 1, rec)
-    if #castLog > 12 then table.remove(castLog) end
-    sample(p, rec)
-  end)
-  cast:HookScript("OnValueChanged", function()
-    if rec and #rec.values < 12 then sample(p, rec) end
-  end)
-  cast:HookScript("OnHide", function()
-    if rec then rec.lasted = string.format("%.2f", GetTime() - rec.t0) end
-    rec = nil
-  end)
-end
-
-function ns.ProbePlate(plate, p)
-  if p and p.cast and p.spell then probeCast(p) end
+function ns.ProbePlate(plate)
   if not ns.db or not ns.db.probe or ns.db.probe.plates then return end
   local bars, names = plate:GetChildren()
   local rec = { name = plate:GetName(), children = plate:GetNumChildren(), plateRegions = types(plate:GetRegions()) }
@@ -138,37 +100,4 @@ ns:RegisterEvent("PLAYER_LOGIN", function()
     self:SetScript("OnUpdate", nil)
     lateProbe()
   end)
-end)
-
--- Owner 2026-12-23: Whitemane adds its own tabs (appearances, toys...) to the journal. Records every button
--- hung on PetJournalParent or its tabs, the first time the window opens.
-local function describe(f)
-  local p, rel, rp, x, y = f:GetPoint(1)
-  local text = f.GetText and f:GetText()
-  return string.format("%s [%s] text=%s shown=%s parent=%s at %s %s %s %s %s", tostring(f:GetName()),
-    f:GetObjectType(), tostring(text), tostring(f:IsShown()), tostring(f:GetParent() and f:GetParent():GetName()),
-    tostring(p), tostring(rel and rel.GetName and rel:GetName()), tostring(rp), tostring(x), tostring(y))
-end
-
-local function probeJournal()
-  local journal = _G["PetJournalParent"]
-  if not (journal and ns.db and ns.db.probe) then return end
-  local out = { numTabs = journal.numTabs, children = {}, tabs = {} }
-  for _, c in ipairs({ journal:GetChildren() }) do out.children[#out.children + 1] = describe(c) end
-  for name, f in pairs(_G) do
-    if type(name) == "string" and name:find("Tab%d*$") and type(f) == "table" and f.GetPoint and f.GetObjectType then
-      local _, rel = f:GetPoint(1)
-      local relName = rel and rel.GetName and rel:GetName() or ""
-      local parent = f:GetParent()
-      if relName:find("PetJournal") or (parent and parent == journal) or name:find("Collection") then
-        out.tabs[#out.tabs + 1] = describe(f)
-      end
-    end
-  end
-  ns.db.probe.journal = out
-end
-
-ns:RegisterEvent("ADDON_LOADED", function(_, addon)
-  if addon ~= "Blizzard_PetJournal" or not _G["PetJournalParent"] then return end
-  _G["PetJournalParent"]:HookScript("OnShow", probeJournal)
 end)
