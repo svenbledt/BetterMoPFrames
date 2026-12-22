@@ -670,4 +670,32 @@ function T.quest_objective_with_several_mobs(load)
   end
 end
 
+-- Owner screenshot 2026-12-22: the Extras page had no click-area sliders ("size" group filtered out).
+function T.size_rows_on_nameplate_pages(load)
+  local a = boot(load)
+  a.ns.Options:Toggle()
+  local win = a.G.BetterMoPFramesOptions
+  for skin, key in pairs({ plateEnemy = "size.width", plateCast = "size.height", plateAuras = "size.icon",
+    plateExtras = "size.clickWidth" }) do
+    a.ns.Options:Select(skin)
+    local found = false
+    for _, row in ipairs(win.page.rows) do
+      if row.entry.key == key then found = true end
+    end
+    assert(found, skin .. " page misses " .. key)
+  end
+end
+
+-- Owner probe 2026-12-22: no names read; GetQuestLogTitle's 4th value is a number (0 is true in Lua).
+function T.quest_read_ignores_title_fields(load)
+  local a = boot(load, extrasWorld)
+  a.G.GetQuestLogTitle = function() return "Protect the Frontier", 10, 0, 0 end
+  local plate, p = styledPlate(a, 1)
+  plate.parts.name:SetText("Prowler")
+  a.objectives = { { "Prowler or Forest Wolf slain: 0/8", "monster", nil } }
+  a.world:Fire("QUEST_LOG_UPDATE")
+  a.ns.PlateStyle:Sync()
+  assert(p.quest and p.quest:IsShown(), "quest skipped as a header")
+end
+
 return T

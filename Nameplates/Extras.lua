@@ -32,17 +32,15 @@ local questNames, totems = {}, nil
 -- Unfinished kill objectives read "<Name> slain: n/m" on the English client; several mobs share one.
 function Extras:ReadQuests()
   questNames = {}
+  -- Headers have no objectives, so no header test (GetQuestLogTitle's fields differ across clients).
   for i = 1, GetNumQuestLogEntries() do
-    local _, _, _, isHeader = GetQuestLogTitle(i)
-    if not isHeader then
-      for j = 1, GetNumQuestLeaderBoards(i) do
-        local text, kind, finished = GetQuestLogLeaderBoard(j, i)
-        local names = kind == "monster" and not finished and text and text:match("^(.-) slain:")
-        if names then
-          -- "Prowler or Forest Wolf", "Kobold, Murloc or Gnoll": one mark per mob.
-          names = names:gsub(" or ", ","):gsub(", ", ",")
-          for name in names:gmatch("[^,]+") do questNames[name] = true end
-        end
+    for j = 1, GetNumQuestLeaderBoards(i) do
+      local text, kind, finished = GetQuestLogLeaderBoard(j, i)
+      local names = kind == "monster" and not finished and text and text:match("^(.-) slain:")
+      if names then
+        -- "Prowler or Forest Wolf", "Kobold, Murloc or Gnoll": one mark per mob.
+        names = names:gsub(" or ", ","):gsub(", ", ",")
+        for name in names:gmatch("[^,]+") do questNames[name] = true end
       end
     end
   end
@@ -168,3 +166,4 @@ end)
 ns:RegisterEvent("PLAYER_LOGIN", function()
   if ns.Nameplates.active then Extras:ReadQuests() end
 end)
+
