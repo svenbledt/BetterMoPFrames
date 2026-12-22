@@ -7,17 +7,25 @@ ns.CooldownText = CT
 
 local FONT = "Fonts\\ARIALN.TTF"
 local skin = ns.UF.byKey.buttons
-skin.defaults.cooldown = { text = true, min = 3, size = 16 }
+skin.defaults.cooldown = { text = true, min = 3, size = 16, low = 5, tenths = true }
 ns.Settings:Register("buttons", {
   { key = "cooldown.text", kind = "check", label = "Cooldown numbers", group = "text", scope = "look" },
   { key = "cooldown.min", kind = "slider", label = "Numbers above (seconds)", min = 0, max = 10, step = 1,
     group = "text", scope = "look" },
   { key = "cooldown.size", kind = "slider", label = "Cooldown number size", min = 10, max = 24, step = 1,
     group = "text", scope = "look" },
+  { key = "cooldown.low", kind = "slider", label = "Red numbers below (seconds)", min = 0, max = 30, step = 1,
+    group = "text", scope = "look" },
+  { key = "cooldown.tenths", kind = "check", label = "Tenths of a second when red", group = "text", scope = "look" },
 })
 
-function CT.Format(left)
-  if left <= 5 then return ("%.1f"):format(left), 1, 0, 0.2 end
+-- low: red below this many seconds (BetterBlizzFrames' low colour), with tenths unless switched off.
+function CT.Format(left, low, tenths)
+  low = low or 5
+  if left <= low then
+    if tenths == false then return tostring(math.ceil(left)), 1, 0, 0.2 end
+    return ("%.1f"):format(left), 1, 0, 0.2
+  end
   if left <= 60 then return tostring(math.ceil(left)), 1, 1, 0 end
   if left <= 3600 then return math.ceil(left / 60) .. "m", 1, 1, 1 end
   return math.ceil(left / 3600) .. "h", 0.7, 0.7, 0.7
@@ -32,7 +40,7 @@ local function update(cd, now)
     CT.active[cd] = nil
     return
   end
-  local s, r, g, b = CT.Format(left)
+  local s, r, g, b = CT.Format(left, get("cooldown.low"), get("cooldown.tenths"))
   text:SetText(s)
   text:SetTextColor(r, g, b)
   text:Show()

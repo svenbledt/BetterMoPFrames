@@ -510,7 +510,7 @@ local blizzardPoints = setmetatable({}, { __mode = "k" })
 -- A skin counts as shown while its `watch` frame (the Blizzard bar) is, else its lead.
 local function stackShown(key)
   local skin = UF.byKey[key]
-  if not skin then return false end
+  if not skin or UF:Get(key, "options.hideBar") == true then return false end
   local watch = skin.watch and _G[skin.watch] or _G[frameName(skin, skin.instances and 1 or nil)]
   return watch ~= nil and watch:IsShown()
 end
