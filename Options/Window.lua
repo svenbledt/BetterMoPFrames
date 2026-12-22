@@ -41,6 +41,7 @@ local MODULES = {
   { key = "AuraTimers", label = "Aura timers", field = "auraTimers", section = "Extras", tab = "ui" },
   { key = "PersonalResource", label = "Personal resource", field = "personalResource", section = "Extras", tab = "ui" },
   { key = "SwingTimer", label = "Swing timer", field = "swingTimer", section = "Extras", tab = "ui" },
+  { key = "KeyBind", label = "Keybinding mode (/bmf kb)", field = "keyBind", section = "Extras", tab = "ui" },
 }
 
 local function generalPage(page)
@@ -53,7 +54,7 @@ local function generalPage(page)
   version:SetText("BetterMoPFrames " .. tostring(GetAddOnMetadata("BetterMoPFrames", "Version")))
   local help = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   help:SetPoint("TOPLEFT", version, "BOTTOMLEFT", 0, -8)
-  help:SetText("/bmf opens this window, /bmf edit the editor mode.")
+  help:SetText("/bmf opens this window, /bmf edit the editor mode, /bmf kb the keybinding mode.")
   -- The switches scroll: with the extras there are more than the page holds.
   local area = CreateFrame("Frame", nil, page)
   area:SetPoint("TOPLEFT", help, "BOTTOMLEFT", 0, -16)
@@ -342,8 +343,10 @@ SlashCmdList.BETTERMOPFRAMES = function(msg)
     Options:Toggle()
   elseif msg == "edit" then
     if ns.Editor and ns.Editor.Toggle then ns.Editor:Toggle() end
+  elseif msg == "kb" then
+    ns.KeyBind:Toggle()
   else
-    print("BetterMoPFrames: /bmf opens the options, /bmf edit the editor mode.")
+    print("BetterMoPFrames: /bmf opens the options, /bmf edit the editor mode, /bmf kb the keybinding mode.")
   end
 end
 

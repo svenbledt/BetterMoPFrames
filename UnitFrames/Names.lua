@@ -131,7 +131,7 @@ add({ { pattern = "ChatFrame%dBackground", count = 10 }, { pattern = "ChatFrame%
 -- Our own frames that skins place (created by this addon, so always present).
 add({ "BetterMoPFramesGCD", "BetterMoPFramesTooltipAnchor", "BetterMoPFramesLowHealthFlash",
   "BetterMoPFramesPersonalResource", "BetterMoPFramesSwingMainHand", "BetterMoPFramesSwingOffHand",
-  "BetterMoPFramesSwingRanged" })
+  "BetterMoPFramesSwingRanged", "BetterMoPFramesKeyBinder" })
 -- Blizzard frames the extras (Extras/) hook.
 add({ "InterfaceOptionsCameraPanelMaxDistanceSlider", each("ContainerFrame%dMoneyFrameGoldButton", 13),
   each("ContainerFrame%dMoneyFrameSilverButton", 13), each("ContainerFrame%dMoneyFrameCopperButton", 13) })

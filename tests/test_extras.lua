@@ -4,7 +4,11 @@ local T = {}
 local function boot(load, before)
   local a = load()
   a.G.RAID_CLASS_COLORS = { MAGE = { r = 0.41, g = 0.8, b = 0.94 }, WARRIOR = { r = 0.78, g = 0.61, b = 0.43 } }
-  a.G.GameTooltip = a.world:MakeFrame("GameTooltip")
+  local tt = a.world:MakeFrame("GameTooltip")
+  function tt:SetOwner(owner) self.owner = owner end
+  function tt:AddLine() end
+  function tt:IsOwned(f) return self.owner == f end
+  a.G.GameTooltip = tt
   if before then before(a) end
   a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
   a.world:Fire("PLAYER_LOGIN")
@@ -85,7 +89,7 @@ function T.extras_get_switches_and_pages(load)
   local a = boot(load)
   a.ns.Options:Toggle()
   local general = a.ns.Options.window.pages.general
-  for _, field in ipairs({ "partyInvites", "swingTimer", "personalResource", "auraTimers", "altMoney", "lowHealth", "camera" }) do
+  for _, field in ipairs({ "partyInvites", "keyBind", "swingTimer", "personalResource", "auraTimers", "altMoney", "lowHealth", "camera" }) do
     assert(general[field], "no General-page switch for " .. field)
   end
   for _, key in ipairs({ "partyInvites", "altMoney", "lowHealth", "camera" }) do
@@ -459,6 +463,63 @@ function T.swing_timer_visibility(load)
   assert(bar:IsShown(), "not shown in always mode")
   a.ns.UF:Set("swingMain", "options.showTitle", false, "look")
   assert(not bar.title:IsShown(), "title shown with the option off")
+end
+
+-- DragonUI keybinding.lua (LibKeyBound): hover a bar button and press a key. Here on 5.4.8's own
+-- SetBinding/SaveBindings; /bmf kb toggles the mode.
+local function bindWorld(a)
+  a.bindings, a.saved = { Q = "ACTIONBUTTON1", E = "ACTIONBUTTON1" }, nil
+  a.G.SetBinding = function(key, command) a.bindings[key] = command end
+  a.G.GetBindingKey = function(command)
+    local keys = {}
+    for k, c in pairs(a.bindings) do if c == command then keys[#keys + 1] = k end end
+    table.sort(keys)
+    return unpack(keys)
+  end
+  a.G.GetCurrentBindingSet = function() return 2 end
+  a.G.SaveBindings = function(set) a.saved = set end
+  a.G.IsAltKeyDown = function() return false end
+  a.G.IsControlKeyDown = function() return a.ctrl end
+  a.world:MakeFrame("ActionButton1")
+  a.world:MakeFrame("MultiBarRightButton3")
+end
+
+local function hover(a, name)
+  local b = a.G[name]
+  b:GetScript("OnEnter")(b)
+  return a.ns.KeyBind.catcher
+end
+
+function T.keybind_mode_binds_hovered_button(load)
+  local a = boot(load, bindWorld)
+  a.G.SlashCmdList.BETTERMOPFRAMES("kb")
+  assert(a.ns.KeyBind.active and a.ns.KeyBind.banner:IsShown(), "/bmf kb did not start the mode")
+  local catcher = hover(a, "MultiBarRightButton3")
+  assert(catcher:IsShown() and catcher.command == "MULTIACTIONBAR3BUTTON3", "hover did not pick the button")
+  a.ctrl = true
+  catcher:GetScript("OnKeyDown")(catcher, "F")
+  assert(a.bindings["CTRL-F"] == "MULTIACTIONBAR3BUTTON3", "key not bound with its modifier")
+  catcher:GetScript("OnKeyDown")(catcher, "LCTRL")
+  assert(a.bindings.LCTRL == nil, "a bare modifier was bound")
+  catcher = hover(a, "ActionButton1")
+  catcher:GetScript("OnKeyDown")(catcher, "ESCAPE")
+  assert(a.bindings.Q == nil and a.bindings.E == nil, "escape did not clear the button's keys")
+  a.G.SlashCmdList.BETTERMOPFRAMES("kb")
+  assert(not a.ns.KeyBind.active and not catcher:IsShown(), "second /bmf kb did not stop")
+  assert(a.saved == 2, "bindings not saved to the current set")
+end
+
+function T.keybind_mode_not_in_combat(load)
+  local a = boot(load, bindWorld)
+  a.ns.KeyBind:Start()
+  a.world.inCombat = true
+  a.world:Fire("PLAYER_REGEN_DISABLED")
+  assert(not a.ns.KeyBind.active, "mode kept in combat")
+  a.ns.KeyBind:Start()
+  assert(not a.ns.KeyBind.active, "mode started in combat")
+  local catcher = a.ns.KeyBind.catcher
+  hover(a, "ActionButton1")
+  assert(not catcher:IsShown(), "hover caught keys with the mode off")
 end
 
 return T
