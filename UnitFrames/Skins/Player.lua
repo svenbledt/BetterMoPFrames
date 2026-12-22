@@ -102,9 +102,14 @@ ns.Settings:RegisterMovable({
 ns.Settings:RegisterText("player", {
   health = "PlayerFrameHealthBarText", power = "PlayerFrameManaBarText", name = "PlayerName", level = "PlayerLevelText",
 })
+ns.Settings:RegisterNames("player", {
+  name = "PlayerName", level = "PlayerLevelText", bar = "PlayerFrameHealthBar", outer = "RIGHT",
+})
 ns.Settings:RegisterColor("player", "PlayerFrameHealthBar", "PlayerName")
 ns.Settings:RegisterVisibility("player", {
-  pvp = { "PlayerPVPIcon" }, statusGlow = { "PlayerStatusTexture" },
+  pvp = { "PlayerPVPIcon", "PlayerPVPTimerText" }, statusGlow = { "PlayerStatusTexture" },
+  group = { "PlayerFrameGroupIndicator" }, leader = { "PlayerLeaderIcon", "PlayerMasterIcon", "PlayerGuideIcon" },
+  combatGlow = { "PlayerFrameFlash" },
   restCombat = { "PlayerRestIcon", "PlayerAttackIcon", "PlayerAttackBackground" },
 })
 

@@ -73,9 +73,27 @@ local SCALE_MIN, SCALE_MAX = 0.25, 4
 -- Right type, bad value: SetScale(0), an unknown anchor or a frame anchored to itself errors.
 local RANGES = { scale = { SCALE_MIN, SCALE_MAX }, ["layout.columns"] = { 1, 12 }, ["layout.spacing"] = { 0, 10 },
   ["text.hotkeySize"] = { 8, 20 }, ["text.countSize"] = { 8, 20 },
-  ["cooldown.min"] = { 0, 10 }, ["cooldown.size"] = { 10, 24 } }
+  ["cooldown.min"] = { 0, 10 }, ["cooldown.size"] = { 10, 24 },
+  ["options.nameX"] = { -40, 40 }, ["options.nameY"] = { -20, 20 } }
+
+-- Font faces and flat bar textures the client ships (FrameXML-18414 Fonts.xml, PlayerFrame.xml, PaperDollFrame.xml).
+UF.FONTS = {
+  { value = "", label = "Default" }, { value = "Fonts\\FRIZQT__.TTF", label = "Friz Quadrata" },
+  { value = "Fonts\\ARIALN.TTF", label = "Arial Narrow" }, { value = "Fonts\\MORPHEUS.ttf", label = "Morpheus" },
+  { value = "Fonts\\skurri.ttf", label = "Skurri" },
+}
+UF.BAR_TEXTURES = {
+  { value = "", label = "Frame art" }, { value = "Interface\\TargetingFrame\\UI-StatusBar", label = "Blizzard" },
+  { value = "Interface\\PaperDollInfoFrame\\UI-Character-Skills-Bar", label = "Skill bar" },
+}
+local CHOICES = { ["options.font"] = UF.FONTS, ["options.barTexture"] = UF.BAR_TEXTURES }
 
 local function saneValue(skin, path, value)
+  local choices = CHOICES[path]
+  if choices then
+    for _, c in ipairs(choices) do if c.value == value then return true end end
+    return false
+  end
   local range = RANGES[path]
   if range then return value >= range[1] and value <= range[2] end
   if (path == "point" or path == "groupPoint") and type(value) == "table" then
@@ -339,15 +357,34 @@ local function reactionColor(unit)
   return c and { c.r, c.g, c.b }
 end
 
--- colorMode "class" (NPCs fall back to reaction) or "reaction"; else the fixed colour.
-local function barColor(skin, name, bar, frame)
+local TINTED = { class = true, reaction = true, owner = true }
+local FLAT_HEALTH = { 0, 1, 0 }
+
+-- A flat texture has no colour of its own: health goes green, power takes its type's colour.
+local function flatColor(skin, name, index)
+  local unit = UF:Get(skin.key, "bars." .. name .. ".powerUnit")
+  if not unit then return FLAT_HEALTH end
+  local _, token = UnitPowerType(concrete(unit, index))
+  local c = token and PowerBarColor and PowerBarColor[token]
+  return c and { c.r, c.g, c.b } or { 0, 0, 1 }
+end
+
+local function flatTexture(skin)
+  local flat = UF:Get(skin.key, "options.barTexture")
+  return flat ~= nil and flat ~= "" and flat or nil
+end
+
+-- colorMode "class" (NPCs fall back to reaction), "reaction" or "owner" (the player's class, for pets).
+local function barColor(skin, name, bar, frame, index)
   local base = "bars." .. name .. "."
   local mode, fixed = UF:Get(skin.key, base .. "colorMode"), UF:Get(skin.key, base .. "color")
   local unit = bar.unit or frame.unit
   local color
   if mode == "class" then color = classColor(unit) or reactionColor(unit) end
   if mode == "reaction" then color = reactionColor(unit) end
-  return color or fixed, (mode == "class" or mode == "reaction")
+  if mode == "owner" then color = classColor("player") end
+  if not color and flatTexture(skin) then color = flatColor(skin, name, index) end
+  return color or fixed, TINTED[mode] == true
 end
 
 local originalTextColors = setmetatable({}, { __mode = "k" })
@@ -378,16 +415,70 @@ end
 
 local originalFonts = setmetatable({}, { __mode = "k" })
 
--- options.fontSize 0 keeps each text's own size; anything else overrides it.
-local function applyFontSize(text, size)
+-- options.fontSize 0 keeps each text's own size and options.font "" its own face.
+local function applyFont(text, face, size)
   if not originalFonts[text] and text:GetFont() then originalFonts[text] = { text:GetFont() } end
   local orig = originalFonts[text]
   if not orig then return end
-  if size and size > 0 then
-    text:SetFont(orig[1], size, orig[3])
-  else
-    text:SetFont(orig[1], orig[2], orig[3])
+  local path = face and face ~= "" and face or orig[1]
+  text:SetFont(path, size and size > 0 and size or orig[2], orig[3])
+end
+
+-- `skin.names` (Settings:RegisterNames): the name layout moves the name, and the level when mirrored.
+local justified = setmetatable({}, { __mode = "k" })
+
+local function textPlacement(skin, name, text, frame, index)
+  local point = UF:Get(skin.key, "texts." .. name .. ".point")
+  local spec = skin.names
+  local layout = spec and spec.layouts and spec.layouts[UF:Get(skin.key, "options.nameLayout")]
+  local alt = layout and layout[name]
+  if alt then point = alt.point end
+  if spec and spec.layouts and name == spec.name and type(point) == "table" then
+    point = { point[1], point[2], point[3], point[4] + UF:Get(skin.key, "options.nameX"),
+      point[5] + UF:Get(skin.key, "options.nameY") }
+    local justify = alt and alt.justify
+    -- GameFontNormalSmall names are centre-justified in XML; put that back once we changed it.
+    if justify or justified[text] then
+      text:SetJustifyH(justify or "CENTER")
+      justified[text] = justify and true or nil
+    end
   end
+  setPoint(text, point, frame, index)
+end
+
+local function atMaxLevel(skin, name, frame)
+  local spec = skin.names
+  if not (spec and spec.level == name and UF:Get(skin.key, "options.hideMaxLevel")) then return false end
+  local level = frame.unit and UnitLevel(frame.unit)
+  return level ~= nil and level >= GetMaxPlayerLevel()
+end
+
+local realmHooked = setmetatable({}, { __mode = "k" })
+local stripping = false
+
+local function stripRealm(text, owner)
+  local skin, frame = owner[1], owner[2]
+  if stripping or not UF:Get(skin.key, "options.hideRealm") then return end
+  local s = text:GetText()
+  if type(s) ~= "string" then return end
+  local label = FOREIGN_SERVER_LABEL
+  local short = s
+  if label and short:sub(-#label) == label then short = short:sub(1, -#label - 1) end
+  if frame.unit and UnitIsPlayer(frame.unit) then short = short:gsub("%-.*$", "") end
+  if short ~= s then
+    stripping = true
+    text:SetText(short)
+    stripping = false
+  end
+end
+
+-- Blizzard sets names from GetUnitName on several paths (UNIT_NAME_UPDATE has no function to hook).
+local function hideRealm(skin, text, frame)
+  if not realmHooked[text] then
+    realmHooked[text] = { skin, frame }
+    hooksecurefunc(text, "SetText", function(self) stripRealm(self, realmHooked[self]) end)
+  end
+  stripRealm(text, realmHooked[text])
 end
 
 local function applyRegions(skin, frame, index, state)
@@ -402,13 +493,18 @@ local function applyRegions(skin, frame, index, state)
   for name in pairs(skin.defaults.bars or {}) do
     local bar = _G[concrete(name, index)]
     if bar then
-      local color, tinted = barColor(skin, name, bar, frame)
+      local color, tinted = barColor(skin, name, bar, frame, index)
       local texture = tinted and UF:Get(skin.key, "bars." .. name .. ".colorTexture")
         or barTexture(skin, name, index, state)
-      if texture then bar:SetStatusBarTexture(UF.Media(texture)) end
+      local flat = flatTexture(skin)
+      if flat then
+        bar:SetStatusBarTexture(flat)
+      elseif texture then
+        bar:SetStatusBarTexture(UF.Media(texture))
+      end
       if color then bar:SetStatusBarColor(color[1], color[2], color[3]) end
-      if tinted then
-        coloredBars[bar] = function() return (barColor(skin, name, bar, frame)) end
+      if tinted or flat then
+        coloredBars[bar] = function() return (barColor(skin, name, bar, frame, index)) end
       else
         coloredBars[bar] = color and function() return color end
       end
@@ -422,13 +518,15 @@ local function applyRegions(skin, frame, index, state)
     if text then
       local font = UF:Get(skin.key, "texts." .. name .. ".font")
       if font then text:SetFont(font[1], font[2], font[3]) end
-      local size = UF:Get(skin.key, "options.fontSize")
-      if size then applyFontSize(text, size) end
+      local size, face = UF:Get(skin.key, "options.fontSize"), UF:Get(skin.key, "options.font")
+      if size or face then applyFont(text, face, size) end
       local hidden = UF:Get(skin.key, "texts." .. name .. ".hidden")
+      if atMaxLevel(skin, name, frame) then hidden = true end
       if hidden ~= nil then text:SetAlpha(hidden and 0 or 1) end
       local classed = UF:Get(skin.key, "texts." .. name .. ".classColor")
       if classed ~= nil then applyNameColor(text, classed, frame.unit) end
-      setPoint(text, UF:Get(skin.key, "texts." .. name .. ".point"), frame, index)
+      textPlacement(skin, name, text, frame, index)
+      if skin.names and skin.names.name == name then hideRealm(skin, text, frame) end
       formattedTexts[text] = UF:Get(skin.key, "texts." .. name .. ".format")
     end
   end
@@ -460,6 +558,17 @@ local function forceHide(region, on)
   end
 end
 
+local function applyOptionPieces(skin, frame)
+  local built = skin.built[frame]
+  for option, keys in pairs(skin.optionPieces or {}) do
+    if built and UF:Get(skin.key, "options." .. option) == true then
+      for _, key in ipairs(keys) do
+        if built[key] then built[key]:Hide() end
+      end
+    end
+  end
+end
+
 local function applyOptionHides(skin, index)
   for option, names in pairs(skin.optionHides or {}) do
     local on = UF:Get(skin.key, "options." .. option) == true
@@ -476,7 +585,12 @@ UF.inCombat = false
 local alphaTouched, mouseOff = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })
 
 local function raidHidden(skin)
+  if UF:Get(skin.key, "options.hideFrame") == true then return true end
   return UF:Get(skin.key, "options.hideInRaid") == true and IsInRaid()
+end
+
+local function canHide(skin)
+  return UF:Default(skin.key, "options.hideInRaid") ~= nil or UF:Default(skin.key, "options.hideFrame") ~= nil
 end
 
 local function applyAlpha(skin, frame)
@@ -492,7 +606,7 @@ local function applyAlpha(skin, frame)
 end
 
 local function applyMouse(skin, frame)
-  if UF:Default(skin.key, "options.hideInRaid") == nil then return end
+  if not canHide(skin) then return end
   local off = raidHidden(skin)
   if off and not mouseOff[frame] then
     frame:EnableMouse(false)
@@ -606,7 +720,7 @@ local function place(skin, frame, index)
     placing = false
   end
   if not (skin.layout or UF:Get(skin.key, "scale") or UF:Get(skin.key, "point") or UF:Get(skin.key, "size")
-    or UF:Get(skin.key, "groupPoint") or UF:Default(skin.key, "options.hideInRaid") ~= nil) then return end
+    or UF:Get(skin.key, "groupPoint") or canHide(skin)) then return end
   -- Only protected frames are locked in combat; others (castbars) move at once.
   if not frame:IsProtected() then return run() end
   ns.Secure:Run("place:" .. skin.key .. tostring(index), run)
@@ -656,6 +770,9 @@ function UF:Place(skinKey, only)
   eachFrame(skin, function(frame, index) place(skin, frame, index) end, only)
 end
 
+-- Helpers that draw on a skinned frame (portraits, indicators) add fn(skin, frame, index) here.
+UF.restylers = {}
+
 -- Look only: what the `hooks` re-run after Blizzard repaints a frame.
 function UF:Restyle(skinKey, only)
   local skin = self.byKey[skinKey]
@@ -664,8 +781,10 @@ function UF:Restyle(skinKey, only)
     local state = skin.select and skin.select(frame, index)
     applyRegions(skin, frame, index, state)
     applyPieces(skin, frame, index, state)
+    applyOptionPieces(skin, frame)
     applyOptionHides(skin, index)
     applyAlpha(skin, frame)
+    for _, fn in ipairs(UF.restylers) do fn(skin, frame, index) end
   end, only)
 end
 

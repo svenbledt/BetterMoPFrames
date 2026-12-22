@@ -76,6 +76,7 @@ function Settings:RegisterText(skinKey, texts)
   local d = ns.UF.byKey[skinKey].defaults
   d.texts, d.options = d.texts or {}, d.options or {}
   if d.options.fontSize == nil then d.options.fontSize = 0 end
+  if d.options.font == nil then d.options.font = "" end
   local choices = {}
   for i, f in ipairs(ns.UF.TEXT_FORMATS) do choices[i] = { value = f[1], label = f[2] } end
   local entries = {}
@@ -99,6 +100,53 @@ function Settings:RegisterText(skinKey, texts)
   end
   entries[#entries + 1] = { key = "options.fontSize", kind = "slider", label = "Text size", min = 0, max = 18,
     step = 1, zeroLabel = "Default", group = "text", scope = "look" }
+  entries[#entries + 1] = { key = "options.font", kind = "select", label = "Font", choices = ns.UF.FONTS,
+    group = "text", scope = "look" }
+  self:Register(skinKey, entries)
+end
+
+local NAME_LAYOUTS = {
+  { value = "default", label = "Default" }, { value = "center", label = "Centred" },
+  { value = "mirror", label = "Mirrored" },
+}
+local OTHER = { LEFT = "RIGHT", RIGHT = "LEFT" }
+
+local function edgePoint(side, bar, x)
+  return { "BOTTOM" .. side, bar, "TOP" .. side, side == "LEFT" and x or -x, 1 }
+end
+
+-- spec = { name, level, bar, outer = bar end away from the portrait }; centred keeps the level at
+-- the outer end, mirrored swaps sides. Only `name` given: just "Hide realm".
+function Settings:RegisterNames(skinKey, spec)
+  local skin = ns.UF.byKey[skinKey]
+  local d = skin.defaults
+  d.options = d.options or {}
+  local entries = {}
+  if spec.bar then
+    local inner = OTHER[spec.outer]
+    spec.layouts = {
+      center = { [spec.name] = { point = { "BOTTOM", spec.bar, "TOP", 0, 1 }, justify = "CENTER" } },
+      mirror = {
+        [spec.name] = { point = edgePoint(spec.outer, spec.bar, 2), justify = spec.outer },
+        [spec.level] = { point = edgePoint(inner, spec.bar, 5) },
+      },
+    }
+    d.options.nameLayout, d.options.nameX, d.options.nameY = "default", 0, 0
+    entries[#entries + 1] = { key = "options.nameLayout", kind = "select", label = "Name position",
+      choices = NAME_LAYOUTS, group = "text", scope = "look" }
+    entries[#entries + 1] = { key = "options.nameX", kind = "slider", label = "Name offset X", min = -40, max = 40,
+      step = 1, group = "text", scope = "look" }
+    entries[#entries + 1] = { key = "options.nameY", kind = "slider", label = "Name offset Y", min = -20, max = 20,
+      step = 1, group = "text", scope = "look" }
+  end
+  if spec.level then
+    d.options.hideMaxLevel = false
+    entries[#entries + 1] = { key = "options.hideMaxLevel", kind = "check", label = "Hide level at max level",
+      group = "text", scope = "look" }
+  end
+  d.options.hideRealm = true
+  entries[#entries + 1] = { key = "options.hideRealm", kind = "check", label = "Hide realm", group = "text", scope = "look" }
+  skin.names = spec
   self:Register(skinKey, entries)
 end
 
@@ -107,14 +155,27 @@ local COLOR_MODES = {
   { value = "reaction", label = "Reaction" },
 }
 
-function Settings:RegisterColor(skinKey, healthBar, nameText)
+local OWNER_MODE = { value = "owner", label = "Player's class" }
+
+-- owner: also offer the player's class colour (pet frames).
+function Settings:RegisterColor(skinKey, healthBar, nameText, owner)
   local d = ns.UF.byKey[skinKey].defaults
   local entries = {}
   if healthBar then
     local bar = ensure(ensure(d, "bars"), healthBar)
     bar.colorMode = bar.colorMode or "fixed"
+    local choices = COLOR_MODES
+    if owner then
+      choices = {}
+      for i, c in ipairs(COLOR_MODES) do choices[i] = c end
+      choices[#choices + 1] = OWNER_MODE
+    end
     entries[#entries + 1] = { key = "bars." .. healthBar .. ".colorMode", kind = "select", label = "Health colour",
-      choices = COLOR_MODES, group = "color", scope = "look" }
+      choices = choices, group = "color", scope = "look" }
+    d.options = d.options or {}
+    if d.options.barTexture == nil then d.options.barTexture = "" end
+    entries[#entries + 1] = { key = "options.barTexture", kind = "select", label = "Bar texture",
+      choices = ns.UF.BAR_TEXTURES, group = "color", scope = "look" }
   end
   if nameText then
     local t = ensure(ensure(d, "texts"), nameText)
@@ -129,9 +190,14 @@ local HIDES = {
   { "pvp", "hidePvP", "Hide PvP icon" },
   { "restCombat", "hideRestCombat", "Hide rest/combat icons" },
   { "statusGlow", "hideStatusGlow", "Hide portrait glow" },
+  { "group", "hideGroup", "Hide group number" },
+  { "leader", "hideLeader", "Hide leader and guide icons" },
+  { "nameBackground", "hideNameBackground", "Hide name background" },
+  { "combatGlow", "hideCombatGlow", "Hide combat glow" },
+  { "debuffs", "hideDebuffs", "Hide debuffs" },
 }
 
--- spec = { pvp = {names}, restCombat = {names}, statusGlow = {names}, hideInRaid = true }.
+-- spec = { <HIDES key> = {names}, elite = {piece keys}, hideInRaid = true, hideFrame = true }.
 -- Every unit frame also gets "Fade out of combat".
 function Settings:RegisterVisibility(skinKey, spec)
   local skin = ns.UF.byKey[skinKey]
@@ -151,6 +217,17 @@ function Settings:RegisterVisibility(skinKey, spec)
       if d.options[h[2]] == nil then d.options[h[2]] = false end
       entries[#entries + 1] = { key = "options." .. h[2], kind = "check", label = h[3], group = "visibility", scope = "look" }
     end
+  end
+  if spec.elite then
+    skin.optionPieces = { hideElite = spec.elite }
+    d.options.hideElite = false
+    entries[#entries + 1] = { key = "options.hideElite", kind = "check", label = "Hide elite dragon",
+      group = "visibility", scope = "look" }
+  end
+  if spec.hideFrame then
+    d.options.hideFrame = false
+    entries[#entries + 1] = { key = "options.hideFrame", kind = "check", label = "Hide frame",
+      group = "visibility", scope = "place" }
   end
   if spec.hideInRaid then
     if d.options.hideInRaid == nil then d.options.hideInRaid = false end

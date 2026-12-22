@@ -27,6 +27,8 @@ UnitFrames\Skins\ClassResources.lua
 UnitFrames\Skins\Castbars.lua
 UnitFrames\Skins\AuraRules.lua
 UnitFrames\Skins\CastbarFeatures.lua
+UnitFrames\Skins\Portraits.lua
+UnitFrames\Skins\Indicators.lua
 ActionBars\Module.lua
 ActionBars\Bars.lua
 ActionBars\MainBarArt.lua
