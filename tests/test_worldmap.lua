@@ -203,10 +203,29 @@ function T.windowed_map_gets_retail_chrome(load)
   assert(up:GetWidth() == 24, "size button not retail size")
   assert(G.WorldMapFrameTitle:GetAlpha() == 0, "stock title drawn under the chrome")
   assert(a.ns.WorldMapUI.title:GetText() == "World Map", "retail title missing")
-  local sp, srel = G.WorldMapShowDropDown:GetPoint(1)
-  assert(G.WorldMapShowDropDown:GetNumPoints() == 1 and srel == border, "map options left under the canvas")
+  assert(not G.WorldMapShowDropDown:IsShown(), "map options box still takes the nav bar's room")
   local tp, trel = G.WorldMapTitleButton:GetPoint(1)
   assert(trel == border, "drag/options strip not over the title band")
+end
+
+-- Owner 2026-12-23: the 200 px "Map Options" box folded the breadcrumb one zone deep; retail/DragonUI use a
+-- round filter button there, which opens the same stock menu.
+function T.map_options_is_a_filter_button(load)
+  local a = boot(load)
+  local G = a.G
+  local opened
+  G.ToggleDropDownMenu = function(level, _, frame, anchor) opened = { frame, anchor } end
+  local filter = G.BetterMoPFramesWorldMapFilter
+  assert(filter and filter:IsShown(), "no filter button")
+  assert(filter:GetWidth() <= 32, "filter button wider than retail")
+  filter.scripts.OnClick(filter, "LeftButton")
+  assert(opened and opened[1] == G.WorldMapShowDropDown and opened[2] == filter, "filter does not open map options")
+  local _, _, _, x = G.BetterMoPFramesWorldMapNavBar:GetPoint(2)
+  assert(x >= -60, "nav bar still leaves room for the options box: " .. tostring(x))
+  G.WorldMap_ToggleSizeUp()
+  assert(G.WorldMapShowDropDown:IsShown() and not filter:IsShown(), "fullscreen map lost its stock options box")
+  G.WorldMap_ToggleSizeDown()
+  assert(filter:IsShown() and not G.WorldMapShowDropDown:IsShown(), "filter not back on the windowed map")
 end
 
 function T.opacity_keeps_stock_border_hidden(load)

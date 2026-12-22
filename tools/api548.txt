@@ -125,3 +125,5 @@ SPELLBOOK TRADE_SKILLS PAGE_NUMBER PET PET_TYPE_PET SLASH_PET_AUTOCASTTOGGLE1 SL
 PanelTemplates_DeselectTab
 # FrameXML-18414 MirrorTimer.lua (wow-ui-source 86e516d0): breath/fatigue timers.
 MirrorTimer_Show MirrorTimerColors
+# FrameXML-18414 WorldMapFrame.lua:2937 (WorldMapShowDropDown_OnLoad label)
+MAP_OPTIONS_TEXT

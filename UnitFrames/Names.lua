@@ -375,7 +375,7 @@ ns.Names = {
     "ComboFrame_Update", "ComboPoint1", "ComboPoint1Highlight", "ComboPoint1Shine", "ComboPoint5Highlight",
     "UIFrameFadeRemoveFrame", "TotemFrameTotem1", "TotemFrameTotem1Duration", "TotemFrameTotem1IconCooldown",
     "EclipseBarFramePowertext", "GetQuestLogRewardXP", "SelectQuestLogEntry", "GetQuestLogSelection",
-    "MirrorTimer1Border", "MirrorTimer2Border", "MirrorTimer3Border", "MirrorTimer_Show", "MirrorTimerColors", "LootSlot",
+    "MirrorTimer1Border", "MirrorTimer2Border", "MirrorTimer3Border", "MirrorTimer_Show", "MirrorTimerColors", "MAP_OPTIONS_TEXT", "LootSlot",
     -- DragonUI book (SpellBookFrame.lua, SpellFlyout.lua, SecureHandlers.lua, MainMenuBarMicroButtons.lua, 18414)
     "GetNumSpellTabs", "GetSpellTabInfo", "GetSpellBookItemInfo", "GetSpellBookItemTexture", "HasPetSpells",
     "PetHasSpellbook", "GetSpellAutocast", "GetSpellAvailableLevel", "IsSelectedSpellBookItem", "PickupSpellBookItem",

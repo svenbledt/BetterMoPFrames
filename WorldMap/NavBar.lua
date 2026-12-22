@@ -7,7 +7,7 @@ local UI = ns.WorldMapUI
 local Nav = { crumbs = {} }
 UI.nav = Nav
 
-local BAR_H, BAR_X, BAR_Y, BAR_RIGHT = 34, 60, -24, -186
+local BAR_H, BAR_X, BAR_Y, BAR_RIGHT = 34, 60, -24, -50
 local CONTENT_X, CRUMB_H = 3, 24
 local TEXT_PAD_HOME, TEXT_PAD = 12, 26
 local HOME_PAD, PLAIN_PAD, ARROW_PAD = 25, 34, 56

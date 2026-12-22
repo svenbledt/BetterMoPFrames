@@ -88,6 +88,41 @@ local function skinSizeButton(b, close)
   b:SetPoint("RIGHT", close, "LEFT", -1, 0)
 end
 
+-- Retail's round filter button in place of the 200 px "Map Options" box (DragonUI worldmap/pins.lua,
+-- MIT): the breadcrumb gets that room. It opens the stock menu, so every option stays Blizzard's.
+local FILTER = ns.UF.Media("WorldMap\\mapfilter")
+local function buildFilter(border)
+  local b = CreateFrame("Button", "BetterMoPFramesWorldMapFilter", border)
+  b:SetSize(32, 32)
+  b:SetFrameLevel(border:GetFrameLevel() + 5)
+  b:SetPoint("TOPRIGHT", border, "TOPRIGHT", -10, -(BAND_H - 42))
+  local ring = b:CreateTexture(nil, "OVERLAY")
+  ring:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+  ring:SetSize(54, 54)
+  ring:SetPoint("TOPLEFT", b, "TOPLEFT", 0, 0)
+  for setter, c in pairs({ SetNormalTexture = { 0.398438, 0.773438, 0.015625, 0.765625 },
+    SetPushedTexture = { 0.007812, 0.382812, 0.015625, 0.765625 } }) do
+    b[setter](b, FILTER)
+    local tex = setter == "SetNormalTexture" and b:GetNormalTexture() or b:GetPushedTexture()
+    tex:SetTexCoord(c[1], c[2], c[3], c[4])
+    tex:ClearAllPoints()
+    tex:SetSize(26, 26)
+    tex:SetPoint("CENTER", b, "CENTER", 2, -2)
+  end
+  b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight", "ADD")
+  b:SetScript("OnClick", function(self)
+    PlaySound("igMainMenuOptionCheckBoxOn")
+    ToggleDropDownMenu(1, nil, WorldMapShowDropDown, self, 0, 0)
+  end)
+  b:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+    GameTooltip:SetText(MAP_OPTIONS_TEXT)
+    GameTooltip:Show()
+  end)
+  b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  return b
+end
+
 local function build()
   local f, detail = WorldMapFrame, WorldMapDetailFrame
   local ground = CreateFrame("Frame", "BetterMoPFramesWorldMapGround", f)
@@ -151,10 +186,9 @@ local function windowed()
   local up = WorldMapFrameSizeUpButton
   skinSizeButton(up, close)
   up:SetFrameLevel(border:GetFrameLevel() + 5)
-  local show = WorldMapShowDropDown
-  show:ClearAllPoints()
-  show:SetPoint("TOPRIGHT", border, "TOPRIGHT", 12, -(BAND_H - 38))
-  show:SetFrameLevel(border:GetFrameLevel() + 4)
+  WorldMapShowDropDown:Hide()
+  WorldMapUI.filter = WorldMapUI.filter or buildFilter(border)
+  WorldMapUI.filter:Show()
   local drag = WorldMapTitleButton
   drag:ClearAllPoints()
   drag:SetPoint("TOPLEFT", border, "TOPLEFT", 58, -1)
@@ -171,9 +205,11 @@ local function fullscreen()
   ns.Chrome.RestoreCloseButton(close)
   close:ClearAllPoints()
   close:SetPoint("TOPRIGHT", WorldMapPositioningGuide, "TOPRIGHT", 4, 4)
+  if WorldMapUI.filter then WorldMapUI.filter:Hide() end
   local show = WorldMapShowDropDown
   show:ClearAllPoints()
   show:SetPoint("BOTTOMRIGHT", WorldMapPositioningGuide, "BOTTOMRIGHT", 10, -2)
+  show:Show()
 end
 
 function WorldMapUI:OnModeChanged()
