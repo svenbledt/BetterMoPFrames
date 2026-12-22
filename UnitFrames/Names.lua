@@ -325,6 +325,16 @@ ns.Names = {
     -- Extras/ (DragonUI's small features)
     "StaticPopup_FindVisible", "UNKNOWN", "NUM_CONTAINER_FRAMES", "CooldownFrame_SetTimer", "PowerBarColor", "SPELL_POWER_MANA",
     "INVTYPE_WEAPONMAINHAND", "INVTYPE_WEAPONOFFHAND", "INVTYPE_RANGED",
+    -- BetterBlizzFrames package E: chat spam strings and buttons (GlobalStrings/FloatingChatFrame.xml, 18414)
+    "ERR_LEARN_SPELL_S", "ERR_LEARN_ABILITY_S", "ERR_LEARN_PASSIVE_S", "ERR_SPELL_UNLEARNED_S",
+    "ERR_PET_LEARN_ABILITY_S", "ERR_PET_LEARN_SPELL_S", "ERR_PET_SPELL_UNLEARNED_S", "ERR_GROUP_DISBANDED",
+    "ERR_UNINVITE_YOU", "ERR_INSTANCE_GROUP_ADDED_S", "ERR_INSTANCE_GROUP_REMOVED_S",
+    "ERR_INSTANCE_GROUP_JOINED_WITH_PARTY", "ERR_LFG_JOINED_QUEUE", "ERR_LFG_ROLE_CHECK_INITIATED",
+    "ERR_LOOT_SPEC_CHANGED_S", "ERR_DUNGEON_DIFFICULTY_CHANGED_S", "ERR_RAID_DIFFICULTY_CHANGED_S",
+    "ERR_PLAYER_DIFFICULTY_CHANGED_S", "ERR_PLAYER_JOINED_BATTLE_D", "CHAT_YELL_UNKNOWN", "CHAT_YELL_UNKNOWN_FEMALE",
+    "CHAT_EMOTE_UNKNOWN", "CHAT_SAY_UNKNOWN", "DURABILITYDAMAGE_DEATH", "ChatFrameMenuButton", "FriendsMicroButton",
+    "ChatFrame1ButtonFrameUpButton", "ChatFrame1ButtonFrameDownButton", "ChatFrame1ButtonFrameBottomButton",
+    "IsActiveBattlefieldArena",
   },
   addons = { "Blizzard_ArenaUI", "Blizzard_TimeManager" },
 }
