@@ -5,7 +5,7 @@ local _, ns = ...
 local Extras = {}
 ns.PlateExtras = Extras
 
-ns.UF:RegisterSkin({ key = "plateExtras", module = "Nameplates", label = "Extras",
+ns.UF:RegisterSkin({ key = "plateExtras", module = "Nameplates", label = "Marks and click area",
   defaults = { options = { quest = true, combo = true, totems = true, click = true },
     size = { clickWidth = 160, clickHeight = 45 } } })
 ns.Settings:Register("plateExtras", {

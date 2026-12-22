@@ -5,7 +5,7 @@ Afterwards read `probe.missing` in `WTF\Account\ZALACAR\SavedVariables\BetterMoP
 
 Each section's own list (more detail) is in the port's doc page under `docs/2026-12-22-*.md`.
 
-## Must work (taint / combat)
+## Must work (taint / combat) -- WORK
 1. Cast and drag spells from the spellbook, in and out of combat; flyouts; pet tab autocast; professions tab.
 2. Equip by click and drag on the character panel, also in combat.
 3. Bag item clicks in combat; open bags, character panel, Esc menu in combat: no "action blocked".
@@ -13,7 +13,7 @@ Each section's own list (more detail) is in the port's doc page under `docs/2026
 5. Accept a party invite (with "auto accept" on, then off): the popup still works afterwards.
 6. Esc menu → BetterMoPFrames button once in combat.
 
-## Looks right
+## Looks right -- WORKS
 7. Buffs: layout, collapse arrow (collapse, expand: all icons return), debuffs, borders.
 8. Quest tracker: placement, height, header art, arrows, "3/8 Name".
 9. Retail window frame on Friends, PvE, PvP, Mail, Merchant, Talents, Macros, Journal, Pet Journal, Clock,
@@ -90,3 +90,4 @@ Each section's own list (more detail) is in the port's doc page under `docs/2026
 57. **Maelstrom Weapon.** Enhancement shaman: `/bmf` → Maelstrom Weapon (class resources) → "Show Maelstrom Weapon points": five blue pips under the player frame light with the buff's stacks, hidden at 0. Movable in `/bmf edit`.
 58. **Big debuffs (needs a client restart: new file).** Player/Target/Focus/Party → Auras → "Big debuffs on the portrait": a stun, poly, fear, silence, root, immunity (Divine Shield, Ice Block...) or big defensive replaces the portrait, round, with a countdown (red under 3 s). Priority: immunity > CC > silence > defensive > root. "Big debuff timer" off hides the number.
 59. **Icon tweaks (needs a client restart: new file).** Player/Target/Focus/Party → "Icon tweaks" tab: across, up/down and size for the level text and each icon (leader, PvP, raid marker, pet battle, quest, combat, role, ready check, out of range). Moving one several times and `/reload` must not make it creep; Reset puts it back.
+60. **Extras tab (needs a client restart: new file `Options/ExtrasList.lua`).** `/bmf` has a last tab "Extras" holding every option that came from BetterBlizzFrames, grouped by where it came from (General, Unit frames, Castbars, Action bars, Interface...). The normal pages no longer show them (Player is back to Look/Text/Indicators/Visibility). Search finds both and says "Extras" for the BBF ones. DragonUI's extras header on the Interface tab is now "Utilities"; the nameplate "Extras" page is "Marks and click area".

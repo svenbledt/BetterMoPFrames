@@ -46,17 +46,17 @@ local MODULES = {
     tab = "ui" },
   { key = "Bags", label = "Bags", field = "bags", section = "Bags", tab = "windows" },
   { key = "LootUI", label = "Loot window and rolls", field = "loot", section = "Loot", tab = "windows" },
-  { key = "PartyInvites", label = "Party invites", field = "partyInvites", section = "Extras", tab = "ui" },
-  { key = "Camera", label = "Camera", field = "camera", section = "Extras", tab = "ui" },
-  { key = "LowHealth", label = "Low health alert", field = "lowHealth", section = "Extras", tab = "ui" },
-  { key = "AltMoney", label = "Alt gold", field = "altMoney", section = "Extras", tab = "ui" },
-  { key = "AuraTimers", label = "Aura timers", field = "auraTimers", section = "Extras", tab = "ui" },
-  { key = "PersonalResource", label = "Personal resource", field = "personalResource", section = "Extras", tab = "ui" },
-  { key = "SwingTimer", label = "Swing timer", field = "swingTimer", section = "Extras", tab = "ui" },
-  { key = "KeyBind", label = "Keybinding mode (/bmf kb)", field = "keyBind", section = "Extras", tab = "ui" },
-  { key = "QueueTimer", label = "Queue timer", field = "queueTimer", section = "Extras", tab = "ui" },
-  { key = "LossOfControl", label = "Loss of control tweaks", field = "lossOfControl", section = "Extras", tab = "ui" },
-  { key = "HideErrors", label = "Hide red error messages", field = "hideErrors", section = "Extras", tab = "ui" },
+  { key = "PartyInvites", label = "Party invites", field = "partyInvites", section = "Utilities", tab = "ui" },
+  { key = "Camera", label = "Camera", field = "camera", section = "Utilities", tab = "ui" },
+  { key = "LowHealth", label = "Low health alert", field = "lowHealth", section = "Utilities", tab = "ui" },
+  { key = "AltMoney", label = "Alt gold", field = "altMoney", section = "Utilities", tab = "ui" },
+  { key = "AuraTimers", label = "Aura timers", field = "auraTimers", section = "Utilities", tab = "ui" },
+  { key = "PersonalResource", label = "Personal resource", field = "personalResource", section = "Utilities", tab = "ui" },
+  { key = "SwingTimer", label = "Swing timer", field = "swingTimer", section = "Utilities", tab = "ui" },
+  { key = "KeyBind", label = "Keybinding mode (/bmf kb)", field = "keyBind", section = "Utilities", tab = "ui" },
+  { key = "QueueTimer", label = "Queue timer", field = "queueTimer", section = "Utilities", tab = "ui" },
+  { key = "LossOfControl", label = "Loss of control tweaks", field = "lossOfControl", section = "Utilities", tab = "ui" },
+  { key = "HideErrors", label = "Hide red error messages", field = "hideErrors", section = "Utilities", tab = "ui" },
   { key = "CharacterUI", label = "Character window", field = "character", section = "Character window", tab = "windows" },
   { key = "WorldMapUI", label = "World map", field = "worldMap", section = "World map", tab = "windows" },
   { key = "CollectionsUI", label = "Collections", field = "collections", section = "Collections", tab = "windows" },
@@ -69,7 +69,9 @@ local MODULES = {
 -- Owner 2026-12-22: one list grew too long; a module's `tab` picks where its section goes.
 local TABS = { { key = "general", label = "General" }, { key = "unit", label = "Unit frames" },
   { key = "bars", label = "Action bars" }, { key = "ui", label = "Interface" }, { key = "plates", label = "Nameplates" },
-  { key = "windows", label = "Windows" } }
+  { key = "windows", label = "Windows" }, { key = "extras", label = "Extras" } }
+local TAB_LABEL = {}
+for _, t in ipairs(TABS) do TAB_LABEL[t.key] = t.label end
 
 local function generalPage(page)
   local open = ns.W.Button(page, "Open editor mode", function()
@@ -126,10 +128,10 @@ end
 local SUBTAB_H, MIN_ROWS_FOR_TABS = 34, 12
 
 -- The sub-tabs a skin's options fill, in SUBTABS order; castbar rows only on castbar pages.
-local function tabsFor(skinKey, castbars)
+local function tabsFor(skinKey, castbars, keep)
   local used, extra = {}, {}
   for _, e in ipairs(ns.Settings:For(skinKey)) do
-    if castbars or e.group ~= "castbar" then
+    if (castbars or e.group ~= "castbar") and keep(e) then
       local k = TAB_OF[e.group]
       if k then used[k] = true elseif not extra[e.group] then
         extra[e.group] = true
@@ -148,17 +150,26 @@ local function tabsFor(skinKey, castbars)
 end
 Options.TabOf = function(group) return TAB_OF[group] or group end
 
-local function fillTab(holder, skinKey, groups)
+local function fillTab(holder, skinKey, groups, keep)
   local child = ns.W.ScrollPage(holder)
-  local rows, height = ns.Rows.Build(child, skinKey, groups, true)
+  local rows, height = ns.Rows.Build(child, skinKey, groups, true, keep)
   child:SetHeight(math.max(height, 1))
   return rows
 end
 
 -- One page per frame: its rows under section headers, scrolling; long pages split into sub-tabs.
-local function framePage(page, skin, castbars)
-  local specs = tabsFor(skin.key, castbars)
-  local count = #ns.Settings:For(skin.key)
+-- Owner 2026-12-22: BetterBlizzFrames' options list on the Extras tab; `extras` picks which half a page shows.
+local function keeper(skinKey, extras)
+  return function(e) return ns.Extras.Is(skinKey, e.key) == extras end
+end
+
+local function framePage(page, skin, castbars, extras)
+  local keep = keeper(skin.key, extras == true)
+  local specs = tabsFor(skin.key, castbars, keep)
+  local count = 0
+  for _, e in ipairs(ns.Settings:For(skin.key)) do
+    if keep(e) then count = count + 1 end
+  end
   page.tabs, page.tabsByKey, page.rows = {}, {}, {}
   if #specs <= 1 or count < MIN_ROWS_FOR_TABS then
     local groups = {}
@@ -166,14 +177,14 @@ local function framePage(page, skin, castbars)
       for g in pairs(t.groups) do groups[g] = true end
     end
     if castbars then groups = nil end
-    page.rows = fillTab(page, skin.key, groups)
+    page.rows = fillTab(page, skin.key, groups, keep)
   else
     for i, spec in ipairs(specs) do
       local holder = CreateFrame("Frame", nil, page)
       holder:SetPoint("TOPLEFT", page, "TOPLEFT", 0, -SUBTAB_H)
       holder:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", 0, 0)
       holder:SetSize(page:GetWidth(), page:GetHeight() - SUBTAB_H)
-      local rows = fillTab(holder, skin.key, spec.groups)
+      local rows = fillTab(holder, skin.key, spec.groups, keep)
       local tab = { key = spec.key, label = spec.label, holder = holder, rows = rows }
       tab.button = ns.W.Tab(page, spec.label, function() page:SelectTab(spec.key) end)
       if i == 1 then
@@ -268,43 +279,81 @@ function Options:Build()
     win.tabs[i] = tab
     byKey[spec.key] = tab
   end
-  local function add(tabKey, key, text, build)
+  local function add(tabKey, key, text, build, skinKey, extras)
     local tab = byKey[tabKey]
     local b = tab.list:AddItem(text, function()
       pick(tab)
       show(key, text, build)
     end)
-    b.key = key
+    b.key, b.skinKey, b.extras = key, skinKey, extras
     tabOf[key] = tab
     win.list.buttons[#win.list.buttons + 1] = b
     return b
   end
-  local first = add("general", "general", "General", generalPage)
-  add("general", "media", "Fonts and textures", function(page) framePage(page, ns.UF.byKey.media, false) end)
-  add("general", "profiles", "Profiles", function(page) Options:BuildProfiles(page) end)
-  byKey.unit.list:AddHeader("Unit frames")
-  for _, skin in ipairs(listedSkins(false)) do
-    add("unit", skin.key, skin.label, function(page) framePage(page, skin, false) end)
+  -- A page's BetterBlizzFrames half waits here, under the name of the tab it came from.
+  local extraPages, extraOrder = {}, {}
+  local function has(skin, extras)
+    for _, e in ipairs(ns.Settings:For(skin.key)) do
+      if ns.Extras.Is(skin.key, e.key) == extras then return true end
+    end
+    return false
   end
+  local function normal(skins)
+    local out = {}
+    for _, skin in ipairs(skins) do
+      if has(skin, false) then out[#out + 1] = skin end
+    end
+    return out
+  end
+  local function addSkin(tabKey, skin, castbars)
+    add(tabKey, skin.key, skin.label, function(page) framePage(page, skin, castbars, false) end, skin.key, false)
+  end
+  local function queueExtras(skins, castbars, from)
+    for _, skin in ipairs(skins) do
+      if has(skin, true) then
+        if not extraPages[from] then
+          extraPages[from] = {}
+          extraOrder[#extraOrder + 1] = from
+        end
+        table.insert(extraPages[from], { skin = skin, castbars = castbars })
+      end
+    end
+  end
+  local first = add("general", "general", "General", generalPage)
+  add("general", "media", "Fonts and textures", function(page) framePage(page, ns.UF.byKey.media, false, false) end,
+    "media", false)
+  add("general", "profiles", "Profiles", function(page) Options:BuildProfiles(page) end)
+  queueExtras({ ns.UF.byKey.media }, false, "General")
+  byKey.unit.list:AddHeader("Unit frames")
+  for _, skin in ipairs(normal(listedSkins(false))) do addSkin("unit", skin, false) end
+  queueExtras(listedSkins(false), false, "Unit frames")
   byKey.unit.list:Gap()
   byKey.unit.list:AddHeader("Castbars")
-  for _, skin in ipairs(listedSkins(true)) do
-    add("unit", skin.key, skin.label, function(page) framePage(page, skin, true) end)
-  end
+  for _, skin in ipairs(normal(listedSkins(true))) do addSkin("unit", skin, true) end
+  queueExtras(listedSkins(true), true, "Castbars")
   local lastSection = {}
   for _, m in ipairs(MODULES) do
-    local skins = listedSkins(false, m.key)
+    local all = listedSkins(false, m.key)
+    local skins = normal(all)
+    if ns[m.key]:Active() then queueExtras(all, false, TAB_LABEL[m.tab]) end
     if ns[m.key]:Active() and skins[1] then
       local list = byKey[m.tab].list
-      -- Modules sharing a section (the extras) list under one header.
+      -- Modules sharing a section (the utilities) list under one header.
       if lastSection[m.tab] ~= m.section then
         if lastSection[m.tab] then list:Gap() end
         list:AddHeader(m.section)
         lastSection[m.tab] = m.section
       end
-      for _, skin in ipairs(skins) do
-        add(m.tab, skin.key, skin.label, function(page) framePage(page, skin, false) end)
-      end
+      for _, skin in ipairs(skins) do addSkin(m.tab, skin, false) end
+    end
+  end
+  for i, from in ipairs(extraOrder) do
+    if i > 1 then byKey.extras.list:Gap() end
+    byKey.extras.list:AddHeader(from)
+    for _, x in ipairs(extraPages[from]) do
+      local skin, castbars = x.skin, x.castbars
+      add("extras", "extras:" .. skin.key, skin.label, function(page) framePage(page, skin, castbars, true) end,
+        skin.key, true)
     end
   end
   for _, tab in ipairs(win.tabs) do
@@ -322,8 +371,8 @@ function Options:BuildSearch(win, inset, show)
   local function jump(r)
     win.search:SetText("")
     win.search:ClearFocus()
-    Options:Select(r.skinKey)
-    local page = win.pages[r.skinKey]
+    Options:Select(r.pageKey)
+    local page = win.pages[r.pageKey]
     if page and page.SelectTab then page:SelectTab(Options.TabOf(r.entry.group)) end
   end
   local function resultsPage(page)
@@ -359,16 +408,18 @@ function Options:BuildSearch(win, inset, show)
     local page = win.pages.search
     local n = 0
     for _, b in ipairs(win.list.buttons) do
-      local skin = ns.UF.byKey[b.key]
+      local skin = b.skinKey and ns.UF.byKey[b.skinKey]
       for _, e in ipairs(skin and ns.Settings:For(skin.key) or {}) do
-        if n < MAX_RESULTS and tostring(e.label):lower():find(text, 1, true) then
+        if n < MAX_RESULTS and ns.Extras.Is(skin.key, e.key) == b.extras
+          and tostring(e.label):lower():find(text, 1, true) then
           n = n + 1
           local r = result(n, page)
-          r.skinKey, r.entry = skin.key, e
+          r.skinKey, r.pageKey, r.entry = skin.key, b.key, e
           local tab = Options.TabOf(e.group)
           local tabLabel = tab
           for _, t in ipairs(SUBTABS) do if t.key == tab then tabLabel = t.label end end
-          r.text = ("%s  >  %s  >  %s"):format(skin.label or skin.key, tabLabel, e.label)
+          r.text = ("%s  >  %s%s  >  %s"):format(skin.label or skin.key, b.extras and "Extras  >  " or "", tabLabel,
+            e.label)
           r.label:SetText(r.text)
           r:Show()
         end
@@ -383,10 +434,13 @@ function Options:BuildSearch(win, inset, show)
 end
 
 -- Opens the window on a list entry by key ("general", "profiles" or a skin key).
+-- A page that is BetterBlizzFrames' throughout lives only on the Extras tab, as "extras:<key>".
 function Options:Select(key)
   local win = self.window or self:Build()
-  for _, b in ipairs(win.list.buttons) do
-    if b.key == key then b:GetScript("OnClick")(b) end
+  for _, want in ipairs({ key, "extras:" .. tostring(key) }) do
+    for _, b in ipairs(win.list.buttons) do
+      if b.key == want then return b:GetScript("OnClick")(b) end
+    end
   end
 end
 

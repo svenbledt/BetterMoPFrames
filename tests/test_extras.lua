@@ -78,7 +78,7 @@ function T.invite_caches_filled_at_login(load)
   assert(a.askedGuild, "guild roster not requested when the option came on")
 end
 
--- Each extra has a switch on the General page and its own page under one "Extras" header.
+-- Each utility has a switch on the General page and its own page under one "Utilities" header.
 local function listed(a, key)
   for _, b in ipairs(a.ns.Options.window.list.buttons) do
     if b.key == key then return b end

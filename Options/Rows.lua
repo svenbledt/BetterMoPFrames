@@ -42,7 +42,7 @@ local GROUP_TITLES = {
 
 -- groups: optional set ({ text = true, ... }); nil means every entry. With `headers`, each
 -- group starts with a section title. Returns the rows and the height they take.
-function Rows.Build(parent, skinKey, groups, headers)
+function Rows.Build(parent, skinKey, groups, headers, keep)
   local rows, y, current = {}, 0, nil
   local function put(f)
     f:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, -y)
@@ -51,11 +51,13 @@ function Rows.Build(parent, skinKey, groups, headers)
   end
   local order, byGroup = {}, {}
   for _, entry in ipairs(ns.Settings:For(skinKey)) do
-    if not byGroup[entry.group] then
-      byGroup[entry.group] = {}
-      order[#order + 1] = entry.group
+    if not keep or keep(entry) then
+      if not byGroup[entry.group] then
+        byGroup[entry.group] = {}
+        order[#order + 1] = entry.group
+      end
+      table.insert(byGroup[entry.group], entry)
     end
-    table.insert(byGroup[entry.group], entry)
   end
   local sorted = {}
   for _, g in ipairs(order) do

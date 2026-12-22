@@ -134,6 +134,7 @@ Options\ForeverUI\forever_ui_chrome.lua
 Options\ForeverUI\forever_ui_controls.lua
 Options\ForeverUI\editmode_nineslice.lua
 Options\Widgets.lua
+Options\ExtrasList.lua
 Options\Rows.lua
 Options\Window.lua
 Options\Editor.lua

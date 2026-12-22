@@ -121,7 +121,7 @@ function T.frame_page_splits_into_tabs(load)
   local page = a.G.BetterMoPFramesOptions.page
   local labels = {}
   for _, t in ipairs(page.tabs) do labels[#labels + 1] = t.label end
-  assert(table.concat(labels, ",") == "Look,Text,Indicators,Visibility,Auras,Icon tweaks", table.concat(labels, ","))
+  assert(table.concat(labels, ",") == "Look,Text,Indicators,Visibility", table.concat(labels, ","))
   local seen = 0
   for _, t in ipairs(page.tabs) do seen = seen + #t.rows end
   assert(seen == #page.rows and seen > 0, "a row is in no tab or in two")
@@ -281,6 +281,65 @@ function T.no_header_for_modules_without_pages(load)
       local text = h.Label:GetText()
       assert(text ~= "Gear comparison" and text ~= "Item counts", "empty section header: " .. tostring(text))
     end
+  end
+end
+
+-- Owner 2026-12-22: BetterBlizzFrames' options sit on their own Extras tab, apart from the DragonUI/DFUI ones.
+local function rowKeys(page)
+  local out = {}
+  for _, r in ipairs(page.rows) do out[r.entry.key] = true end
+  return out
+end
+
+function T.bbf_options_sit_on_the_extras_tab(load)
+  local a = bootFull(load)
+  a.ns.Options:Toggle()
+  local win = a.G.BetterMoPFramesOptions
+  local last = win.tabs[#win.tabs]
+  assert(last.Text:GetText() == "Extras", "last tab is " .. tostring(last.Text:GetText()))
+  a.ns.Options:Select("player")
+  local normal = rowKeys(win.page)
+  assert(normal.scale and not normal["options.healerIndicator"], "BBF option on the normal player page")
+  a.ns.Options:Select("extras:player")
+  assert(last.holder:IsShown(), "extras page not under the Extras tab")
+  local extra = rowKeys(win.page)
+  assert(extra["options.healerIndicator"] and not extra.scale, "extras page holds the wrong options")
+  local items = {}
+  for _, b in ipairs(last.list.buttons) do items[b.key] = true end
+  assert(items["extras:auras"] and not items["extras:mirror"], "extras list wrong")
+  for _, tab in ipairs(win.tabs) do
+    if tab ~= last then
+      for _, b in ipairs(tab.list.buttons) do
+        assert(b.key ~= "auras" and b.key ~= "queueTimer", "whole-BBF page " .. b.key .. " left on " .. tab.Text:GetText())
+      end
+    end
+  end
+  for _, h in ipairs(win.tabs[4].list.headerFrames) do
+    assert(h.Label:GetText() ~= "Extras", "Interface tab still has an Extras header")
+  end
+end
+
+function T.search_opens_the_extras_page(load)
+  local a = bootFull(load)
+  a.ns.Options:Toggle()
+  local win = a.G.BetterMoPFramesOptions
+  win.search:SetText("healer icon")
+  win.search.scripts.OnTextChanged(win.search, true)
+  local hit
+  for _, r in ipairs(win.results) do
+    if r:IsShown() and r.skinKey == "player" then hit = r end
+  end
+  assert(hit and hit.text:find("Extras", 1, true), "result does not say Extras: " .. tostring(hit and hit.text))
+  hit.scripts.OnClick(hit)
+  assert(win.page == win.pages["extras:player"], "did not open the player's extras page")
+end
+
+function T.extras_list_names_only_registered_options(load)
+  local a = bootFull(load)
+  for skin, keys in pairs(a.ns.Extras.KEYS) do
+    local have = {}
+    for _, e in ipairs(a.ns.Settings:For(skin)) do have[e.key] = true end
+    for _, k in ipairs(keys) do assert(have[k], "stale extras entry " .. skin .. " " .. k) end
   end
 end
 
