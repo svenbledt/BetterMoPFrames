@@ -96,4 +96,4 @@ CastingBarFrame_OnLoad CastingBarFrame_OnEvent UnitChannelInfo UnitIsPossessed U
 # binary 2026-12-23 (C API strings in Wow-64-rebuffed.exe; IsSpellKnown also in MoPCompat548 measured-questie-unknowns-273)
 IsSpellKnown IsSpellInRange
 # binary 2026-12-23 (C API strings in Wow-64-rebuffed.exe): BBF package E (chat, tooltip, minimap, loot, XP bar)
-IsActiveBattlefieldArena GetGuildInfo UnitIsTapped UnitIsTappedByPlayer
+IsActiveBattlefieldArena GetGuildInfo UnitIsTapped UnitIsTappedByPlayer SelectQuestLogEntry GetQuestLogSelection GetQuestLogRewardXP UnitXP UnitXPMax

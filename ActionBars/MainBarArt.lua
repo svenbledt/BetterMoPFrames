@@ -170,3 +170,99 @@ ns.Settings:RegisterMovable({
     bars = { ReputationWatchStatusBar = { size = { BAR_WIDTH, 10 } } },
   },
 }, "attached", "Reputation bar")
+
+-- BetterBlizzFrames' quest XP bar and XP/rep bar texture, written fresh for 5.4.8. GetQuestLogRewardXP
+-- reads the selected log entry, so each completed quest is selected in turn and the selection handed back.
+local QuestXP = {}
+ns.QuestXP = QuestXP
+local TEXTURES = { smooth = "Interface\\TargetingFrame\\UI-StatusBar",
+  raid = "Interface\\RaidFrame\\Raid-Bar-Hp-Fill", flat = "Interface\\Buttons\\WHITE8X8" }
+local QUEST_COLOR = { 0.85, 0.5, 0.12, 0.8 }
+local xpSkin = ns.UF.byKey.xpbar
+xpSkin.defaults.options = xpSkin.defaults.options or {}
+xpSkin.defaults.options.questXP, xpSkin.defaults.options.texture = false, "default"
+ns.Settings:Register("xpbar", {
+  { key = "options.questXP", kind = "check", label = "Show XP from completed quests", group = "features",
+    scope = "look" },
+  { key = "options.texture", kind = "select", label = "Bar texture", group = "features", scope = "look",
+    choices = { { value = "default", label = "Blizzard" }, { value = "smooth", label = "Smooth" },
+      { value = "raid", label = "Raid frame" }, { value = "flat", label = "Flat" } } },
+})
+local function xpOpt(key) return ns.UF:Get("xpbar", "options." .. key) end
+
+function QuestXP.Total()
+  local total, selected = 0, GetQuestLogSelection()
+  for i = 1, GetNumQuestLogEntries() do
+    local _, _, _, _, isHeader, _, isComplete = GetQuestLogTitle(i)
+    if not isHeader and isComplete == 1 then
+      SelectQuestLogEntry(i)
+      total = total + (GetQuestLogRewardXP() or 0)
+    end
+  end
+  SelectQuestLogEntry(selected or 0)
+  return total
+end
+
+function QuestXP:Update()
+  local bar = _G.MainMenuExpBar
+  if not bar then return end
+  local on = ns.ActionBars:Active() and xpOpt("questXP")
+  local max = on and UnitXPMax("player") or 0
+  if max <= 0 then
+    if self.texture then self.texture:Hide() end
+    return
+  end
+  if not self.texture then
+    self.texture = bar:CreateTexture(nil, "BORDER", nil, 2)
+    self.texture:SetTexture(QUEST_COLOR[1], QUEST_COLOR[2], QUEST_COLOR[3], QUEST_COLOR[4])
+  end
+  local fill = math.min(1, (UnitXP("player") + self.Total()) / max)
+  local tex = self.texture
+  tex:ClearAllPoints()
+  tex:SetPoint("TOPLEFT", bar, "TOPLEFT", 0, 0)
+  tex:SetPoint("BOTTOMLEFT", bar, "BOTTOMLEFT", 0, 0)
+  tex:SetWidth(math.max(1, bar:GetWidth() * fill))
+  tex:Show()
+end
+
+local originalTex = {}
+local function applyTexture()
+  local choice = TEXTURES[xpOpt("texture")]
+  for _, name in ipairs({ "MainMenuExpBar", "ReputationWatchStatusBar" }) do
+    local bar = _G[name]
+    if bar and choice and ns.ActionBars:Active() then
+      if originalTex[bar] == nil then originalTex[bar] = bar:GetStatusBarTexture():GetTexture() or false end
+      bar:SetStatusBarTexture(choice)
+    elseif bar and originalTex[bar] ~= nil then
+      if originalTex[bar] then bar:SetStatusBarTexture(originalTex[bar]) end
+      originalTex[bar] = nil
+    end
+  end
+end
+
+-- Quest log updates come in bursts; the sum runs once they settle.
+local pending = CreateFrame("Frame")
+pending:Hide()
+pending:SetScript("OnUpdate", function(self, dt)
+  self.wait = (self.wait or 0) - dt
+  if self.wait > 0 then return end
+  self:Hide()
+  QuestXP:Update()
+end)
+local function later()
+  if not xpOpt("questXP") then return end
+  pending.wait = 0.5
+  pending:Show()
+end
+for _, event in ipairs({ "QUEST_LOG_UPDATE", "PLAYER_XP_UPDATE", "PLAYER_LEVEL_UP" }) do
+  ns:RegisterEvent(event, later)
+end
+local function refresh()
+  QuestXP:Update()
+  applyTexture()
+end
+for _, method in ipairs({ "Set", "Reset" }) do
+  hooksecurefunc(ns.UF, method, function(_, key) if key == "xpbar" then refresh() end end)
+end
+hooksecurefunc(ns.UF, "OnProfileChanged", refresh)
+ns:RegisterEvent("PLAYER_LOGIN", refresh)
