@@ -92,16 +92,21 @@ function LowHealth:Evaluate()
 end
 
 local events = CreateFrame("Frame")
-for _, event in ipairs({ "UNIT_HEALTH", "UNIT_MAXHEALTH", "PLAYER_ENTERING_WORLD", "PLAYER_DEAD", "PLAYER_ALIVE",
-  "PLAYER_UNGHOST" }) do
-  events:RegisterEvent(event)
+function LowHealth:Watch()
+  for _, event in ipairs({ "UNIT_HEALTH", "UNIT_MAXHEALTH", "PLAYER_ENTERING_WORLD", "PLAYER_DEAD", "PLAYER_ALIVE",
+    "PLAYER_UNGHOST" }) do
+    events:RegisterEvent(event)
+  end
 end
 events:SetScript("OnEvent", function(_, event, unit)
   if (event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH") and unit ~= "player" then return end
   LowHealth:Evaluate()
 end)
 
-ns:RegisterEvent("PLAYER_LOGIN", function() LowHealth:Style() end)
+ns:RegisterEvent("PLAYER_LOGIN", function()
+  if LowHealth:Active() then LowHealth:Watch() end
+  LowHealth:Style()
+end)
 ns.Extras.OnChange("lowHealth", function()
   LowHealth:Style()
   LowHealth:Evaluate()

@@ -86,7 +86,9 @@ local function onTimer(cd, start, duration, enable)
 end
 
 ns:RegisterEvent("PLAYER_LOGIN", function()
-  if type(_G["CooldownFrame_SetTimer"]) == "function" then hooksecurefunc("CooldownFrame_SetTimer", onTimer) end
+  if AuraTimers:Active() and type(_G["CooldownFrame_SetTimer"]) == "function" then
+    hooksecurefunc("CooldownFrame_SetTimer", onTimer)
+  end
 end)
 ns.Extras.OnChange("auraTimers", function()
   for cd in pairs(tracked) do update(cd) end

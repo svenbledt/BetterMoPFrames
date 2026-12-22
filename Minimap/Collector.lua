@@ -115,7 +115,8 @@ local function line(box, a, b)
 end
 
 local function buildBox()
-  local box = CreateFrame("Frame", "BetterMoPFramesMinimapCollector", UIParent)
+  -- On the cluster, so the box follows the minimap's scale.
+  local box = CreateFrame("Frame", "BetterMoPFramesMinimapCollector", _G["MinimapCluster"] or UIParent)
   box:SetFrameStrata("MEDIUM")
   box:SetFrameLevel(24)
   box:Hide()

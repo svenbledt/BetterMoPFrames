@@ -266,8 +266,10 @@ function T.aura_timers_off_by_default(load)
 end
 
 function T.aura_timers_show_time_left(load)
-  local a = boot(load, auraWorld)
-  a.ns.AuraTimers.db.enabled = true
+  local a = boot(load, function(a)
+    auraWorld(a)
+    a.G.BetterMoPFramesDB = { schemaVersion = 1, profiles = { Default = { modules = { AuraTimers = { enabled = true } } } } }
+  end)
   a.G.CooldownFrame_SetTimer(a.G.TargetFrameBuff1Cooldown, 90, 30, 1)
   assert(timerText(a, "TargetFrameBuff1Cooldown") == "20", "20 s left not shown")
   a.world.time = 117
