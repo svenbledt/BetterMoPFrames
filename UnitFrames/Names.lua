@@ -170,7 +170,7 @@ ns.Names = {
     "ReputationWatchBar_Update", "MoveMicroButtons", "UpdateMicroButtons",
     "CharacterMicroButton_SetPushed", "CharacterMicroButton_SetNormal", "GameTimeFrame_OnClick",
     "ContainerFrame_Update", "BankFrameItemButton_Update", "PaperDollItemSlotButton_Update",
-    "MerchantFrame_UpdateMerchantInfo", "MerchantFrame_UpdateBuybackInfo",
+    "MerchantFrame_UpdateMerchantInfo", "MerchantFrame_UpdateBuybackInfo", "GameTooltip_ShowCompareItem",
   },
   methods = {
     { object = "PlayerFrame", method = "SetUserPlaced" },
