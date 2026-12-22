@@ -129,7 +129,8 @@ add({ { pattern = "ChatFrame%dBackground", count = 10 }, { pattern = "ChatFrame%
   { pattern = "ChatFrame%dEditBoxLeft", count = 10 }, { pattern = "ChatFrame%dEditBoxFocusMid", count = 10 } })
 
 -- Our own frames that skins place (created by this addon, so always present).
-add({ "BetterMoPFramesGCD", "BetterMoPFramesTooltipAnchor" })
+add({ "BetterMoPFramesGCD", "BetterMoPFramesTooltipAnchor", "BetterMoPFramesLootRollAnchor" })
+add({ "LootFrame", "GroupLootContainer", each("LootButton%d", 4), each("LootButton%dNameFrame", 4) })
 
 -- Tooltips Tooltip/Tooltip.lua restyles.
 add({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "GameTooltipStatusBar",
@@ -171,7 +172,7 @@ ns.Names = {
     "CharacterMicroButton_SetPushed", "CharacterMicroButton_SetNormal", "GameTimeFrame_OnClick",
     "ContainerFrame_Update", "BankFrameItemButton_Update", "PaperDollItemSlotButton_Update",
     "MerchantFrame_UpdateMerchantInfo", "MerchantFrame_UpdateBuybackInfo", "GameTooltip_ShowCompareItem",
-    "ContainerFrame_GenerateFrame", "ContainerFrame_UpdateCooldown",
+    "ContainerFrame_GenerateFrame", "ContainerFrame_UpdateCooldown", "LootFrame_UpdateButton",
   },
   methods = {
     { object = "PlayerFrame", method = "SetUserPlaced" },

@@ -9,6 +9,7 @@ local TESTS = {
   "test_chat",
   "test_tooltip",
   "test_items",
+  "test_loot",
   "test_bagsort",
   "test_bags",
   "test_ownership",

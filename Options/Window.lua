@@ -41,6 +41,7 @@ local MODULES = {
   { key = "ItemOwnership", label = "Item counts on alts", field = "itemOwnership", section = "Item counts",
     tab = "ui" },
   { key = "Bags", label = "Bags", field = "bags", section = "Bags", tab = "windows" },
+  { key = "LootUI", label = "Loot window and rolls", field = "loot", section = "Loot", tab = "windows" },
 }
 
 local function generalPage(page)
