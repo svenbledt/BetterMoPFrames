@@ -92,3 +92,6 @@ dragonui:DragonUI/Textures/Nameplates/Retail/cast-fill-interrupted.tga -> Namepl
 dragonui:DragonUI/Textures/Nameplates/Retail/aggro-flare.tga -> Nameplates/aggro-flare.tga   # DragonUI (retail nameplate art)
 dragonui:DragonUI/Textures/Nameplates/elite-icon.tga -> Nameplates/elite-icon.tga   # DragonUI (source not recorded; owner's call 2026-12-22)
 dragonui:DragonUI/Textures/Nameplates/rare-icon.tga -> Nameplates/rare-icon.tga   # DragonUI (source not recorded; owner's call 2026-12-22)
+dfui:Textures/UI/bagsitemslot2x.blp -> Bags/bagsitemslot2x.blp   # DragonflightUI (bag window port)
+dfui:Textures/UI/bagsitembankslot2x.blp -> Bags/bagsitembankslot2x.blp   # DragonflightUI (bag window port)
+dfui:Textures/UI/UI-Background-RockCata.blp -> Bags/UI-Background-RockCata.blp   # DragonflightUI (bag window port)

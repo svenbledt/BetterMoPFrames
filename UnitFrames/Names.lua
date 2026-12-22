@@ -171,6 +171,7 @@ ns.Names = {
     "CharacterMicroButton_SetPushed", "CharacterMicroButton_SetNormal", "GameTimeFrame_OnClick",
     "ContainerFrame_Update", "BankFrameItemButton_Update", "PaperDollItemSlotButton_Update",
     "MerchantFrame_UpdateMerchantInfo", "MerchantFrame_UpdateBuybackInfo", "GameTooltip_ShowCompareItem",
+    "ContainerFrame_GenerateFrame", "ContainerFrame_UpdateCooldown",
   },
   methods = {
     { object = "PlayerFrame", method = "SetUserPlaced" },

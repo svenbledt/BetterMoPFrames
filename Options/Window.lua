@@ -40,6 +40,7 @@ local MODULES = {
     section = "Gear comparison", tab = "ui" },
   { key = "ItemOwnership", label = "Item counts on alts", field = "itemOwnership", section = "Item counts",
     tab = "ui" },
+  { key = "Bags", label = "Bags", field = "bags", section = "Bags", tab = "windows" },
 }
 
 local function generalPage(page)

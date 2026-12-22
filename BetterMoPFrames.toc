@@ -47,6 +47,8 @@ Items\Quality.lua
 Items\Level.lua
 Items\Compare.lua
 Items\Ownership.lua
+Bags\Bags.lua
+Bags\Items.lua
 
 Options\ForeverUI\Shim.lua
 Options\ForeverUI\menu.lua
