@@ -416,6 +416,12 @@ function T.stealth_border_and_player_elite(load)
   assert(shownTextures(a.G.PlayerFrame):find("PortraitOn%-Status"), "stealth border missing")
   UF:Set("player", "options.eliteFrame", "rare", "look")
   assert(shownTextures(a.G.PlayerFrame):find("uiunitframeboss2x"), "elite ring missing")
+  -- Owner 2026-12-23: silver sat higher than gold; DragonflightUI's player cut (Player.mixin.lua) drops it.
+  local ring
+  for _, r in ipairs({ a.G.PlayerFrame:GetRegions() }) do
+    if (r:GetTexture() or ""):find("uiunitframeboss2x", 1, true) then ring = r end
+  end
+  assert(select(3, ring:GetTexCoord()) == 0.634765625, "silver ring uses the target's cut on the player")
   UF:Set("player", "options.eliteFrame", "none", "look")
   assert(not shownTextures(a.G.PlayerFrame):find("uiunitframeboss2x"), "elite ring stays")
 end

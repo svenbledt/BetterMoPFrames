@@ -10,9 +10,10 @@ local RING = UF.Media("Shared\\uiunitframeboss2x")
 local SAP = 6770
 -- Racial abilities that matter in PvP, by UnitRace token (spell IDs checked in the 5.4.8 spell data).
 local RACIALS = { Human = 59752, Scourge = 7744, NightElf = 58984, Orc = 20572 }
--- The target skin's elite/rare ring coords, mirrored for the player's portrait on the left.
+-- Elite/rare rings mirrored for the player's portrait; silver is DragonflightUI's player cut (Player.mixin.lua),
+-- the target's own sits it a few pixels higher than gold there.
 local ELITE = { elite = { 0.314453125, 0.001953125, 0.322265625, 0.630859375 },
-  rare = { 0.31640625, 0.00390625, 0.64453125, 0.953125 } }
+  rare = { 0.31640625, 0.00390625, 0.634765625, 0.943359375 } }
 
 -- side: where the portrait's outer edge is; indicators sit beyond it.
 local FRAMES = {
