@@ -212,6 +212,27 @@ function Buttons:ApplyKeyDown()
   end)
 end
 
+-- DragonUI keeps empty main-bar slots shown: one showgrid share of ours on each, released with the module.
+Buttons.gridShare = {}
+function Buttons:ApplyMainGrid()
+  ns.Secure:Run("buttons:grid", function()
+    local on = ns.ActionBars:Active()
+    for i = 1, 12 do
+      local b = _G["ActionButton" .. i]
+      if b and on ~= (self.gridShare[b] == true) then
+        local count = (b:GetAttribute("showgrid") or 0) + (on and 1 or -1)
+        b:SetAttribute("showgrid", math.max(0, count))
+        self.gridShare[b] = on or nil
+        if on then
+          b:Show()
+        elseif count <= 0 and not (b.action and HasAction(b.action)) then
+          b:Hide()
+        end
+      end
+    end
+  end)
+end
+
 for _, method in ipairs({ "Set", "Reset" }) do
   hooksecurefunc(ns.UF, method, function(_, key)
     if key == "buttons" and ns.UF.enabled then
@@ -225,6 +246,7 @@ ns:RegisterEvent("UPDATE_BINDINGS", function() Buttons:RefreshText() end)
 hooksecurefunc(ns.UF, "OnProfileChanged", function()
   Buttons:RefreshText()
   Buttons:ApplyKeyDown()
+  Buttons:ApplyMainGrid()
 end)
 
 -- Buttons are protected: their art waits for the end of combat like any placement.
@@ -247,4 +269,5 @@ ns:RegisterEvent("PLAYER_LOGIN", function()
   Buttons:Refresh()
   Buttons:RefreshText()
   Buttons:ApplyKeyDown()
+  Buttons:ApplyMainGrid()
 end)

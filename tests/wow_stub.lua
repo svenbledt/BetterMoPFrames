@@ -323,6 +323,7 @@ function M.newWorld()
   G.GetAddOnInfo = function(name) return name, nil, nil, nil, nil, "MISSING" end
   G.GetNumShapeshiftForms = function() return 0 end
   G.IsUsableAction = function() return true, false end
+  G.HasAction = function() return true end
   G.IsActionInRange = function() return 1 end
   G.GetSpellCooldown = function() return 0, 0, 1 end
   G.UnitCastingInfo = function() return nil end

@@ -114,3 +114,5 @@ GetArenaOpponentSpec GetSpecializationInfoByID GetUnitName CompactRaidFrameManag
 IsActiveBattlefieldArena GetGuildInfo UnitIsTapped UnitIsTappedByPlayer SelectQuestLogEntry GetQuestLogSelection GetQuestLogRewardXP UnitXP UnitXPMax LootSlot
 # FrameXML build 18414 (wow-ui-source 86e516d0): QueueStatusFrame.xml/.lua (queue button, Border, Icon = EyeTemplate), Minimap.lua (EyeTemplate_*); minimap eye; probed via Names.lua
 QueueStatusMinimapButton QueueStatusMinimapButtonBorder QueueStatusMinimapButtonIcon QueueStatusMinimapButtonIconTexture EyeTemplate_StartAnimating EyeTemplate_StopAnimating
+# FrameXML build 18414 (wow-ui-source 86e516d0): ActionButton.lua ActionButton_HideGrid (HasAction); main-bar grid
+HasAction

@@ -49,3 +49,4 @@ Each section's own list (more detail) is in the port's doc page under `docs/2026
     out of the collector; drag one still works. Minimap page "Retail queue eye" / "Gold ring on addon buttons" off
     hands the stock look back live.
 23. Nameplate castbar: the spell icon hangs under the bar's left end (not over the bar), the spell name runs beside it; both stay put across casts and target changes.
+24. Main bar on page 2 (or any page with empty slots): every one of the 12 slots shows its empty background; drag a spell onto an empty slot and off again; no "action blocked" when the page changes in combat (stance/form swap).

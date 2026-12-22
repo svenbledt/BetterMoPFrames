@@ -367,6 +367,39 @@ function T.key_down_released_when_module_goes_off(load)
   assert(keyDown(a) == "1", "kept rewriting the CVar while off")
 end
 
+-- Owner 2026-12-23: empty main-bar slots vanished on page 2 (DragonUI keeps them, buttons.lua RefreshButtonGrid).
+local function emptyGrid(a)
+  a.G.HasAction = function() return nil end
+  for i = 1, 12 do
+    a.G["ActionButton" .. i]:SetAttribute("showgrid", 0)
+    a.G["MultiBarLeftButton" .. i]:SetAttribute("showgrid", 0)
+  end
+end
+
+function T.empty_main_slots_stay_shown(load)
+  local a = bootButtons(load, emptyGrid)
+  for i = 1, 12 do
+    local b = a.G["ActionButton" .. i]
+    assert(b:GetAttribute("showgrid") == 1, "main slot " .. i .. " has no grid share")
+  end
+  assert(a.G.MultiBarLeftButton1:GetAttribute("showgrid") == 0, "side bar grid forced")
+  a.ns.UF:OnProfileChanged()
+  assert(a.G.ActionButton1:GetAttribute("showgrid") == 1, "grid share taken twice")
+end
+
+function T.main_grid_waits_for_combat_and_leaves_with_module(load)
+  local a = bootButtons(load, emptyGrid, function(a) a.world.inCombat = true end)
+  assert(a.G.ActionButton1:GetAttribute("showgrid") == 0, "grid changed in combat")
+  a.world.inCombat = false
+  a.world:Fire("PLAYER_REGEN_ENABLED")
+  assert(a.G.ActionButton1:GetAttribute("showgrid") == 1, "grid not applied after combat")
+  assert(a.ns:SetProfile("B"))
+  a.ns.ActionBars.db.enabled = false
+  a.ns.UF:OnProfileChanged()
+  assert(a.G.ActionButton1:GetAttribute("showgrid") == 0, "grid share kept with the module off")
+  assert(not a.G.ActionButton1:IsShown(), "empty slot left shown with the module off")
+end
+
 -- BetterBlizzFrames options (package E) ------------------------------------------------------
 
 function T.range_desaturate_style(load)
