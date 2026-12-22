@@ -74,4 +74,32 @@ function T.pixel_sizes_are_settings(load)
   assert(found["options.style"] == "style" and found["options.pixelWidth"] == "style", "options not on the Look tab")
 end
 
+function T.small_frames_use_bbf_small_sizes(load)
+  local a = load()
+  local w = a.world
+  local pet = w:MakeFrame("PetFrame", true)
+  pet.unit = "pet"
+  w:MakeFrame("PetFrameHealthBar")
+  w:MakeFrame("PetFrameManaBar")
+  pet:CreateTexture("PetPortrait")
+  local party = w:MakeFrame("PartyMemberFrame1", true)
+  party.unit = "party1"
+  w:MakeFrame("PartyMemberFrame1HealthBar")
+  w:MakeFrame("PartyMemberFrame1ManaBar")
+  party:CreateTexture("PartyMemberFrame1Portrait")
+  a.G.UnitPowerType = function() return 0, "MANA" end
+  w:Fire("ADDON_LOADED", "BetterMoPFrames")
+  w:Fire("PLAYER_LOGIN")
+  local UF = a.ns.UF
+  UF:Set("pet", "options.style", "pixel", "look")
+  UF:Set("party", "options.style", "pixel", "look")
+  local G = a.G
+  assert(G.PetFrameHealthBar:GetWidth() == 65 and G.PetFrameHealthBar:GetHeight() == 15, "pet not 65x15")
+  local _, _, _, _, y = G.PetFrameManaBar:GetPoint(1)
+  assert(y == -3, "pet gap not 3")
+  assert(G.PartyMemberFrame1HealthBar:GetWidth() == 100, "party not 100 wide")
+  local _, rel = G.PartyMemberFrame1HealthBar:GetPoint(1)
+  assert(rel == G.PartyMemberFrame1Portrait, "party bars not beside its own portrait")
+end
+
 return T

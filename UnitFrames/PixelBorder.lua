@@ -6,18 +6,29 @@ local _, ns = ...
 local UF = ns.UF
 local FLAT = "Interface\\TargetingFrame\\UI-StatusBar"
 local WHITE = "Interface\\Buttons\\WHITE8X8"
-local GAP, BG_ALPHA = 1, 0.45
+local BG_ALPHA = 0.45
 
--- BBF's Main group sizes (pixelBorderLayout.lua DEFAULTS).
+-- BBF's group sizes and gaps (pixelBorderLayout.lua GROUPS / DEFAULTS); "$i" is the party slot.
+local MAIN = { width = 130, health = 22, power = 8, gap = 1 }
+local SMALL = { width = 65, health = 15, power = 7, gap = 3 }
+local PARTY = { width = 100, health = 22, power = 8, gap = 4 }
 local FRAMES = {
   player = { portrait = "PlayerPortrait", health = "PlayerFrameHealthBar", power = "PlayerFrameManaBar",
-    hide = { "PlayerStatusTexture", "PlayerFrameFlash" } },
+    hide = { "PlayerStatusTexture", "PlayerFrameFlash" }, size = MAIN },
   target = { portrait = "TargetFramePortrait", health = "TargetFrameHealthBar", power = "TargetFrameManaBar",
-    hide = { "TargetFrameNameBackground", "TargetFrameFlash" }, mirror = true },
+    hide = { "TargetFrameNameBackground", "TargetFrameFlash" }, mirror = true, size = MAIN },
   focus = { portrait = "FocusFramePortrait", health = "FocusFrameHealthBar", power = "FocusFrameManaBar",
-    hide = { "FocusFrameNameBackground", "FocusFrameFlash" }, mirror = true },
+    hide = { "FocusFrameNameBackground", "FocusFrameFlash" }, mirror = true, size = MAIN },
+  targettarget = { portrait = "TargetFrameToTPortrait", health = "TargetFrameToTHealthBar",
+    power = "TargetFrameToTManaBar", hide = {}, size = SMALL },
+  focustarget = { portrait = "FocusFrameToTPortrait", health = "FocusFrameToTHealthBar",
+    power = "FocusFrameToTManaBar", hide = {}, size = SMALL },
+  pet = { portrait = "PetPortrait", health = "PetFrameHealthBar", power = "PetFrameManaBar",
+    hide = { "PetFrameFlash" }, size = SMALL },
+  party = { portrait = "PartyMemberFrame$iPortrait", health = "PartyMemberFrame$iHealthBar",
+    power = "PartyMemberFrame$iManaBar", hide = { "PartyMemberFrame$iFlash" }, size = PARTY },
 }
-local DEFAULTS = { style = "retail", pixelWidth = 130, pixelHealth = 22, pixelPower = 8, pixelEdge = 1 }
+local function named(name, index) return _G[(name:gsub("%$i", tostring(index or "")))] end
 local STYLES = { { value = "retail", label = "Retail art" }, { value = "pixel", label = "Pixel border" } }
 
 local boxes, rings = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })
@@ -100,19 +111,20 @@ local function hideRegion(region, on)
   end
 end
 
-local function layout(skin, frame, spec)
+local function layout(skin, spec, index)
   local key = skin.key
-  local health, power, portrait = _G[spec.health], _G[spec.power], _G[spec.portrait]
+  local health, power, portrait = named(spec.health, index), named(spec.power, index), named(spec.portrait, index)
   if not (health and power and portrait) then return end
   local w, hh, ph = opt(key, "pixelWidth"), opt(key, "pixelHealth"), opt(key, "pixelPower")
   local px = opt(key, "pixelEdge")
-  local total = hh + (ph > 0 and GAP + ph or 0)
+  local gap = spec.size.gap
+  local total = hh + (ph > 0 and gap + ph or 0)
   local side, outer = spec.mirror and "TOPRIGHT" or "TOPLEFT", spec.mirror and "LEFT" or "RIGHT"
   health:ClearAllPoints()
   health:SetPoint(side, portrait, outer, spec.mirror and -6 or 6, total / 2)
   health:SetSize(w, hh)
   power:ClearAllPoints()
-  power:SetPoint(side, health, spec.mirror and "BOTTOMRIGHT" or "BOTTOMLEFT", 0, -GAP)
+  power:SetPoint(side, health, spec.mirror and "BOTTOMRIGHT" or "BOTTOMLEFT", 0, -gap)
   power:SetSize(w, math.max(ph, 1))
   placeBox(box(health), health, px)
   showBox(health, true)
@@ -122,8 +134,8 @@ local function layout(skin, frame, spec)
   ring(portrait, true, px)
 end
 
-local function restore(spec)
-  local health, power, portrait = _G[spec.health], _G[spec.power], _G[spec.portrait]
+local function restore(spec, index)
+  local health, power, portrait = named(spec.health, index), named(spec.power, index), named(spec.portrait, index)
   if health then showBox(health, false) end
   if power then
     showBox(power, false)
@@ -132,7 +144,7 @@ local function restore(spec)
   if portrait then ring(portrait, false) end
 end
 
-UF.restylers[#UF.restylers + 1] = function(skin, frame)
+UF.restylers[#UF.restylers + 1] = function(skin, frame, index)
   local spec = FRAMES[skin.key]
   if not spec then return end
   local on = UF.PixelLook(skin)
@@ -140,20 +152,22 @@ UF.restylers[#UF.restylers + 1] = function(skin, frame)
     if on then tex:Hide() end
   end
   for _, name in ipairs(spec.hide) do
-    if _G[name] then hideRegion(_G[name], on) end
+    local region = named(name, index)
+    if region then hideRegion(region, on) end
   end
-  if on then layout(skin, frame, spec) else restore(spec) end
+  if on then layout(skin, spec, index) else restore(spec, index) end
 end
 
 function UF.PixelBarTexture()
   return ns.Media.Bar(FLAT)
 end
 
-for key in pairs(FRAMES) do
+for key, spec in pairs(FRAMES) do
   local d = UF.byKey[key] and UF.byKey[key].defaults
   if d then
     d.options = d.options or {}
-    for k, v in pairs(DEFAULTS) do d.options[k] = v end
+    d.options.style, d.options.pixelEdge = "retail", 1
+    d.options.pixelWidth, d.options.pixelHealth, d.options.pixelPower = spec.size.width, spec.size.health, spec.size.power
     ns.Settings:Register(key, {
       { key = "options.style", kind = "select", label = "Frame style", choices = STYLES, group = "style", scope = "look" },
       { key = "options.pixelWidth", kind = "slider", label = "Pixel: bar width", min = 60, max = 260, step = 1,

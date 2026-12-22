@@ -45,7 +45,7 @@ for _, unit in ipairs({ "TargetFrame", "FocusFrame" }) do
 end
 
 add(unitRegions("PetFrame"))
-add({ "PetFrameTexture", "PetPortrait", "PetName", "PetFrameHealthBarText", "PetFrameManaBarText",
+add({ "PetFrameTexture", "PetPortrait", "PetFrameFlash", "PetName", "PetFrameHealthBarText", "PetFrameManaBarText",
   "PetAttackModeTexture" })
 
 add({
