@@ -39,6 +39,7 @@ local MODULES = {
   { key = "LowHealth", label = "Low health alert", field = "lowHealth", section = "Extras", tab = "ui" },
   { key = "AltMoney", label = "Alt gold", field = "altMoney", section = "Extras", tab = "ui" },
   { key = "AuraTimers", label = "Aura timers", field = "auraTimers", section = "Extras", tab = "ui" },
+  { key = "PersonalResource", label = "Personal resource", field = "personalResource", section = "Extras", tab = "ui" },
 }
 
 local function generalPage(page)

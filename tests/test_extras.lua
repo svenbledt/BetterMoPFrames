@@ -85,7 +85,7 @@ function T.extras_get_switches_and_pages(load)
   local a = boot(load)
   a.ns.Options:Toggle()
   local general = a.ns.Options.window.pages.general
-  for _, field in ipairs({ "partyInvites", "auraTimers", "altMoney", "lowHealth", "camera" }) do
+  for _, field in ipairs({ "partyInvites", "personalResource", "auraTimers", "altMoney", "lowHealth", "camera" }) do
     assert(general[field], "no General-page switch for " .. field)
   end
   for _, key in ipairs({ "partyInvites", "altMoney", "lowHealth", "camera" }) do
@@ -276,6 +276,95 @@ function T.aura_timers_show_time_left(load)
   assert(not timerText(a, "FocusFrameBuff1Cooldown"), "focus timer with focus off")
   a.G.CooldownFrame_SetTimer(a.G.TargetFrameBuff1Cooldown, 0, 0, 0)
   assert(not timerText(a, "TargetFrameBuff1Cooldown"), "timer kept on an aura with no duration")
+end
+
+-- DragonUI personalresource.lua: small health and power bars under the character.
+local function resourceWorld(a, class)
+  a.hp, a.hpMax, a.power, a.powerMax, a.mana, a.manaMax, a.powerType = 600, 1000, 30, 100, 500, 2000, 1
+  a.G.UnitHealth = function() return a.hp end
+  a.G.UnitHealthMax = function() return a.hpMax end
+  a.G.UnitPower = function(_, kind)
+    if kind == 0 then return a.mana end
+    return a.power
+  end
+  a.G.UnitPowerMax = function(_, kind)
+    if kind == 0 then return a.manaMax end
+    return a.powerMax
+  end
+  a.G.UnitPowerType = function() return a.powerType, a.powerType == 0 and "MANA" or "RAGE" end
+  a.G.PowerBarColor = { MANA = { r = 0, g = 0, b = 1 }, RAGE = { r = 1, g = 0, b = 0 } }
+  a.G.UnitGetIncomingHeals = function() return a.incoming end
+  a.G.UnitGetTotalAbsorbs = function() return a.absorb end
+  a.G.UnitClass = function() return class or "Warrior", class or "WARRIOR" end
+  a.G.RAID_CLASS_COLORS.DRUID = { r = 1, g = 0.49, b = 0.04 }
+  a.G.SPELL_POWER_MANA = 0
+end
+
+local function resourceOn(load, class, before)
+  local a = boot(load, function(a)
+    resourceWorld(a, class)
+    if before then before(a) end
+  end)
+  a.ns.PersonalResource.db.enabled = true
+  a.ns.PersonalResource:Refresh()
+  return a, a.ns.PersonalResource
+end
+
+function T.personal_resource_off_by_default(load)
+  local a = boot(load, resourceWorld)
+  assert(not a.G.BetterMoPFramesPersonalResource:IsShown(), "shown with the module off (DragonUI's default)")
+end
+
+function T.personal_resource_tracks_health_and_power(load)
+  local a, prd = resourceOn(load)
+  local frame = a.G.BetterMoPFramesPersonalResource
+  assert(frame:IsShown(), "not shown when on")
+  assert(prd.health.bar:GetValue() == 600 and select(2, prd.health.bar:GetMinMaxValues()) == 1000, "health wrong")
+  assert(prd.power.bar:GetValue() == 30, "power wrong")
+  local r, g, b = prd.power.bar:GetStatusBarColor()
+  assert(r == 1 and g == 0 and b == 0, "rage not coloured")
+  a.hp = 250
+  a.world:Fire("UNIT_HEALTH", "player")
+  assert(prd.health.bar:GetValue() == 250, "health not updated")
+  a.power = 80
+  a.world:Fire("UNIT_POWER", "player", "RAGE")
+  assert(prd.power.bar:GetValue() == 80, "power not updated")
+  assert(not prd.alt:IsShown(), "alternate mana on a warrior")
+  assert(frame:GetHeight() == 15 + 4 + 15, "two bars do not stack: " .. tostring(frame:GetHeight()))
+end
+
+function T.personal_resource_druid_mana_while_shifted(load)
+  local a, prd = resourceOn(load, "DRUID")
+  assert(prd.alt:IsShown() and prd.alt.bar:GetValue() == 500, "no druid mana in a form")
+  a.powerType = 0
+  a.world:Fire("UNIT_DISPLAYPOWER", "player")
+  assert(not prd.alt:IsShown(), "druid mana twice in caster form")
+end
+
+function T.personal_resource_options(load)
+  local a, prd = resourceOn(load)
+  local frame = a.G.BetterMoPFramesPersonalResource
+  a.ns.UF:Set("personalResource", "options.classColor", true, "look")
+  local r, g, b = prd.health.bar:GetStatusBarColor()
+  assert(r == 0.78 and g == 0.61 and b == 0.43, "health not in class colour")
+  a.ns.UF:Set("personalResource", "options.text", true, "look")
+  assert(prd.health.left:GetText() == "60%" and prd.health.right:GetText() == "600", "no bar text")
+  a.ns.UF:Set("personalResource", "options.hidePower", true, "look")
+  assert(not prd.power:IsShown() and frame:GetHeight() == 15, "power bar not hidden")
+  a.ns.UF:Set("personalResource", "options.visibility", "combat", "look")
+  assert(not frame:IsShown(), "shown out of combat in combat mode")
+  a.world:Fire("PLAYER_REGEN_DISABLED")
+  assert(frame:IsShown(), "not shown in combat")
+  a.world:Fire("PLAYER_REGEN_ENABLED")
+  assert(not frame:IsShown(), "kept after combat")
+  assert(a.ns.Editor:Open(), "editor did not open")
+  assert(frame:IsShown(), "hidden in the editor")
+end
+
+function T.personal_resource_heal_prediction(load)
+  local a, prd = resourceOn(load, nil, function(a) a.incoming = 200 end)
+  a.world:Fire("UNIT_HEAL_PREDICTION", "player")
+  assert(prd.health.heal:IsShown() and prd.health.heal:GetWidth() == 200 * 200 / 1000, "incoming heal not drawn")
 end
 
 return T
