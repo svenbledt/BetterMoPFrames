@@ -43,3 +43,7 @@ centred and moved names (Settings).
 - Step 3 (part): combat swords (target/focus), dispel glow (player, via the 5.4.8 RAID debuff filter, refreshed
   from `BuffFrame_Update` so UNIT_AURA stays off the shared bus), party level. Extended `Indicators.lua` and the
   party skin, no new module.
+- Step 3 (rest): buff timer font (Buffs), swapped status text = a new text format "100% (5.3k)" (5.4.8's BOTH
+  is one string, so there are no left/right texts to swap), raid target highlight (5.4.8's own aggro/target pieces
+  and preset colours, no colour picker kind exists), raid pixel border, raid name alignment and height.
+  Level text tweaks move to step 5 with icon tweaks (same BBF option set).

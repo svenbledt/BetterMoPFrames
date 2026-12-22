@@ -195,6 +195,8 @@ function T.current_only_formats(load)
   local UF = a.ns.UF
   assert(UF.StatusText(5300, 9000, "current") == "5.3k", "short current: " .. tostring(UF.StatusText(5300, 9000, "current")))
   assert(UF.StatusText(5300, 9000, "currentfull") == "5300", "full current")
+  -- BBF swapStatusBarTexts: the percentage first, the value after it.
+  assert(UF.StatusText(5300, 10600, "percentshort") == "50% (5.3k)", "swapped text: " .. tostring(UF.StatusText(5300, 10600, "percentshort")))
   local seen = {}
   for _, f in ipairs(UF.TEXT_FORMATS) do seen[f[1]] = true end
   assert(seen.current and seen.currentfull, "formats not offered")

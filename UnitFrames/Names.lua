@@ -316,7 +316,7 @@ ns.Names = {
     "MerchantFrame_UpdateMerchantInfo", "MerchantFrame_UpdateBuybackInfo", "GameTooltip_ShowCompareItem",
     "ContainerFrame_GenerateFrame", "ContainerFrame_UpdateCooldown", "LootFrame_UpdateButton",
     "UnitCanAssist", "UnitIsFriend", "GetNumCompanions", "GetCompanionInfo",
-    "UnitFrame_OnEvent", "CompactUnitFrame_UpdateName", "CompactUnitFrame_UpdateRoleIcon", "CompactUnitFrame_UpdateAggroHighlight",
+    "UnitFrame_OnEvent", "CompactUnitFrame_UpdateName", "CompactUnitFrame_UpdateRoleIcon", "CompactUnitFrame_UpdateAggroHighlight", "CompactUnitFrame_UpdateSelectionHighlight", "DefaultCompactUnitFrameSetup",
     "CompactRaidFrameContainer_LayoutFrames", "CompactRaidFrameManager_Expand", "CompactRaidFrameManager_Collapse",
     "PVPReadyDialog_Display", "LossOfControlFrame_SetUpDisplay",
   },

@@ -26,7 +26,7 @@ ns.Settings:RegisterMovable({
   defaults = { point = { "TOPRIGHT", "UIParent", "TOPRIGHT", -270, -15 },
     grid = { buffsPerRow = 12, debuffsPerRow = 12, buffRows = 0, debuffRows = 0, gapX = 0, gapY = 15,
       debuffOffset = 60 },
-    options = { buffScale = 1, debuffScale = 1, order = "blizzard", debuffs = true, toggle = true, collapsed = false,
+    options = { durationFont = "", durationSize = 0, durationOutline = "", buffScale = 1, debuffScale = 1, order = "blizzard", debuffs = true, toggle = true, collapsed = false,
       separate = false, border = true } },
 }, "screen", "Buffs")
 ns.Settings:RegisterMovable({
@@ -48,6 +48,13 @@ ns.Settings:Register("buffs", {
   slider("grid.debuffOffset", "Debuffs below buffs", 30, 150, 1),
   slider("options.buffScale", "Buff size", 0.5, 2, 0.05),
   slider("options.debuffScale", "Debuff size", 0.5, 2, 0.05),
+  { key = "options.durationFont", kind = "select", label = "Timer font", group = "text", scope = "look",
+    choices = ns.Media.Choices("font", "Blizzard's") },
+  { key = "options.durationSize", kind = "slider", label = "Timer size (0: Blizzard's)", min = 0, max = 24, step = 1,
+    group = "text", scope = "look" },
+  { key = "options.durationOutline", kind = "select", label = "Timer outline", group = "text", scope = "look",
+    choices = { { value = "", label = "Blizzard's" }, { value = "NONE", label = "None" },
+      { value = "OUTLINE", label = "Outline" }, { value = "THICKOUTLINE", label = "Thick outline" } } },
   { key = "options.debuffs", kind = "check", label = "Show debuffs", group = "visibility", scope = "look" },
   { key = "options.toggle", kind = "check", label = "Collapse button", group = "visibility", scope = "look" },
   { key = "options.order", kind = "select", label = "Buff order", group = "features", scope = "look",
@@ -65,8 +72,27 @@ local function grid(key) return ns.UF:Get("buffs", "grid." .. key) end
 local ARROW = { right = { 5 / 64, 22 / 64, 31 / 64, 62 / 64 }, left = { 4 / 64, 22 / 64, 0, 31 / 64 } }
 local toggle
 
+-- BBF buffDurationFont.lua: the timer text's font, size and outline; the stock font is kept to hand back.
+local stockFont = setmetatable({}, { __mode = "k" })
+local function durationFont(name)
+  local text = _G[name .. "Duration"]
+  if not text then return end
+  local face, size, outline = opt("durationFont"), opt("durationSize"), opt("durationOutline")
+  local custom = (face ~= nil and face ~= "") or (size or 0) > 0 or (outline ~= nil and outline ~= "")
+  local stock = stockFont[text]
+  if not stock then
+    if not custom then return end
+    stock = { text:GetFont() }
+    if not stock[1] then return end
+    stockFont[text] = stock
+  end
+  text:SetFont(ns.Media.Path("font", face) or stock[1], (size or 0) > 0 and size or stock[2],
+    outline == "NONE" and "" or (outline ~= nil and outline ~= "") and outline or stock[3])
+end
+
 -- Retail border; debuffs and enchants keep the stock border's colour (dispel type, enchant purple).
 local function border(button, name)
+  durationFont(name)
   local stock = _G[name .. "Border"]
   local on = opt("border")
   local ring = (on or button.bmfRing) and ns.AuraBorder(button)

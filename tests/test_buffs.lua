@@ -157,4 +157,26 @@ function T.expanding_shows_buffs_again(load)
   assert(a.G.BuffButton1:IsShown() and a.G.BuffButton2:IsShown(), "buffs stay hidden after expanding")
 end
 
+-- BBF shared/buffDurationFont.lua: font, size and outline of the buff/debuff timers.
+function T.duration_text_takes_the_chosen_font(load)
+  local a = boot(load)
+  a.buffs(1)
+  local text = a.world:MakeFontString("BuffButton1Duration")
+  text:SetFont("Fonts\\FRIZQT__.TTF", 10, "")
+  local UF = a.ns.UF
+  UF:Set("buffs", "options.durationFont", "Morpheus", "look")
+  UF:Set("buffs", "options.durationSize", 14, "look")
+  UF:Set("buffs", "options.durationOutline", "THICKOUTLINE", "look")
+  a.update()
+  local path, size, flags = text:GetFont()
+  assert(path == a.G.LibStub("LibSharedMedia-3.0"):Fetch("font", "Morpheus"), "duration font not applied")
+  assert(size == 14 and flags == "THICKOUTLINE", "duration size/outline not applied")
+  UF:Set("buffs", "options.durationFont", "", "look")
+  UF:Set("buffs", "options.durationSize", 0, "look")
+  UF:Set("buffs", "options.durationOutline", "", "look")
+  a.update()
+  path, size, flags = text:GetFont()
+  assert(path == "Fonts\\FRIZQT__.TTF" and size == 10 and flags == "", "stock duration font not restored")
+end
+
 return T

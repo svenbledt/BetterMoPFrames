@@ -156,9 +156,12 @@ local function raidWorld(a)
   local w, G = a.world, a.G
   local unit = w:MakeFrame("CompactRaidFrame1", true)
   unit.name, unit.roleIcon, unit.aggroHighlight = w:MakeFontString(), w:MakeTexture(), w:MakeTexture()
+  unit.selectionHighlight = w:MakeTexture()
+  unit.healthBar, unit.powerBar = w:MakeFrame(nil), w:MakeFrame(nil)
   w.unit = unit
   for _, fn in ipairs({ "CompactUnitFrame_UpdateName", "CompactUnitFrame_UpdateRoleIcon",
     "CompactUnitFrame_UpdateAggroHighlight", "CompactRaidFrameContainer_LayoutFrames",
+    "CompactUnitFrame_UpdateSelectionHighlight", "DefaultCompactUnitFrameSetup",
     "CompactRaidFrameManager_Expand", "CompactRaidFrameManager_Collapse" }) do
     G[fn] = function(f) if f and f.collapsed ~= nil then f.collapsed = fn:find("Collapse") ~= nil end end
   end
@@ -355,6 +358,42 @@ function T.loss_of_control_moves_and_scales(load)
   a.ns.UF:Set("lossOfControl", "scale", 1.25, "place")
   assert(a.G.LossOfControlFrame:GetScale() == 1.25, "frame not scaled")
   assert(a.G.LossOfControlFrame:GetPoint() == "CENTER", "not placed at Blizzard's own spot")
+end
+
+-- BBF partyHighlight.lua: the target highlight in another 5.4.8 piece and colour.
+function T.raid_target_highlight_style_and_colour(load)
+  local a = boot(load, raidWorld)
+  local u = a.world.unit
+  set(a, "raid", "options.highlightStyle", "aggro", "look")
+  set(a, "raid", "options.highlightColor", "green", "look")
+  a.G.CompactUnitFrame_UpdateSelectionHighlight(u)
+  local c = u.selectionHighlight.texcoord or {}
+  assert(c[3] == 0.00781250, "highlight not the aggro piece")
+  assert(u.selectionHighlight.vertex[2] == 1 and u.selectionHighlight.vertex[1] == 0, "highlight not green")
+end
+
+-- BBF raidFramePixelBorder.lua: a black 1-3 px box around health and power.
+function T.raid_pixel_border(load)
+  local a = boot(load, raidWorld)
+  local u = a.world.unit
+  set(a, "raid", "options.pixelBorder", true, "look")
+  a.G.DefaultCompactUnitFrameSetup(u)
+  local box = a.ns.RaidFrames.Border(u)
+  assert(box and box:IsShown(), "no pixel border")
+  set(a, "raid", "options.pixelBorder", false, "look")
+  assert(not box:IsShown(), "pixel border left on")
+end
+
+-- BBF party name options: alignment and height of the name.
+function T.raid_name_alignment_and_offset(load)
+  local a = boot(load, raidWorld)
+  local u = a.world.unit
+  set(a, "raid", "options.nameAlign", "CENTER", "look")
+  set(a, "raid", "options.nameY", -6, "look")
+  a.G.DefaultCompactUnitFrameSetup(u)
+  assert(u.name.justify == "CENTER", "name not centred")
+  local _, _, _, _, y = u.name:GetPoint(1)
+  assert(y == -7, "name not moved down: " .. tostring(y))
 end
 
 return T
