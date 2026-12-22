@@ -39,6 +39,16 @@ local function point(region)
   return p, rel, rp, x, y
 end
 
+-- Owner's own request (2026-12-22): centred names are the default on player, target and focus.
+function T.names_centred_by_default(load)
+  local a = boot(load)
+  for _, key in ipairs({ "player", "target", "focus" }) do
+    assert(a.ns.UF:Get(key, "options.nameLayout") == "center", key .. ": name not centred by default")
+  end
+  local p = point(a.G.PlayerName)
+  assert(p == "BOTTOM", "player name not drawn centred: " .. tostring(p))
+end
+
 function T.center_name_over_health_bar_level_stays(load)
   local a = boot(load)
   local UF = a.ns.UF
@@ -93,7 +103,6 @@ function T.name_options_are_registered_once_per_frame(load)
       seen[e.key] = true
     end
     assert(seen["options.nameLayout"] and seen["options.nameX"] and seen["options.nameY"], key .. ": name entries missing")
-    assert(a.ns.UF:Get(key, "options.nameLayout") == "default", key .. ": layout changes the look by default")
   end
 end
 

@@ -131,7 +131,9 @@ function Settings:RegisterNames(skinKey, spec)
         [spec.level] = { point = edgePoint(inner, spec.bar, 5) },
       },
     }
-    d.options.nameLayout, d.options.nameX, d.options.nameY = "default", 0, 0
+    -- Owner 2026-12-22 asked for centred names; other frames keep the stock spot.
+    local centred = skinKey == "player" or skinKey == "target" or skinKey == "focus"
+    d.options.nameLayout, d.options.nameX, d.options.nameY = centred and "center" or "default", 0, 0
     entries[#entries + 1] = { key = "options.nameLayout", kind = "select", label = "Name position",
       choices = NAME_LAYOUTS, group = "text", scope = "look" }
     entries[#entries + 1] = { key = "options.nameX", kind = "slider", label = "Name offset X", min = -40, max = 40,
