@@ -398,4 +398,73 @@ function T.recycled_plate_drops_guid(load)
   assert(not a.ns.PlateAuras.guid[plate], "reused plate kept the old mob")
 end
 
+local function shownIcons(p)
+  local out = {}
+  for _, icon in ipairs(p.auraIcons or {}) do
+    if icon:IsShown() then out[#out + 1] = icon end
+  end
+  return out
+end
+
+local function debuffedPlate(a)
+  local plate, p = styledPlate(a, 1)
+  plate.parts.health:SetStatusBarColor(1, 0, 0)
+  a.world.time = 100
+  a.ns.PlateAuras.Store.G1 = { [172] = { icon = "i172", count = 0, duration = 18, expires = 118 },
+    [980] = { icon = "i980", count = 3, duration = 24, expires = 110 } }
+  a.ns.PlateAuras:Bind(plate, "G1")
+  return plate, p
+end
+
+function T.plate_shows_own_debuff_icons(load)
+  local a = boot(load, auraWorld)
+  local _, p = debuffedPlate(a)
+  local icons = shownIcons(p)
+  assert(#icons == 2, "expected two icons, got " .. #icons)
+  assert(icons[1].tex:GetTexture() == "i980", "soonest-expiring debuff not first")
+  assert(icons[1].count:GetText() == "3" and icons[2].count:GetText() == "", "stack count wrong")
+  assert(icons[1].time:GetText() == "10", "time text wrong: " .. tostring(icons[1].time:GetText()))
+  assert(icons[1].cd.cooldown[1] == 86 and icons[1].cd.cooldown[2] == 24, "swirl not started")
+end
+
+function T.icons_follow_settings(load)
+  local a = boot(load, auraWorld)
+  local _, p = debuffedPlate(a)
+  a.ns.UF:Set("plateAuras", "size.icon", 30, "look")
+  a.ns.UF:Set("plateAuras", "layout.perRow", 1, "look")
+  local icons = shownIcons(p)
+  assert(icons[1]:GetWidth() == 30, "icon size not applied")
+  local _, _, _, x1, y1 = icons[1]:GetPoint(1)
+  local _, _, _, x2, y2 = icons[2]:GetPoint(1)
+  assert(x1 == x2 and y2 > y1, "one per row should stack upwards")
+  a.ns.UF:Set("plateAuras", "options.show", false, "look")
+  assert(#shownIcons(p) == 0, "icons shown with auras off")
+end
+
+function T.friendly_plate_has_no_auras(load)
+  local a = boot(load, auraWorld)
+  local plate, p = debuffedPlate(a)
+  plate.parts.health:SetStatusBarColor(0, 1, 0)
+  a.ns.PlateAuras:Render(plate)
+  assert(#shownIcons(p) == 0, "auras on a friendly plate")
+end
+
+function T.expired_aura_drops_on_tick(load)
+  local a = boot(load, auraWorld)
+  local _, p = debuffedPlate(a)
+  a.world.time = 111
+  a.ns.PlateAuras:Tick()
+  assert(#shownIcons(p) == 1 and not a.ns.PlateAuras.Store.G1[980], "expired debuff kept")
+  assert(shownIcons(p)[1].time:GetText() == "7", "time text not ticking")
+end
+
+function T.moved_guid_clears_old_plate(load)
+  local a = boot(load, auraWorld)
+  local _, p = debuffedPlate(a)
+  local other = styledPlate(a, 2)
+  other.parts.health:SetStatusBarColor(1, 0, 0)
+  a.ns.PlateAuras:Bind(other, "G1")
+  assert(#shownIcons(p) == 0, "old plate kept the moved mob's icons")
+end
+
 return T

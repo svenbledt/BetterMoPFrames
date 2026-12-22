@@ -17,8 +17,111 @@ local CC = {
 }
 Auras.CC = CC
 local MINE = { player = true, pet = true, vehicle = true }
+local GAP = 2
 
-function Auras:Changed(guid) end
+ns.UF:RegisterSkin({ key = "plateAuras", module = "Nameplates", label = "Auras",
+  defaults = { size = { icon = 20 }, layout = { perRow = 5 }, text = { time = 10 },
+    options = { show = true, cc = true, offsetY = 4 } } })
+ns.Settings:Register("plateAuras", {
+  { key = "options.show", kind = "check", label = "Show your debuffs", group = "visibility", scope = "look" },
+  { key = "options.cc", kind = "check", label = "Show crowd control from anyone", group = "visibility", scope = "look" },
+  { key = "size.icon", kind = "slider", label = "Icon size", min = 12, max = 40, step = 1, group = "size", scope = "look" },
+  { key = "layout.perRow", kind = "slider", label = "Icons per row", min = 1, max = 10, step = 1, group = "size", scope = "look" },
+  { key = "options.offsetY", kind = "slider", label = "Height above the name", min = -20, max = 40, step = 1,
+    group = "position", scope = "look" },
+  { key = "text.time", kind = "slider", label = "Time text size", min = 6, max = 16, step = 1, group = "text", scope = "look" },
+})
+local function get(path) return ns.UF:Get("plateAuras", path) end
+
+local function timeText(left)
+  if left >= 3600 then return format("%dh", math.ceil(left / 3600)) end
+  if left >= 60 then return format("%dm", math.ceil(left / 60)) end
+  return format("%d", math.ceil(left))
+end
+
+local function newIcon(plate)
+  local icon = CreateFrame("Frame", nil, plate)
+  icon.tex = icon:CreateTexture(nil, "ARTWORK")
+  icon.tex:SetAllPoints(icon)
+  icon.tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+  icon.cd = CreateFrame("Cooldown", nil, icon)
+  icon.cd:SetAllPoints(icon)
+  icon.time = icon:CreateFontString(nil, "OVERLAY")
+  icon.time:SetPoint("CENTER", icon, "TOP", 0, 0)
+  icon.count = icon:CreateFontString(nil, "OVERLAY")
+  icon.count:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", 1, 0)
+  icon.count:SetFont("Fonts\\FRIZQT__.TTF", 9, "OUTLINE")
+  return icon
+end
+
+-- The bound GUID's auras, soonest to expire first (no timer last).
+function Auras:For(plate)
+  local store = self.Store[self.guid[plate]]
+  local list = {}
+  for _, aura in pairs(store or {}) do list[#list + 1] = aura end
+  table.sort(list, function(x, y) return (x.expires > 0 and x.expires or math.huge) < (y.expires > 0 and y.expires or math.huge) end)
+  return list
+end
+
+function Auras:Render(plate)
+  local p = ns.Nameplates.plates[plate]
+  if not p or not p.bg then return end
+  local kind = ns.PlateStyle.Kind(p)
+  local list = (get("options.show") and kind ~= "friendly" and kind ~= "friendlyPlayer") and self:For(plate) or {}
+  p.auraIcons = p.auraIcons or {}
+  local size, perRow, now = get("size.icon"), get("layout.perRow"), GetTime()
+  for i, aura in ipairs(list) do
+    local icon = p.auraIcons[i] or newIcon(plate)
+    p.auraIcons[i] = icon
+    local row, col = math.floor((i - 1) / perRow), (i - 1) % perRow
+    local inRow = math.min(perRow, #list - row * perRow)
+    icon:SetSize(size, size)
+    icon:ClearAllPoints()
+    icon:SetPoint("BOTTOM", p.name, "TOP", (col - (inRow - 1) / 2) * (size + GAP), get("options.offsetY") + row * (size + GAP))
+    icon.tex:SetTexture(aura.icon)
+    icon.count:SetText(aura.count > 1 and tostring(aura.count) or "")
+    icon.time:SetFont("Fonts\\FRIZQT__.TTF", get("text.time"), "OUTLINE")
+    icon.aura = aura
+    if aura.duration > 0 then
+      icon.cd:SetCooldown(aura.expires - aura.duration, aura.duration)
+      icon.cd:Show()
+      icon.time:SetText(timeText(aura.expires - now))
+    else
+      icon.cd:Hide()
+      icon.time:SetText("")
+    end
+    icon:Show()
+  end
+  for i = #list + 1, #p.auraIcons do p.auraIcons[i]:Hide() end
+end
+
+function Auras:Changed(guid)
+  local plate = guid and self.plateOf[guid]
+  if plate then self:Render(plate) end
+end
+
+-- Time text and expiry for shown icons only.
+function Auras:Tick()
+  local now = GetTime()
+  for plate, p in pairs(ns.Nameplates.plates) do
+    local expired = false
+    for _, icon in ipairs(p.auraIcons or {}) do
+      local aura = icon.aura
+      if icon:IsShown() and aura.duration > 0 then
+        if aura.expires <= now then expired = true else icon.time:SetText(timeText(aura.expires - now)) end
+      end
+    end
+    if expired then
+      local guid = self.guid[plate]
+      local store = self.Store[guid]
+      for id, aura in pairs(store or {}) do
+        if aura.duration > 0 and aura.expires <= now then store[id] = nil end
+      end
+      if store and not next(store) then self.Store[guid] = nil end
+      self:Render(plate)
+    end
+  end
+end
 
 function Auras:Bind(plate, guid)
   local old = self.guid[plate]
@@ -26,12 +129,14 @@ function Auras:Bind(plate, guid)
   if old and self.plateOf[old] == plate then self.plateOf[old] = nil end
   if guid then
     local other = self.plateOf[guid]
-    if other then self.guid[other] = nil end
+    if other then
+      self.guid[other] = nil
+      self:Render(other)
+    end
     self.plateOf[guid] = plate
   end
   self.guid[plate] = guid
-  self:Changed(old)
-  self:Changed(guid)
+  self:Render(plate)
 end
 
 function Auras:ScanUnit(unit)
@@ -43,7 +148,7 @@ function Auras:ScanUnit(unit)
     if not name then break end
     local mine = MINE[caster]
     if mine then self.durations[spellId] = duration end
-    if mine or CC[spellId] then
+    if mine or (CC[spellId] and get("options.cc")) then
       found[spellId] = { icon = icon, count = count or 0, duration = duration or 0, expires = expires or 0 }
     end
   end
@@ -120,3 +225,19 @@ on("COMBAT_LOG_EVENT_UNFILTERED", function(_, ...) Auras:Combat(...) end)
 ns.Nameplates:OnPlate(function(plate)
   plate:HookScript("OnHide", function() Auras:Bind(plate, nil) end)
 end)
+
+local ticker, elapsed = CreateFrame("Frame"), 0
+ticker:SetScript("OnUpdate", function(_, dt)
+  elapsed = elapsed + dt
+  if elapsed < 0.2 then return end
+  elapsed = 0
+  if ns.Nameplates.active then Auras:Tick() end
+end)
+
+local function renderAll()
+  for plate in pairs(ns.Nameplates.plates) do Auras:Render(plate) end
+end
+hooksecurefunc(ns.UF, "Restyle", function(_, key)
+  if key == "plateAuras" then renderAll() end
+end)
+hooksecurefunc(ns.UF, "OnProfileChanged", renderAll)
