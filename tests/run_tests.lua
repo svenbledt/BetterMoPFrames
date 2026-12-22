@@ -7,6 +7,7 @@ local TESTS = {
   "test_mirror",
   "test_pixel_border",
   "test_smooth_bars",
+  "test_bbf_phase2",
   "test_micro",
   "test_minimap",
   "test_chat",

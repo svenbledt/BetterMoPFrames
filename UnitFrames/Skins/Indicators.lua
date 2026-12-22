@@ -25,6 +25,9 @@ local OTHER = { LEFT = "RIGHT", RIGHT = "LEFT" }
 
 local parts = setmetatable({}, { __mode = "k" })
 local owners = setmetatable({}, { __mode = "k" })
+UF.IndicatorParts = function(frame) return parts[frame] or {} end
+local LEVEL = { target = "TargetFrameTextureFrameLevelText", focus = "FocusFrameTextureFrameLevelText" }
+local covered = setmetatable({}, { __mode = "k" })
 
 local function on(skin, option) return UF:Get(skin.key, "options." .. option) == true end
 
@@ -57,6 +60,59 @@ local function combat(skin, frame, unit)
     tex:SetTexture(GetSpellTexture(SAP))
     tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
   end
+  tex:Show()
+end
+
+-- BBF targetCombatSwords.lua: the player's combat swords over the target's level while that unit fights.
+local function combatSwords(skin, frame, unit)
+  local level = LEVEL[skin.key] and _G[LEVEL[skin.key]]
+  if not level then return end
+  local tex = texture(frame, "swords", "OVERLAY", 20)
+  local show = on(skin, "combatSwords") and UnitExists(unit) and UnitAffectingCombat(unit)
+  if show then
+    tex:SetTexture(STATE_ICON)
+    tex:SetTexCoord(1, 0.5, 0, 0.484375)
+    tex:ClearAllPoints()
+    tex:SetPoint("CENTER", level, "CENTER", 0, 0)
+    tex:Show()
+    if covered[level] == nil then covered[level] = level:GetAlpha() end
+    level:SetAlpha(0)
+  else
+    tex:Hide()
+    if covered[level] ~= nil then
+      level:SetAlpha(covered[level])
+      covered[level] = nil
+    end
+  end
+end
+
+-- BBF playerDispelGlow.lua: the frame-shaped glow in the debuff's colour. "mine" uses 5.4.8's RAID filter,
+-- which lists only debuffs the player can dispel.
+local function dispelType(mode)
+  local filter = mode == "mine" and "RAID" or nil
+  for i = 1, 40 do
+    local name, _, _, _, kind = UnitDebuff("player", i, filter)
+    if not name then return nil end
+    if kind and DebuffTypeColor and DebuffTypeColor[kind] then return kind end
+  end
+end
+
+local function dispelGlow(skin, frame)
+  if skin.key ~= "player" then return end
+  local mode = UF:Get("player", "options.dispelGlow")
+  local tex = texture(frame, "dispel", "OVERLAY")
+  local kind = mode ~= "off" and dispelType(mode)
+  if not kind then return tex:Hide() end
+  local flash = _G.PlayerFrameFlash
+  tex:SetTexture(UF.Media(UF:Get("player", "regions.PlayerFrameFlash.texture")))
+  tex:SetTexCoord(unpack(UF:Get("player", "regions.PlayerFrameFlash.texcoord")))
+  local size = UF:Get("player", "regions.PlayerFrameFlash.size")
+  tex:SetSize(size[1], size[2])
+  tex:ClearAllPoints()
+  tex:SetPoint("CENTER", flash or frame, "CENTER", 0, 0)
+  tex:SetBlendMode("ADD")
+  local c = DebuffTypeColor[kind]
+  tex:SetVertexColor(c.r, c.g, c.b)
   tex:Show()
 end
 
@@ -178,6 +234,8 @@ local function update(skin, frame)
   local unit = frame.unit
   if not unit then return end
   combat(skin, frame, unit)
+  combatSwords(skin, frame, unit)
+  dispelGlow(skin, frame)
   classIcon(skin, frame, unit)
   racial(skin, frame, unit)
   absorb(skin, frame, unit)
@@ -207,12 +265,24 @@ local function refreshUnit(_, unit)
 end
 
 for _, event in ipairs({ "UNIT_FLAGS", "UNIT_ABSORB_AMOUNT_CHANGED" }) do ns:RegisterEvent(event, refreshUnit) end
+-- BuffFrame_Update runs on each UNIT_AURA for the player (BuffFrame.lua 18414); UNIT_AURA stays off our bus.
+local function refreshDispel()
+  for frame, skin in pairs(owners) do
+    if skin.key == "player" then dispelGlow(skin, frame) end
+  end
+end
+ns:RegisterEvent("PLAYER_LOGIN", function()
+  if type(BuffFrame_Update) == "function" then hooksecurefunc("BuffFrame_Update", refreshDispel) end
+end)
 for _, event in ipairs({ "UPDATE_STEALTH", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED" }) do
   ns:RegisterEvent(event, function() refreshUnit(nil, nil) end)
 end
 
 local PREDICTION = {
   { value = "default", label = "Default" }, { value = "green", label = "Green" }, { value = "hide", label = "Hidden" },
+}
+local DISPEL_CHOICES = {
+  { value = "off", label = "Off" }, { value = "mine", label = "Debuffs I can dispel" }, { value = "any", label = "Any dispellable debuff" },
 }
 local ELITE_CHOICES = {
   { value = "none", label = "None" }, { value = "elite", label = "Elite (gold)" }, { value = "rare", label = "Rare (silver)" },
@@ -236,7 +306,15 @@ for key in pairs(FRAMES) do
   d.options.healPrediction = "default"
   entries[#entries + 1] = { key = "options.healPrediction", kind = "select", label = "Heal prediction",
     choices = PREDICTION, group = "features", scope = "look" }
+  if LEVEL[key] then
+    d.options.combatSwords = false
+    entries[#entries + 1] = { key = "options.combatSwords", kind = "check", label = "Combat swords over the level",
+      group = "features", scope = "look" }
+  end
   if key == "player" then
+    d.options.dispelGlow = "off"
+    entries[#entries + 1] = { key = "options.dispelGlow", kind = "select", label = "Dispel glow",
+      choices = DISPEL_CHOICES, group = "features", scope = "look" }
     d.options.stealthIndicator, d.options.eliteFrame = false, "none"
     entries[#entries + 1] = { key = "options.stealthIndicator", kind = "check", label = "Stealth border",
       group = "features", scope = "look" }

@@ -127,3 +127,5 @@ PanelTemplates_DeselectTab
 MirrorTimer_Show MirrorTimerColors
 # FrameXML-18414 WorldMapFrame.lua:2937 (WorldMapShowDropDown_OnLoad label)
 MAP_OPTIONS_TEXT
+# FrameXML-18414 BuffFrame.lua:20,95 (debuff colours; runs on each player UNIT_AURA)
+DebuffTypeColor BuffFrame_Update

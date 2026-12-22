@@ -152,7 +152,7 @@ add({ "UpdateContainerFrameAnchors", "IsBagOpen", "CloseAllBags", "CloseBankFram
 
 -- Player auras (Buffs/Buffs.lua) and the quest tracker (Tracker/Tracker.lua); BuffButton%d are made on demand.
 add({ "BuffFrame", "ConsolidatedBuffs", "TemporaryEnchantFrame", each("TempEnchant%d", 3), each("TempEnchant%dBorder", 3),
-  "BuffFrame_UpdateAllBuffAnchors", "TemporaryEnchantFrame_Update", "WatchFrame", "WatchFrameHeader", "WatchFrameTitle",
+  "BuffFrame_UpdateAllBuffAnchors", "BuffFrame_Update", "DebuffTypeColor", "TemporaryEnchantFrame_Update", "WatchFrame", "WatchFrameHeader", "WatchFrameTitle",
   "WatchFrameCollapseExpandButton", "WatchFrameLines", "WatchFrame_SetLine", "WatchFrame_Collapse", "WatchFrame_Expand",
   "WatchFrame_Update", "MainMenuBarBackpackButton" })
 

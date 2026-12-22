@@ -97,3 +97,45 @@ ns.UF:RegisterSkin({
     },
   },
 })
+
+-- BBF partyLevel.lua: the member's level under the portrait (5.4.8 party frames draw none).
+local levels = setmetatable({}, { __mode = "k" })
+function ns.UF.PartyLevelText(frame) return levels[frame] end
+
+local function showLevel(frame, index)
+  local text = levels[frame]
+  local on = ns.UF:Get("party", "options.showLevel") == true
+  if not text and not on then return end
+  if not text then
+    text = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    levels[frame] = text
+  end
+  local unit = frame.unit or ("party" .. tostring(index))
+  if not (on and UnitExists(unit)) then return text:Hide() end
+  local level = UnitLevel(unit)
+  text:ClearAllPoints()
+  text:SetPoint("CENTER", _G["PartyMemberFrame" .. index .. "Portrait"] or frame, "BOTTOMLEFT", 4, 4)
+  text:SetFont(ns.Media.Font((text:GetFont())), 10, "OUTLINE")
+  text:SetText(level and level > 0 and tostring(level) or "??")
+  text:Show()
+end
+
+ns.UF.restylers[#ns.UF.restylers + 1] = function(skin, frame, index)
+  if skin.key == "party" then showLevel(frame, index) end
+end
+local function refreshLevels()
+  for i = 1, 4 do
+    local frame = _G["PartyMemberFrame" .. i]
+    if frame and ns.UF.db then showLevel(frame, i) end
+  end
+end
+for _, event in ipairs({ "UNIT_LEVEL", "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD" }) do
+  ns:RegisterEvent(event, refreshLevels)
+end
+do
+  local d = ns.UF.byKey.party.defaults
+  d.options = d.options or {}
+  d.options.showLevel = false
+  ns.Settings:Register("party", { { key = "options.showLevel", kind = "check", label = "Show level",
+    group = "features", scope = "look" } })
+end

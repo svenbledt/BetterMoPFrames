@@ -40,3 +40,6 @@ centred and moved names (Settings).
   fill texture glides). Ruling: "bigger health bars" is covered by the pixel style's health height. BBF's
   version swaps in a classic-client art sheet that has no retail equivalent. Ruling: "mini focus frame" is not
   a BBF option; it was a slip in the phase-1 list. The focus page's Scale slider covers it.
+- Step 3 (part): combat swords (target/focus), dispel glow (player, via the 5.4.8 RAID debuff filter, refreshed
+  from `BuffFrame_Update` so UNIT_AURA stays off the shared bus), party level. Extended `Indicators.lua` and the
+  party skin, no new module.
