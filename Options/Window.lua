@@ -36,6 +36,7 @@ local MODULES = {
   { key = "Nameplates", label = "Nameplates", field = "nameplates", section = "Nameplates" },
   { key = "PartyInvites", label = "Party invites", field = "partyInvites", section = "Extras", tab = "ui" },
   { key = "Camera", label = "Camera", field = "camera", section = "Extras", tab = "ui" },
+  { key = "LowHealth", label = "Low health alert", field = "lowHealth", section = "Extras", tab = "ui" },
 }
 
 local function generalPage(page)

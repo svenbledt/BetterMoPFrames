@@ -85,10 +85,10 @@ function T.extras_get_switches_and_pages(load)
   local a = boot(load)
   a.ns.Options:Toggle()
   local general = a.ns.Options.window.pages.general
-  for _, field in ipairs({ "partyInvites", "camera" }) do
+  for _, field in ipairs({ "partyInvites", "lowHealth", "camera" }) do
     assert(general[field], "no General-page switch for " .. field)
   end
-  for _, key in ipairs({ "partyInvites", "camera" }) do
+  for _, key in ipairs({ "partyInvites", "lowHealth", "camera" }) do
     assert(listed(a, key), "no options page for " .. key)
   end
   local headers = a.ns.Options.window.list.headers
@@ -122,6 +122,61 @@ function T.camera_factor_applied_and_given_back(load)
   assert(a.world.cvars.cameraDistanceMaxFactor == "2.5", "Blizzard's slider won")
   a.ns.UF:Set("camera", "options.maxDistance", false, "look")
   assert(a.world.cvars.cameraDistanceMaxFactor == "1.5", "player's own value not given back")
+end
+
+-- DragonUI hp_low_alert.lua: screen edges pulse red while health is at or under the threshold.
+local function healthWorld(a)
+  a.hp, a.hpMax = 100, 100
+  a.G.UnitHealth = function() return a.hp end
+  a.G.UnitHealthMax = function() return a.hpMax end
+  a.sounds = 0
+  a.G.PlaySound = function() a.sounds = a.sounds + 1 end
+end
+
+local function setHealth(a, hp)
+  a.hp = hp
+  a.world:Fire("UNIT_HEALTH", "player")
+end
+
+function T.low_health_flashes_screen_edges(load)
+  local a = boot(load, healthWorld)
+  local flash = a.ns.LowHealth.flash
+  assert(flash and not flash:IsShown(), "flash shown at full health")
+  setHealth(a, 30)
+  assert(flash:IsShown(), "no flash at the 30% threshold")
+  local tick = flash:GetScript("OnUpdate")
+  tick(flash, 0.3)
+  assert(flash:GetAlpha() > 0 and flash:GetAlpha() <= 0.35, "pulse outside the 35% opacity")
+  assert(a.sounds == 0, "sound played with the sound option off")
+  setHealth(a, 31)
+  assert(not flash:IsShown(), "flash kept above the threshold")
+end
+
+function T.low_health_quiet_when_dead_or_off(load)
+  local a = boot(load, healthWorld)
+  local flash = a.ns.LowHealth.flash
+  a.G.UnitIsDeadOrGhost = function() return true end
+  setHealth(a, 0)
+  assert(not flash:IsShown(), "flash while dead")
+  a.G.UnitIsDeadOrGhost = function() return false end
+  setHealth(a, 10)
+  assert(flash:IsShown(), "no flash after release")
+  a.ns.LowHealth.db.enabled = false
+  setHealth(a, 5)
+  assert(not flash:IsShown(), "flash with the alert off")
+end
+
+function T.low_health_sound_repeats_every_three_seconds(load)
+  local a = boot(load, healthWorld)
+  a.ns.UF:Set("lowHealth", "options.sound", true, "look")
+  setHealth(a, 10)
+  local flash = a.ns.LowHealth.flash
+  flash:GetScript("OnUpdate")(flash, 0.1)
+  assert(a.sounds == 1, "no warning sound at once")
+  flash:GetScript("OnUpdate")(flash, 2)
+  assert(a.sounds == 1, "sound repeated too soon")
+  flash:GetScript("OnUpdate")(flash, 1)
+  assert(a.sounds == 2, "sound not repeated after 3 s")
 end
 
 return T

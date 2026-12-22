@@ -129,7 +129,7 @@ add({ { pattern = "ChatFrame%dBackground", count = 10 }, { pattern = "ChatFrame%
   { pattern = "ChatFrame%dEditBoxLeft", count = 10 }, { pattern = "ChatFrame%dEditBoxFocusMid", count = 10 } })
 
 -- Our own frames that skins place (created by this addon, so always present).
-add({ "BetterMoPFramesGCD", "BetterMoPFramesTooltipAnchor" })
+add({ "BetterMoPFramesGCD", "BetterMoPFramesTooltipAnchor", "BetterMoPFramesLowHealthFlash" })
 -- Blizzard frames the extras (Extras/) hook.
 add({ "InterfaceOptionsCameraPanelMaxDistanceSlider" })
 

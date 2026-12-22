@@ -323,6 +323,8 @@ function M.newWorld()
   function world:MakeFontString(name) return newFontString(name) end
 
   G.UnitIsDeadOrGhost = function() return false end
+  G.UnitHealth = function() return 1 end
+  G.UnitHealthMax = function() return 1 end
   G.geterrorhandler = function() return function(err) error(err, 0) end end
   G.hooksecurefunc = function(a, b, c)
     local tbl, name, fn = G, a, b
