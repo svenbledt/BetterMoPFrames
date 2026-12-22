@@ -73,4 +73,19 @@ function T.full_bar_draws_once_the_bar_has_a_width(load)
   assert(ov.tex:IsShown() and ov.tex:GetWidth() == 120, "full bar left empty: " .. tostring(ov.tex:GetWidth()))
 end
 
+-- In game (5.4.8) both fills read alpha 0 after a re-skin: GetStatusBarTexture can name our own fill.
+function T.reskin_never_hides_the_smooth_fill(load)
+  local a = boot(load)
+  local bar, UF = a.G.PlayerFrameHealthBar, a.ns.UF
+  bar:SetMinMaxValues(0, 100)
+  bar:SetValue(100)
+  UF:Set("player", "options.smoothBars", true, "look")
+  local ov = UF.SmoothOverlays[bar]
+  local stock = bar:GetStatusBarTexture()
+  bar.GetStatusBarTexture = function() return ov.tex end
+  bar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
+  assert(ov.tex:GetAlpha() == 1 and ov.tex:IsShown(), "smooth fill hid itself")
+  assert(stock:GetAlpha() == 0, "stock fill shown again")
+end
+
 return T

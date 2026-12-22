@@ -24,6 +24,7 @@ local function draw(ov)
   if w <= 0 then ov.tex:Hide() return end
   ov.tex:SetWidth(w)
   ov.tex:SetTexCoord(0, frac, 0, 1)
+  ov.tex:SetAlpha(1)
   ov.tex:Show()
 end
 
@@ -36,9 +37,17 @@ local function glide(ov, elapsed)
   if math.abs(goal - cur) < 0.5 or math.abs(step) < 0.01 then ov:SetValue(goal) else ov:SetValue(cur + step) end
 end
 
+-- 5.4.8's GetStatusBarTexture can name our own texture (seen in game), so the stock fill is the one read
+-- before ours existed unless the bar hands back another.
+local function stockFill(ov)
+  local fill = ov.bar:GetStatusBarTexture()
+  if fill and fill ~= ov.tex then ov.fill = fill end
+  return ov.fill
+end
+
 local function mirror(bar)
   local ov = overlays[bar]
-  local fill = bar:GetStatusBarTexture()
+  local fill = stockFill(ov)
   ov.tex:SetTexture(paths[bar] or (fill and fill:GetTexture()) or "Interface\\TargetingFrame\\UI-StatusBar")
   ov.tex:SetVertexColor(bar:GetStatusBarColor())
   if on[bar] and fill then fill:SetAlpha(0) end
@@ -54,6 +63,7 @@ local function setup(bar)
   local ov = CreateFrame("Frame", nil, bar)
   ov:SetAllPoints(bar)
   ov.bar = bar
+  ov.fill = bar:GetStatusBarTexture()
   ov.tex = bar:CreateTexture(nil, "ARTWORK", nil, 1)
   ov.tex:SetPoint("TOPLEFT", bar, "TOPLEFT", 0, 0)
   ov.tex:SetPoint("BOTTOMLEFT", bar, "BOTTOMLEFT", 0, 0)
@@ -106,7 +116,7 @@ local function disable(bar)
   on[bar] = nil
   overlays[bar]:Hide()
   overlays[bar].tex:Hide()
-  local fill = bar:GetStatusBarTexture()
+  local fill = stockFill(overlays[bar])
   if fill then fill:SetAlpha(1) end
 end
 
