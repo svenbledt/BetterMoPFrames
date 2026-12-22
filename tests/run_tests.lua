@@ -11,6 +11,12 @@ local TESTS = {
   "test_buffs",
   "test_tracker",
   "test_windows",
+  "test_items",
+  "test_loot",
+  "test_bagsort",
+  "test_bags",
+  "test_ownership",
+  "test_compare",
   "test_nameplates",
   "test_auras",
   "test_profiles",
@@ -50,6 +56,9 @@ local UI_DIRS = {
   "Nameplates/",
   "Buffs/",
   "Tracker/",
+  "Items/",
+  "Bags/",
+  "Loot/",
   "Windows/",
 }
 local function uiModule(path)

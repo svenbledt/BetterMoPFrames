@@ -46,6 +46,15 @@ Buffs\Buffs.lua
 Tracker\Tracker.lua
 Windows\Chrome.lua
 Windows\Windows.lua
+Items\Slots.lua
+Items\Quality.lua
+Items\Level.lua
+Items\Compare.lua
+Items\Ownership.lua
+Bags\Bags.lua
+Bags\Items.lua
+Bags\Sort.lua
+Loot\Loot.lua
 
 Options\ForeverUI\Shim.lua
 Options\ForeverUI\menu.lua

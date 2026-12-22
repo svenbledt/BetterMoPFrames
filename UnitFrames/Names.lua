@@ -129,7 +129,8 @@ add({ { pattern = "ChatFrame%dBackground", count = 10 }, { pattern = "ChatFrame%
   { pattern = "ChatFrame%dEditBoxLeft", count = 10 }, { pattern = "ChatFrame%dEditBoxFocusMid", count = 10 } })
 
 -- Our own frames that skins place (created by this addon, so always present).
-add({ "BetterMoPFramesGCD", "BetterMoPFramesTooltipAnchor", "BetterMoPFramesBuffAnchor", "BetterMoPFramesEnchantAnchor" })
+add({ "BetterMoPFramesGCD", "BetterMoPFramesTooltipAnchor", "BetterMoPFramesBuffAnchor", "BetterMoPFramesEnchantAnchor",
+  "BetterMoPFramesLootRollAnchor" })
 
 -- Player auras (Buffs/Buffs.lua) and the quest tracker (Tracker/Tracker.lua); BuffButton%d are made on demand.
 add({ "BuffFrame", "ConsolidatedBuffs", "TemporaryEnchantFrame", each("TempEnchant%d", 3), each("TempEnchant%dBorder", 3),
@@ -147,10 +148,19 @@ for _, w in ipairs({ { "FriendsFrame", true }, { "PVEFrame" }, { "MailFrame", tr
   if w[2] then add({ w[1] .. "BtnCornerLeft", w[1] .. "BtnCornerRight", w[1] .. "ButtonBottomBorder" }) end
 end
 add({ "FriendsFrameIcon", "TimeManagerGlobe" })
+add({ "LootFrame", "GroupLootContainer", each("LootButton%d", 4), each("LootButton%dNameFrame", 4) })
 
 -- Tooltips Tooltip/Tooltip.lua restyles.
 add({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "GameTooltipStatusBar",
   "GameTooltipTextLeft1" })
+
+-- Item slots the item quality/level overlays paint (Items/Slots.lua), bag/bank/loot frames (Bags/, Loot/).
+add({ each("ContainerFrame%d", 13), each("BankFrameItem%d", 28), each("MerchantItem%dItemButton", 12), "BankFrame",
+  "MerchantFrame" })
+for _, slot in ipairs({ "Head", "Neck", "Shoulder", "Back", "Chest", "Shirt", "Tabard", "Wrist", "Hands", "Waist",
+  "Legs", "Feet", "Finger0", "Finger1", "Trinket0", "Trinket1", "MainHand", "SecondaryHand" }) do
+  add({ "Character" .. slot .. "Slot" })
+end
 
 -- Regions of every action button the button skin (ActionBars/Buttons.lua) restyles.
 for _, bar in ipairs({ { "ActionButton%d", 12 }, { "MultiBarBottomLeftButton%d", 12 },
@@ -178,6 +188,9 @@ ns.Names = {
     "ActionButton_Update", "ActionButton_UpdateUsable", "ActionButton_UpdateHotkeys",
     "ReputationWatchBar_Update", "MoveMicroButtons", "UpdateMicroButtons",
     "CharacterMicroButton_SetPushed", "CharacterMicroButton_SetNormal", "GameTimeFrame_OnClick",
+    "ContainerFrame_Update", "BankFrameItemButton_Update", "PaperDollItemSlotButton_Update",
+    "MerchantFrame_UpdateMerchantInfo", "MerchantFrame_UpdateBuybackInfo", "GameTooltip_ShowCompareItem",
+    "ContainerFrame_GenerateFrame", "ContainerFrame_UpdateCooldown", "LootFrame_UpdateButton",
   },
   methods = {
     { object = "PlayerFrame", method = "SetUserPlaced" },

@@ -37,6 +37,14 @@ local MODULES = {
   { key = "TrackerUI", label = "Quest tracker", field = "tracker", section = "Quest tracker", tab = "ui" },
   { key = "Nameplates", label = "Nameplates", field = "nameplates", section = "Nameplates", tab = "plates" },
   { key = "WindowsUI", label = "Windows", field = "windows", section = "Windows", tab = "windows" },
+  { key = "ItemQuality", label = "Item quality borders", field = "itemQuality", section = "Item quality", tab = "ui" },
+  { key = "ItemLevel", label = "Item level", field = "itemLevel", section = "Item level", tab = "ui" },
+  { key = "EquipmentCompare", label = "Compare gear without Shift", field = "equipmentCompare",
+    section = "Gear comparison", tab = "ui" },
+  { key = "ItemOwnership", label = "Item counts on alts", field = "itemOwnership", section = "Item counts",
+    tab = "ui" },
+  { key = "Bags", label = "Bags", field = "bags", section = "Bags", tab = "windows" },
+  { key = "LootUI", label = "Loot window and rolls", field = "loot", section = "Loot", tab = "windows" },
 }
 
 -- Owner 2026-12-22: one list grew too long; a module's `tab` picks where its section goes.
