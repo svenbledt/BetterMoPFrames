@@ -286,4 +286,20 @@ function T.dragged_micro_menu_steps_aside_in_vehicle(load)
   assert(rp == "TOPLEFT" and x == 40, "dragged menu fought Blizzard's vehicle spot")
 end
 
+-- Owner 2026-12-22: page arrows stopped taking clicks. 5.4.8's 32x32 arrows carry hit-rect insets that
+-- leave no clickable area at the retail 14x12, so the insets go to zero.
+function T.page_arrows_stay_clickable(load)
+  local a = bootBars(load, function(a)
+    for _, n in ipairs({ "ActionBarUpButton", "ActionBarDownButton" }) do
+      local b = a.G[n]
+      b.insets = { 6, 6, 7, 7 }
+      function b:SetHitRectInsets(l, r, t, bt) self.insets = { l, r, t, bt } end
+    end
+  end)
+  for _, n in ipairs({ "ActionBarUpButton", "ActionBarDownButton" }) do
+    local i = a.G[n].insets
+    assert(i[1] == 0 and i[2] == 0 and i[3] == 0 and i[4] == 0, n .. " keeps Blizzard's hit insets")
+  end
+end
+
 return T
