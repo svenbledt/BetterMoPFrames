@@ -48,3 +48,4 @@ Each section's own list (more detail) is in the port's doc page under `docs/2026
     eye or square border behind it. Addon buttons (BigWigs, AtlasLoot, BugSack) show the icon in a gold ring, in and
     out of the collector; drag one still works. Minimap page "Retail queue eye" / "Gold ring on addon buttons" off
     hands the stock look back live.
+23. Nameplate castbar: the spell icon hangs under the bar's left end (not over the bar), the spell name runs beside it; both stay put across casts and target changes.
