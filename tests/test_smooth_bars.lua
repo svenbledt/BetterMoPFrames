@@ -59,4 +59,18 @@ function T.off_puts_the_stock_fill_back(load)
   assert(bar:GetStatusBarTexture():GetAlpha() == 1, "stock fill not back")
 end
 
+-- At login the bar has no width yet; at full health no value change follows to redraw the fill.
+function T.full_bar_draws_once_the_bar_has_a_width(load)
+  local a = boot(load)
+  local bar, UF = a.G.PlayerFrameHealthBar, a.ns.UF
+  bar:SetSize(0, 0)
+  bar:SetMinMaxValues(0, 100)
+  bar:SetValue(100)
+  UF:Set("player", "options.smoothBars", true, "look")
+  local ov = UF.SmoothOverlays[bar]
+  bar:SetSize(120, 20)
+  tick(ov, 0.02)
+  assert(ov.tex:IsShown() and ov.tex:GetWidth() == 120, "full bar left empty: " .. tostring(ov.tex:GetWidth()))
+end
+
 return T

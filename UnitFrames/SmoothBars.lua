@@ -19,14 +19,17 @@ UF.SmoothOverlays = overlays
 local function draw(ov)
   local lo, hi = ov.lo or 0, ov.hi or 0
   local frac = hi > lo and math.max(0, math.min(1, ((ov.value or 0) - lo) / (hi - lo))) or 0
-  local w = ov.bar:GetWidth() * frac
+  ov.width = ov.bar:GetWidth()
+  local w = ov.width * frac
   if w <= 0 then ov.tex:Hide() return end
   ov.tex:SetWidth(w)
   ov.tex:SetTexCoord(0, frac, 0, 1)
   ov.tex:Show()
 end
 
+-- 5.4.8 does not fire OnSizeChanged for an anchored child, and a full bar gets no SetValue to redraw it.
 local function glide(ov, elapsed)
+  if ov.bar:GetWidth() ~= ov.width then draw(ov) end
   local cur, goal = ov.value, ov.goal
   if not (goal and cur) or cur == goal then return end
   local step = (goal - cur) * math.min(1, elapsed * SPEED)
@@ -64,7 +67,6 @@ local function setup(bar)
     draw(self)
   end
   ov:SetScript("OnUpdate", glide)
-  ov:SetScript("OnSizeChanged", draw)
   overlays[bar] = ov
   hooksecurefunc(bar, "SetStatusBarTexture", function(_, path)
     paths[bar] = path
