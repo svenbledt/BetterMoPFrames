@@ -55,6 +55,7 @@ Dialogs\QuestLog.lua
 Dialogs\Taxi.lua
 Dialogs\DressUp.lua
 Dialogs\Inspect.lua
+Dialogs\Trade.lua
 
 Options\ForeverUI\Shim.lua
 Options\ForeverUI\menu.lua

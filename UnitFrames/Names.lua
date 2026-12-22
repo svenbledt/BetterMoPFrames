@@ -171,6 +171,9 @@ add({ "TaxiFrame", "TaxiRouteMap", "DrawOneHopLines", "TaxiNodeOnButtonEnter" })
 add({ "DressUpFrame", "DressUpFramePortrait", "DressUpFrameCloseButton", "DressUpFrameTitleText", "DressUpFrameResetButton",
   "DressUpFrameCancelButton", "DressUpBackgroundTopLeft", "DressUpBackgroundTopRight", "DressUpBackgroundBotLeft",
   "DressUpBackgroundBotRight" })
+add({ "TradeFrame", "TradeFramePortrait", "TradeFramePlayerPortrait", "TradeFrameRecipientPortrait",
+  "TradeRecipientPortraitFrame", "TradeRecipientBotLeftCorner", "TradeRecipientLeftBorder", "TradeRecipientBG",
+  "TradeFramePlayerNameText", "TradeFrameTradeButton", "TradeFrameCancelButton" })
 
 -- Tooltips Tooltip/Tooltip.lua restyles.
 add({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "GameTooltipStatusBar",

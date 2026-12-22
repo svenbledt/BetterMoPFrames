@@ -171,6 +171,24 @@ local function dressUp(a)
   panelButton(a, "DressUpFrameResetButton", f)
 end
 
+-- TradeFrame.xml: a ButtonFrameTemplate with a second, recipient portrait and border on its right half.
+local function trade(a)
+  local G = a.G
+  local f = buttonFrame(a, "TradeFrame", 344, 446)
+  local mine = f:CreateTexture("TradeFramePlayerPortrait", "ARTWORK")
+  mine:SetSize(60, 60)
+  local theirs = f:CreateTexture("TradeFrameRecipientPortrait", "ARTWORK")
+  theirs:SetSize(60, 60)
+  theirs:SetPoint("TOPLEFT", f, "TOPRIGHT", -180, 7)
+  for _, name in ipairs({ "TradeRecipientPortraitFrame", "TradeRecipientBotLeftCorner", "TradeRecipientLeftBorder",
+    "TradeRecipientBG" }) do
+    f:CreateTexture(name, "BORDER")
+  end
+  a.world:MakeFontString("TradeFramePlayerNameText"):SetPoint("TOPLEFT", f, "TOPLEFT", 65, -5)
+  panelButton(a, "TradeFrameTradeButton", f)
+  panelButton(a, "TradeFrameCancelButton", f)
+end
+
 local function boot(load, opts)
   opts = opts or {}
   local a = load()
@@ -183,6 +201,7 @@ local function boot(load, opts)
   questLog(a)
   taxi(a)
   dressUp(a)
+  trade(a)
   if opts.fakes then opts.fakes(a) end
   a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
   if opts.before then opts.before(a) end
@@ -372,6 +391,27 @@ function T.inspect_loaded_before_login(load)
   local a = boot(load, { loaded = { Blizzard_InspectUI = true },
     fakes = function(a) buttonFrame(a, "InspectFrame", 338, 424) end })
   assert(a.ns.Chrome.IsApplied(a.G.InspectFrame), "inspect window loaded before login not styled")
+end
+
+function T.trade_window_two_retail_rings(load)
+  local a = boot(load)
+  local G, f = a.G, a.G.TradeFrame
+  assert(a.ns.Chrome.IsApplied(f), "no retail chrome on the trade window")
+  assert(G.TradeFramePlayerPortrait:GetWidth() == 56, "player portrait not in the ring")
+  assert(G.TradeFrameRecipientPortrait:GetWidth() == 56, "recipient portrait not fitted")
+  assert(G.TradeRecipientPortraitFrame:GetAlpha() == 0 and G.TradeRecipientLeftBorder:GetAlpha() == 0,
+    "stock recipient ring kept")
+  local ring
+  for _, t in ipairs(f.textures) do
+    if t:IsShown() and t:GetPoint(1) == "TOPLEFT" and select(2, t:GetPoint(1)) == G.TradeFrameRecipientPortrait then
+      ring = t
+    end
+  end
+  assert(ring and tostring(ring:GetTexture()):find("uiframemetal2x", 1, true), "no retail ring on the recipient")
+  assert(a.ns.DialogsUI.IsRed(G.TradeFrameTradeButton), "trade button not red")
+  set(a, "trade", false)
+  assert(not ring:IsShown() and G.TradeRecipientPortraitFrame:GetAlpha() == 1, "recipient ring not put back")
+  assert(G.TradeFrameRecipientPortrait:GetWidth() == 60, "recipient portrait size not back")
 end
 
 function T.module_off_leaves_windows_stock(load)
