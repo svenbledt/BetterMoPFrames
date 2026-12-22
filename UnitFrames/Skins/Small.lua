@@ -94,4 +94,8 @@ ns.Settings:RegisterNames("focustarget", { name = "FocusFrameToTTextureFrameName
 ns.Settings:RegisterColor("targettarget", "TargetFrameToTHealthBar", "TargetFrameToTTextureFrameName")
 ns.Settings:RegisterColor("focustarget", "FocusFrameToTHealthBar", "FocusFrameToTTextureFrameName")
 ns.Settings:RegisterColor("pet", "PetFrameHealthBar", "PetName")
-for _, key in ipairs({ "targettarget", "focustarget", "pet" }) do ns.Settings:RegisterVisibility(key, {}) end
+ns.Settings:RegisterVisibility("targettarget", { debuffs = { "TargetFrameToTDebuff1", "TargetFrameToTDebuff2",
+  "TargetFrameToTDebuff3", "TargetFrameToTDebuff4" }, hideFrame = true })
+ns.Settings:RegisterVisibility("focustarget", { debuffs = { "FocusFrameToTDebuff1", "FocusFrameToTDebuff2",
+  "FocusFrameToTDebuff3", "FocusFrameToTDebuff4" }, hideFrame = true })
+ns.Settings:RegisterVisibility("pet", {})

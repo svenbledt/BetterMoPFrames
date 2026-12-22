@@ -119,4 +119,66 @@ function T.hide_max_level_text(load)
   assert(a.G.PlayerLevelText:GetAlpha() == 1, "below max hidden")
 end
 
+function T.extra_hides_follow_their_options(load)
+  local a = boot(load, function(a)
+    a.world:MakeTexture("PlayerLeaderIcon")
+    a.world:MakeTexture("PlayerGuideIcon")
+    a.world:MakeFrame("PlayerFrameGroupIndicator")
+    a.world:MakeFontString("PlayerPVPTimerText")
+    a.world:MakeTexture("TargetFrameTextureFrameLeaderIcon")
+    a.world:MakeTexture("TargetFrameNameBackground")
+    a.world:MakeTexture("TargetFrameFlash")
+  end)
+  local UF = a.ns.UF
+  UF:Set("player", "options.hideLeader", true, "look")
+  UF:Set("player", "options.hideGroup", true, "look")
+  UF:Set("player", "options.hidePvP", true, "look")
+  assert(a.G.PlayerLeaderIcon:GetAlpha() == 0 and a.G.PlayerGuideIcon:GetAlpha() == 0, "leader/guide shown")
+  assert(a.G.PlayerFrameGroupIndicator:GetAlpha() == 0, "group number shown")
+  assert(a.G.PlayerPVPTimerText:GetAlpha() == 0, "pvp timer shown")
+  UF:Set("target", "options.hideLeader", true, "look")
+  UF:Set("target", "options.hideNameBackground", true, "look")
+  UF:Set("target", "options.hideCombatGlow", true, "look")
+  a.G.TargetFrameFlash:Show()
+  assert(a.G.TargetFrameTextureFrameLeaderIcon:GetAlpha() == 0, "target leader shown")
+  assert(a.G.TargetFrameNameBackground:GetAlpha() == 0, "name background shown")
+  assert(a.G.TargetFrameFlash:GetAlpha() == 0, "combat glow came back")
+  for _, key in ipairs({ "hideLeader", "hideGroup", "hideNameBackground", "hideCombatGlow" }) do
+    local skin = key == "hideGroup" and "player" or "target"
+    assert(UF:Default(skin, "options." .. key) == false, key .. " should default off")
+  end
+end
+
+function T.hide_elite_dragon_beats_the_variant(load)
+  local a = boot(load)
+  a.G.UnitClassification = function() return "elite" end
+  local UF = a.ns.UF
+  UF:Restyle("target")
+  local ring = UF.byKey.target.built[a.G.TargetFrame].ring
+  assert(ring:IsShown(), "elite ring not shown")
+  UF:Set("target", "options.hideElite", true, "look")
+  assert(not ring:IsShown(), "elite ring still shown")
+  UF:Set("target", "options.hideElite", false, "look")
+  assert(ring:IsShown(), "elite ring not back")
+end
+
+function T.hide_target_of_target_frame_and_debuffs(load)
+  local a = boot(load, function(a)
+    unitFrame(a, "TargetFrameToT", "targettarget")
+    a.G.TargetFrameToT.EnableMouse = function(self, on) self.mouse = on end
+    for i = 1, 4 do a.world:MakeFrame("TargetFrameToTDebuff" .. i) end
+  end)
+  local UF = a.ns.UF
+  UF:Set("targettarget", "options.hideDebuffs", true, "look")
+  assert(a.G.TargetFrameToTDebuff3:GetAlpha() == 0, "tot debuffs shown")
+  a.world.inCombat = true
+  UF:Set("targettarget", "options.hideFrame", true, "place")
+  assert(a.G.TargetFrameToT.mouse ~= false, "mouse changed in combat")
+  a.world.inCombat = false
+  a.world:Fire("PLAYER_REGEN_ENABLED")
+  assert(a.G.TargetFrameToT:GetAlpha() == 0 and a.G.TargetFrameToT.mouse == false, "tot not hidden")
+  UF:Set("targettarget", "options.hideFrame", false, "place")
+  assert(a.G.TargetFrameToT:GetAlpha() == 1 and a.G.TargetFrameToT.mouse == true, "tot not back")
+end
+
 return T

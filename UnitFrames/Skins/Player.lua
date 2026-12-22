@@ -107,7 +107,9 @@ ns.Settings:RegisterNames("player", {
 })
 ns.Settings:RegisterColor("player", "PlayerFrameHealthBar", "PlayerName")
 ns.Settings:RegisterVisibility("player", {
-  pvp = { "PlayerPVPIcon" }, statusGlow = { "PlayerStatusTexture" },
+  pvp = { "PlayerPVPIcon", "PlayerPVPTimerText" }, statusGlow = { "PlayerStatusTexture" },
+  group = { "PlayerFrameGroupIndicator" }, leader = { "PlayerLeaderIcon", "PlayerMasterIcon", "PlayerGuideIcon" },
+  combatGlow = { "PlayerFrameFlash" },
   restCombat = { "PlayerRestIcon", "PlayerAttackIcon", "PlayerAttackBackground" },
 })
 

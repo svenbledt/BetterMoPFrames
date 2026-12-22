@@ -174,9 +174,14 @@ local HIDES = {
   { "pvp", "hidePvP", "Hide PvP icon" },
   { "restCombat", "hideRestCombat", "Hide rest/combat icons" },
   { "statusGlow", "hideStatusGlow", "Hide portrait glow" },
+  { "group", "hideGroup", "Hide group number" },
+  { "leader", "hideLeader", "Hide leader and guide icons" },
+  { "nameBackground", "hideNameBackground", "Hide name background" },
+  { "combatGlow", "hideCombatGlow", "Hide combat glow" },
+  { "debuffs", "hideDebuffs", "Hide debuffs" },
 }
 
--- spec = { pvp = {names}, restCombat = {names}, statusGlow = {names}, hideInRaid = true }.
+-- spec = { <HIDES key> = {names}, elite = {piece keys}, hideInRaid = true, hideFrame = true }.
 -- Every unit frame also gets "Fade out of combat".
 function Settings:RegisterVisibility(skinKey, spec)
   local skin = ns.UF.byKey[skinKey]
@@ -196,6 +201,17 @@ function Settings:RegisterVisibility(skinKey, spec)
       if d.options[h[2]] == nil then d.options[h[2]] = false end
       entries[#entries + 1] = { key = "options." .. h[2], kind = "check", label = h[3], group = "visibility", scope = "look" }
     end
+  end
+  if spec.elite then
+    skin.optionPieces = { hideElite = spec.elite }
+    d.options.hideElite = false
+    entries[#entries + 1] = { key = "options.hideElite", kind = "check", label = "Hide elite dragon",
+      group = "visibility", scope = "look" }
+  end
+  if spec.hideFrame then
+    d.options.hideFrame = false
+    entries[#entries + 1] = { key = "options.hideFrame", kind = "check", label = "Hide frame",
+      group = "visibility", scope = "place" }
   end
   if spec.hideInRaid then
     if d.options.hideInRaid == nil then d.options.hideInRaid = false end

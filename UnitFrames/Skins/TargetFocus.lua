@@ -112,5 +112,9 @@ for key, f in pairs({ target = "TargetFrame", focus = "FocusFrame" }) do
 end
 ns.Settings:RegisterColor("target", "TargetFrameHealthBar", "TargetFrameTextureFrameName")
 ns.Settings:RegisterColor("focus", "FocusFrameHealthBar", "FocusFrameTextureFrameName")
-ns.Settings:RegisterVisibility("target", { pvp = { "TargetFrameTextureFramePVPIcon" } })
-ns.Settings:RegisterVisibility("focus", { pvp = { "FocusFrameTextureFramePVPIcon" } })
+for key, f in pairs({ target = "TargetFrame", focus = "FocusFrame" }) do
+  ns.Settings:RegisterVisibility(key, {
+    pvp = { f .. "TextureFramePVPIcon" }, leader = { f .. "TextureFrameLeaderIcon" },
+    nameBackground = { f .. "NameBackground" }, combatGlow = { f .. "Flash" }, elite = { "ring" },
+  })
+end

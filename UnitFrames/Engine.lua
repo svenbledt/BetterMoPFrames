@@ -519,6 +519,17 @@ local function forceHide(region, on)
   end
 end
 
+local function applyOptionPieces(skin, frame)
+  local built = skin.built[frame]
+  for option, keys in pairs(skin.optionPieces or {}) do
+    if built and UF:Get(skin.key, "options." .. option) == true then
+      for _, key in ipairs(keys) do
+        if built[key] then built[key]:Hide() end
+      end
+    end
+  end
+end
+
 local function applyOptionHides(skin, index)
   for option, names in pairs(skin.optionHides or {}) do
     local on = UF:Get(skin.key, "options." .. option) == true
@@ -535,7 +546,12 @@ UF.inCombat = false
 local alphaTouched, mouseOff = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })
 
 local function raidHidden(skin)
+  if UF:Get(skin.key, "options.hideFrame") == true then return true end
   return UF:Get(skin.key, "options.hideInRaid") == true and IsInRaid()
+end
+
+local function canHide(skin)
+  return UF:Default(skin.key, "options.hideInRaid") ~= nil or UF:Default(skin.key, "options.hideFrame") ~= nil
 end
 
 local function applyAlpha(skin, frame)
@@ -551,7 +567,7 @@ local function applyAlpha(skin, frame)
 end
 
 local function applyMouse(skin, frame)
-  if UF:Default(skin.key, "options.hideInRaid") == nil then return end
+  if not canHide(skin) then return end
   local off = raidHidden(skin)
   if off and not mouseOff[frame] then
     frame:EnableMouse(false)
@@ -665,7 +681,7 @@ local function place(skin, frame, index)
     placing = false
   end
   if not (skin.layout or UF:Get(skin.key, "scale") or UF:Get(skin.key, "point") or UF:Get(skin.key, "size")
-    or UF:Get(skin.key, "groupPoint") or UF:Default(skin.key, "options.hideInRaid") ~= nil) then return end
+    or UF:Get(skin.key, "groupPoint") or canHide(skin)) then return end
   -- Only protected frames are locked in combat; others (castbars) move at once.
   if not frame:IsProtected() then return run() end
   ns.Secure:Run("place:" .. skin.key .. tostring(index), run)
@@ -723,6 +739,7 @@ function UF:Restyle(skinKey, only)
     local state = skin.select and skin.select(frame, index)
     applyRegions(skin, frame, index, state)
     applyPieces(skin, frame, index, state)
+    applyOptionPieces(skin, frame)
     applyOptionHides(skin, index)
     applyAlpha(skin, frame)
   end, only)
