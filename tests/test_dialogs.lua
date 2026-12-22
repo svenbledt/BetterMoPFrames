@@ -356,6 +356,24 @@ function T.dressing_room_monk_keeps_race_art(load)
   assert(a.G.DressUpBackgroundTopLeft:GetAlpha() == 1, "monk lost its backdrop: no retail monk art")
 end
 
+function T.inspect_styled_when_its_addon_loads(load)
+  local a = boot(load)
+  assert(a.G.InspectFrame == nil, "test setup")
+  buttonFrame(a, "InspectFrame", 338, 424)
+  a.loaded.Blizzard_InspectUI = true
+  a.world:Fire("ADDON_LOADED", "Blizzard_InspectUI")
+  assert(a.ns.Chrome.IsApplied(a.G.InspectFrame), "inspect window not styled on Blizzard_InspectUI load")
+  assert(a.G.InspectFramePortrait:GetWidth() == 56, "portrait not in the ring")
+  set(a, "inspect", false)
+  assert(not a.ns.Chrome.IsApplied(a.G.InspectFrame), "inspect chrome kept with the check off")
+end
+
+function T.inspect_loaded_before_login(load)
+  local a = boot(load, { loaded = { Blizzard_InspectUI = true },
+    fakes = function(a) buttonFrame(a, "InspectFrame", 338, 424) end })
+  assert(a.ns.Chrome.IsApplied(a.G.InspectFrame), "inspect window loaded before login not styled")
+end
+
 function T.module_off_leaves_windows_stock(load)
   local a = boot(load, { before = function(a) a.ns.DialogsUI.db.enabled = false end })
   assert(not a.ns.Chrome.IsApplied(a.G.GameMenuFrame), "game menu styled with the module off")
