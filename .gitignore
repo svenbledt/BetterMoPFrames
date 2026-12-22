@@ -7,3 +7,4 @@
 
 *.orig
 *.log
+.claude/worktrees/

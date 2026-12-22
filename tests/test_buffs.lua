@@ -147,4 +147,14 @@ function T.buffs_untouched_with_elvui(load)
   assert(a.G.BetterMoPFramesBuffToggle == nil, "collapse button made with ElvUI loaded")
 end
 
+function T.expanding_shows_buffs_again(load)
+  local a = boot(load)
+  a.buffs(2)
+  a.update()
+  local toggle = a.G.BetterMoPFramesBuffToggle
+  toggle:GetScript("OnClick")(toggle)
+  toggle:GetScript("OnClick")(toggle)
+  assert(a.G.BuffButton1:IsShown() and a.G.BuffButton2:IsShown(), "buffs stay hidden after expanding")
+end
+
 return T

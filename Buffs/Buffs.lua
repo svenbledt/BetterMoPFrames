@@ -78,7 +78,20 @@ local function border(button, name)
   if stock then stock:SetAlpha(on and 0 or 1) end
 end
 
+-- Only icons we hid come back on our own pass; Blizzard shows the rest on its next update.
+local hiddenByUs = {}
+local function hide(button)
+  if button:IsShown() then
+    button:Hide()
+    hiddenByUs[button] = true
+  end
+end
+
 local function put(button, index, perRow, scale, top, relTo)
+  if hiddenByUs[button] then
+    hiddenByUs[button] = nil
+    button:Show()
+  end
   local col, row = (index - 1) % perRow, math.floor((index - 1) / perRow)
   local step = SIZE * scale + BASE_GAP + grid("gapX")
   local y = top - row * (SIZE * scale + grid("gapY"))
@@ -142,7 +155,7 @@ function BuffsUI:Layout()
   local shown = 0
   for i, slot in ipairs(slots) do
     if collapsed or (cap > 0 and i > cap * perRow) then
-      slot:Hide()
+      hide(slot)
     else
       put(slot, i, perRow, scale, 0, anchor)
       shown = i
@@ -156,7 +169,7 @@ function BuffsUI:Layout()
     local d = _G["DebuffButton" .. i]
     if d then
       if not opt("debuffs") or (dCap > 0 and i > dCap * dPerRow) then
-        d:Hide()
+        hide(d)
       else
         put(d, i, dPerRow, dScale, top, anchor)
         border(d, "DebuffButton" .. i)
