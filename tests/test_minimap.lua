@@ -102,4 +102,12 @@ function T.minimap_bar_on_screen_by_default(load)
   assert(y - 22 + 14 + 18 <= -4, "info bar above the screen top: y=" .. tostring(y))
 end
 
+-- Owner 2026-12-22: wants a gap between the calendar and the screen edge. The calendar ends about 2px
+-- right of the cluster (map centre +9, bar half 70, gap 1, button 18 against the cluster's half width 96).
+function T.calendar_keeps_gap_to_screen_edge(load)
+  local a = boot(load)
+  local _, _, _, x = a.G.MinimapCluster:GetPoint(1)
+  assert(x + 2 <= -6, "calendar too close to the screen edge: x=" .. tostring(x))
+end
+
 return T
