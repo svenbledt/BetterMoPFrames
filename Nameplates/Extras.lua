@@ -29,7 +29,7 @@ local TOTEM_SPELLS = { 2062, 2484, 2894, 3599, 5394, 8143, 8177, 8190, 16190, 51
 
 local questNames, totems = {}, nil
 
--- Unfinished kill objectives read "<Name> slain: n/m" on the English client.
+-- Unfinished kill objectives read "<Name> slain: n/m" on the English client; several mobs share one.
 function Extras:ReadQuests()
   questNames = {}
   for i = 1, GetNumQuestLogEntries() do
@@ -37,8 +37,12 @@ function Extras:ReadQuests()
     if not isHeader then
       for j = 1, GetNumQuestLeaderBoards(i) do
         local text, kind, finished = GetQuestLogLeaderBoard(j, i)
-        local name = kind == "monster" and not finished and text and text:match("^(.-) slain:")
-        if name then questNames[name] = true end
+        local names = kind == "monster" and not finished and text and text:match("^(.-) slain:")
+        if names then
+          -- "Prowler or Forest Wolf", "Kobold, Murloc or Gnoll": one mark per mob.
+          names = names:gsub(" or ", ","):gsub(", ", ",")
+          for name in names:gmatch("[^,]+") do questNames[name] = true end
+        end
       end
     end
   end

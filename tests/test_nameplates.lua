@@ -651,4 +651,23 @@ function T.quest_marks_step_aside_for_questie(load)
   assert(not (wolfP.quest and wolfP.quest:IsShown()), "second quest icon next to Questie's")
 end
 
+-- Owner screenshot 2026-12-22: "Prowler or Forest Wolf slain: 0/8" names two mobs.
+function T.quest_objective_with_several_mobs(load)
+  local a = boot(load, extrasWorld)
+  local names = { "Prowler", "Forest Wolf", "Kobold", "Murloc" }
+  local plates = {}
+  for n, name in ipairs(names) do
+    local plate, p = styledPlate(a, n)
+    plate.parts.name:SetText(name)
+    plates[name] = p
+  end
+  a.objectives = { { "Prowler or Forest Wolf slain: 0/8", "monster", false },
+    { "Kobold, Murloc or Gnoll slain: 1/5", "monster", false } }
+  a.world:Fire("QUEST_LOG_UPDATE")
+  a.ns.PlateStyle:Sync()
+  for _, name in ipairs(names) do
+    assert(plates[name].quest and plates[name].quest:IsShown(), "no quest mark on " .. name)
+  end
+end
+
 return T
