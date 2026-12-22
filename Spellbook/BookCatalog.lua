@@ -5,7 +5,7 @@
 local _, ns = ...
 local SpellbookUI = ns.SpellbookUI
 
-local Book = { CLASS = 1, GENERAL = 2, PET = 3, CATEGORIES = 3, SLOTS = 54 }
+local Book = { CLASS = 1, GENERAL = 2, PET = 3, PROFESSION = 4, CATEGORIES = 4, SLOTS = 54 }
 ns.SpellbookBook = Book
 Book.models, Book.dirty, Book.labels = {}, {}, {}
 
@@ -144,20 +144,45 @@ local function petSections(filters)
   return { { title = UnitName("pet"), entries = entries } }
 end
 
+-- SpellBook_UpdateProfTab (18414): primary 1 and 2, archaeology, fishing, cooking, first aid, each possibly nil.
+local function professionIndices()
+  local list, out = { GetProfessions() }, {}
+  for slot = 1, 6 do
+    if list[slot] then out[#out + 1] = list[slot] end
+  end
+  return out
+end
+
+local function professionSections(filters)
+  local sections = {}
+  for _, index in ipairs(professionIndices()) do
+    local name, _, rank, maxRank, count, offset = GetProfessionInfo(index)
+    local entries = readRange((offset or 0) + 1, count or 0, BOOKTYPE_PROFESSION, filters)
+    if name and #entries > 0 then
+      sections[#sections + 1] = { title = string.format("%s (%d/%d)", name, rank or 0, maxRank or 0),
+        entries = entries }
+    end
+  end
+  return sections
+end
+
 function Book.CategoryExists(cat)
   if cat == Book.PET then return Book.PetBook() ~= nil end
+  if cat == Book.PROFESSION then return #professionIndices() > 0 end
   return true
 end
 
 function Book.BuildSections(cat, filters)
   if cat == Book.CLASS then return classSections(filters) end
   if cat == Book.GENERAL then return generalSections(filters) end
+  if cat == Book.PROFESSION then return professionSections(filters) end
   return petSections(filters)
 end
 
 function Book.CategoryLabel(cat)
   if cat == Book.CLASS then return (UnitClass("player")) end
   if cat == Book.GENERAL then return (GetSpellTabInfo(1)) end
+  if cat == Book.PROFESSION then return TRADE_SKILLS end
   local _, token = HasPetSpells()
   return _G["PET_TYPE_" .. tostring(token)] or PET
 end

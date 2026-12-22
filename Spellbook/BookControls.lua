@@ -8,9 +8,9 @@ local TAB_LEFT, TAB_BOTTOM, TAB_MIN, TAB_PAD = 70, -83, 64, 32
 local SEARCH_W = 220
 local CORNER_SPEED = 32
 -- Left to right on screen; the category ids behind them (and the secure data) keep their numbers.
-Book.TAB_ORDER = { Book.GENERAL, Book.CLASS, Book.PET }
+Book.TAB_ORDER = { Book.GENERAL, Book.CLASS, Book.PET, Book.PROFESSION }
 local TAB_BINDINGS = { [Book.CLASS] = "TOGGLESPELLBOOK", [Book.GENERAL] = "TOGGLESPELLBOOK",
-  [Book.PET] = "TOGGLEPETBOOK" }
+  [Book.PET] = "TOGGLEPETBOOK", [Book.PROFESSION] = "TOGGLEPROFESSIONBOOK" }
 
 local faces = {}
 Book.faces = faces
@@ -122,16 +122,13 @@ local function sizeFace(face, label)
   face:SetWidth(math.max(TAB_MIN, face.text:GetStringWidth() + TAB_PAD))
 end
 
--- Out of combat only: the catchers and the professions tab are protected.
+-- Out of combat only: the catchers are protected.
 function Book.LayoutTabs()
   local root = Book.root
   local x = TAB_LEFT
-  local order = {}
-  for _, cat in ipairs(Book.TAB_ORDER) do order[#order + 1] = cat end
-  order[#order + 1] = "professions"
-  for _, key in ipairs(order) do
+  for _, key in ipairs(Book.TAB_ORDER) do
     local face, catcher = faces[key], Book.catchers[key]
-    local label = key == "professions" and TRADE_SKILLS or Book.labels[key]
+    local label = Book.labels[key]
     SpellbookUI.Show(face, label ~= nil)
     if label then
       sizeFace(face, label)
@@ -156,11 +153,10 @@ function Book.TabEnter(catcher)
   local key = catcher.bookKey
   local face = faces[key]
   paintFace(face, key == Book.root:GetAttribute("cat"), true)
-  local label = key == "professions" and TRADE_SKILLS or Book.labels[key]
+  local label = Book.labels[key]
   if not label then return end
   GameTooltip:SetOwner(catcher, "ANCHOR_RIGHT")
-  local binding = TAB_BINDINGS[key] or "TOGGLEPROFESSIONBOOK"
-  GameTooltip:SetText(MicroButtonTooltipText(label, binding), 1, 1, 1)
+  GameTooltip:SetText(MicroButtonTooltipText(label, TAB_BINDINGS[key]), 1, 1, 1)
   GameTooltip:Show()
 end
 
@@ -279,7 +275,7 @@ function Book.BuildControls()
   local deck = CreateFrame("Frame", nil, root)
   deck:SetAllPoints(root)
   deck:SetFrameLevel(Book.Level("content"))
-  for _, key in ipairs({ Book.GENERAL, Book.CLASS, Book.PET, "professions" }) do
+  for _, key in ipairs(Book.TAB_ORDER) do
     faces[key] = tabFace(deck)
     faces[key]:Hide()
   end

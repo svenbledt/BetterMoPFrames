@@ -34,14 +34,15 @@ NeticSoul; `book_core`, `book_catalog`, `book_layout`, `book_frame`, `book_slots
 
 ## Rulings (why; cost if wrong)
 
-1. **Professions tab is a secure macro** `/click SpellbookMicroButton` + `/click SpellBookFrameTabButton2`, not
-   addon code calling `ToggleSpellBook(BOOKTYPE_PROFESSION)`. Why: `ToggleSpellBook` writes
-   `SpellBookFrame.bookType`, which `SpellButton_OnClick` / the profession buttons read before `CastSpell`; written
-   by addon code it would block crafting from the book. `Tab2.bookType` is only set in `SpellBookFrame_OnShow`, so
-   the micro click shows the book first. It also works in combat. Cost if wrong: one more click (open Blizzard's
-   book via its tab).
-2. **Blizzard's book is swapped only on its own OnShow with the spell or pet page**, a frame later, out of combat.
-   Professions, Core Abilities and What Has Changed stay Blizzard's; switching to Blizzard's Spellbook tab inside
+1. **Professions is the book's own fourth page** (owner, 2026-12-23: the old secure-macro tab opened Blizzard's
+   book over this one). One section per `GetProfessions()` index, titled "Name (rank/max)", its spells read from
+   `BOOKTYPE_PROFESSION` at `GetProfessionInfo`'s offset and cast by id like class spells, so crafting needs no
+   write to `SpellBookFrame.bookType`. The professions key (`TOGGLEPROFESSIONBOOK`) clicks the toggle with the
+   middle button. No rank bar, unlearn button or Archaeology/Fishing extras; Blizzard's page is swapped for ours
+   only when the player has a profession. Cost if wrong: a profession spell that only works from Blizzard's
+   button; then open it through Blizzard's book (`/bmf` book off).
+2. **Blizzard's book is swapped only on its own OnShow with the spell, pet or professions page**, a frame later, out of combat.
+   Core Abilities and What Has Changed stay Blizzard's; switching to Blizzard's Spellbook tab inside
    an open Blizzard book is left alone, so off-spec tabs stay reachable. Cost: none known.
 3. **Class = every tab after General with `offSpecID == 0` and not `isGuild`.** Off-spec tabs cannot be cast;
    guild perks are passive and stay in Blizzard's book.
@@ -76,8 +77,8 @@ NeticSoul; `book_core`, `book_catalog`, `book_layout`, `book_frame`, `book_slots
 - `CastSpellByID(spellbook id)` casts talent-replaced spells as the action bar does.
 - `PickupSpell(id)` from the combat drag puts the same thing on a bar as `PickupSpellBookItem`.
 - `type=flyout` from our slot opens the flyout beside the card (`SpellFlyout` reparents to the slot).
-- The professions macro: `/click` on a hidden-until-shown `SpellBookFrameTabButton2` after the micro click, and that
-  hiding the book in the click's pre-snippet does not stop the macro.
+- Profession spells cast by id from our slot (Tailoring opens its window; Fishing, Survey cast), and
+  `PickupSpellBookItem(index, BOOKTYPE_PROFESSION)` drags them out of combat.
 - `SpellbookMicroButton` keeps the rectangle the catcher copies after `ActionBars/MicroArt.lua` re-chains it.
 - Book frame levels: cards, slots and tab catchers must stack as listed in `Book.LEVEL`.
 - Self-cast: `checkselfcast` and the `self-` prefix with the SELFCAST modifier.

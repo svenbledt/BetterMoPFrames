@@ -32,15 +32,15 @@ if page < pages then forward:Enable() else forward:Disable() end
 local TOGGLE = [[
 local root = self:GetFrameRef("root")
 local cat = root:GetAttribute("cat")
-if wantPet then
-  if not root:GetAttribute("has-@PET@") then return end
-  if root:IsShown() and cat == @PET@ then
+if want then
+  if not root:GetAttribute("has-" .. want) then return end
+  if root:IsShown() and cat == want then
     root:Hide()
     return
   end
-  cat = @PET@
+  cat = want
 else
-  if root:IsShown() and cat ~= @PET@ then
+  if root:IsShown() and cat ~= @PET@ and cat ~= @PROF@ then
     root:Hide()
     return
   end
@@ -81,7 +81,7 @@ local root = self:GetFrameRef("root")
 local cat = self:GetID()
 if root:GetAttribute("cat") == cat then return end
 root:SetAttribute("cat", cat)
-if cat ~= @PET@ then root:SetAttribute("cat-book", cat) end
+if cat ~= @PET@ and cat ~= @PROF@ then root:SetAttribute("cat-book", cat) end
 ]] .. LAYOUT .. [[
 control:CallMethod("BMFSync")
 ]]
@@ -130,11 +130,13 @@ if newstate == "hide" then self:Hide() end
 local NO_MICRO = "[vehicleui][petbattle] hide; show"
 
 local function fill(body)
-  return (body:gsub("@PET@", Book.PET):gsub("@SLOTS@", Book.SLOTS))
+  return (body:gsub("@PET@", Book.PET):gsub("@PROF@", Book.PROFESSION):gsub("@SLOTS@", Book.SLOTS))
 end
 
-local KEYS = fill('local wantPet = button == "RightButton"\n' .. TOGGLE)
-local MICRO = fill("local wantPet = false\n" .. TOGGLE)
+-- Right button: the pet book's key; middle button: the professions key.
+local KEYS = fill('local want = button == "RightButton" and @PET@ or button == "MiddleButton" and @PROF@ or nil\n'
+  .. TOGGLE)
+local MICRO = fill("local want = nil\n" .. TOGGLE)
 local APPLY_NOW = fill("local root = self\n" .. LAYOUT .. 'control:CallMethod("BMFQuietSync")')
 local OPEN = fill("local root = self\n" .. LAYOUT
   .. 'if root:IsShown() then control:CallMethod("BMFQuietSync") else root:Show() end')
@@ -237,12 +239,12 @@ end
 
 -- Open and close (out of combat; in combat the keys, catcher and close button do it securely) -------------------
 
-function Book.OpenBook(pet)
+function Book.OpenBook(want)
   if Book.Locked() or not Book.root then return end
   if next(Book.dirty) then Book.Rebuild() end
   local root = Book.root
   local cat = root:GetAttribute("cat-book")
-  if pet and root:GetAttribute("has-" .. Book.PET) then cat = Book.PET end
+  if want and root:GetAttribute("has-" .. want) then cat = want end
   root:SetAttribute("cat", cat)
   SecureHandlerExecute(root, OPEN)
 end
@@ -251,7 +253,7 @@ function Book.CloseBook()
   if Book.IsOpen() and not Book.Locked() then SecureHandlerExecute(Book.root, "self:Hide()") end
 end
 
--- Blizzard's own book: its spell and pet pages swap for this one; professions and the rest stay Blizzard's.
+-- Blizzard's own book: its spell, pet and professions pages swap for this one; Core Abilities and the rest stay.
 -- Hiding it inside its own ShowUIPanel would re-enter the panel manager, so the swap waits a frame.
 function Book.ReclaimBlizzardBook()
   if not Book.reclaim then return end
@@ -259,9 +261,10 @@ function Book.ReclaimBlizzardBook()
   Book.reclaim = nil
   if not (Book.Enabled() and SpellBookFrame:IsShown()) then return end
   local kind = SpellBookFrame.bookType
-  if kind ~= BOOKTYPE_SPELL and kind ~= BOOKTYPE_PET then return end
+  local want = kind == BOOKTYPE_PET and Book.PET or kind == BOOKTYPE_PROFESSION and Book.PROFESSION or nil
+  if kind ~= BOOKTYPE_SPELL and not (want and Book.models[want]) then return end
   HideUIPanel(SpellBookFrame)
-  Book.OpenBook(kind == BOOKTYPE_PET)
+  Book.OpenBook(want)
 end
 
 local function blizzardBookShown()
@@ -356,19 +359,6 @@ local function buildTabCatcher(root, cat)
   return catcher
 end
 
--- Blizzard's own buttons open its professions page, so SpellBookFrame.bookType is set by secure code only.
-local function buildProfessionsTab(root)
-  local tab = CreateFrame("Button", nil, root, "SecureActionButtonTemplate")
-  tab:Hide()
-  tab:SetFrameLevel(Book.Level("catcher"))
-  tab:RegisterForClicks("LeftButtonUp")
-  tab:SetAttribute("type1", "macro")
-  tab:SetAttribute("macrotext", SLASH_CLICK1 .. " SpellbookMicroButton\n" .. SLASH_CLICK1 .. " SpellBookFrameTabButton2")
-  SecureHandlerWrapScript(tab, "OnClick", root, "owner:Hide()")
-  hoverable(tab, "professions")
-  return tab
-end
-
 function Book.BuildSecure()
   local root = Book.root
   root.BMFSync, root.BMFQuietSync = Book.SyncLoud, Book.SyncQuiet
@@ -383,8 +373,6 @@ function Book.BuildSecure()
   SecureHandlerSetFrameRef(root, "back", Book.back)
   Book.catchers = {}
   for cat = 1, Book.CATEGORIES do Book.catchers[cat] = buildTabCatcher(root, cat) end
-  Book.professions = buildProfessionsTab(root)
-  Book.catchers.professions = Book.professions
 end
 
 -- Keys and the micro button --------------------------------------------------------------------------------------
@@ -394,7 +382,9 @@ local keyOwner, lastKeys
 local function bindKeys()
   if not keyOwner then return end
   local bookKeys, petKeys = { GetBindingKey("TOGGLESPELLBOOK") }, { GetBindingKey("TOGGLEPETBOOK") }
-  local signature = table.concat(bookKeys, " ") .. "/" .. table.concat(petKeys, " ")
+  local tradeKeys = { GetBindingKey("TOGGLEPROFESSIONBOOK") }
+  local signature = table.concat(bookKeys, " ") .. "/" .. table.concat(petKeys, " ") .. "/"
+    .. table.concat(tradeKeys, " ")
   if not Book.Enabled() then signature = "" end
   if signature == lastKeys then return end
   lastKeys = signature
@@ -405,6 +395,9 @@ local function bindKeys()
   end
   for _, key in ipairs(petKeys) do
     SetOverrideBindingClick(keyOwner, false, key, "BetterMoPFramesSpellbookToggle", "RightButton")
+  end
+  for _, key in ipairs(tradeKeys) do
+    SetOverrideBindingClick(keyOwner, false, key, "BetterMoPFramesSpellbookToggle", "MiddleButton")
   end
 end
 

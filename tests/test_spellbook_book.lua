@@ -54,6 +54,8 @@ local function spellbookApi(a)
     if a.pet then return #a.pet, "DEMON" end
   end
   G.PetHasSpellbook = function() return a.pet ~= nil end
+  G.GetProfessions = function() end
+  G.GetProfessionInfo = function() end
   G.GetSpellAutocast = function(i, book)
     local e = entry(i, book)
     if book == "pet" and e and e.autocast then return 1, 1 end
@@ -353,23 +355,86 @@ function T.nothing_is_written_in_combat(load)
   assert(w.overrides.K and not w.overrides.P, "keys not rebound after combat")
 end
 
-function T.blizzard_spell_book_is_reclaimed_but_professions_stay(load)
+-- Owner 2026-12-23: Professions opened Blizzard's book; now a page of its own. GetProfessionInfo per
+-- SpellBook_UpdateProfTab (18414): name, icon, rank, max, spell count, offset into BOOKTYPE_PROFESSION.
+local function professions(a)
+  local G = a.G
+  a.spells[20] = { "SPELL", 3908, "Tailoring" }
+  a.spells[21] = { "SPELL", 2656, "Smelting" }
+  a.spells[22] = { "SPELL", 7620, "Fishing" }
+  a.spells[23] = { "SPELL", 63280, "Lucky", passive = true }
+  local info = {
+    [1] = { "Tailoring", "Interface\\Icons\\Trade_Tailoring", 450, 600, 1, 19, 197 },
+    [2] = { "Mining", "Interface\\Icons\\Trade_Mining", 75, 150, 1, 20, 186 },
+    [4] = { "Fishing", "Interface\\Icons\\Trade_Fishing", 1, 75, 2, 21, 356 },
+  }
+  G.GetProfessions = function() return 1, 2, nil, 4, nil, nil end
+  G.GetProfessionInfo = function(i) return unpack(info[i]) end
+end
+
+local function copySpells(a)
+  local out = {}
+  for k, v in pairs(a.spells) do out[k] = v end
+  a.spells = out
+end
+
+function T.professions_page_lists_each_profession(load)
+  local a = boot(load, { before = function(a) copySpells(a) professions(a) end })
+  local B, root = a.Book, a.Book.root
+  local sections = B.BuildSections(B.PROFESSION, B.Filters())
+  assert(#sections == 3, "professions: " .. #sections)
+  assert(sections[1].title == "Tailoring (450/600)" and names(sections[1].entries) == "Tailoring", "Tailoring section")
+  assert(sections[3].title == "Fishing (1/75)" and names(sections[3].entries) == "Fishing,Lucky", "Fishing section")
+  local tailoring = sections[1].entries[1]
+  assert(tailoring.cast == 3908 and tailoring.action == "spell" and tailoring.book == "professions", "not cast by id")
+  assert(B.CategoryLabel(B.PROFESSION) == "Professions", "tab label")
+  assert(root:GetAttribute("has-" .. B.PROFESSION) and root:GetAttribute("c-4-1-1") == 3908, "slots not published")
+end
+
+function T.professions_tab_and_key_open_the_page_in_combat(load)
+  local a = boot(load, { before = function(a)
+    copySpells(a)
+    professions(a)
+    a.world.bindings.TOGGLEPROFESSIONBOOK = { "K" }
+  end })
+  local B, root, w = a.Book, a.Book.root, a.world
+  assert(w.overrides.K and w.overrides.K.button == "MiddleButton", "professions key not taken over")
+  w.inCombat = true
+  click(a, B.toggle, "LeftButton")
+  click(a, B.catchers[B.PROFESSION])
+  assert(root:GetAttribute("cat") == B.PROFESSION and root:GetAttribute("cat-book") == B.CLASS,
+    "tab did not switch to professions, or made it the spellbook key's page")
+  click(a, B.toggle, "MiddleButton")
+  assert(not root:IsShown(), "professions key did not close the professions page")
+  click(a, B.toggle, "MiddleButton")
+  assert(root:IsShown() and root:GetAttribute("cat") == B.PROFESSION, "professions key did not open the page")
+  click(a, B.toggle, "LeftButton")
+  assert(root:IsShown() and root:GetAttribute("cat") == B.CLASS, "spellbook key did not switch back to spells")
+end
+
+function T.blizzard_professions_page_is_reclaimed_too(load)
+  local a = boot(load, { before = function(a) copySpells(a) professions(a) end })
+  local G, B = a.G, a.Book
+  G.SpellBookFrame.bookType = "professions"
+  G.SpellBookFrame:Show()
+  tick(a)
+  assert(not G.SpellBookFrame:IsShown() and B.root:IsShown(), "Blizzard's professions page not swapped")
+  assert(B.root:GetAttribute("cat") == B.PROFESSION, "swapped to the wrong page")
+end
+
+function T.blizzard_spell_book_is_reclaimed(load)
   local a = boot(load)
   local G, B = a.G, a.Book
   G.SpellBookFrame.bookType = "professions"
   G.SpellBookFrame:Show()
   tick(a)
-  assert(G.SpellBookFrame:IsShown() and not B.root:IsShown(), "professions book taken over")
+  assert(G.SpellBookFrame:IsShown() and not B.root:IsShown(), "empty professions page taken over")
+  assert(not B.catchers[B.PROFESSION]:IsShown(), "professions tab shown without professions")
   G.SpellBookFrame:Hide()
   G.SpellBookFrame.bookType = "spell"
   G.SpellBookFrame:Show()
   tick(a)
   assert(not G.SpellBookFrame:IsShown() and B.root:IsShown(), "Blizzard's spell book not swapped for the new one")
-  local prof = B.professions
-  assert(prof:GetAttribute("type1") == "macro", "professions tab not secure")
-  local text = prof:GetAttribute("macrotext")
-  assert(text:find("/click SpellbookMicroButton", 1, true) and text:find("/click SpellBookFrameTabButton2", 1, true),
-    "professions tab does not open Blizzard's professions page through its own buttons")
 end
 
 function T.book_off_leaves_blizzard_book_alone(load)
