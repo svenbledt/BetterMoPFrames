@@ -1,0 +1,34 @@
+# BetterBlizzFrames parity, phase 2: retail-only modules (2026-12-23)
+
+Phase 1 (`2026-12-23-bbf-phase.md`, packages A–E) covered BBF's MoP-Classic build. This phase covers the modules BBF
+ships only in its retail build. BBF code may be ported, credited as "Ported from BetterBlizzFrames, used with
+permission". It is written for retail frames, so each feature is rebuilt on our engine (skins, `ns.Settings`,
+profiles, editor) against 5.4.8, using BBF's options, defaults and numbers.
+
+## Order
+
+1. **Pixel border frames** (`noPortrait.lua` pixel mode + `shared/pixelBorderLayout.lua`): per frame a look
+   choice "Retail art" / "Pixel border". Pixel: frame art hidden, portrait kept with a thin ring, flat bars in
+   1 px black boxes on a 0.45 black background, health over power with a 1 px gap (player/target/focus 130×22 and
+   130×8, ToT/pet 65×15 and 65×7 gap 3, party 100×22 and 100×8 gap 4), border size 1–3, per-group bar sizes.
+   Name above the health bar, level beside it. Target and focus mirror the player.
+2. **Phase-1 leftovers**: smooth bars, bigger health bars, mini focus frame.
+3. **Small ports**: buff duration font, level text tweaks, swap status texts, party name position, party level,
+   party target highlight, raid-frame pixel border, player dispel glow, target/focus combat swords, hide the
+   minimap zone title, absorb text font, `/d` Darnassian.
+4. **Medium**: health colours (custom friendly/neutral/hostile, NPC type, power colours, one class colour,
+   party/raid background), healer indicator (arena spec, group role), Maelstrom Weapon points (spell 53817).
+5. **Large**: big debuffs on portraits (our own CC list, 5.4.8 spell IDs), icon tweaks (move/scale icons,
+   level, threat and status text inside each frame).
+
+## Skipped (retail-only or against the retail look)
+
+Classic frames, Camelot/bronze frames and buffs, classic minimap, retail big-health/no-mana layouts, druid
+overcharges, Tip of the Spear, retail damage meter, 12.x health mirror, frame masks and party secure helpers,
+new skull icon (5.4.8 already has it), pet happiness (gone since 4.1).
+
+## Already covered
+
+Absorb text (Indicators), legacy combo points and empty-point visibility (ClassResources), personal resource
+(Extras/PersonalResource), minimap scale/position/calendar (Minimap + editor), retail textures (our skins),
+centred and moved names (Settings).
