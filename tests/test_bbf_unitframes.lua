@@ -266,7 +266,7 @@ function T.shared_media_fonts_and_textures_by_name(load)
   local offered
   for _, e in ipairs(a.ns.Settings:For("player")) do
     if e.key == "options.font" then
-      for _, c in ipairs(e.choices()) do if c.value == "Test Serif" then offered = true end end
+      for _, c in ipairs(e.choices()) do if c.value == "Test Serif" then offered = c.font == LSM:Fetch("font", "Test Serif") end end
     end
   end
   assert(offered, "another addon's registered font not offered")

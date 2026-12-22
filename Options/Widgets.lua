@@ -73,16 +73,56 @@ function W.Check(parent, text, onChange)
   return f
 end
 
--- choices = { { value, label }, ... }, or a function returning that list, re-read on each open.
+-- Rows are shared by every menu, so each open repaints all of them: previews on, the rest cleared.
+local paintPreviews
+function paintPreviews(previews)
+  local menu = _G.BetterMoPFramesMenu
+  if menu and not menu.bmfPreviewHook then
+    menu.bmfPreviewHook = true
+    menu:HookScript("OnHide", function() paintPreviews({}) end)
+  end
+  for _, b in ipairs(menu and menu.buttons or {}) do
+    local p = b:IsShown() and b.entry and previews[b.entry.text]
+    if p and p.font then
+      local _, size, flags = b.text:GetFont()
+      b.text:SetFont(p.font, size or 12, flags)
+    end
+    if p and p.bar then
+      if not b.bmfPreview then
+        b.bmfPreview = b:CreateTexture(nil, "BACKGROUND")
+        b.bmfPreview:SetPoint("TOPLEFT", b, "TOPLEFT", 0, -2)
+        b.bmfPreview:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 0, 2)
+        b.bmfPreview:SetVertexColor(0.35, 0.55, 0.85, 0.9)
+      end
+      b.bmfPreview:SetTexture(p.bar)
+      b.bmfPreview:Show()
+    elseif b.bmfPreview then
+      b.bmfPreview:Hide()
+    end
+  end
+end
+
+-- choices = { { value, label, font?, bar? }, ... }, or a function returning that list, re-read on each open.
+-- font / bar: a file path the list row is drawn in (font) or over (bar texture), as a preview.
 function W.Select(parent, text, choices, onChange)
   local f = row(parent, text)
+  local previews = {}
   local function items()
     local list = type(choices) == "function" and choices() or choices
     local out = {}
-    for i, c in ipairs(list) do out[i] = { value = c.value, text = c.label } end
+    previews = {}
+    for i, c in ipairs(list) do
+      out[i] = { value = c.value, text = c.label }
+      if c.font or c.bar then previews[c.label] = { font = c.font, bar = c.bar } end
+    end
     return out
   end
   f.dropdown = FUI.CreateDropdown(f, { width = CONTROL_W, builder = items, set = onChange, placeholder = "" })
+  local open = f.dropdown.OpenMenu
+  function f.dropdown:OpenMenu()
+    open(self)
+    paintPreviews(previews)
+  end
   f.dropdown:SetPoint("LEFT", f, "LEFT", LABEL_W, 0)
   function f:SetValue(value) self.dropdown:SetSelection(value) end
   function f:GetValue() return self.dropdown:GetSelection() end

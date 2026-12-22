@@ -169,7 +169,7 @@ function M.newWorld()
     for _, m in ipairs({ "SetFrameStrata", "SetFrameLevel", "RegisterForDrag", "RegisterForClicks",
       "SetHitRectInsets", "SetAutoFocus", "SetMultiLine", "SetFontObject",
       "SetTextInsets", "SetMaxLetters", "HighlightText", "SetFocus", "ClearFocus", "SetOrientation",
-      "SetJustifyH", "EnableKeyboard", "SetPropagateKeyboardInput", "SetToplevel" }) do
+      "SetJustifyH", "EnableKeyboard", "SetPropagateKeyboardInput", "SetToplevel", "LockHighlight", "UnlockHighlight" }) do
       f[m] = f[m] or function() end
     end
     function f:SetClampedToScreen(on) self.clamped = on and true or false end
@@ -401,6 +401,8 @@ function M.newWorld()
   G.IsActiveBattlefieldArena = function() return nil end
   G.geterrorhandler = function() return function(err) error(err, 0) end end
   G.GetLocale = function() return "enUS" end
+  G.CloseDropDownMenus = G.CloseDropDownMenus or function() end
+  G.IsMouseButtonDown = G.IsMouseButtonDown or function() return false end
   -- 5.4.8's bitlib; LibSharedMedia reads it through getfenv(0), the harness's own globals.
   local function bitwise(test)
     return function(x, y)

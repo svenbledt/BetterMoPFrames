@@ -31,7 +31,10 @@ end
 function Media.Choices(kind, first)
   return function()
     local out = { { value = "", label = first } }
-    for _, name in ipairs(LSM:List(kind)) do out[#out + 1] = { value = name, label = name } end
+    local field = kind == "font" and "font" or "bar"
+    for _, name in ipairs(LSM:List(kind)) do
+      out[#out + 1] = { value = name, label = name, [field] = LSM:Fetch(kind, name, true) }
+    end
     return out
   end
 end

@@ -80,6 +80,31 @@ function T.select_rereads_choice_function(load)
   assert(row.dropdown:GetText() == "B", "choices not re-read")
 end
 
+-- Owner 2026-12-23: font and texture lists show each choice in its own font or texture before it is picked.
+function T.media_choices_preview_in_the_list(load)
+  local a, W = boot(load)
+  local choices = { { value = "", label = "Default" },
+    { value = "Serif", label = "Serif", font = "Fonts\\SERIF.TTF" },
+    { value = "Glass", label = "Glass", bar = "Interface\\Glass" } }
+  local row = W.Select(a.G.UIParent, "Font", choices, function() end)
+  row.dropdown:OpenMenu()
+  local rows = {}
+  for _, b in ipairs(a.G.BetterMoPFramesMenu.buttons) do
+    if b:IsShown() and b.entry then rows[b.entry.text] = b end
+  end
+  assert(rows.Serif and (rows.Serif.text:GetFont()) == "Fonts\\SERIF.TTF", "font row not drawn in its font")
+  local strip = rows.Glass.bmfPreview
+  assert(strip and strip:IsShown() and strip:GetTexture() == "Interface\\Glass", "texture row has no strip")
+  assert(not (rows.Default.bmfPreview and rows.Default.bmfPreview:IsShown()), "plain row got a strip")
+  a.G.BetterMoPFramesMenu:Hide()
+  local plain = W.Select(a.G.UIParent, "Other", { { value = "x", label = "X" }, { value = "y", label = "Y" },
+    { value = "z", label = "Z" } }, function() end)
+  plain.dropdown:OpenMenu()
+  for _, b in ipairs(a.G.BetterMoPFramesMenu.buttons) do
+    assert(not (b.bmfPreview and b.bmfPreview:IsShown()), "strip left on a reused row")
+  end
+end
+
 function T.widgets_use_media_textures(load)
   local a, W = boot(load)
   local parent = a.G.UIParent
