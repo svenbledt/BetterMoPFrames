@@ -148,6 +148,12 @@ for _, w in ipairs({ { "FriendsFrame", true }, { "PVEFrame" }, { "MailFrame", tr
 end
 add({ "FriendsFrameIcon", "TimeManagerGlobe" })
 
+-- Windows Dialogs/ restyles (Dialogs/Dialogs.lua); Blizzard_InspectUI is load-on-demand and not probed.
+add({ "GameMenuFrame", "GameMenuFrameHeader", "GameMenuButtonHelp", "GameMenuButtonStore", "GameMenuButtonOptions",
+  "GameMenuButtonUIOptions", "GameMenuButtonMacOptions", "GameMenuButtonKeybindings", "GameMenuButtonMacros",
+  "GameMenuButtonRatings", "GameMenuButtonLogout", "GameMenuButtonQuit", "GameMenuButtonContinue",
+  "GameMenuFrame_UpdateVisibleButtons" })
+
 -- Tooltips Tooltip/Tooltip.lua restyles.
 add({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "GameTooltipStatusBar",
   "GameTooltipTextLeft1" })

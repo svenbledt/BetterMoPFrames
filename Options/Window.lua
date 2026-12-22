@@ -37,6 +37,7 @@ local MODULES = {
   { key = "TrackerUI", label = "Quest tracker", field = "tracker", section = "Quest tracker", tab = "ui" },
   { key = "Nameplates", label = "Nameplates", field = "nameplates", section = "Nameplates", tab = "plates" },
   { key = "WindowsUI", label = "Windows", field = "windows", section = "Windows", tab = "windows" },
+  { key = "DialogsUI", label = "Dialogs", field = "dialogs", section = "Dialogs", tab = "windows" },
 }
 
 -- Owner 2026-12-22: one list grew too long; a module's `tab` picks where its section goes.

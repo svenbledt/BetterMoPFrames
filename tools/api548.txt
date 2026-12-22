@@ -58,3 +58,5 @@ SetPortraitToTexture
 CalendarGetDate SendChatMessage UnitAura GetSpecialization GetSpecializationRole UnitGUID GetSpellTexture GetSpellInfo GetComboPoints GetNumQuestLogEntries GetNumQuestLeaderBoards GetQuestLogLeaderBoard GetQuestLogTitle
 # FrameXML build 18414 (wow-ui-source 86e516d0, the client's own Lua/XML; owner 2026-12-22), probed via Names.lua
 PlayerFrame BuffFrame ConsolidatedBuffs BUFF_ACTUAL_DISPLAY DEBUFF_ACTUAL_DISPLAY WatchFrame WatchFrameHeader WatchFrameCollapseExpandButton WATCHFRAME_EXPANDEDWIDTH WatchFrame_Update
+# FrameXML build 18414 (wow-ui-source 86e516d0, the client's own Lua/XML), dialogs port; probed via Names.lua
+GameMenuFrame GameMenuFrameHeader GameMenuButtonContinue GameMenuFrame_UpdateVisibleButtons HideUIPanel DEFAULT_CHAT_FRAME

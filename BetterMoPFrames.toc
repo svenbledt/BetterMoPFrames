@@ -46,6 +46,10 @@ Buffs\Buffs.lua
 Tracker\Tracker.lua
 Windows\Chrome.lua
 Windows\Windows.lua
+Dialogs\Dialogs.lua
+Dialogs\RedButton.lua
+Dialogs\Dragons.lua
+Dialogs\GameMenu.lua
 
 Options\ForeverUI\Shim.lua
 Options\ForeverUI\menu.lua
