@@ -52,6 +52,7 @@ Dialogs\Dragons.lua
 Dialogs\GameMenu.lua
 Dialogs\Quest.lua
 Dialogs\QuestLog.lua
+Dialogs\Taxi.lua
 
 Options\ForeverUI\Shim.lua
 Options\ForeverUI\menu.lua

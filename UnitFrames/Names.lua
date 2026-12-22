@@ -167,6 +167,7 @@ add({ "QuestFrame", "QuestFramePortrait", "QuestNpcNameFrame", "QuestFrameNpcNam
 add({ "QuestLogFrame", "QuestLogFramePortrait", "QuestLogFramePageBg", "QuestLogTitleText", "QuestLogDetailFrame",
   "QuestLogDetailFramePortrait", "QuestLogDetailFramePageBg", "QuestLogDetailScrollFrame", "QuestLogDetailScrollFrameTop",
   "QuestLogFrameAbandonButton", "QuestLogFrameTrackButton", "QuestLogFramePushQuestButton", "QuestLogFrameCancelButton" })
+add({ "TaxiFrame", "TaxiRouteMap", "DrawOneHopLines", "TaxiNodeOnButtonEnter" })
 
 -- Tooltips Tooltip/Tooltip.lua restyles.
 add({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "GameTooltipStatusBar",

@@ -128,6 +128,26 @@ local function questLog(a)
   end
 end
 
+-- TaxiFrame.xml: BasicFrameTemplateWithInset, its border as parentKeys without names.
+local TAXI_BORDER = { "TopLeftCorner", "TopRightCorner", "TopBorder", "BotLeftCorner", "BotRightCorner", "BottomBorder",
+  "LeftBorder", "RightBorder" }
+local function taxi(a)
+  local G = a.G
+  local f = a.world:MakeFrame("TaxiFrame")
+  f:SetSize(590, 608)
+  for _, key in ipairs(TAXI_BORDER) do f[key] = f:CreateTexture(nil, "BORDER") end
+  f.Bg = f:CreateTexture(nil, "BACKGROUND")
+  f.TitleText = f:CreateFontString(nil, "OVERLAY")
+  f.TitleText:SetPoint("TOP", f, "TOP", -6, -4)
+  f.CloseButton = G.CreateFrame("Button", nil, f)
+  f.CloseButton:SetNormalTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Up")
+  local map = G.CreateFrame("Frame", "TaxiRouteMap", f)
+  G.NUM_TAXI_ROUTES = 2
+  for i = 1, 2 do map:CreateTexture("TaxiRoute" .. i, "BACKGROUND") end
+  G.DrawOneHopLines = function() end
+  G.TaxiNodeOnButtonEnter = function() end
+end
+
 local function boot(load, opts)
   opts = opts or {}
   local a = load()
@@ -138,6 +158,7 @@ local function boot(load, opts)
   gameMenu(a)
   questFrames(a)
   questLog(a)
+  taxi(a)
   if opts.fakes then opts.fakes(a) end
   a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
   if opts.before then opts.before(a) end
@@ -253,6 +274,22 @@ function T.quest_log_retail_chrome_book_and_page(load)
   set(a, "questLog", false)
   assert(not a.ns.Chrome.IsApplied(G.QuestLogFrame) and G.QuestLogFrame.book:GetWidth() == 64, "quest log not restored")
   assert(G.QuestLogFramePageBg:GetAlpha() == 1 and G.QuestLogTitleText:GetNumPoints() == 1, "page or title not back")
+end
+
+function T.taxi_retail_chrome_and_soft_routes(load)
+  local a = boot(load)
+  local G, f = a.G, a.G.TaxiFrame
+  assert(a.ns.Chrome.IsApplied(f), "no retail chrome on the flight map")
+  for _, key in ipairs(TAXI_BORDER) do assert(f[key]:GetAlpha() == 0, "stock " .. key .. " kept") end
+  assert(f.Bg:GetAlpha() == 1, "rock background hidden")
+  assert(f.CloseButton:GetNormalTexture():GetTexture():find("redbutton2x", 1, true), "close button not red")
+  G.DrawOneHopLines()
+  assert(G.TaxiRoute1:GetAlpha() == 0.85, "route lines not softened")
+  set(a, "taxi", false)
+  assert(not a.ns.Chrome.IsApplied(f) and f.TopBorder:GetAlpha() == 1, "stock flight map not back")
+  assert(G.TaxiRoute1:GetAlpha() == 1, "route lines still soft")
+  local p, _, _, x = f.TitleText:GetPoint(1)
+  assert(p == "TOP" and x == -6, "title not put back")
 end
 
 function T.module_off_leaves_windows_stock(load)
