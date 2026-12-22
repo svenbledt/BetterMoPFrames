@@ -123,6 +123,29 @@ function T.cast_bar_states(load)
   assert(tostring(cast.statusBarTexture):find("cast-fill-standard", 1, true), "standard fill not back")
 end
 
+-- Owner 2026-12-23: enemy channels looked stretched. DragonUI crops the fill to the progress
+-- (castbar.lua AttachTextureClipping) and tells a channel by its value counting down.
+function T.cast_fill_cropped_and_channel_art(load)
+  local a = boot(load)
+  local plate = styledPlate(a, 1)
+  local cast = plate.parts.cast
+  cast:SetMinMaxValues(0, 2)
+  cast:GetScript("OnShow")(cast)
+  cast:SetValue(0.5)
+  cast:SetValue(1)
+  local fill = cast:GetStatusBarTexture()
+  assert(select(2, fill:GetTexCoord()) == 0.5, "fill art stretched over the bar, not cropped to the progress")
+  assert(tostring(cast.statusBarTexture):find("cast-fill-standard", 1, true), "a cast lost its standard fill")
+  cast:GetScript("OnShow")(cast)
+  cast:SetValue(1.5)
+  cast:SetValue(1.2)
+  assert(tostring(cast.statusBarTexture):find("cast-fill-channel", 1, true), "a channel kept the cast fill")
+  assert(math.abs(select(2, fill:GetTexCoord()) - 0.6) < 1e-9, "channel fill not cropped")
+  plate.parts.shield:Show()
+  cast:SetValue(1.0)
+  assert(tostring(cast.statusBarTexture):find("uninterruptible", 1, true), "shielded channel not uninterruptible")
+end
+
 function T.cast_icon_and_name_under_bar(load)
   local a = boot(load)
   local plate = styledPlate(a, 1)

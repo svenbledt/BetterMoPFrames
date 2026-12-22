@@ -136,13 +136,30 @@ local function castIcon(p)
   spell:SetFont(FONT, CAST_FONT, "OUTLINE")
 end
 
-local function castState(p)
-  castIcon(p)
-  local fill = p.shield:IsShown() and A.CAST_FILL.uninterruptible or A.CAST_FILL.standard
+local function castFill(p)
+  local fill = p.shield:IsShown() and A.CAST_FILL.uninterruptible
+    or p.channeling and A.CAST_FILL.channel or A.CAST_FILL.standard
   if p.castFill ~= fill then
     p.castFill = fill
     p.cast:SetStatusBarTexture(A.Media(fill))
   end
+end
+
+local function castState(p)
+  castIcon(p)
+  castFill(p)
+end
+
+-- The client's plate never says cast or channel: a channel counts down (DragonUI tells it the same way).
+-- The fill is cropped to the progress, as DragonUI does, so the retail art is never squeezed.
+local function castProgress(p, value)
+  local lo, hi = p.cast:GetMinMaxValues()
+  if not (value and lo and hi and hi > lo) then return end
+  if p.castLast and value ~= p.castLast then p.channeling = value < p.castLast or nil end
+  p.castLast = value
+  castFill(p)
+  local right = math.max(0.01, math.min(1, (value - lo) / (hi - lo)))
+  p.cast:GetStatusBarTexture():SetTexCoord(0, right, 0, 1)
 end
 
 local function friendly(p)
@@ -247,7 +264,11 @@ function Style.Apply(plate, p)
   p.mouse:SetAlpha(MOUSEOVER_ALPHA)
   p.mouse:Hide()
   p.health:HookScript("OnValueChanged", function() layoutFill(p) end)
-  p.cast:HookScript("OnShow", function() castState(p) end)
+  p.cast:HookScript("OnShow", function()
+    p.castLast, p.channeling = nil, nil
+    castState(p)
+  end)
+  p.cast:HookScript("OnValueChanged", function(_, value) castProgress(p, value) end)
   plate:HookScript("OnShow", function()
     Style.Size(plate, p)
     Style.Layout(p)
