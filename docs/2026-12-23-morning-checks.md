@@ -27,3 +27,8 @@ Each section's own list (more detail) is in the port's doc page under `docs/2026
 ## Older checks still open
 14. Nameplates: targeting yourself shows no border on enemy plates; fill shrinks cleanly; micro talent flash sits
     on its button; combo points and totems.
+
+## Dark mode (off by default)
+15. General page → Dark mode on, `/reload`: frames, castbar borders, action-button borders, minimap border, window
+    frames dark; icons, portraits, bar fills, glows, red close buttons not. Intensity/colour apply live; off restores.
+    Decide: DragonUI leaves window frames bright; ours darkens them (drop one line in `DarkMode/Targets.lua` if not).
