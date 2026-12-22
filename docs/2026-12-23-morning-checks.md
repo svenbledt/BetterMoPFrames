@@ -38,7 +38,7 @@ Each section's own list (more detail) is in the port's doc page under `docs/2026
     Blizzard bag windows.
 17. World map extras: `docs/2026-12-22-maps-port.md` — quest panel, zoom (enter combat while zoomed), arrow, pins.
 18. Professions layout: `docs/2026-12-22-professions-layout.md` — Create/Create All still work, favourites.
-19. BBF A unit frames (`docs/2026-12-23-bbf-unitframes.md` if present, else the skin pages): centred names now default.
+19. BBF A unit frames (options on each frame page): centred names are now the default on player, target, focus.
 20. BBF B auras: `docs/2026-12-23-bbf-auras.md`. C castbars: `docs/2026-12-23-bbf-castbars.md`.
     D party/arena: `docs/2026-12-23-bbf-party.md` (queue alarm with sound effects off). E misc: `docs/2026-12-23-bbf-misc.md`.
 21. With "Show XP from completed quests" on: the quest log doesn't flicker and the tracker doesn't refresh twice a second.
