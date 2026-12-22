@@ -25,18 +25,29 @@ ns.Settings:Register("collections", {
 
 local ADDON, FRAME = "Blizzard_PetJournal", "PetJournalParent"
 
+-- Whitemane's server adds WMCollectionsTab3 onward (Toy Box, Heirlooms, Appearances) after the journal
+-- loads (in-game probe 2026-12-22), so the strip is re-read whenever the window opens.
+local SERVER_TABS = "WMCollectionsTab"
+
 local function tabs()
   local out = {}
   for i = 1, 2 do out[#out + 1] = _G[FRAME .. "Tab" .. i] end
+  local i = 3
+  while _G[SERVER_TABS .. i] do
+    out[#out + 1] = _G[SERVER_TABS .. i]
+    i = i + 1
+  end
   return out
 end
 
--- Blizzard's XML chain: Tab1 under the frame (11, 2), Tab2 16 px into Tab1's right edge.
+-- Blizzard's XML chain: Tab1 under the frame (11, 2), each next tab 16 px into the previous one's right edge.
 local function stockChain(list)
   list[1]:ClearAllPoints()
   list[1]:SetPoint("TOPLEFT", _G[FRAME], "BOTTOMLEFT", 11, 2)
-  list[2]:ClearAllPoints()
-  list[2]:SetPoint("LEFT", list[1], "RIGHT", -16, 0)
+  for i = 2, #list do
+    list[i]:ClearAllPoints()
+    list[i]:SetPoint("LEFT", list[i - 1], "RIGHT", -16, 0)
+  end
 end
 
 function CollectionsUI:Refresh()
@@ -57,7 +68,13 @@ ns:RegisterEvent("PLAYER_LOGIN", function()
   CollectionsUI:Refresh()
 end)
 ns:RegisterEvent("ADDON_LOADED", function(_, addon)
-  if addon == ADDON then CollectionsUI:Refresh() end
+  if addon ~= ADDON then return end
+  CollectionsUI:Refresh()
+  local frame = _G[FRAME]
+  if frame and not CollectionsUI.showHooked then
+    CollectionsUI.showHooked = true
+    frame:HookScript("OnShow", function() CollectionsUI:Refresh() end)
+  end
 end)
 
 hooksecurefunc(ns.UF, "Restyle", function(_, key)

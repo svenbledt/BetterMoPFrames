@@ -107,6 +107,37 @@ function T.tabs_off_restores_stock(load)
   assert(retail(a, "PetJournalParentTab1"), "retail art not back")
 end
 
+-- Whitemane's server adds WMCollectionsTab3-5 (Toy Box, Heirlooms, Appearances) after the journal loads,
+-- chained the stock way, LEFT to the previous tab's RIGHT at -16 (in-game probe 2026-12-22).
+local function serverTabs(a)
+  local prev = a.G.PetJournalParentTab2
+  for i = 3, 5 do
+    local t = tab(a, "WMCollectionsTab" .. i, a.G.PetJournalParent)
+    t:SetPoint("LEFT", prev, "RIGHT", -16, 0)
+    prev = t
+  end
+end
+
+function T.server_tabs_join_the_retail_strip(load)
+  local a = boot(load)
+  openJournal(a)
+  serverTabs(a)
+  a.G.PetJournalParent:Show()
+  a.G.PetJournalParent:GetScript("OnShow")(a.G.PetJournalParent)
+  for i = 3, 5 do
+    local name = "WMCollectionsTab" .. i
+    assert(retail(a, name), name .. " kept stock tab art")
+    local p, rel, rp, x = a.G[name]:GetPoint(1)
+    local prev = i == 3 and a.G.PetJournalParentTab2 or a.G["WMCollectionsTab" .. (i - 1)]
+    assert(a.G[name]:GetNumPoints() == 1 and p == "TOPLEFT" and rel == prev and rp == "TOPRIGHT" and x == 1,
+      name .. " not chained retail-style")
+  end
+  a.ns.UF:Set("collections", "options.tabs", false, "look")
+  assert(not retail(a, "WMCollectionsTab4"), "server tab art not restored")
+  local p, rel, rp, x = a.G.WMCollectionsTab4:GetPoint(1)
+  assert(p == "LEFT" and rel == a.G.WMCollectionsTab3 and rp == "RIGHT" and x == -16, "server tab chain not restored")
+end
+
 function T.elvui_leaves_journal_alone(load)
   local a = boot(load, { loaded = { ElvUI = true } })
   openJournal(a)
