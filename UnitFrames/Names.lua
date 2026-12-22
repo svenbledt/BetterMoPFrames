@@ -101,6 +101,10 @@ add({
 })
 
 -- Micro menu and bag regions ActionBars/MicroArt.lua restyles.
+add({ "CharacterMicroButtonFlash", "SpellbookMicroButtonFlash", "TalentMicroButtonFlash",
+  "AchievementMicroButtonFlash", "QuestLogMicroButtonFlash", "GuildMicroButtonFlash", "PVPMicroButtonFlash",
+  "LFDMicroButtonFlash", "CompanionsMicroButtonFlash", "EJMicroButtonFlash", "StoreMicroButtonFlash",
+  "MainMenuMicroButtonFlash" })
 add({ "MicroButtonPortrait", "GuildMicroButtonTabard", "PVPMicroButtonTexture", "MainMenuBarPerformanceBar",
   "MainMenuBarBackpackButtonIconTexture", "MainMenuBarBackpackButtonNormalTexture" })
 add({ "CharacterBag0SlotIconTexture", "CharacterBag0SlotNormalTexture" })

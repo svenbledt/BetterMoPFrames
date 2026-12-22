@@ -302,4 +302,21 @@ function T.page_arrows_stay_clickable(load)
   end
 end
 
+-- Owner 2026-12-22: the talent alert flash sat beside the button (Blizzard's 64px glow, offset for 58px buttons).
+function T.micro_flash_covers_its_button(load)
+  local a = bootBars(load, function(a)
+    for _, n in ipairs(MICRO) do a.world:MakeFrame(n) end
+    a.world:MakeFrame("TalentMicroButton")
+    a.world:MakeTexture("TalentMicroButtonFlash")
+    a.G.TalentMicroButtonFlash:SetPoint("TOPLEFT", a.G.TalentMicroButton, "TOPLEFT", -2, -18)
+    a.G.TalentMicroButtonFlash:SetSize(64, 64)
+  end)
+  local flash, button = a.G.TalentMicroButtonFlash, a.G.TalentMicroButton
+  local p1, rel1, rp1, x1, y1 = flash:GetPoint(1)
+  local p2, rel2, rp2 = flash:GetPoint(2)
+  assert(p1 == "TOPLEFT" and rel1 == button and rp1 == "TOPLEFT" and x1 == 0 and y1 == 0, "flash not on the button")
+  assert(p2 == "BOTTOMRIGHT" and rel2 == button and rp2 == "BOTTOMRIGHT", "flash not sized to the button")
+  assert(tostring(flash:GetTexture()):find("uimicromenu2x", 1, true), "flash not retail art")
+end
+
 return T
