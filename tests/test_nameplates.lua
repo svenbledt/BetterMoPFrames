@@ -424,7 +424,9 @@ function T.plate_shows_own_debuff_icons(load)
   assert(icons[1].tex:GetTexture() == "i980", "soonest-expiring debuff not first")
   assert(icons[1].count:GetText() == "3" and icons[2].count:GetText() == "", "stack count wrong")
   assert(icons[1].time:GetText() == "10", "time text wrong: " .. tostring(icons[1].time:GetText()))
-  assert(icons[1].cd.cooldown[1] == 86 and icons[1].cd.cooldown[2] == 24, "swirl not started")
+  -- 14 of 24 s gone: the shade covers 14/24 of the 20 px icon, from the top.
+  assert(math.abs(icons[1].swipe:GetHeight() - 20 * 14 / 24) < 0.01, "countdown shade wrong")
+  assert(icons[1].swipe:GetPoint(1) == "TOPLEFT", "shade not growing from the top")
 end
 
 function T.icons_follow_settings(load)
@@ -456,6 +458,7 @@ function T.expired_aura_drops_on_tick(load)
   a.ns.PlateAuras:Tick()
   assert(#shownIcons(p) == 1 and not a.ns.PlateAuras.Store.G1[980], "expired debuff kept")
   assert(shownIcons(p)[1].time:GetText() == "7", "time text not ticking")
+  assert(math.abs(shownIcons(p)[1].swipe:GetHeight() - 20 * 11 / 18) < 0.01, "shade not ticking")
 end
 
 function T.moved_guid_clears_old_plate(load)
@@ -472,9 +475,78 @@ function T.aura_text_above_swirl(load)
   local a = boot(load, auraWorld)
   local _, p = debuffedPlate(a)
   local icon = shownIcons(p)[1]
-  assert(icon.top and icon.top:GetFrameLevel() > icon.cd:GetFrameLevel(), "text frame not above the swirl")
+  assert(not icon.cd, "native swirl kept (stale on moving plates)")
   assert(icon.time:GetPoint(1) == "CENTER", "time not centred on the icon")
   assert(icon.border and icon.border:GetVertexColor() == 0, "no black border")
+end
+
+-- Owner 2026-12-22: plates flickered on camera moves; the client reports 149.9999 for 150, which
+-- re-anchored every plate ten times a second.
+function T.near_equal_size_not_reapplied(load)
+  local a = boot(load)
+  local plate, p = styledPlate(a, 1)
+  plate.parts.health:SetSize(150 - 0.0001, 9 + 0.0001)
+  plate.parts.cast:SetSize(150, 9 - 0.0001)
+  assert(a.ns.PlateStyle.Size(plate, p) == false, "float noise re-anchored the plate")
+end
+
+-- Owner 2026-12-22: dummies flickered on camera moves; mouseover rescans redrew every icon, restarting
+-- the swirl and re-setting fonts each time.
+function T.unchanged_auras_not_redrawn(load)
+  local a = boot(load, auraWorld)
+  local plate, p = debuffedPlate(a)
+  local icon = shownIcons(p)[1]
+  local calls = 0
+  local time = icon.time
+  local setFont, setPoint = time.SetFont, icon.SetPoint
+  time.SetFont = function(...) calls = calls + 1 return setFont(...) end
+  icon.SetPoint = function(...) calls = calls + 1 return setPoint(...) end
+  a.ns.PlateAuras.Store.G1[172] = { icon = "i172", count = 0, duration = 18, expires = 118 }
+  a.ns.PlateAuras.Store.G1[980] = { icon = "i980", count = 3, duration = 24, expires = 110 }
+  a.ns.PlateAuras:Render(plate)
+  assert(calls == 0, "unchanged icon redrawn (" .. calls .. " calls)")
+  a.ns.PlateAuras.Store.G1[980] = { icon = "i980", count = 3, duration = 24, expires = 130 }
+  a.ns.PlateAuras:Render(plate)
+  local refreshed
+  for _, i in ipairs(shownIcons(p)) do
+    if i.tex:GetTexture() == "i980" then refreshed = i end
+  end
+  assert(math.abs(refreshed.swipe:GetHeight() - 20 * 0 / 24) < 0.01 + 1e-3, "refreshed debuff did not reset its shade")
+end
+
+-- Owner 2026-12-22 (per-frame probe): the client dims the health bar to 0.502 while moving; forcing it
+-- back to 1 every pass made the plate flicker.
+function T.client_bar_alpha_left_alone(load)
+  local a = boot(load)
+  local plate = styledPlate(a, 1)
+  plate.parts.health:SetStatusBarColor(1, 0, 0)
+  plate.parts.health:SetAlpha(0.502)
+  plate.parts.cast:SetAlpha(0.502)
+  a.ns.PlateStyle:Sync()
+  assert(plate.parts.health:GetAlpha() == 0.502, "fought the client's bar alpha")
+  assert(plate.parts.cast:GetAlpha() == 0.502, "fought the client's cast alpha")
+end
+
+-- Owner 2026-12-22 (probe): the client itself (no Lua caller) holds dummy health bars at 0.502; our art
+-- must not inherit it.
+function T.retail_art_not_on_dimmed_health(load)
+  local a = boot(load)
+  local plate, p = styledPlate(a, 1)
+  for _, slice in ipairs({ p.bg, p.fill, p.selected }) do
+    assert(slice[5].parent ~= plate.parts.health, "retail art drawn on the client-dimmed health bar")
+  end
+  assert(p.mark.parent ~= plate.parts.health and p.mouse.parent ~= plate.parts.health, "marks on the dimmed bar")
+end
+
+function T.name_only_hides_retail_art(load)
+  local a = boot(load)
+  local plate, p = styledPlate(a, 1)
+  plate.parts.health:SetStatusBarColor(0, 1, 0)
+  a.ns.UF:Set("plateFriendly", "options.nameOnly", true, "look")
+  assert(not p.art:IsShown(), "retail art shown with name only on")
+  plate.parts.health:SetStatusBarColor(1, 0, 0)
+  a.ns.PlateStyle:Sync()
+  assert(p.art:IsShown(), "enemy on a reused plate lost its art")
 end
 
 return T

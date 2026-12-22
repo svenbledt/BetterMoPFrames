@@ -39,6 +39,16 @@ local function timeText(left)
   return format("%d", math.ceil(left))
 end
 
+local function shade(icon, aura, now)
+  if aura.duration <= 0 then
+    icon.swipe:Hide()
+    return
+  end
+  local progress = (now - (aura.expires - aura.duration)) / aura.duration
+  icon.swipe:SetHeight(math.max(0.00001, icon.size * math.max(0, math.min(1, progress))))
+  icon.swipe:Show()
+end
+
 local function newIcon(plate)
   local icon = CreateFrame("Frame", nil, plate)
   icon.tex = icon:CreateTexture(nil, "ARTWORK")
@@ -49,12 +59,15 @@ local function newIcon(plate)
   icon.border:SetVertexColor(0, 0, 0, 1)
   icon.border:SetPoint("TOPLEFT", icon, "TOPLEFT", -1, 1)
   icon.border:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", 1, -1)
-  icon.cd = CreateFrame("Cooldown", nil, icon)
-  icon.cd:SetAllPoints(icon)
-  -- Text on its own frame above the swirl, which otherwise draws over it.
+  -- A plain shade growing down instead of a Cooldown swirl, which goes stale on moving plates (DragonUI, MIT).
+  icon.swipe = icon:CreateTexture(nil, "OVERLAY")
+  icon.swipe:SetTexture("Interface\\Buttons\\WHITE8X8")
+  icon.swipe:SetVertexColor(0, 0, 0, 0.65)
+  icon.swipe:SetPoint("TOPLEFT", icon, "TOPLEFT", 0, 0)
+  icon.swipe:SetPoint("TOPRIGHT", icon, "TOPRIGHT", 0, 0)
   icon.top = CreateFrame("Frame", nil, icon)
   icon.top:SetAllPoints(icon)
-  icon.top:SetFrameLevel(icon.cd:GetFrameLevel() + 1)
+  icon.top:SetFrameLevel(icon:GetFrameLevel() + 1)
   icon.time = icon.top:CreateFontString(nil, "OVERLAY")
   icon.time:SetPoint("CENTER", icon, "CENTER", 0, 0)
   icon.count = icon.top:CreateFontString(nil, "OVERLAY")
@@ -84,21 +97,27 @@ function Auras:Render(plate)
     p.auraIcons[i] = icon
     local row, col = math.floor((i - 1) / perRow), (i - 1) % perRow
     local inRow = math.min(perRow, #list - row * perRow)
-    icon:SetSize(size, size)
-    icon:ClearAllPoints()
-    icon:SetPoint("BOTTOM", p.name, "TOP", (col - (inRow - 1) / 2) * (size + GAP), get("options.offsetY") + row * (size + GAP))
-    icon.tex:SetTexture(aura.icon)
-    icon.count:SetText(aura.count > 1 and tostring(aura.count) or "")
-    icon.time:SetFont("Fonts\\FRIZQT__.TTF", get("text.time"), "OUTLINE")
-    icon.aura = aura
-    if aura.duration > 0 then
-      icon.cd:SetCooldown(aura.expires - aura.duration, aura.duration)
-      icon.cd:Show()
-      icon.time:SetText(timeText(aura.expires - now))
-    else
-      icon.cd:Hide()
-      icon.time:SetText("")
+    -- Rescans come many times a second (mouseover); touching only what changed keeps icons from flashing.
+    local x, y = (col - (inRow - 1) / 2) * (size + GAP), get("options.offsetY") + row * (size + GAP)
+    if icon.size ~= size or icon.x ~= x or icon.y ~= y then
+      icon.size, icon.x, icon.y = size, x, y
+      icon:SetSize(size, size)
+      icon:ClearAllPoints()
+      icon:SetPoint("BOTTOM", p.name, "TOP", x, y)
     end
+    if icon.path ~= aura.icon then
+      icon.path = aura.icon
+      icon.tex:SetTexture(aura.icon)
+    end
+    icon.count:SetText(aura.count > 1 and tostring(aura.count) or "")
+    local font = get("text.time")
+    if icon.font ~= font then
+      icon.font = font
+      icon.time:SetFont("Fonts\\FRIZQT__.TTF", font, "OUTLINE")
+    end
+    icon.aura = aura
+    shade(icon, aura, now)
+    icon.time:SetText(aura.duration > 0 and timeText(aura.expires - now) or "")
     icon:Show()
   end
   for i = #list + 1, #p.auraIcons do p.auraIcons[i]:Hide() end
@@ -117,7 +136,12 @@ function Auras:Tick()
     for _, icon in ipairs(p.auraIcons or {}) do
       local aura = icon.aura
       if icon:IsShown() and aura.duration > 0 then
-        if aura.expires <= now then expired = true else icon.time:SetText(timeText(aura.expires - now)) end
+        if aura.expires <= now then
+          expired = true
+        else
+          icon.time:SetText(timeText(aura.expires - now))
+          shade(icon, aura, now)
+        end
       end
     end
     if expired then

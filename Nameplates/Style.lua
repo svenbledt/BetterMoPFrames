@@ -129,6 +129,19 @@ local function friendly(p)
   return kind == "friendly" or kind == "friendlyPlayer"
 end
 
+-- The client dims its bars (0.502 while moving, per-frame probe): only an alpha we set is ours to undo.
+local function hide(bar, on, wasHidden)
+  if on then
+    if bar:GetAlpha() ~= 0 then bar:SetAlpha(0) end
+  elseif wasHidden then
+    bar:SetAlpha(1)
+  end
+  return on or nil
+end
+
+-- The client reports sizes with float noise (149.9999 for 150); an exact compare re-anchored every pass.
+local function off(x, y) return math.abs(x - y) > 0.5 end
+
 -- Sizes per plate kind; re-checked each pass, since a plate is reused for any unit and the client
 -- may re-anchor its bars.
 function Style.Size(plate, p)
@@ -136,7 +149,7 @@ function Style.Size(plate, p)
   local w, h = get(key, "size.width"), get(key, "size.height")
   local castH = get("plateCast", "size.height")
   local health, cast = p.health, p.cast
-  local resized = health:GetWidth() ~= w or health:GetHeight() ~= h or cast:GetHeight() ~= castH
+  local resized = off(health:GetWidth(), w) or off(health:GetHeight(), h) or off(cast:GetHeight(), castH)
   if resized then
     health:ClearAllPoints()
     health:SetPoint("CENTER", plate, "CENTER", p.cx, p.cy)
@@ -154,10 +167,10 @@ function Style.Size(plate, p)
       p.level:SetAlpha(level and 1 or 0)
     end
   end
-  local barAlpha = (key == "plateFriendly" and get(key, "options.nameOnly")) and 0 or 1
-  if health:GetAlpha() ~= barAlpha then health:SetAlpha(barAlpha) end
-  local castAlpha = get("plateCast", "options.show") and barAlpha or 0
-  if cast:GetAlpha() ~= castAlpha then cast:SetAlpha(castAlpha) end
+  local hideBar = key == "plateFriendly" and get(key, "options.nameOnly")
+  p.barHidden = hide(health, hideBar, p.barHidden)
+  if hideBar then p.art:Hide() else p.art:Show() end
+  p.castHidden = hide(cast, hideBar or not get("plateCast", "options.show"), p.castHidden)
   return resized
 end
 
@@ -176,9 +189,13 @@ function Style.Apply(plate, p)
   for _, region in ipairs({ p.threat, p.border, p.highlight, p.castBorder }) do
     if region then region:SetTexture(nil) end
   end
-  p.bg = A.CreateSlice(p.health, "BACKGROUND")
-  p.fill = A.CreateSlice(p.health, "ARTWORK")
-  p.selected = A.CreateSlice(p.health, "OVERLAY")
+  -- The client holds some health bars at 0.502 alpha (dummies, no Lua caller): our art sits on its own frame.
+  p.art = CreateFrame("Frame", nil, p.bars)
+  p.art:SetAllPoints(p.health)
+  p.art:SetFrameLevel(p.bars:GetFrameLevel() + 2)
+  p.bg = A.CreateSlice(p.art, "BACKGROUND")
+  p.fill = A.CreateSlice(p.art, "ARTWORK")
+  p.selected = A.CreateSlice(p.art, "OVERLAY")
   p.castFrame = A.CreateSlice(p.cast, "OVERLAY")
   A.ShowSlice(p.bg, true)
   A.ShowSlice(p.fill, true)
@@ -197,11 +214,11 @@ function Style.Apply(plate, p)
   local px, py = plate:GetCenter()
   local hx, hy = p.health:GetCenter()
   p.cx, p.cy = (px and hx) and hx - px or 0, (py and hy) and hy - py or 0
-  p.mark = p.health:CreateTexture(nil, "OVERLAY")
+  p.mark = p.art:CreateTexture(nil, "OVERLAY")
   p.mark:SetSize(MARK_SIZE, MARK_SIZE)
   p.mark:SetPoint("RIGHT", p.health, "LEFT", -MARK_GAP, 0)
   p.mark:Hide()
-  p.mouse = p.health:CreateTexture(nil, "OVERLAY")
+  p.mouse = p.art:CreateTexture(nil, "OVERLAY")
   p.mouse:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-BarFill")
   p.mouse:SetAllPoints(p.health)
   p.mouse:SetAlpha(MOUSEOVER_ALPHA)
