@@ -58,6 +58,56 @@ local function gameMenu(a)
   G.HideUIPanel = function(f) a.hidden = f end
 end
 
+-- QuestFrame.xml / QuestFrameTemplates.xml / GossipFrame.xml.
+local function scrollFrame(a, name, parent)
+  local s = a.G.CreateFrame("ScrollFrame", name, parent)
+  for _, part in ipairs({ "Top", "Middle", "Bottom" }) do s:CreateTexture(name .. part, "ARTWORK") end
+  return s
+end
+
+local function titleButtons(a, prefix, suffix, parent)
+  for i = 1, 32 do
+    local b = a.G.CreateFrame("Button", prefix .. i, parent)
+    local icon = b:CreateTexture(prefix .. i .. suffix, "BACKGROUND")
+    icon:SetSize(16, 16)
+    b:Hide()
+  end
+end
+
+local function questFrames(a)
+  local G = a.G
+  G.MAX_NUM_QUESTS, G.NUMGOSSIPBUTTONS = 32, 32
+  for _, stem in ipairs({ "Quest", "Gossip" }) do
+    local f = buttonFrame(a, stem .. "Frame", 338, 496)
+    local holder = G.CreateFrame("Frame", stem .. "NpcNameFrame", f)
+    holder:SetPoint("TOP", f, "TOP", 0, -5)
+    local label = a.world:MakeFontString(stem .. "FrameNpcNameText")
+    label:SetFontObject("GameFontHighlight")
+  end
+  local quest = G.QuestFrame
+  for _, p in ipairs({ { "Detail", "QuestDetailScrollFrame" }, { "Progress", "QuestProgressScrollFrame" },
+    { "Reward", "QuestRewardScrollFrame" }, { "Greeting", "QuestGreetingScrollFrame" } }) do
+    local panel = G.CreateFrame("Frame", "QuestFrame" .. p[1] .. "Panel", quest)
+    panel:CreateTexture("QuestFrame" .. p[1] .. "PanelBg", "BACKGROUND")
+    scrollFrame(a, p[2], panel)
+  end
+  for _, name in ipairs({ "QuestFrameAcceptButton", "QuestFrameDeclineButton", "QuestFrameCompleteButton",
+    "QuestFrameGoodbyeButton", "QuestFrameCompleteQuestButton", "QuestFrameGreetingGoodbyeButton" }) do
+    panelButton(a, name, quest):SetPoint("BOTTOMLEFT", quest, "BOTTOMLEFT", 0, 0)
+  end
+  titleButtons(a, "QuestTitleButton", "QuestIcon", G.QuestFrameGreetingPanel)
+  local gossip = G.GossipFrame
+  gossip:CreateTexture("GossipFrameBg", "BACKGROUND")
+  local panel = G.CreateFrame("Frame", "GossipFrameGreetingPanel", gossip)
+  scrollFrame(a, "GossipGreetingScrollFrame", panel)
+  panelButton(a, "GossipFrameGreetingGoodbyeButton", panel)
+  titleButtons(a, "GossipTitleButton", "GossipIcon", panel)
+  G.GossipFrameUpdate = function()
+    G.GossipTitleButton1GossipIcon:SetTexture("Interface\\GossipFrame\\IncompleteQuestIcon")
+    G.GossipTitleButton1:Show()
+  end
+end
+
 local function boot(load, opts)
   opts = opts or {}
   local a = load()
@@ -66,6 +116,7 @@ local function boot(load, opts)
   a.loaded = loaded
   a.G.DEFAULT_CHAT_FRAME = { AddMessage = function(_, text) a.printed = (a.printed or "") .. text .. "\n" end }
   gameMenu(a)
+  questFrames(a)
   if opts.fakes then opts.fakes(a) end
   a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
   if opts.before then opts.before(a) end
@@ -112,6 +163,59 @@ function T.game_menu_check_off_restores_stock(load)
   assert(a.G.BetterMoPFramesGameMenuButton, "our button gone with the look")
   set(a, "gameMenu", true)
   assert(D.IsRed(a.G.GameMenuButtonQuit) and a.ns.Chrome.IsApplied(menu), "look not back with the check on")
+end
+
+function T.quest_and_gossip_retail_page_and_buttons(load)
+  local a = boot(load)
+  local G, D = a.G, a.ns.DialogsUI
+  for _, f in ipairs({ G.QuestFrame, G.GossipFrame }) do
+    assert(a.ns.Chrome.IsApplied(f), f:GetName() .. ": no retail chrome")
+  end
+  assert(G.QuestFrameDetailPanelBg:GetAlpha() == 0 and G.GossipFrameBg:GetAlpha() == 0, "stock QuestBG page kept")
+  local found
+  for _, t in ipairs(G.QuestFrameDetailPanel.textures) do
+    if tostring(t:GetTexture()):find("Dialogs\\questbackgroundparchment", 1, true) and t:IsShown() then found = t end
+  end
+  assert(found, "no retail parchment on the detail page")
+  assert(G.QuestDetailScrollFrameTop:GetAlpha() == 0, "scroll-bar stone trim kept")
+  local p, rel, rp, x, y = G.QuestFrameAcceptButton:GetPoint(1)
+  assert(p == "BOTTOMLEFT" and rel == G.QuestFrame and x == 6 and y == 4, "accept not at the bottom-left corner")
+  p, rel, rp, x, y = G.QuestFrameDeclineButton:GetPoint(1)
+  assert(p == "BOTTOMRIGHT" and x == -6 and y == 4, "decline not at the bottom-right corner")
+  assert(D.IsRed(G.QuestFrameAcceptButton) and D.IsRed(G.GossipFrameGreetingGoodbyeButton), "buttons not red")
+  assert(G.QuestFrameNpcNameText:GetFontObject() == G.GameFontNormal, "NPC name not gold")
+end
+
+function T.quest_icons_retail(load)
+  local a = boot(load)
+  local G = a.G
+  G.GossipFrameUpdate()
+  local icon = G.GossipTitleButton1GossipIcon
+  assert(icon:GetTexture():find("Dialogs\\inprogressquesticons", 1, true), "gossip icon not retail")
+  assert(icon:GetWidth() == 14 and select(1, icon:GetTexCoord()) == 0.578125, "in-progress crop not applied")
+  icon:SetTexture("Interface\\AddOns\\Questie\\Icons\\available")
+  assert(select(2, icon:GetTexCoord()) == 1 and icon:GetWidth() == 16, "foreign icon kept our sheet crop")
+  local qicon = G.QuestTitleButton1QuestIcon
+  qicon:SetTexture("Interface\\GossipFrame\\AvailableQuestIcon")
+  G.QuestTitleButton1:Show()
+  G.QuestFrameGreetingPanel:Hide()
+  G.QuestFrameGreetingPanel:Show()
+  assert(qicon:GetTexture():find("Dialogs\\availablequesticon", 1, true), "greeting icon not retail")
+end
+
+function T.quest_check_off_restores_stock(load)
+  local a = boot(load)
+  local G, D = a.G, a.ns.DialogsUI
+  set(a, "quest", false)
+  assert(not a.ns.Chrome.IsApplied(G.QuestFrame) and not a.ns.Chrome.IsApplied(G.GossipFrame), "chrome kept")
+  assert(G.QuestFrameDetailPanelBg:GetAlpha() == 1 and G.GossipFrameBg:GetAlpha() == 1, "stock page not back")
+  local p, _, _, x = G.QuestFrameAcceptButton:GetPoint(1)
+  assert(p == "BOTTOMLEFT" and x == 0 and G.QuestFrameAcceptButton:GetNumPoints() == 1, "accept not put back")
+  assert(not D.IsRed(G.QuestFrameAcceptButton), "accept still red")
+  assert(G.QuestFrameNpcNameText:GetFontObject() == "GameFontHighlight", "NPC name font not back")
+  G.GossipTitleButton1GossipIcon:SetTexture("Interface\\GossipFrame\\IncompleteQuestIcon")
+  G.GossipFrameUpdate()
+  assert(G.GossipTitleButton1GossipIcon:GetTexture():find("GossipFrame", 1, true), "icons restyled with the check off")
 end
 
 function T.module_off_leaves_windows_stock(load)

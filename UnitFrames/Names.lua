@@ -153,6 +153,17 @@ add({ "GameMenuFrame", "GameMenuFrameHeader", "GameMenuButtonHelp", "GameMenuBut
   "GameMenuButtonUIOptions", "GameMenuButtonMacOptions", "GameMenuButtonKeybindings", "GameMenuButtonMacros",
   "GameMenuButtonRatings", "GameMenuButtonLogout", "GameMenuButtonQuit", "GameMenuButtonContinue",
   "GameMenuFrame_UpdateVisibleButtons" })
+for _, p in ipairs({ { "Detail", "QuestDetailScrollFrame" }, { "Progress", "QuestProgressScrollFrame" },
+  { "Reward", "QuestRewardScrollFrame" }, { "Greeting", "QuestGreetingScrollFrame" },
+  { false, "GossipGreetingScrollFrame" } }) do
+  if p[1] then add({ "QuestFrame" .. p[1] .. "Panel", "QuestFrame" .. p[1] .. "PanelBg" }) end
+  add({ p[2], p[2] .. "Top", p[2] .. "Middle", p[2] .. "Bottom" })
+end
+add({ "QuestFrame", "QuestFramePortrait", "QuestNpcNameFrame", "QuestFrameNpcNameText", "QuestFrameAcceptButton",
+  "QuestFrameCompleteButton", "QuestFrameCompleteQuestButton", "QuestFrameDeclineButton", "QuestFrameGoodbyeButton",
+  "QuestFrameGreetingGoodbyeButton", each("QuestTitleButton%dQuestIcon", 32), "GossipFrame", "GossipFramePortrait",
+  "GossipNpcNameFrame", "GossipFrameNpcNameText", "GossipFrameBg", "GossipFrameGreetingGoodbyeButton",
+  each("GossipTitleButton%dGossipIcon", 32), "GossipFrameUpdate" })
 
 -- Tooltips Tooltip/Tooltip.lua restyles.
 add({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "GameTooltipStatusBar",
