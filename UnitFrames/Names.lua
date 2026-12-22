@@ -365,6 +365,14 @@ ns.Names = {
     "UIFrameFadeRemoveFrame", "TotemFrameTotem1", "TotemFrameTotem1Duration", "TotemFrameTotem1IconCooldown",
     "EclipseBarFramePowertext", "GetQuestLogRewardXP", "SelectQuestLogEntry", "GetQuestLogSelection",
     "MirrorTimer1Border", "MirrorTimer2Border", "MirrorTimer3Border", "LootSlot",
+    -- DragonUI book (SpellBookFrame.lua, SpellFlyout.lua, SecureHandlers.lua, MainMenuBarMicroButtons.lua, 18414)
+    "GetNumSpellTabs", "GetSpellTabInfo", "GetSpellBookItemInfo", "GetSpellBookItemTexture", "HasPetSpells",
+    "PetHasSpellbook", "GetSpellAutocast", "GetSpellAvailableLevel", "IsSelectedSpellBookItem", "PickupSpellBookItem",
+    "GetSpellLink", "ChatEdit_InsertLink", "SetOverrideBindingClick", "ClearOverrideBindings",
+    "SecureHandlerSetFrameRef", "SecureHandlerExecute", "SecureHandlerWrapScript", "RegisterStateDriver",
+    "SecureCmdOptionParse", "SpellFlyout", "ToggleSpellBook", "UpdateMicroButtons", "CloseAllWindows",
+    "MicroButtonTooltipText", "GameTooltip_AddNewbieTip", "SLASH_CLICK1", "SLASH_PET_AUTOCASTTOGGLE1", "PAGE_NUMBER",
+    "SPELLBOOK_AVAILABLE_AT", "SPELLBOOK_ABILITIES_BUTTON", "NEWBIE_TOOLTIP_SPELLBOOK", "TRADE_SKILLS",
   },
   addons = { "Blizzard_ArenaUI", "Blizzard_TimeManager" },
 }

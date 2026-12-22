@@ -16,11 +16,23 @@ function SpellbookUI:Active()
 end
 
 -- DragonUI's spellbook settings (database.lua) that have a 5.4.8 meaning; the rest are rulings in the doc.
+-- book* and the filters belong to DragonUI's own book (Book*.lua, docs/2026-12-23-spellbook-book.md).
 ns.UF:RegisterSkin({ key = "spellbook", module = "SpellbookUI", label = "Spellbook",
-  defaults = { options = { scale = 1, highlightUnbound = false } } })
+  defaults = { options = { scale = 1, highlightUnbound = false, book = true, bookScale = 0.8, onePage = false,
+    hidePassives = false, hideUnlearned = false } } })
 ns.Settings:Register("spellbook", {
-  { key = "options.scale", kind = "slider", label = "Scale", min = 0.5, max = 1.2, step = 0.05, group = "size",
+  { key = "options.book", kind = "check", label = "Use the DragonUI book (search, filters, two pages)",
+    group = "features", scope = "look" },
+  { key = "options.bookScale", kind = "slider", label = "Book scale", min = 0.5, max = 1.2, step = 0.05,
+    group = "size", scope = "look" },
+  { key = "options.onePage", kind = "check", label = "Book: one page instead of two", group = "features",
     scope = "look" },
+  { key = "options.hidePassives", kind = "check", label = "Book: hide passive spells", group = "features",
+    scope = "look" },
+  { key = "options.hideUnlearned", kind = "check", label = "Book: hide spells not learned yet", group = "features",
+    scope = "look" },
+  { key = "options.scale", kind = "slider", label = "Blizzard book scale", min = 0.5, max = 1.2, step = 0.05,
+    group = "size", scope = "look" },
   { key = "options.highlightUnbound", kind = "check", label = "Glow on spells that sit on no action bar",
     group = "features", scope = "look" },
 })
@@ -49,6 +61,12 @@ local ATLAS = {
     px(447, 512) },
   ["spellbook-item-iconframe-hover"] = { ELEMENTS, 132, 125, px(288, 1024), px(420, 1024), px(320, 512), px(445, 512) },
   ["spellbook-item-unassigned-glow"] = { ELEMENTS, 127, 127, px(424, 1024), px(551, 1024), px(320, 512), px(447, 512) },
+  ["spellbook-divider"] = { BG, 657, 11, px(8, 1024), px(665, 1024), px(880, 1024), px(891, 1024) },
+  ["spellbook-list-backplate"] = { BG, 316, 106, px(672, 1024), px(988, 1024), px(880, 1024), px(986, 1024) },
+  ["spellbook-corner-flipbook-evergreen"] = { ELEMENTS, 600, 310, px(4, 1024), px(604, 1024), px(4, 512),
+    px(314, 512) },
+  ["spellbook-item-petautocast-corners"] = { ELEMENTS, 90, 90, px(904, 1024), px(994, 1024), px(320, 512),
+    px(410, 512) },
 }
 SpellbookUI.ATLAS = ATLAS
 SpellbookUI.INK = { 0.1804, 0.1059, 0.0588 }
@@ -149,6 +167,7 @@ local TAB_ART = {
   MiddleDisabled = { 1, 42, 0, 0.015625, 0.00390625, 0.167969 },
 }
 local SIDES = { { "Left", "Right", "Middle" }, { "LeftDisabled", "RightDisabled", "MiddleDisabled" } }
+SpellbookUI.TAB_ART, SpellbookUI.TAB_FILE = TAB_ART, TABS
 local NUM_TABS, NUM_SKILL_TABS, TAB_MIN, TAB_PAD = 5, 8, 64, 32
 local saved, glows, hooked = {}, {}, {}
 
