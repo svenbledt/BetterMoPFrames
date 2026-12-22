@@ -61,7 +61,45 @@ local function types(...)
   return out
 end
 
-function ns.ProbePlate(plate)
+-- Owner 2026-12-23: channels on enemy plates kept the cast art. Records what the client feeds a plate's
+-- cast bar (range, values over time, the fill's own crop) and, for the target, UnitChannelInfo.
+local castLog
+local function sample(p, rec)
+  local fill = p.cast:GetStatusBarTexture()
+  local l, _, _, _, r = fill:GetTexCoord()
+  rec.values[#rec.values + 1] = string.format("%.2f v=%.3f fillW=%.1f/%.1f tc=%.2f-%.2f", GetTime() - rec.t0,
+    p.cast:GetValue() or -1, fill:GetWidth(), p.cast:GetWidth(), l or -1, r or -1)
+end
+
+local function probeCast(p)
+  local cast = p.cast
+  local rec
+  cast:HookScript("OnShow", function()
+    if not (ns.db and ns.db.probe) then return end
+    castLog = castLog or {}
+    ns.db.probe.casts = castLog
+    local lo, hi = cast:GetMinMaxValues()
+    rec = { t0 = GetTime(), spell = p.spell and p.spell:GetText(), name = p.name:GetText(),
+      range = tostring(lo) .. "-" .. tostring(hi), shield = p.shield and p.shield:IsShown(), values = {} }
+    if UnitExists("target") and UnitName("target") == rec.name then
+      rec.targetChannel = tostring((UnitChannelInfo("target")))
+      rec.targetCast = tostring((UnitCastingInfo("target")))
+    end
+    table.insert(castLog, 1, rec)
+    if #castLog > 12 then table.remove(castLog) end
+    sample(p, rec)
+  end)
+  cast:HookScript("OnValueChanged", function()
+    if rec and #rec.values < 12 then sample(p, rec) end
+  end)
+  cast:HookScript("OnHide", function()
+    if rec then rec.lasted = string.format("%.2f", GetTime() - rec.t0) end
+    rec = nil
+  end)
+end
+
+function ns.ProbePlate(plate, p)
+  if p and p.cast and p.spell then probeCast(p) end
   if not ns.db or not ns.db.probe or ns.db.probe.plates then return end
   local bars, names = plate:GetChildren()
   local rec = { name = plate:GetName(), children = plate:GetNumChildren(), plateRegions = types(plate:GetRegions()) }

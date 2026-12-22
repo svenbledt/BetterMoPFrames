@@ -43,7 +43,7 @@ end
 function Nameplates:Add(plate)
   local p = parts(plate)
   self.plates[plate] = p
-  if ns.ProbePlate then ns.ProbePlate(plate) end
+  if ns.ProbePlate then ns.ProbePlate(plate, p) end
   for _, fn in ipairs(self.callbacks) do fn(plate, p) end
 end
 
