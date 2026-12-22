@@ -150,4 +150,88 @@ function T.party_number_in_arena(load)
   assert(a.G.PartyMemberFrame3.name:GetText() == "3", "zone change did not relabel")
 end
 
+-- Blizzard_CompactRaidFrames and CompactUnitFrame.lua (build 18414): the container is parented to the
+-- manager, groups are made on demand, the Update* functions run per compact unit frame.
+local function raidWorld(a)
+  local w, G = a.world, a.G
+  local unit = w:MakeFrame("CompactRaidFrame1", true)
+  unit.name, unit.roleIcon, unit.aggroHighlight = w:MakeFontString(), w:MakeTexture(), w:MakeTexture()
+  w.unit = unit
+  for _, fn in ipairs({ "CompactUnitFrame_UpdateName", "CompactUnitFrame_UpdateRoleIcon",
+    "CompactUnitFrame_UpdateAggroHighlight", "CompactRaidFrameContainer_LayoutFrames",
+    "CompactRaidFrameManager_Expand", "CompactRaidFrameManager_Collapse" }) do
+    G[fn] = function(f) if f and f.collapsed ~= nil then f.collapsed = fn:find("Collapse") ~= nil end end
+  end
+  local manager = w:MakeFrame("CompactRaidFrameManager")
+  manager.collapsed = true
+  manager.bg = manager:CreateTexture("CompactRaidFrameManagerBg")
+  manager.toggleButton = w:MakeFrame("CompactRaidFrameManagerToggleButton")
+  manager.displayFrame = w:MakeFrame("CompactRaidFrameManagerDisplayFrame")
+  local container = w:MakeFrame("CompactRaidFrameContainer")
+  container.borderFrame = w:MakeFrame("CompactRaidFrameContainerBorderFrame")
+  manager.container = container
+end
+
+local function makeParty(a)
+  local party = a.world:MakeFrame("CompactPartyFrame")
+  party.title = a.world:MakeFrame("CompactPartyFrameTitle")
+  party.borderFrame = a.world:MakeFrame("CompactPartyFrameBorderFrame")
+  return party
+end
+
+function T.raid_frames_untouched_by_default(load)
+  local a = boot(load, raidWorld)
+  a.G.CompactUnitFrame_UpdateName(a.world.unit)
+  a.G.CompactRaidFrameContainer_LayoutFrames(a.G.CompactRaidFrameContainer)
+  assert(a.world.unit.name:GetAlpha() == 1 and a.G.CompactRaidFrameManagerBg:GetAlpha() == 1)
+  assert(a.G.CompactRaidFrameContainerBorderFrame:GetAlpha() == 1)
+end
+
+function T.raid_frames_hide_names_roles_and_aggro(load)
+  local a = boot(load, raidWorld)
+  local u = a.world.unit
+  set(a, "raid", "options.hideNames", true, "look")
+  set(a, "raid", "options.hideRoles", true, "look")
+  set(a, "raid", "options.hideAggro", true, "look")
+  assert(u.name:GetAlpha() == 0 and u.roleIcon:GetAlpha() == 0 and u.aggroHighlight:GetAlpha() == 0,
+    "regions of a known frame not hidden at once")
+  local late = a.world:MakeFrame("CompactRaidFrame2", true)
+  late.name, late.roleIcon, late.aggroHighlight = a.world:MakeFontString(), a.world:MakeTexture(), a.world:MakeTexture()
+  a.G.CompactUnitFrame_UpdateRoleIcon(late)
+  assert(late.roleIcon:GetAlpha() == 0, "role icon of a frame made later shown")
+  set(a, "raid", "options.hideNames", false, "look")
+  assert(u.name:GetAlpha() == 1, "name not given back")
+end
+
+function T.raid_party_title_and_borders_hide(load)
+  local a = boot(load, raidWorld)
+  set(a, "raid", "options.hideTitle", true, "look")
+  set(a, "raid", "options.hideBorder", true, "look")
+  assert(a.G.CompactRaidFrameContainerBorderFrame:GetAlpha() == 0, "container border shown")
+  local party = makeParty(a)
+  a.G.CompactRaidFrameContainer_LayoutFrames(a.G.CompactRaidFrameContainer)
+  assert(party.title:GetAlpha() == 0 and party.borderFrame:GetAlpha() == 0, "party frame title or border shown")
+  set(a, "raid", "options.hideTitle", false, "look")
+  assert(party.title:GetAlpha() == 1, "title not given back")
+end
+
+function T.raid_manager_fades_until_moused_over(load)
+  local a = boot(load, raidWorld)
+  local m = a.G.CompactRaidFrameManager
+  set(a, "raid", "options.hideManager", true, "look")
+  assert(m.bg:GetAlpha() == 0 and m.toggleButton:GetAlpha() == 0 and m.displayFrame:GetAlpha() == 0, "not faded")
+  assert(m:GetAlpha() == 1, "manager alpha would fade the raid frames parented to it")
+  m.toggleButton.scripts.OnEnter(m.toggleButton)
+  assert(m.toggleButton:GetAlpha() == 1, "not shown on mouse-over")
+  m.toggleButton.scripts.OnLeave(m.toggleButton)
+  assert(m.toggleButton:GetAlpha() == 0, "not faded after the mouse left")
+  a.G.CompactRaidFrameManager_Expand(m)
+  m.scripts.OnLeave(m)
+  assert(m.bg:GetAlpha() == 1, "faded while expanded")
+  a.G.CompactRaidFrameManager_Collapse(m)
+  assert(m.bg:GetAlpha() == 0, "not faded on collapse")
+  set(a, "raid", "options.hideManager", false, "look")
+  assert(m.bg:GetAlpha() == 1, "manager not given back")
+end
+
 return T

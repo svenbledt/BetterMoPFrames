@@ -66,6 +66,7 @@ add({
   each("ArenaEnemyFrame%dName", 5), each("ArenaEnemyFrame%dClassPortrait", 5),
   -- FrameXML build 18414 (PartyFrameTemplates.xml, Blizzard_ArenaUI.xml, LossOfControlFrame.xml)
   each("PartyMemberFrame%dRoleIcon", 4), "ArenaEnemyFrames", "ArenaPrepFrames", "LossOfControlFrame",
+  "CompactRaidFrameManager", "CompactRaidFrameContainer",
 })
 
 for _, bar in ipairs({ "CastingBarFrame", "PetCastingBarFrame" }) do
@@ -287,6 +288,9 @@ ns.Names = {
     "MerchantFrame_UpdateMerchantInfo", "MerchantFrame_UpdateBuybackInfo", "GameTooltip_ShowCompareItem",
     "ContainerFrame_GenerateFrame", "ContainerFrame_UpdateCooldown", "LootFrame_UpdateButton",
     "UnitCanAssist", "UnitIsFriend", "GetNumCompanions", "GetCompanionInfo",
+    "UnitFrame_OnEvent", "CompactUnitFrame_UpdateName", "CompactUnitFrame_UpdateRoleIcon", "CompactUnitFrame_UpdateAggroHighlight",
+    "CompactRaidFrameContainer_LayoutFrames", "CompactRaidFrameManager_Expand", "CompactRaidFrameManager_Collapse",
+    "PVPReadyDialog_Display", "LossOfControlFrame_SetUpDisplay",
   },
   methods = {
     { object = "PlayerFrame", method = "SetUserPlaced" },
