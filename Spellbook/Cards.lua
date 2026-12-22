@@ -188,7 +188,8 @@ end
 
 local function barsChanged()
   bound = nil
-  if not SpellbookUI.applied then return end
+  -- Stance and vehicle swaps fire this for every slot; a closed book repaints when Blizzard next updates it.
+  if not (SpellbookUI.applied and SpellBookFrame:IsShown() and SpellbookUI.Option("highlightUnbound")) then return end
   for _, card in pairs(cards) do
     if card.state then paintGlow(card) end
   end
