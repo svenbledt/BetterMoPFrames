@@ -94,20 +94,13 @@ function T.frames_restyled_later_are_darkened_through_the_engine(load)
   color(piece(a, "target", target, "ring"), 0.09, 0.09, 0.09, "target elite ring")
 end
 
-function T.window_chrome_darkened_and_restored(load)
+-- Neither DragonUI nor BetterBlizzFrames darkens windows (owner 2026-12-23: parity, one dark mode).
+function T.window_chrome_stays_bright(load)
   local a = boot(load, true)
   local win = a.world:MakeFrame("FriendsFrame")
   a.ns.Chrome.Apply(win, "PortraitFrameTemplate", { stock = false, portrait = false, close = false })
-  local pieces = a.ns.Chrome.Pieces(win)
-  color(pieces.TopLeftCorner, 0.15, 0.15, 0.15, "window corner")
-  color(pieces.RightEdge, 0.15, 0.15, 0.15, "window edge")
-  local trim = a.world:MakeFrame("PaperDollTrim")
-  local inner = a.ns.Chrome.ApplyLayout(trim, "InsetFrameTemplate")
-  color(inner.BottomEdge, 0.15, 0.15, 0.15, "inset trim from ApplyLayout")
-  a.ns.DarkMode.db.enabled = false
   a.ns.DarkMode:Refresh()
-  color(pieces.TopLeftCorner, 1, 1, 1, "window corner after dark mode off")
-  color(inner.BottomEdge, 1, 1, 1, "inset trim after dark mode off")
+  color(a.ns.Chrome.Pieces(win).TopLeftCorner, 1, 1, 1, "window corner darkened")
 end
 
 -- Button art and micro/bag backgrounds are ours (ActionBars/Buttons.lua, MicroArt.lua): border and slot only.

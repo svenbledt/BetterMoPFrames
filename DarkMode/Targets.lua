@@ -110,9 +110,3 @@ for key, name in pairs(SWING) do
   end)
 end
 
--- Window chrome (ns.Chrome), every frame and inset laid so far; later ones are tinted as they are laid.
-Register(nil, function(paint)
-  for _, list in pairs(ns.Chrome.layouts) do
-    for _, tex in pairs(list) do paint(tex) end
-  end
-end)

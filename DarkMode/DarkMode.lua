@@ -120,16 +120,11 @@ function DarkMode:Sweep(skinKey)
 end
 
 -- One central hook: every skin's look (UF:Restyle) re-runs that skin's targets; the darkmode
--- skin's own Restyle is a settings change. Window chrome is tinted as ns.Chrome lays it.
+-- skin's own Restyle is a settings change. Windows stay bright, as in DragonUI and BBF.
 hooksecurefunc(ns.UF, "Restyle", function(_, key)
   if key == "darkmode" then DarkMode:Refresh() else DarkMode:Sweep(key) end
 end)
 hooksecurefunc(ns.UF, "OnProfileChanged", function() DarkMode:Refresh() end)
-hooksecurefunc(ns.Chrome, "ApplyLayout", function(owner)
-  local pieces = DarkMode.applied and ns.Chrome.layouts[owner]
-  if not pieces then return end
-  for _, tex in pairs(pieces) do paint(tex) end
-end)
 
 ns:RegisterEvent("PLAYER_LOGIN", function() DarkMode:Refresh() end)
 -- Late art (bag slots, micro backgrounds, button art after combat) is caught by a second sweep.
