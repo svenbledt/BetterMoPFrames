@@ -130,6 +130,8 @@ add({ { pattern = "ChatFrame%dBackground", count = 10 }, { pattern = "ChatFrame%
 
 -- Our own frames that skins place (created by this addon, so always present).
 add({ "BetterMoPFramesGCD", "BetterMoPFramesTooltipAnchor" })
+-- Blizzard frames the extras (Extras/) hook.
+add({ "InterfaceOptionsCameraPanelMaxDistanceSlider" })
 
 -- Tooltips Tooltip/Tooltip.lua restyles.
 add({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "GameTooltipStatusBar",

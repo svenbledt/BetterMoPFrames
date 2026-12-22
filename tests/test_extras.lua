@@ -85,10 +85,10 @@ function T.extras_get_switches_and_pages(load)
   local a = boot(load)
   a.ns.Options:Toggle()
   local general = a.ns.Options.window.pages.general
-  for _, field in ipairs({ "partyInvites" }) do
+  for _, field in ipairs({ "partyInvites", "camera" }) do
     assert(general[field], "no General-page switch for " .. field)
   end
-  for _, key in ipairs({ "partyInvites" }) do
+  for _, key in ipairs({ "partyInvites", "camera" }) do
     assert(listed(a, key), "no options page for " .. key)
   end
   local headers = a.ns.Options.window.list.headers
@@ -97,6 +97,31 @@ function T.extras_get_switches_and_pages(load)
   a.ns.Options:Toggle()
   assert(not listed(a, "partyInvites"), "page listed for a switched-off extra")
   assert(a.ns.Options.window.list.headers <= headers, "a switched-off extra added a header")
+end
+
+-- DragonUI camera.lua: cameraDistanceMaxFactor past the 2 the Interface slider allows; the player's own
+-- value comes back when the option goes off.
+local function cameraWorld(a)
+  a.world.cvars.cameraDistanceMaxFactor = "1.5"
+  a.slider = a.world:MakeFrame("InterfaceOptionsCameraPanelMaxDistanceSlider")
+end
+
+function T.camera_untouched_by_default(load)
+  local a = boot(load, cameraWorld)
+  assert(a.world.cvars.cameraDistanceMaxFactor == "1.5", "camera changed with the option off")
+end
+
+function T.camera_factor_applied_and_given_back(load)
+  local a = boot(load, cameraWorld)
+  a.ns.UF:Set("camera", "options.maxDistance", true, "look")
+  assert(a.world.cvars.cameraDistanceMaxFactor == "3.4", "factor not applied")
+  a.ns.UF:Set("camera", "options.factor", 2.5, "look")
+  assert(a.world.cvars.cameraDistanceMaxFactor == "2.5", "factor change not applied")
+  a.world.cvars.cameraDistanceMaxFactor = "2"
+  a.slider:GetScript("OnValueChanged")(a.slider, 2)
+  assert(a.world.cvars.cameraDistanceMaxFactor == "2.5", "Blizzard's slider won")
+  a.ns.UF:Set("camera", "options.maxDistance", false, "look")
+  assert(a.world.cvars.cameraDistanceMaxFactor == "1.5", "player's own value not given back")
 end
 
 return T

@@ -42,6 +42,7 @@ Nameplates\Auras.lua
 Nameplates\Extras.lua
 Extras\Extras.lua
 Extras\PartyInvites.lua
+Extras\Camera.lua
 ActionBars\Buttons.lua
 ActionBars\Cooldowns.lua
 ActionBars\GCD.lua
