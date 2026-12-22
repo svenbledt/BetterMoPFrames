@@ -1,5 +1,5 @@
--- The /bmf options window: General, Unit frames, Castbars and Profiles tabs. Frame tabs
--- list the frames on the left and show the chosen frame's rows on the right.
+-- The /bmf options window: tabs along the top, each with its own list of pages on the left;
+-- the chosen page's rows show on the right.
 local _, ns = ...
 
 local Options = {}
@@ -29,14 +29,19 @@ end
 
 -- Interface modules with an on/off switch on the General page; each lists its own section.
 local MODULES = {
-  { key = "ActionBars", label = "Action bars", field = "actionBars", section = "Action bars" },
-  { key = "MinimapUI", label = "Minimap", field = "minimap", section = "Minimap" },
-  { key = "ChatUI", label = "Chat", field = "chat", section = "Chat" },
-  { key = "TooltipUI", label = "Tooltip", field = "tooltip", section = "Tooltip" },
-  { key = "Nameplates", label = "Nameplates", field = "nameplates", section = "Nameplates" },
-  { key = "BuffsUI", label = "Buffs", field = "buffs", section = "Buffs" },
-  { key = "TrackerUI", label = "Quest tracker", field = "tracker", section = "Quest tracker" },
+  { key = "ActionBars", label = "Action bars", field = "actionBars", section = "Action bars", tab = "bars" },
+  { key = "MinimapUI", label = "Minimap", field = "minimap", section = "Minimap", tab = "ui" },
+  { key = "ChatUI", label = "Chat", field = "chat", section = "Chat", tab = "ui" },
+  { key = "TooltipUI", label = "Tooltip", field = "tooltip", section = "Tooltip", tab = "ui" },
+  { key = "BuffsUI", label = "Buffs", field = "buffs", section = "Buffs", tab = "ui" },
+  { key = "TrackerUI", label = "Quest tracker", field = "tracker", section = "Quest tracker", tab = "ui" },
+  { key = "Nameplates", label = "Nameplates", field = "nameplates", section = "Nameplates", tab = "plates" },
 }
+
+-- Owner 2026-12-22: one list grew too long; a module's `tab` picks where its section goes.
+local TABS = { { key = "general", label = "General" }, { key = "unit", label = "Unit frames" },
+  { key = "bars", label = "Action bars" }, { key = "ui", label = "Interface" }, { key = "plates", label = "Nameplates" },
+  { key = "windows", label = "Windows" } }
 
 local function generalPage(page)
   local open = ns.W.Button(page, "Open editor mode", function()
@@ -90,12 +95,8 @@ function Options:Build()
   local win = ns.W.Window("BetterMoPFramesOptions", "BetterMoPFrames", WIDTH, HEIGHT, true)
   self.window = win
   local inset = win.Inset
-  local list = ns.W.CategoryList(inset)
-  list:SetPoint("TOPLEFT", inset, "TOPLEFT", 1, -12)
-  list:SetPoint("BOTTOMLEFT", inset, "BOTTOMLEFT", 1, 12)
-  list:SetWidth(LIST_W)
   local content = CreateFrame("Frame", nil, inset)
-  content:SetPoint("TOPLEFT", list, "TOPRIGHT", LIST_GAP, 0)
+  content:SetPoint("TOPLEFT", inset, "TOPLEFT", 1 + LIST_W + LIST_GAP, -12)
   content:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", -20, 12)
   content:SetSize(WIDTH - 2 * 17 - LIST_W - LIST_GAP - 21, HEIGHT - 64 - 42 - 24)
   local title = content:CreateFontString(nil, "ARTWORK")
@@ -126,34 +127,69 @@ function Options:Build()
   end
   win.pages = pages
 
-  local function add(key, text, build)
-    local b = list:AddItem(text, function() show(key, text, build) end)
+  -- One list per tab, each in its own holder (the kit's scroll bar sits on the list's parent).
+  win.tabs, win.list = {}, { buttons = {} }
+  local byKey, tabOf = {}, {}
+  local function pick(tab)
+    for _, t in ipairs(win.tabs) do
+      t:SetSelected(t == tab)
+      if t == tab then t.holder:Show() else t.holder:Hide() end
+    end
+  end
+  for i, spec in ipairs(TABS) do
+    local holder = CreateFrame("Frame", nil, inset)
+    holder:SetAllPoints(inset)
+    local list = ns.W.CategoryList(holder)
+    list:SetPoint("TOPLEFT", inset, "TOPLEFT", 1, -12)
+    list:SetPoint("BOTTOMLEFT", inset, "BOTTOMLEFT", 1, 12)
+    list:SetWidth(LIST_W)
+    local tab
+    tab = ns.W.Tab(win, spec.label, function()
+      pick(tab)
+      local b = tab.list.buttons[1]
+      if b then b:GetScript("OnClick")(b) end
+    end)
+    tab:SetPoint("BOTTOMLEFT", inset, "TOPLEFT", i == 1 and 8 or 0, 0)
+    if i > 1 then tab:SetPoint("BOTTOMLEFT", win.tabs[i - 1], "BOTTOMRIGHT", 2, 0) end
+    tab.list, tab.holder = list, holder
+    win.tabs[i] = tab
+    byKey[spec.key] = tab
+  end
+  local function add(tabKey, key, text, build)
+    local tab = byKey[tabKey]
+    local b = tab.list:AddItem(text, function()
+      pick(tab)
+      show(key, text, build)
+    end)
     b.key = key
+    tabOf[key] = tab
+    win.list.buttons[#win.list.buttons + 1] = b
     return b
   end
-  list:AddHeader("BetterMoPFrames")
-  local first = add("general", "General", generalPage)
-  add("profiles", "Profiles", function(page) Options:BuildProfiles(page) end)
-  list:Gap()
-  list:AddHeader("Unit frames")
+  local first = add("general", "general", "General", generalPage)
+  add("general", "profiles", "Profiles", function(page) Options:BuildProfiles(page) end)
+  byKey.unit.list:AddHeader("Unit frames")
   for _, skin in ipairs(listedSkins(false)) do
-    add(skin.key, skin.label, function(page) framePage(page, skin, false) end)
+    add("unit", skin.key, skin.label, function(page) framePage(page, skin, false) end)
   end
-  list:Gap()
+  byKey.unit.list:Gap()
+  byKey.unit.list:AddHeader("Castbars")
+  for _, skin in ipairs(listedSkins(true)) do
+    add("unit", skin.key, skin.label, function(page) framePage(page, skin, true) end)
+  end
   for _, m in ipairs(MODULES) do
     if ns[m.key]:Active() then
+      local list = byKey[m.tab].list
       list:AddHeader(m.section)
       for _, skin in ipairs(listedSkins(false, m.key)) do
-        add(skin.key, skin.label, function(page) framePage(page, skin, false) end)
+        add(m.tab, skin.key, skin.label, function(page) framePage(page, skin, false) end)
       end
       list:Gap()
     end
   end
-  list:AddHeader("Castbars")
-  for _, skin in ipairs(listedSkins(true)) do
-    add(skin.key, skin.label, function(page) framePage(page, skin, true) end)
+  for _, tab in ipairs(win.tabs) do
+    if not tab.list.buttons[1] then tab:Hide() end
   end
-  win.list = list
   first:GetScript("OnClick")(first)
   return win
 end

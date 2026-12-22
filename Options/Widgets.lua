@@ -131,6 +131,14 @@ end
 -- end LIST_ROOM in, so the scroll bar has its own gutter instead of covering them.
 local LIST_ROOM = 176
 
+-- A ForeverUI tab sized to its text; the window selects one at a time.
+function W.Tab(parent, text, onClick)
+  local tab = FUI.CreateTab(parent)
+  tab:SetTabText(text)
+  tab:SetScript("OnClick", onClick)
+  return tab
+end
+
 function W.CategoryList(parent)
   local list = CreateFrame("ScrollFrame", nil, parent)
   local child = CreateFrame("Frame", nil, list)

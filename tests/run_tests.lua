@@ -39,15 +39,31 @@ local function tocFiles()
   return files
 end
 
+-- Folders of skins and UI modules; engine tests load without them. One line per module folder.
+local UI_DIRS = {
+  "UnitFrames/Skins/",
+  "ActionBars/",
+  "Minimap/",
+  "Chat/",
+  "Tooltip/",
+  "Nameplates/",
+  "Buffs/",
+  "Tracker/",
+}
+local function uiModule(path)
+  for _, dir in ipairs(UI_DIRS) do
+    if path:sub(1, #dir) == dir then return true end
+  end
+  return false
+end
+
 -- Loads every TOC Lua file into a clean stub world, the way the client does.
 -- load({ skins = false }) leaves out UnitFrames/Skins and the UI modules for tests of the engine itself.
 local function loadAddon(opts)
   local world = stub.newWorld()
   local ns = {}
   for _, path in ipairs(tocFiles()) do
-    if not (opts and opts.skins == false and (path:match("^UnitFrames/Skins/") or path:match("^ActionBars/")
-      or path:match("^Minimap/") or path:match("^Chat/") or path:match("^Tooltip/")
-      or path:match("^Nameplates/") or path:match("^Buffs/") or path:match("^Tracker/"))) then
+    if not (opts and opts.skins == false and uiModule(path)) then
       local chunk = assert(loadfile(path))
       setfenv(chunk, world.G)
       chunk("BetterMoPFrames", ns)

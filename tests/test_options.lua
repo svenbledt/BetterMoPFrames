@@ -183,7 +183,7 @@ end
 function T.category_list_scrolls(load)
   local a = bootFull(load)
   a.ns.Options:Toggle()
-  local list = a.ns.Options.window.list
+  local list = a.ns.Options.window.tabs[2].list
   local child = list.GetScrollChild and list:GetScrollChild()
   assert(child, "category list is not a scroll frame")
   assert(list.buttons[1]:GetParent() == child, "rows not inside the scrolling child")
@@ -200,7 +200,7 @@ end
 function T.category_scroll_bar_has_its_own_gutter(load)
   local a = bootFull(load)
   a.ns.Options:Toggle()
-  local list = a.ns.Options.window.list
+  local list = a.ns.Options.window.tabs[2].list
   local room = list.contentWidth
   assert(room and room <= 197 - 19, "no gutter left for the scroll bar")
   for _, h in ipairs(list.headerFrames) do
@@ -209,6 +209,26 @@ function T.category_scroll_bar_has_its_own_gutter(load)
   for _, b in ipairs(list.buttons) do
     assert(7 + b:GetWidth() <= room, "row runs under the scroll bar")
   end
+end
+
+-- Owner 2026-12-22: one long list "gets stacked"; sections sit under tabs.
+function T.sections_sit_under_tabs(load)
+  local a = bootFull(load)
+  a.ns.Options:Toggle()
+  local win = a.G.BetterMoPFramesOptions
+  local names = {}
+  for _, tab in ipairs(win.tabs) do names[#names + 1] = tab.Text:GetText() end
+  local want = { "General", "Unit frames", "Action bars", "Interface", "Nameplates" }
+  for i, label in ipairs(want) do assert(names[i] == label, "tab " .. i .. " is " .. tostring(names[i])) end
+  a.ns.Options:Select("minimap")
+  local shown = 0
+  for _, tab in ipairs(win.tabs) do
+    if tab.holder:IsShown() then shown = shown + 1 end
+    assert(tab:IsSelected() == (tab.Text:GetText() == "Interface"), "wrong tab selected")
+  end
+  assert(shown == 1 and win.tabs[4].holder:IsShown(), "minimap page not under the Interface tab")
+  a.ns.Options:Select("player")
+  assert(win.tabs[2].holder:IsShown() and not win.tabs[4].holder:IsShown(), "tab did not follow the page")
 end
 
 return T
