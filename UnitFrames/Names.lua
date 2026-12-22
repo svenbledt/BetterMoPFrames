@@ -343,6 +343,7 @@ ns.Names = {
     "ComboFrame_Update", "ComboPoint1", "ComboPoint1Highlight", "ComboPoint1Shine", "ComboPoint5Highlight",
     "UIFrameFadeRemoveFrame", "TotemFrameTotem1", "TotemFrameTotem1Duration", "TotemFrameTotem1IconCooldown",
     "EclipseBarFramePowertext", "GetQuestLogRewardXP", "SelectQuestLogEntry", "GetQuestLogSelection",
+    "MirrorTimer1Border", "MirrorTimer2Border", "MirrorTimer3Border", "LootSlot",
   },
   addons = { "Blizzard_ArenaUI", "Blizzard_TimeManager" },
 }

@@ -20,6 +20,7 @@ local function borderFor(button)
   return border
 end
 ns.AuraBorder = borderFor
+ns.AuraBorders = bordered
 
 local function eachShown(prefix, fn)
   local i = 1

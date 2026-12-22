@@ -11,7 +11,8 @@ function DarkMode:Blocker() return nil end
 function DarkMode:Active() return self.db ~= nil and self.db.enabled == true end
 
 ns.UF:RegisterSkin({ key = "darkmode", module = "DarkMode", label = "Dark mode",
-  defaults = { options = { intensity = 3, customColor = false, color = { 0.15, 0.15, 0.15 } } } })
+  defaults = { options = { intensity = 3, customColor = false, color = { 0.15, 0.15, 0.15 }, auras = true,
+    nameplates = true, tooltip = true } } })
 local function channel(i, label)
   return { key = "options.color", index = i, kind = "slider", label = label, min = 0, max = 1, step = 0.05,
     group = "color", scope = "look" }
@@ -20,6 +21,10 @@ ns.Settings:Register("darkmode", {
   { key = "options.intensity", kind = "select", label = "Intensity", group = "features", scope = "look",
     choices = { { value = 1, label = "Light (subtle)" }, { value = 2, label = "Medium (balanced)" },
       { value = 3, label = "Dark (maximum)" } } },
+  { key = "options.auras", kind = "check", label = "Buff borders", group = "features", scope = "look" },
+  { key = "options.nameplates", kind = "check", label = "Nameplate borders and combo points", group = "features",
+    scope = "look" },
+  { key = "options.tooltip", kind = "check", label = "Tooltip border", group = "features", scope = "look" },
   { key = "options.customColor", kind = "check", label = "Custom colour", group = "color", scope = "look" },
   channel(1, "Red"), channel(2, "Green"), channel(3, "Blue"),
 })
@@ -30,6 +35,7 @@ local UF_FACTOR = 0.6
 local tint, ufTint = { 1, 1, 1 }, { 1, 1, 1 }
 
 local function opt(key) return ns.UF:Get("darkmode", "options." .. key) end
+function DarkMode:Opt(key) return opt(key) == true end
 local function clamp(v) return math.max(0, math.min(1, tonumber(v) or 0)) end
 
 local function readTint()
@@ -104,14 +110,19 @@ local function restoreAll()
   DarkMode.applied = false
 end
 
+-- A full refresh hands every colour back first, so a target switched off since the last one is undone.
 function DarkMode:Refresh()
-  if not self:Active() then
-    if self.applied then restoreAll() end
-    return
-  end
+  if self.applied then restoreAll() end
+  if not self:Active() then return end
   readTint()
   self.applied = true
   for _, source in ipairs(self.sources) do source(paint) end
+end
+
+-- BetterBlizzFrames' dark tooltip: Tooltip/ reads this for its border instead of the grey edge.
+function DarkMode:TooltipEdge()
+  if not (self.applied and opt("tooltip")) then return nil end
+  return { tint[1], tint[2], tint[3] }
 end
 
 function DarkMode:Sweep(skinKey)

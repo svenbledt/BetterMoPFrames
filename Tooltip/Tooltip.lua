@@ -161,12 +161,21 @@ local function onAura(tt, unit, index, filter)
   addId(tt, id)
 end
 
+-- Dark mode (DarkMode/) supplies a dark edge while it is on; class and reaction colours still win.
+local function edge()
+  return ns.DarkMode and ns.DarkMode:TooltipEdge() or EDGE
+end
+
 local function skin(tt)
   tt:SetBackdrop(BACKDROP)
   tt:SetBackdropColor(BG[1], BG[2], BG[3], BG[4])
-  tt:SetBackdropBorderColor(EDGE[1], EDGE[2], EDGE[3])
+  local e = edge()
+  tt:SetBackdropBorderColor(e[1], e[2], e[3])
   tt:HookScript("OnShow", function(self) self:SetBackdropColor(BG[1], BG[2], BG[3], BG[4]) end)
-  tt:HookScript("OnTooltipCleared", function(self) self:SetBackdropBorderColor(EDGE[1], EDGE[2], EDGE[3]) end)
+  tt:HookScript("OnTooltipCleared", function(self)
+    local c = edge()
+    self:SetBackdropBorderColor(c[1], c[2], c[3])
+  end)
 end
 
 local function styleBar()

@@ -139,4 +139,60 @@ function T.options_page_and_switch(load)
   assert(a.ns.UF.byKey.darkmode.module == "DarkMode", "settings page must belong to the DarkMode module")
 end
 
+-- BetterBlizzFrames dark-mode extras (package E) ---------------------------------------------------
+
+-- MirrorTimer.xml / CastingBarFrame.xml (18414): MirrorTimer1Border, <bar>Border and <bar>BorderShield.
+local function extrasWorld(a)
+  a.mirror = a.world:MakeTexture("MirrorTimer1Border")
+  a.buff = a.world:MakeFrame("TargetFrameBuff1")
+  a.debuff = a.world:MakeFrame("TargetFrameDebuff1")
+  a.toggle = a.world:MakeFrame("BetterMoPFramesBuffToggle")
+  a.toggle.tex = a.toggle:CreateTexture(nil, "ARTWORK")
+end
+
+local function slice(a)
+  local s = {}
+  for i = 1, 9 do s[i] = a.world:MakeTexture() end
+  return s
+end
+
+function T.extras_tint_timers_toggle_party_castbars(load)
+  local a = boot(load, true, extrasWorld)
+  local party = a.G.BetterMoPFramesPartyCastbar1Border
+  a.ns.DarkMode:Refresh()
+  color(a.mirror, 0.15, 0.15, 0.15, "mirror timer border")
+  color(a.toggle.tex, 0.15, 0.15, 0.15, "buff collapse button")
+  if party then color(party, 0.15, 0.15, 0.15, "party castbar border") end
+end
+
+function T.extras_aura_borders_buffs_only(load)
+  local a = boot(load, true, extrasWorld)
+  local buffRing, debuffRing = a.ns.AuraBorder(a.buff), a.ns.AuraBorder(a.debuff)
+  debuffRing:SetVertexColor(0.8, 0, 0)
+  a.ns.DarkMode:Refresh()
+  color(buffRing, 0.15, 0.15, 0.15, "buff border")
+  color(debuffRing, 0.8, 0, 0, "debuff border keeps its dispel colour")
+  a.ns.UF:Set("darkmode", "options.auras", false, "look")
+  color(buffRing, 1, 1, 1, "buff border with aura darkening off")
+end
+
+function T.extras_nameplate_borders(load)
+  local a = boot(load, true, extrasWorld)
+  local p = { bg = slice(a), castFrame = slice(a) }
+  a.ns.Nameplates.plates[a.world:MakeFrame()] = p
+  a.ns.DarkMode:Refresh()
+  color(p.bg[5], 0.15, 0.15, 0.15, "plate border")
+  color(p.castFrame[1], 0.15, 0.15, 0.15, "plate castbar border")
+  a.ns.UF:Set("darkmode", "options.nameplates", false, "look")
+  color(p.bg[5], 1, 1, 1, "plate border with plate darkening off")
+end
+
+function T.extras_tooltip_edge(load)
+  local a = boot(load, true, extrasWorld)
+  local r = a.ns.DarkMode:TooltipEdge()
+  assert(r and near(r[1], 0.15), "no dark tooltip edge")
+  a.ns.UF:Set("darkmode", "options.tooltip", false, "look")
+  assert(a.ns.DarkMode:TooltipEdge() == nil, "tooltip edge with the option off")
+end
+
 return T

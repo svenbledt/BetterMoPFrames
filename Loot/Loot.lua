@@ -102,7 +102,7 @@ ns:RegisterEvent("PLAYER_LOGIN", function()
 end)
 
 -- BetterBlizzFrames' fast loot: LOOT_OPENED's argument is 1 when auto loot opened it (LootFrame.lua 18414).
--- Slots go last first, so taking one never renumbers the slots still to take.
+-- Last slot first, as BetterBlizzFrames does.
 ns:RegisterEvent("LOOT_OPENED", function(_, autoLoot)
   if autoLoot ~= 1 or not LootUI:Active() or not ns.UF:Get("lootWindow", "options.fastLoot") then return end
   for i = GetNumLootItems(), 1, -1 do LootSlot(i) end

@@ -115,6 +115,8 @@ local function combo(p, isTarget)
       bg.lit:SetSize(8, 16)
       bg.lit:SetPoint("TOPLEFT", bg, "TOPLEFT", 2, 0)
       p.combo[i] = bg
+      local dark = ns.DarkMode
+      if dark and dark.applied and dark:Opt("nameplates") then dark.Paint(bg) end
     end
   end
   if not p.comboFrame then return end
