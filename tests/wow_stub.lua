@@ -317,6 +317,17 @@ function M.newWorld()
   G.IsUsableAction = function() return true, false end
   G.IsActionInRange = function() return 1 end
   G.GetSpellCooldown = function() return 0, 0, 1 end
+  G.UnitCastingInfo = function() return nil end
+  G.UnitChannelInfo = function() return nil end
+  G.UnitCanAttack = function() return false end
+  G.UnitIsPossessed = function() return false end
+  G.IsSpellKnown = function() return false end
+  G.IsSpellInRange = function() return nil end
+  -- CastingBarFrame.lua (18414): OnLoad stores the unit and flags and enables the bar.
+  G.CastingBarFrame_OnLoad = function(bar, unit, showTradeSkills, showShield)
+    bar.unit, bar.showTradeSkills, bar.showShield, bar.showCastbar = unit, showTradeSkills, showShield, true
+  end
+  G.CastingBarFrame_OnEvent = function() end
   world.cvars = {}
   G.SetCVar = function(name, value) world.cvars[name] = tostring(value) end
   G.GetCVar = function(name) return world.cvars[name] end
