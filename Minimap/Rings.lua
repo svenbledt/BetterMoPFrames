@@ -9,6 +9,10 @@ ns.MinimapRings = Rings
 local RING = "Minimap\\minimap-trackingborder"
 local RING_COORDS = { 4 / 64, 36 / 64, 3 / 64, 35 / 64 }
 local DECORATION = { "Border", "Background", "AlphaMask" }
+-- DragonUI's collector size (NormalizeSkinned: 21 button, 25 ring). A square icon inset 2 keeps its corners
+-- under the ring's band; DragonUI's edge-to-edge stateful icons stuck out of it.
+local SIDE, INSET = 21, 2
+Rings.SIDE, Rings.RING_SIZE = SIDE, 25
 
 -- Saved looks live here, keyed weakly, rather than as fields on other addons' textures.
 local saved = setmetatable({}, { __mode = "k" })
@@ -22,12 +26,19 @@ local function isTexture(region)
   return region ~= nil and region:GetObjectType() == "Texture"
 end
 
+-- The client may hand paths back in any case, so the words match lower-cased.
 local function decoration(region)
-  local path = tostring(region:GetTexture() or "")
+  local path = tostring(region:GetTexture() or ""):lower()
   for _, word in ipairs(DECORATION) do
-    if path:find(word, 1, true) then return true end
+    if path:find(word:lower(), 1, true) then return true end
   end
   return false
+end
+
+-- LibDBIcon and WIM name their icon: then every other texture is backing art and hides.
+local function namedIcon(button)
+  local icon = rawget(button, "icon")
+  return isTexture(icon) and icon:GetParent() == button and icon or nil
 end
 
 local function snapshot(region)
@@ -58,6 +69,15 @@ local function guardCrop(region)
   end)
 end
 
+function Rings.Ring(frame)
+  local ring = frame:CreateTexture(nil, "OVERLAY")
+  ring:SetTexture(ns.UF.Media(RING))
+  ring:SetTexCoord(unpack(RING_COORDS))
+  ring:SetPoint("CENTER", frame, "CENTER", 0, 0)
+  ring:SetSize(Rings.RING_SIZE, Rings.RING_SIZE)
+  return ring
+end
+
 local function build(button)
   local normal, pushed, hover = button:GetNormalTexture(), button:GetPushedTexture(), button:GetHighlightTexture()
   local stateful = isTexture(normal) and isTexture(pushed) and normal:GetTexture() and pushed:GetTexture() and true
@@ -66,6 +86,7 @@ local function build(button)
   local w, h = button:GetSize()
   state.w, state.h = w, h
   local taken = {}
+  local named = namedIcon(button)
   local function adopt(region, list)
     if taken[region] then return end
     taken[region] = true
@@ -77,7 +98,7 @@ local function build(button)
     if isTexture(region) then
       if region == hover or region:GetDrawLayer() == "HIGHLIGHT" then
         adopt(region, state.highlights)
-      elseif decoration(region) then
+      elseif decoration(region) or (named and region ~= named) then
         taken[region] = true
         state.decorations[#state.decorations + 1] = { region = region, alpha = region:GetAlpha() }
       else
@@ -88,7 +109,12 @@ local function build(button)
   if isTexture(normal) then adopt(normal, state.icons) end
   if isTexture(pushed) then adopt(pushed, state.icons) end
   if isTexture(hover) then adopt(hover, state.highlights) end
-  if stateful then
+  if named then
+    state.primary = { named }
+    for _, region in ipairs(state.icons) do
+      if region ~= named then state.extra[#state.extra + 1] = region end
+    end
+  elseif stateful then
     state.primary = { normal, isTexture(pushed) and pushed or nil }
     for _, region in ipairs(state.icons) do
       if region ~= normal and region ~= pushed then state.extra[#state.extra + 1] = region end
@@ -97,18 +123,14 @@ local function build(button)
     state.primary = state.icons
   end
   for _, region in ipairs(state.primary) do guardCrop(region) end
-  state.ring = button:CreateTexture(nil, "OVERLAY")
-  state.ring:SetTexture(ns.UF.Media(RING))
-  state.ring:SetTexCoord(unpack(RING_COORDS))
-  state.ring:SetPoint("CENTER", button, "CENTER", 0, 0)
+  state.ring = Rings.Ring(button)
   Rings.skinned[button] = state
   return state
 end
 
 function Rings:Skin(button)
   local state = self.skinned[button] or build(button)
-  local inset = state.stateful and 0 or 2
-  local side = state.stateful and 24 or 21
+  local inset, side = INSET, SIDE
   button:SetSize(side, side)
   for _, d in ipairs(state.decorations) do d.region:SetAlpha(0) end
   for _, region in ipairs(state.extra) do region:SetAlpha(0) end
@@ -127,7 +149,7 @@ function Rings:Skin(button)
     region:ClearAllPoints()
     region:SetAllPoints(button)
   end
-  state.ring:SetSize(side + 2, side + 2)
+  state.ring:SetSize(Rings.RING_SIZE, Rings.RING_SIZE)
   state.ring:Show()
   state.active = true
 end

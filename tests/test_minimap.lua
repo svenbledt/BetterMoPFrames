@@ -199,6 +199,7 @@ function T.collector_gathers_named_addon_buttons(load)
   c.toggle:Click()
   assert(c.box:IsShown() and b:IsShown(), "left-click did not open the box")
   c.toggle:Click()
+  c.box:GetScript("OnUpdate")(c.box, 0.2)
   assert(not c.box:IsShown(), "second click did not close the box")
 end
 
@@ -500,6 +501,75 @@ function T.ring_untouched_when_module_off(load)
     a.G.IsAddOnLoaded = function(n) return n == "SexyMap" end
   end)
   assert(rings(a.bars) == 0 and a.bars.overlay:GetAlpha() == 1, "skinned with the module off")
+end
+
+-- Owner 2026-12-23 (screenshot): stray backgrounds spilled past buttons, square icons poked out of the ring,
+-- the collector's own toggle looked wrong. DragonUI minimap_collector.lua is the reference for each.
+function T.ring_shows_only_the_named_icon(load)
+  local a = boot(load, function(a)
+    ringWorld(a)
+    local w = addonButton(a, "WIM3MinimapButton")
+    local mask = w:CreateTexture(nil, "BACKGROUND")
+    mask:SetSize(20, 20)
+    mask:SetTexture("interface\\characterframe\\tempportraitalphamask")
+    mask:SetPoint("TOPLEFT", w, "TOPLEFT", 6, -6)
+    local icon = w:CreateTexture(nil, "BORDER")
+    icon:SetTexture("Interface\\AddOns\\WIM\\Skins\\Default\\minimap")
+    icon:SetPoint("TOPLEFT", w, "TOPLEFT", 6, -5)
+    w.icon, a.wimMask = icon, mask
+  end)
+  assert(a.wimMask:GetAlpha() == 0, "WIM's backing disk still drawn beside the ring")
+  assert(a.G.WIM3MinimapButton.icon:GetAlpha() == 1, "WIM's icon hidden")
+  a.ns.UF:Set("minimap", "options.buttonRing", false, "look")
+  assert(a.wimMask:GetAlpha() == 1, "backing disk not handed back")
+end
+
+function T.square_icons_fit_inside_the_ring(load)
+  local a = boot(load, function(a)
+    collectorWorld(a)
+    local b = addonButton(a, "LibDBIcon10_State")
+    b:SetNormalTexture("Interface\\Icons\\Spell_Nature_Rejuvenation")
+    b:SetPushedTexture("Interface\\Icons\\Spell_Nature_Rejuvenation")
+  end)
+  local b = a.G.LibDBIcon10_State
+  assert(b:GetWidth() == 21, "button not 21")
+  local _, _, _, x = b:GetNormalTexture():GetPoint(1)
+  assert(x == 2, "square icon drawn edge to edge: its corners stick out of the ring")
+  local _, ring = rings(b)
+  assert(ring:GetWidth() == 25, "ring not DragonUI's 25")
+end
+
+function T.collector_cells_like_dragonui(load)
+  local a = boot(load, ringWorld)
+  local c = a.ns.MinimapCollector
+  local p, rel, rp, x, y = a.bars:GetPoint(1)
+  assert(p == "TOPRIGHT" and rel == c.box and rp == "TOPRIGHT", "not placed from the box's right")
+  assert(x == -9.5 and y == -9.5, "first button not centred in a 28px cell: " .. tostring(x))
+  assert(c.box:GetWidth() == 2 * 28 + 12 and c.box:GetHeight() == 28 + 12, "box not DragonUI size")
+end
+
+function T.collector_slides_open_and_shut(load)
+  local a = boot(load, ringWorld)
+  local c = a.ns.MinimapCollector
+  local full = c.box:GetWidth()
+  c.toggle:Click()
+  assert(c.box:IsShown() and c.box:GetAlpha() == 0, "box did not start faded")
+  assert(math.abs(c.box:GetWidth() - full * 0.35) < 0.01, "box did not start narrow")
+  c.box:GetScript("OnUpdate")(c.box, 0.2)
+  assert(c.box:GetWidth() == full and c.box:GetAlpha() == 1, "box did not finish opening")
+  assert(c.box:GetScript("OnUpdate") == nil, "animation left running")
+  c.toggle:Click()
+  assert(c.box:IsShown(), "box vanished without closing")
+  c.box:GetScript("OnUpdate")(c.box, 0.2)
+  assert(not c.box:IsShown() and c.box:GetWidth() == full, "box not shut, or width not put back")
+end
+
+function T.collector_toggle_wears_the_gold_ring(load)
+  local a = boot(load, ringWorld)
+  local t = a.ns.MinimapCollector.toggle
+  local n, ring = rings(t)
+  assert(n == 1, "toggle has no gold ring")
+  assert(ring:GetWidth() == 25 and ring:GetDrawLayer() == "OVERLAY", "ring not 25 over the icon")
 end
 
 return T

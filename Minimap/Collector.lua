@@ -6,8 +6,9 @@ local Collector = { managed = {} }
 ns.MinimapCollector = Collector
 
 local ICON = "Interface\\Icons\\INV_Misc_Head_Dragon_01"
-local RING = { 0.861328, 0.9375, 0.392578, 0.429688 }
-local SIZE, PER_ROW, CELL, PAD = 21, 5, 31, 7
+local SIZE, PER_ROW = 21, 5
+-- DragonUI's cells: 28 with the ring skin, 31 without; the box slides open over 0.14 s from 35% width.
+local ANIM_TIME, ANIM_SHRINK = 0.14, 0.35
 local GOLD = { 1, 0.82, 0 }
 
 -- Blizzard's own minimap buttons (5.4.8 Minimap.xml and friends) stay where they are.
@@ -25,6 +26,8 @@ local PINS = { "Archy", "GatherMatePin", "GatherNote", "HandyNotesPin", "HelpOpe
 
 local function opt(key) return ns.UF:Get("minimap", "options." .. key) end
 local function on() return ns.MinimapUI:Active() and opt("collector") end
+local function ringed() return ns.MinimapRings ~= nil and ns.UF:Get("minimap", "options.buttonRing") end
+local function cellSize() if ringed() then return 28, 6 end return 31, 7 end
 
 local function isPin(name)
   for _, fragment in ipairs(PINS) do
@@ -64,7 +67,11 @@ local function place(button)
   button:SetFrameLevel(box:GetFrameLevel() + 2)
   button:SetScale(1)
   button:ClearAllPoints()
-  button:SetPoint("TOPRIGHT", box, "TOPRIGHT", -(i % PER_ROW * CELL + PAD), -(math.floor(i / PER_ROW) * CELL + PAD))
+  local cell, pad = cellSize()
+  local w, h = button:GetSize()
+  if not w or w <= 0 then w, h = cell, cell end
+  button:SetPoint("TOPRIGHT", box, "TOPRIGHT", -(i % PER_ROW * cell + pad + (cell - w) / 2),
+    -(math.floor(i / PER_ROW) * cell + pad + (cell - h) / 2))
   placing = false
   if box:IsShown() then button:Show() else button:Hide() end
 end
@@ -124,8 +131,13 @@ local function buildBox()
   bg:SetTexture("Interface\\Buttons\\WHITE8X8")
   bg:SetAllPoints(box)
   bg:SetGradientAlpha("HORIZONTAL", 0.1, 0.1, 0.1, 0, 0.1, 0.1, 0.1, 0.7)
-  line(box, { "BOTTOMLEFT", "TOPLEFT" }, { "BOTTOMRIGHT", "TOPRIGHT" }):SetHeight(1)
-  line(box, { "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" }):SetHeight(1)
+  -- DragonUI fades the top and bottom edges in from the left; the right edge is solid.
+  for _, edge in ipairs({ line(box, { "BOTTOMLEFT", "TOPLEFT" }, { "BOTTOMRIGHT", "TOPRIGHT" }),
+    line(box, { "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" }) }) do
+    edge:SetHeight(1)
+    edge:SetTexture("Interface\\Buttons\\WHITE8X8")
+    edge:SetGradientAlpha("HORIZONTAL", GOLD[1], GOLD[2], GOLD[3], 0, GOLD[1], GOLD[2], GOLD[3], 1)
+  end
   line(box, { "TOPLEFT", "TOPRIGHT" }, { "BOTTOMLEFT", "BOTTOMRIGHT" }):SetWidth(1)
   return box
 end
@@ -178,14 +190,14 @@ local function buildToggle()
   toggle:SetFrameLevel(map:GetFrameLevel() + 20)
   toggle:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   toggle:RegisterForDrag("LeftButton")
-  local ring = toggle:CreateTexture(nil, "BACKGROUND")
-  ring:SetPoint("CENTER", toggle, "CENTER", 0, 0)
-  ring:SetSize(SIZE + 4, SIZE + 4)
-  ring:SetTexture(ns.UF.Media("Minimap\\uiminimap2x"))
-  ring:SetTexCoord(unpack(RING))
+  -- DragonUI's toggle: the portrait under the same gold ring the addon buttons wear, growing when pressed.
   local icon = toggle:CreateTexture(nil, "ARTWORK")
-  icon:SetAllPoints(toggle)
+  icon:SetPoint("CENTER", toggle, "CENTER", 0, 0)
+  icon:SetSize(SIZE, SIZE)
   SetPortraitToTexture(icon, ICON)
+  ns.MinimapRings.Ring(toggle)
+  toggle:HookScript("OnMouseDown", function() icon:SetSize(SIZE + 2, SIZE + 2) end)
+  toggle:HookScript("OnMouseUp", function() icon:SetSize(SIZE, SIZE) end)
   local hl = toggle:CreateTexture(nil, "HIGHLIGHT")
   hl:SetAllPoints(toggle)
   hl:SetTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
@@ -204,12 +216,35 @@ local function buildToggle()
   return toggle
 end
 
+local function animate(box, elapsed)
+  local s = box.anim
+  s.t = s.t + elapsed
+  local p = math.min(1, s.t / ANIM_TIME)
+  local ease = 1 - (1 - p) * (1 - p)
+  box:SetWidth(s.from + (s.to - s.from) * ease)
+  box:SetAlpha(s.opening and p or 1 - p)
+  if p < 1 then return end
+  box:SetScript("OnUpdate", nil)
+  box.anim = nil
+  box:SetWidth(s.full)
+  box:SetAlpha(1)
+  if not s.opening then box:Hide() end
+end
+
 function Collector:Toggle()
-  if not (self.box and on()) then return end
-  if self.box:IsShown() then self.box:Hide() else self.box:Show() end
+  local box = self.box
+  if not (box and on()) then return end
+  local opening = not box:IsShown() or (box.anim ~= nil and not box.anim.opening)
+  local full = box.anim and box.anim.full or box:GetWidth()
   for button in pairs(self.managed) do
-    if self.box:IsShown() then button:Show() else button:Hide() end
+    if opening then button:Show() else button:Hide() end
   end
+  box.anim = { t = 0, full = full, opening = opening,
+    from = opening and full * ANIM_SHRINK or full, to = opening and full or full * ANIM_SHRINK }
+  box:SetWidth(box.anim.from)
+  box:SetAlpha(opening and 0 or 1)
+  box:Show()
+  box:SetScript("OnUpdate", animate)
 end
 
 -- Every addon launcher on the minimap or in the box, once each; Minimap/Rings.lua dresses the same set.
@@ -251,6 +286,7 @@ function Collector:Rebuild()
   placeToggle(self.toggle, opt("collectorAngle"))
   self.box:ClearAllPoints()
   self.box:SetPoint("TOPRIGHT", self.toggle, "TOPLEFT", -5, 0)
+  if ns.MinimapRings then ns.MinimapRings:Refresh() end
   local list = {}
   for _, button in ipairs(self:Launchers()) do
     guard(button)
@@ -270,7 +306,9 @@ function Collector:Rebuild()
     place(button)
   end
   local rows = math.max(1, math.ceil(#list / PER_ROW))
-  self.box:SetSize(math.max(1, math.min(#list, PER_ROW)) * CELL + 2 * PAD, rows * CELL + 2 * PAD)
+  local cell, pad = cellSize()
+  self.box:SetSize(math.max(1, math.min(#list, PER_ROW)) * cell + 2 * pad, rows * cell + 2 * pad)
+  if self.box.anim then self.box.anim.full = self.box:GetWidth() end
   if #list == 0 then self.box:Hide() end
 end
 
