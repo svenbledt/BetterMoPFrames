@@ -8,6 +8,7 @@ local TESTS = {
   "test_minimap",
   "test_chat",
   "test_tooltip",
+  "test_items",
   "test_nameplates",
   "test_auras",
   "test_profiles",

@@ -35,6 +35,7 @@ local MODULES = {
   { key = "TooltipUI", label = "Tooltip", field = "tooltip", section = "Tooltip" },
   { key = "Nameplates", label = "Nameplates", field = "nameplates", section = "Nameplates" },
   { key = "ItemQuality", label = "Item quality borders", field = "itemQuality", section = "Item quality", tab = "ui" },
+  { key = "ItemLevel", label = "Item level", field = "itemLevel", section = "Item level", tab = "ui" },
 }
 
 local function generalPage(page)

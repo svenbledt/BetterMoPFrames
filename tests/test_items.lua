@@ -134,4 +134,44 @@ function T.quality_off_with_elvui(load)
   assert(not overlayOf(a, a.G.ContainerFrame1Item1), "bordered with ElvUI loaded")
 end
 
+
+local function levelOf(a, button)
+  local fs = a.ns.ItemLevel.texts[button]
+  return fs and fs:IsShown() and fs:GetText()
+end
+
+function T.item_level_on_gear_only(load)
+  local a = boot(load)
+  local frame = container(a, 1, 0, 3)
+  a.bags[0] = { [3] = LINKS.epic, [2] = LINKS.cloth, [1] = LINKS.grey }
+  a.G.ContainerFrame_Update(frame)
+  assert(levelOf(a, a.G.ContainerFrame1Item1) == 496, "no item level on the helm")
+  local r, g = a.ns.ItemLevel.texts[a.G.ContainerFrame1Item1]:GetTextColor()
+  assert(r == 0.64 and g == 0.21, "item level not quality coloured")
+  assert(not levelOf(a, a.G.ContainerFrame1Item2), "item level on a trade good")
+  assert(not levelOf(a, a.G.ContainerFrame1Item3), "item level on junk without an equip slot")
+end
+
+function T.item_level_character_and_option(load)
+  local a = boot(load)
+  local head = withId(a.world:MakeFrame("CharacterHeadSlot"), 1)
+  a.equipped = { [1] = LINKS.epic }
+  a.G.PaperDollItemSlotButton_Update(head)
+  assert(levelOf(a, head) == 496, "no item level on the character slot")
+  a.ns.UF:Set("itemLevel", "options.character", false, "look")
+  assert(not levelOf(a, head), "character item level with the option off")
+end
+
+function T.item_level_waits_for_uncached_item(load)
+  local a = boot(load, function(a) a.uncached = { [LINKS.epic] = true } end)
+  local frame = container(a, 1, 0, 1)
+  frame:Show()
+  a.bags[0] = { [1] = LINKS.epic }
+  a.G.ContainerFrame_Update(frame)
+  assert(not levelOf(a, a.G.ContainerFrame1Item1), "level shown before the item loaded")
+  a.uncached = {}
+  a.world:Fire("GET_ITEM_INFO_RECEIVED")
+  assert(levelOf(a, a.G.ContainerFrame1Item1) == 496, "no repaint once the item loaded")
+end
+
 return T
