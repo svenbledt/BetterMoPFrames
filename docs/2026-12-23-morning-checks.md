@@ -42,3 +42,13 @@ Each section's own list (more detail) is in the port's doc page under `docs/2026
 20. BBF B auras: `docs/2026-12-23-bbf-auras.md`. C castbars: `docs/2026-12-23-bbf-castbars.md`.
     D party/arena: `docs/2026-12-23-bbf-party.md` (queue alarm with sound effects off). E misc: `docs/2026-12-23-bbf-misc.md`.
 21. With "Show XP from completed quests" on: the quest log doesn't flicker and the tracker doesn't refresh twice a second.
+
+## DragonUI spellbook (new book, on by default; `docs/2026-12-23-spellbook-book.md`)
+22. Client restart (five new files). `P` and the micro button open the new book; `Shift-P` (pet book key) the pet
+    page; Escape and the red X close it. Then all of that again in combat.
+23. Cast a spell (left and right click), a flyout (mage portals / hunter pets), Shift-click link into chat, shift-drag
+    and plain drag onto a bar, in and out of combat. Pet: cast, right-click toggles autocast.
+24. Page arrows, mouse wheel and the General / Class / Pet tabs, in combat. Search "fire", hide passives / unlearned
+    (`/bmf` Windows → Spellbook), one-page mode, scale: the book shrinks to the screen.
+25. "Professions" tab: Blizzard's book opens on its professions page; craft from it (no "action blocked"). From there
+    Blizzard's own Spellbook tab still shows off-spec tabs. Book option off: `P` opens Blizzard's book as before.
