@@ -78,6 +78,18 @@ Collections\Collections.lua
 Professions\Professions.lua
 Spellbook\Spellbook.lua
 Spellbook\Cards.lua
+Dialogs\Dialogs.lua
+Dialogs\RedButton.lua
+Dialogs\Dragons.lua
+Dialogs\GameMenu.lua
+Dialogs\Quest.lua
+Dialogs\QuestLog.lua
+Dialogs\Taxi.lua
+Dialogs\DressUp.lua
+Dialogs\Inspect.lua
+Dialogs\Trade.lua
+Dialogs\Mail.lua
+Dialogs\Merchant.lua
 
 Options\ForeverUI\Shim.lua
 Options\ForeverUI\menu.lua

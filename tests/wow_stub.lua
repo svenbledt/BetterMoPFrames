@@ -217,8 +217,11 @@ function M.newWorld()
     function f:SetMinResize() end
     function f:SetMaxResize() end
     function f:SetBackdrop(b) self.backdrop = b end
-    function f:SetBackdropColor() end
-    function f:SetBackdropBorderColor() end
+    function f:SetBackdropColor(r, g, b, a) self.backdropColor = { r, g, b, a } end
+    function f:GetBackdropColor() return unpack(self.backdropColor or { 1, 1, 1, 1 }) end
+    function f:SetBackdropBorderColor(r, g, b, a) self.backdropBorder = { r, g, b, a } end
+    function f:GetBackdropBorderColor() return unpack(self.backdropBorder or { 1, 1, 1, 1 }) end
+    function f:GetButtonState() return self.buttonState or "NORMAL" end
     function f:GetNumRegions() return #self.textures end
     function f:GetRegions() return unpack(self.textures) end
     function f:GetNumChildren() return #self.children end

@@ -212,6 +212,37 @@ for _, part in ipairs({ "", "Background", "TextBackground", "TextBackground2", "
   add({ each("SpellButton%d" .. part, 12) })
 end
 
+-- Windows Dialogs/ restyles (Dialogs/Dialogs.lua); Blizzard_InspectUI is load-on-demand and not probed.
+add({ "GameMenuFrame", "GameMenuFrameHeader", "GameMenuButtonHelp", "GameMenuButtonStore", "GameMenuButtonOptions",
+  "GameMenuButtonUIOptions", "GameMenuButtonMacOptions", "GameMenuButtonKeybindings", "GameMenuButtonMacros",
+  "GameMenuButtonRatings", "GameMenuButtonLogout", "GameMenuButtonQuit", "GameMenuButtonContinue",
+  "GameMenuFrame_UpdateVisibleButtons" })
+for _, p in ipairs({ { "Detail", "QuestDetailScrollFrame" }, { "Progress", "QuestProgressScrollFrame" },
+  { "Reward", "QuestRewardScrollFrame" }, { "Greeting", "QuestGreetingScrollFrame" },
+  { false, "GossipGreetingScrollFrame" } }) do
+  if p[1] then add({ "QuestFrame" .. p[1] .. "Panel", "QuestFrame" .. p[1] .. "PanelBg" }) end
+  add({ p[2], p[2] .. "Top", p[2] .. "Middle", p[2] .. "Bottom" })
+end
+add({ "QuestFrame", "QuestFramePortrait", "QuestNpcNameFrame", "QuestFrameNpcNameText", "QuestFrameAcceptButton",
+  "QuestFrameCompleteButton", "QuestFrameCompleteQuestButton", "QuestFrameDeclineButton", "QuestFrameGoodbyeButton",
+  "QuestFrameGreetingGoodbyeButton", each("QuestTitleButton%dQuestIcon", 32), "GossipFrame", "GossipFramePortrait",
+  "GossipNpcNameFrame", "GossipFrameNpcNameText", "GossipFrameBg", "GossipFrameGreetingGoodbyeButton",
+  each("GossipTitleButton%dGossipIcon", 32), "GossipFrameUpdate" })
+add({ "QuestLogFrame", "QuestLogFramePortrait", "QuestLogFramePageBg", "QuestLogTitleText", "QuestLogDetailFrame",
+  "QuestLogDetailFramePortrait", "QuestLogDetailFramePageBg", "QuestLogDetailScrollFrame", "QuestLogDetailScrollFrameTop",
+  "QuestLogFrameAbandonButton", "QuestLogFrameTrackButton", "QuestLogFramePushQuestButton", "QuestLogFrameCancelButton" })
+add({ "TaxiFrame", "TaxiRouteMap", "DrawOneHopLines", "TaxiNodeOnButtonEnter" })
+add({ "DressUpFrame", "DressUpFramePortrait", "DressUpFrameCloseButton", "DressUpFrameTitleText", "DressUpFrameResetButton",
+  "DressUpFrameCancelButton", "DressUpBackgroundTopLeft", "DressUpBackgroundTopRight", "DressUpBackgroundBotLeft",
+  "DressUpBackgroundBotRight" })
+add({ "TradeFrame", "TradeFramePortrait", "TradeFramePlayerPortrait", "TradeFrameRecipientPortrait",
+  "TradeRecipientPortraitFrame", "TradeRecipientBotLeftCorner", "TradeRecipientLeftBorder", "TradeRecipientBG",
+  "TradeFramePlayerNameText", "TradeFrameTradeButton", "TradeFrameCancelButton" })
+add({ "InboxFrame", "OpenMailFrame" })
+add({ "MerchantFrame_Update", "MerchantFrame_UpdateRepairButtons", "MerchantGuildBankRepairButton",
+  "MerchantRepairAllButton", "MerchantRepairItemButton", "MerchantRepairText", "MerchantBuyBackItemItemButton",
+  "SetDesaturation", "GetMoneyString" })
+
 -- Tooltips Tooltip/Tooltip.lua restyles.
 add({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "GameTooltipStatusBar",
   "GameTooltipTextLeft1" })
