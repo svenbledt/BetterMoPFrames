@@ -130,7 +130,8 @@ add({ { pattern = "ChatFrame%dBackground", count = 10 }, { pattern = "ChatFrame%
 
 -- Our own frames that skins place (created by this addon, so always present).
 add({ "BetterMoPFramesGCD", "BetterMoPFramesTooltipAnchor", "BetterMoPFramesLowHealthFlash",
-  "BetterMoPFramesPersonalResource" })
+  "BetterMoPFramesPersonalResource", "BetterMoPFramesSwingMainHand", "BetterMoPFramesSwingOffHand",
+  "BetterMoPFramesSwingRanged" })
 -- Blizzard frames the extras (Extras/) hook.
 add({ "InterfaceOptionsCameraPanelMaxDistanceSlider", each("ContainerFrame%dMoneyFrameGoldButton", 13),
   each("ContainerFrame%dMoneyFrameSilverButton", 13), each("ContainerFrame%dMoneyFrameCopperButton", 13) })
@@ -199,6 +200,7 @@ ns.Names = {
     "FCFTab_UpdateColors", "FCF_SetWindowColor", "GameTooltip_SetDefaultAnchor", "WorldFrame",
     -- Extras/ (DragonUI's small features)
     "StaticPopup_FindVisible", "UNKNOWN", "NUM_CONTAINER_FRAMES", "CooldownFrame_SetTimer", "PowerBarColor", "SPELL_POWER_MANA",
+    "INVTYPE_WEAPONMAINHAND", "INVTYPE_WEAPONOFFHAND", "INVTYPE_RANGED",
   },
   addons = { "Blizzard_ArenaUI", "Blizzard_TimeManager" },
 }

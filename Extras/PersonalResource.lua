@@ -171,10 +171,12 @@ end
 local HEALTH_EVENTS = { UNIT_HEALTH = true, UNIT_MAXHEALTH = true, UNIT_HEAL_PREDICTION = true,
   UNIT_ABSORB_AMOUNT_CHANGED = true }
 local events = CreateFrame("Frame")
-for _, event in ipairs({ "UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_HEAL_PREDICTION", "UNIT_ABSORB_AMOUNT_CHANGED",
-  "UNIT_POWER", "UNIT_MAXPOWER", "UNIT_DISPLAYPOWER", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED",
-  "PLAYER_ENTERING_WORLD" }) do
-  events:RegisterEvent(event)
+function PRD:Watch()
+  for _, event in ipairs({ "UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_HEAL_PREDICTION", "UNIT_ABSORB_AMOUNT_CHANGED",
+    "UNIT_POWER", "UNIT_MAXPOWER", "UNIT_DISPLAYPOWER", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED",
+    "PLAYER_ENTERING_WORLD" }) do
+    events:RegisterEvent(event)
+  end
 end
 events:SetScript("OnEvent", function(_, event, unit)
   if not PRD:Active() then return end
@@ -191,6 +193,7 @@ end)
 ns:RegisterEvent("PLAYER_LOGIN", function()
   hooksecurefunc(ns.Editor, "OnOpen", function() PRD:UpdateShown() end)
   hooksecurefunc(ns.Editor, "OnClose", function() PRD:UpdateShown() end)
+  if PRD:Active() then PRD:Watch() end
   PRD.inCombat = UnitAffectingCombat("player") and true or false
   PRD:Refresh()
 end)

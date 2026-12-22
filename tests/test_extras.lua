@@ -85,7 +85,7 @@ function T.extras_get_switches_and_pages(load)
   local a = boot(load)
   a.ns.Options:Toggle()
   local general = a.ns.Options.window.pages.general
-  for _, field in ipairs({ "partyInvites", "personalResource", "auraTimers", "altMoney", "lowHealth", "camera" }) do
+  for _, field in ipairs({ "partyInvites", "swingTimer", "personalResource", "auraTimers", "altMoney", "lowHealth", "camera" }) do
     assert(general[field], "no General-page switch for " .. field)
   end
   for _, key in ipairs({ "partyInvites", "altMoney", "lowHealth", "camera" }) do
@@ -306,6 +306,7 @@ local function resourceOn(load, class, before)
     if before then before(a) end
   end)
   a.ns.PersonalResource.db.enabled = true
+  a.ns.PersonalResource:Watch()
   a.ns.PersonalResource:Refresh()
   return a, a.ns.PersonalResource
 end
@@ -365,6 +366,99 @@ function T.personal_resource_heal_prediction(load)
   local a, prd = resourceOn(load, nil, function(a) a.incoming = 200 end)
   a.world:Fire("UNIT_HEAL_PREDICTION", "player")
   assert(prd.health.heal:IsShown() and prd.health.heal:GetWidth() == 200 * 200 / 1000, "incoming heal not drawn")
+end
+
+-- DragonUI swingtimer.lua: main hand, off hand and ranged swing bars. 5.4.8 has no swing library, so
+-- melee swings come from the combat log (SWING_DAMAGE/SWING_MISSED) and ranged from Auto Shot casts.
+local function swingWorld(a, class)
+  a.G.UnitGUID = function(unit) if unit == "player" then return "0xP" end end
+  a.G.UnitClass = function() return "x", class or "ROGUE" end
+  a.G.UnitAttackSpeed = function() return 2.5, a.offSpeed end
+  a.G.UnitRangedDamage = function() return a.rangedSpeed or 0 end
+  a.G.GetInventoryItemID = function(_, slot) if slot == 16 then return 1234 end end
+  a.G.OffhandHasWeapon = function() return a.offSpeed ~= nil end
+  a.world.time = 50
+end
+
+local function swingOn(load, class, before)
+  local a = boot(load, function(a)
+    swingWorld(a, class)
+    if before then before(a) end
+  end)
+  a.ns.SwingTimer.db.enabled = true
+  a.ns.SwingTimer:Watch()
+  a.world.inCombat = true
+  a.world:Fire("PLAYER_REGEN_DISABLED")
+  return a, a.ns.SwingTimer
+end
+
+local function swing(a, kind, source)
+  a.world:Fire("COMBAT_LOG_EVENT_UNFILTERED", a.world.time, kind or "SWING_DAMAGE", false, source or "0xP")
+end
+
+local function tick(a, bar)
+  local f = a.G[bar]
+  f:GetScript("OnUpdate")(f, 0.1)
+  return f
+end
+
+function T.swing_timer_off_by_default(load)
+  local a = boot(load, swingWorld)
+  a.world:Fire("PLAYER_REGEN_DISABLED")
+  swing(a)
+  assert(not a.G.BetterMoPFramesSwingMainHand:IsShown(), "swing bar with the module off (DragonUI's default)")
+end
+
+function T.swing_timer_runs_main_hand_from_the_combat_log(load)
+  local a = swingOn(load)
+  local bar = a.G.BetterMoPFramesSwingMainHand
+  assert(bar:IsShown(), "main hand bar not shown in combat")
+  assert(not a.G.BetterMoPFramesSwingOffHand:IsShown(), "off hand bar without an off hand")
+  assert(not a.G.BetterMoPFramesSwingRanged:IsShown(), "ranged bar for a rogue")
+  swing(a, "SWING_DAMAGE", "0xOther")
+  assert(not bar.start, "someone else's swing counted")
+  swing(a, "SWING_MISSED")
+  a.world.time = 51
+  tick(a, "BetterMoPFramesSwingMainHand")
+  assert(bar:GetValue() == 0.4, "bar not 40% in after 1 of 2.5 s: " .. tostring(bar:GetValue()))
+  assert(bar.time:GetText() == "1.5", "time left not shown")
+  a.world.time = 53
+  tick(a, "BetterMoPFramesSwingMainHand")
+  assert(not bar.start and bar:GetValue() == 0, "bar kept running after the swing")
+end
+
+function T.swing_timer_splits_dual_wield_swings(load)
+  local a = swingOn(load, nil, function(a) a.offSpeed = 1.8 end)
+  local main, off = a.G.BetterMoPFramesSwingMainHand, a.G.BetterMoPFramesSwingOffHand
+  assert(off:IsShown(), "off hand bar not shown when dual wielding")
+  swing(a)
+  assert(main.start == 50 and not off.start, "first swing not on the main hand")
+  a.world.time = 50.4
+  swing(a)
+  assert(off.start == 50.4 and off.duration == 1.8, "second swing not on the off hand")
+  a.world.time = 52.6
+  swing(a)
+  assert(main.start == 52.6, "main hand swing at its due time not on the main hand")
+end
+
+function T.swing_timer_ranged_from_auto_shot(load)
+  local a = swingOn(load, "HUNTER", function(a) a.rangedSpeed = 3 end)
+  local ranged = a.G.BetterMoPFramesSwingRanged
+  assert(ranged:IsShown() and not a.G.BetterMoPFramesSwingMainHand:IsShown(), "hunter bars wrong")
+  a.world:Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Auto Shot", "", 1, 75)
+  assert(ranged.start == 50 and ranged.duration == 3, "auto shot did not start the ranged bar")
+end
+
+function T.swing_timer_visibility(load)
+  local a = swingOn(load)
+  local bar = a.G.BetterMoPFramesSwingMainHand
+  a.world.inCombat = false
+  a.world:Fire("PLAYER_REGEN_ENABLED")
+  assert(not bar:IsShown(), "shown out of combat in combat mode")
+  a.ns.UF:Set("swingMain", "options.visibility", "always", "look")
+  assert(bar:IsShown(), "not shown in always mode")
+  a.ns.UF:Set("swingMain", "options.showTitle", false, "look")
+  assert(not bar.title:IsShown(), "title shown with the option off")
 end
 
 return T

@@ -47,6 +47,7 @@ Extras\LowHealth.lua
 Extras\AltMoney.lua
 Extras\AuraTimers.lua
 Extras\PersonalResource.lua
+Extras\SwingTimer.lua
 ActionBars\Buttons.lua
 ActionBars\Cooldowns.lua
 ActionBars\GCD.lua
