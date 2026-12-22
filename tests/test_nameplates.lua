@@ -467,4 +467,14 @@ function T.moved_guid_clears_old_plate(load)
   assert(#shownIcons(p) == 0, "old plate kept the moved mob's icons")
 end
 
+-- Owner 2026-12-22: the timer drew under the icon (the swirl frame sat above the text).
+function T.aura_text_above_swirl(load)
+  local a = boot(load, auraWorld)
+  local _, p = debuffedPlate(a)
+  local icon = shownIcons(p)[1]
+  assert(icon.top and icon.top:GetFrameLevel() > icon.cd:GetFrameLevel(), "text frame not above the swirl")
+  assert(icon.time:GetPoint(1) == "CENTER", "time not centred on the icon")
+  assert(icon.border and icon.border:GetVertexColor() == 0, "no black border")
+end
+
 return T

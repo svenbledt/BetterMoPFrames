@@ -17,7 +17,7 @@ local CC = {
 }
 Auras.CC = CC
 local MINE = { player = true, pet = true, vehicle = true }
-local GAP = 2
+local GAP = 3
 
 ns.UF:RegisterSkin({ key = "plateAuras", module = "Nameplates", label = "Auras",
   defaults = { size = { icon = 20 }, layout = { perRow = 5 }, text = { time = 10 },
@@ -44,11 +44,20 @@ local function newIcon(plate)
   icon.tex = icon:CreateTexture(nil, "ARTWORK")
   icon.tex:SetAllPoints(icon)
   icon.tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+  icon.border = icon:CreateTexture(nil, "BACKGROUND")
+  icon.border:SetTexture("Interface\\Buttons\\WHITE8X8")
+  icon.border:SetVertexColor(0, 0, 0, 1)
+  icon.border:SetPoint("TOPLEFT", icon, "TOPLEFT", -1, 1)
+  icon.border:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", 1, -1)
   icon.cd = CreateFrame("Cooldown", nil, icon)
   icon.cd:SetAllPoints(icon)
-  icon.time = icon:CreateFontString(nil, "OVERLAY")
-  icon.time:SetPoint("CENTER", icon, "TOP", 0, 0)
-  icon.count = icon:CreateFontString(nil, "OVERLAY")
+  -- Text on its own frame above the swirl, which otherwise draws over it.
+  icon.top = CreateFrame("Frame", nil, icon)
+  icon.top:SetAllPoints(icon)
+  icon.top:SetFrameLevel(icon.cd:GetFrameLevel() + 1)
+  icon.time = icon.top:CreateFontString(nil, "OVERLAY")
+  icon.time:SetPoint("CENTER", icon, "CENTER", 0, 0)
+  icon.count = icon.top:CreateFontString(nil, "OVERLAY")
   icon.count:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", 1, 0)
   icon.count:SetFont("Fonts\\FRIZQT__.TTF", 9, "OUTLINE")
   return icon
