@@ -110,4 +110,13 @@ function T.calendar_keeps_gap_to_screen_edge(load)
   assert(x + 2 <= -6, "calendar too close to the screen edge: x=" .. tostring(x))
 end
 
+-- Owner 2026-12-22: clock text sat off the bar's vertical centre.
+function T.clock_text_centred_on_bar(load)
+  local a = boot(load)
+  local p, rel, rp, _, y = a.G.TimeManagerClockTicker:GetPoint(1)
+  assert(rel == a.G.TimeManagerClockButton and p == "CENTER" and rp == "CENTER" and y == 0, "clock text not centred")
+  local cp, _, crp, _, cy = a.G.TimeManagerClockButton:GetPoint(1)
+  assert(cp == "RIGHT" and crp == "RIGHT" and cy == 0, "clock not centred on the bar")
+end
+
 return T

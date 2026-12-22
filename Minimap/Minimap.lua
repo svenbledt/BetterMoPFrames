@@ -108,7 +108,12 @@ local function placeClock(bar)
   clock:ClearAllPoints()
   clock:SetSize(40, 16)
   clock:SetPoint("RIGHT", bar, "RIGHT", 0, 0)
-  smaller(_G["TimeManagerClockTicker"], 3)
+  local ticker = _G["TimeManagerClockTicker"]
+  if ticker then
+    ticker:ClearAllPoints()
+    ticker:SetPoint("CENTER", clock, "CENTER", 0, 0)
+    smaller(ticker, 3)
+  end
 end
 
 local function placeTracking(bar)
