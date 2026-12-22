@@ -139,7 +139,7 @@ add({ "BuffFrame", "ConsolidatedBuffs", "TemporaryEnchantFrame", each("TempEncha
 
 -- Windows Windows/Windows.lua gives retail chrome; load-on-demand ones (talents, macros, journals, PvP) not probed.
 for _, w in ipairs({ { "FriendsFrame", true }, { "PVEFrame" }, { "MailFrame", true }, { "MerchantFrame", true },
-  { "TimeManagerFrame", true } }) do
+  { "TimeManagerFrame", true }, { "SpellBookFrame", true } }) do
   for _, s in ipairs({ "", "CloseButton", "Portrait", "PortraitFrame", "TopRightCorner", "TopLeftCorner", "TopBorder",
     "BotLeftCorner", "BotRightCorner", "BottomBorder", "LeftBorder", "RightBorder", "Bg" }) do
     add({ w[1] .. s })
@@ -147,6 +147,19 @@ for _, w in ipairs({ { "FriendsFrame", true }, { "PVEFrame" }, { "MailFrame", tr
   if w[2] then add({ w[1] .. "BtnCornerLeft", w[1] .. "BtnCornerRight", w[1] .. "ButtonBottomBorder" }) end
 end
 add({ "FriendsFrameIcon", "TimeManagerGlobe" })
+
+-- The spellbook Spellbook/ restyles in place (FrameXML SpellBookFrame.xml/.lua, build 18414).
+add({ "SpellBookFrameInset", "SpellBookFrameTopTileStreaks", "SpellBookPage1", "SpellBookPage2", "SpellBookPageText",
+  "SpellBookSpellIconsFrame", "SpellBookSideTabsFrame", "SpellBookProfessionFrame", each("SpellBookSkillLineTab%d", 8),
+  "SpellButton_UpdateButton", "SpellBookFrame_Update", "SpellBookFrame_UpdateSpells", "SpellBook_GetSpellBookSlot" })
+for _, part in ipairs({ "", "Text", "Left", "Middle", "Right", "LeftDisabled", "MiddleDisabled", "RightDisabled" }) do
+  add({ each("SpellBookFrameTabButton%d" .. part, 5) })
+end
+for _, part in ipairs({ "", "Background", "TextBackground", "TextBackground2", "IconTexture", "IconTextureBg",
+  "SpellName", "SubSpellName", "SlotFrame", "UnlearnedSlotFrame", "TrainSlotFrame", "TrainTextBackground",
+  "SeeTrainerString", "Highlight" }) do
+  add({ each("SpellButton%d" .. part, 12) })
+end
 
 -- Tooltips Tooltip/Tooltip.lua restyles.
 add({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "GameTooltipStatusBar",
