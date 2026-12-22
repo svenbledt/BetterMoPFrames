@@ -181,12 +181,12 @@ function T.hide_target_of_target_frame_and_debuffs(load)
   UF:Set("targettarget", "options.hideDebuffs", true, "look")
   assert(a.G.TargetFrameToTDebuff3:GetAlpha() == 0, "tot debuffs shown")
   a.world.inCombat = true
-  UF:Set("targettarget", "options.hideFrame", true, "place")
+  UF:Set("targettarget", "options.hideAlways", true, "place")
   assert(a.G.TargetFrameToT.mouse ~= false, "mouse changed in combat")
   a.world.inCombat = false
   a.world:Fire("PLAYER_REGEN_ENABLED")
   assert(a.G.TargetFrameToT:GetAlpha() == 0 and a.G.TargetFrameToT.mouse == false, "tot not hidden")
-  UF:Set("targettarget", "options.hideFrame", false, "place")
+  UF:Set("targettarget", "options.hideAlways", false, "place")
   assert(a.G.TargetFrameToT:GetAlpha() == 1 and a.G.TargetFrameToT.mouse == true, "tot not back")
 end
 

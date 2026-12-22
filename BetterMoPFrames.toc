@@ -29,6 +29,8 @@ UnitFrames\Skins\AuraRules.lua
 UnitFrames\Skins\CastbarFeatures.lua
 UnitFrames\Skins\Portraits.lua
 UnitFrames\Skins\Indicators.lua
+UnitFrames\Skins\ArenaNames.lua
+UnitFrames\Skins\Raid.lua
 ActionBars\Module.lua
 ActionBars\Bars.lua
 ActionBars\MainBarArt.lua
@@ -53,6 +55,8 @@ Extras\AuraTimers.lua
 Extras\PersonalResource.lua
 Extras\SwingTimer.lua
 Extras\KeyBind.lua
+Extras\QueueTimer.lua
+Extras\LossOfControl.lua
 ActionBars\Buttons.lua
 ActionBars\Cooldowns.lua
 ActionBars\GCD.lua

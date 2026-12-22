@@ -25,7 +25,7 @@ function M.newWorld()
   end
 
   local function newRegion(kind, name)
-    local r = { kind = kind, name = name, points = {}, alpha = 1, shown = true }
+    local r = { kind = kind, name = name, globalName = name, points = {}, alpha = 1, shown = true }
     function r:SetPoint(...) blockedInCombat(self, "SetPoint") self.points[#self.points + 1] = { ... } end
     function r:ClearAllPoints() blockedInCombat(self, "ClearAllPoints") self.points = {} end
     function r:GetPoint(i) return unpack(self.points[i or 1] or {}) end
@@ -72,7 +72,8 @@ function M.newWorld()
       if was and self.scripts and self.scripts.OnHide then self.scripts.OnHide(self) end
     end
     function r:IsShown() return self.shown end
-    function r:GetName() return self.name end
+    -- A C method in game, so a Blizzard parentKey "name" (UnitFrame name text) does not shadow it.
+    function r:GetName() return self.globalName end
     function r:GetParent() return self.parent end
     function r:IsProtected() return self.protected and true or false end
     if name then G[name] = r end
@@ -313,6 +314,7 @@ function M.newWorld()
   G.SetPortraitToTexture = function(texture, path) texture.portrait = path end
   G.CalendarGetDate = function() return 1, 1, 1, 2026 end
   G.UnitExists = function(unit) return unit == "player" end
+  G.UnitIsPlayer = function(unit) return unit == "player" end
   G.UnitHasVehicleUI = function() return false end
   G.IsAddOnLoaded = function() return false end
   G.GetAddOnInfo = function(name) return name, nil, nil, nil, nil, "MISSING" end

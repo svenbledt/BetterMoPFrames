@@ -95,7 +95,7 @@ ns.Settings:RegisterColor("targettarget", "TargetFrameToTHealthBar", "TargetFram
 ns.Settings:RegisterColor("focustarget", "FocusFrameToTHealthBar", "FocusFrameToTTextureFrameName")
 ns.Settings:RegisterColor("pet", "PetFrameHealthBar", "PetName", true)
 ns.Settings:RegisterVisibility("targettarget", { debuffs = { "TargetFrameToTDebuff1", "TargetFrameToTDebuff2",
-  "TargetFrameToTDebuff3", "TargetFrameToTDebuff4" }, hideFrame = true })
+  "TargetFrameToTDebuff3", "TargetFrameToTDebuff4" }, hideAlways = true })
 ns.Settings:RegisterVisibility("focustarget", { debuffs = { "FocusFrameToTDebuff1", "FocusFrameToTDebuff2",
-  "FocusFrameToTDebuff3", "FocusFrameToTDebuff4" }, hideFrame = true })
+  "FocusFrameToTDebuff3", "FocusFrameToTDebuff4" }, hideAlways = true })
 ns.Settings:RegisterVisibility("pet", {})

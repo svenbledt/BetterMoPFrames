@@ -67,6 +67,9 @@ add({
   each("ArenaEnemyFrame%d", 5), each("ArenaEnemyFrame%dHealthBar", 5),
   each("ArenaEnemyFrame%dManaBar", 5), each("ArenaEnemyFrame%dTexture", 5),
   each("ArenaEnemyFrame%dName", 5), each("ArenaEnemyFrame%dClassPortrait", 5),
+  -- FrameXML build 18414 (PartyFrameTemplates.xml, Blizzard_ArenaUI.xml, LossOfControlFrame.xml)
+  each("PartyMemberFrame%dRoleIcon", 4), "ArenaEnemyFrames", "ArenaPrepFrames", "LossOfControlFrame",
+  "CompactRaidFrameManager", "CompactRaidFrameContainer",
 })
 
 for _, bar in ipairs({ "CastingBarFrame", "PetCastingBarFrame" }) do
@@ -302,6 +305,9 @@ ns.Names = {
     "MerchantFrame_UpdateMerchantInfo", "MerchantFrame_UpdateBuybackInfo", "GameTooltip_ShowCompareItem",
     "ContainerFrame_GenerateFrame", "ContainerFrame_UpdateCooldown", "LootFrame_UpdateButton",
     "UnitCanAssist", "UnitIsFriend", "GetNumCompanions", "GetCompanionInfo",
+    "UnitFrame_OnEvent", "CompactUnitFrame_UpdateName", "CompactUnitFrame_UpdateRoleIcon", "CompactUnitFrame_UpdateAggroHighlight",
+    "CompactRaidFrameContainer_LayoutFrames", "CompactRaidFrameManager_Expand", "CompactRaidFrameManager_Collapse",
+    "PVPReadyDialog_Display", "LossOfControlFrame_SetUpDisplay",
   },
   methods = {
     { object = "PlayerFrame", method = "SetUserPlaced" },
@@ -337,6 +343,9 @@ ns.Names = {
     -- Extras/ (DragonUI's small features)
     "StaticPopup_FindVisible", "UNKNOWN", "NUM_CONTAINER_FRAMES", "CooldownFrame_SetTimer", "PowerBarColor", "SPELL_POWER_MANA",
     "INVTYPE_WEAPONMAINHAND", "INVTYPE_WEAPONOFFHAND", "INVTYPE_RANGED",
+    -- BBF package D (party/arena/raid, queue timer, loss of control)
+    "GetArenaOpponentSpec", "GetSpecializationInfoByID", "GetUnitName", "GetBattlefieldPortExpiration",
+    "PVPReadyDialog", "LFGDungeonReadyPopup", "C_LossOfControl",
   },
   addons = { "Blizzard_ArenaUI", "Blizzard_TimeManager" },
 }
