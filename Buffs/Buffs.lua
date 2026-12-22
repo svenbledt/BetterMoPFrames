@@ -73,7 +73,12 @@ local function border(button, name)
   if ring then
     button.bmfRing = true
     if on then ring:Show() else ring:Hide() end
-    if stock and on then ring:SetVertexColor(stock:GetVertexColor()) end
+    local rules = ns.AuraRules
+    if rules and rules.On() and rules.Get("options.plainBorder") and name:find("^Debuff") then
+      ring:SetVertexColor(1, 1, 1)
+    elseif stock and on then
+      ring:SetVertexColor(stock:GetVertexColor())
+    end
   end
   if stock then stock:SetAlpha(on and 0 or 1) end
 end
@@ -85,6 +90,13 @@ local function hide(button)
     button:Hide()
     hiddenByUs[button] = true
   end
+end
+
+-- The aura rules (UnitFrames/Skins/AuraRules.lua) decide per button; off, every button shows.
+local function keep(button, kind)
+  local rules = ns.AuraRules
+  if not rules then return true end
+  return rules.Player(button, kind, PlayerFrame.unit or "player")
 end
 
 local function put(button, index, perRow, scale, top, relTo)
@@ -141,7 +153,9 @@ function BuffsUI:Layout()
   end
   for i = 1, BUFF_ACTUAL_DISPLAY do
     local b = _G["BuffButton" .. i]
-    if b and not b.consolidated then buffs[#buffs + 1] = b end
+    if b and not b.consolidated then
+      if keep(b, "buffs") then buffs[#buffs + 1] = b else hide(b) end
+    end
   end
   sortBuffs()
   for _, b in ipairs(buffs) do
@@ -165,13 +179,16 @@ function BuffsUI:Layout()
   local top = -(math.max(rows, 1) - 1) * (SIZE * scale + grid("gapY")) - grid("debuffOffset")
 
   local dPerRow, dCap, dScale = grid("debuffsPerRow"), grid("debuffRows"), opt("debuffScale") * zoom
+  local n = 0
   for i = 1, DEBUFF_ACTUAL_DISPLAY do
     local d = _G["DebuffButton" .. i]
     if d then
-      if not opt("debuffs") or (dCap > 0 and i > dCap * dPerRow) then
+      local wanted = opt("debuffs") and keep(d, "debuffs")
+      if wanted then n = n + 1 end
+      if not wanted or (dCap > 0 and n > dCap * dPerRow) then
         hide(d)
       else
-        put(d, i, dPerRow, dScale, top, anchor)
+        put(d, n, dPerRow, dScale, top, anchor)
         border(d, "DebuffButton" .. i)
       end
     end
@@ -219,6 +236,6 @@ ns:RegisterEvent("PLAYER_LOGIN", function()
 end)
 
 hooksecurefunc(ns.UF, "Restyle", function(_, key)
-  if key == "buffs" or key == "enchants" then BuffsUI:Layout() end
+  if key == "buffs" or key == "enchants" or key == "auras" then BuffsUI:Layout() end
 end)
 hooksecurefunc(ns.UF, "OnProfileChanged", function() BuffsUI:Layout() end)
