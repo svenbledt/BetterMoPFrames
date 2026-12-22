@@ -64,6 +64,8 @@ add({
   each("ArenaEnemyFrame%d", 5), each("ArenaEnemyFrame%dHealthBar", 5),
   each("ArenaEnemyFrame%dManaBar", 5), each("ArenaEnemyFrame%dTexture", 5),
   each("ArenaEnemyFrame%dName", 5), each("ArenaEnemyFrame%dClassPortrait", 5),
+  -- FrameXML build 18414 (PartyFrameTemplates.xml, Blizzard_ArenaUI.xml, LossOfControlFrame.xml)
+  each("PartyMemberFrame%dRoleIcon", 4), "ArenaEnemyFrames", "ArenaPrepFrames", "LossOfControlFrame",
 })
 
 for _, bar in ipairs({ "CastingBarFrame", "PetCastingBarFrame" }) do

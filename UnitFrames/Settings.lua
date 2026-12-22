@@ -129,10 +129,16 @@ local HIDES = {
   { "pvp", "hidePvP", "Hide PvP icon" },
   { "restCombat", "hideRestCombat", "Hide rest/combat icons" },
   { "statusGlow", "hideStatusGlow", "Hide portrait glow" },
+  { "role", "hideRoles", "Hide role icons" },
+  { "aggro", "hideAggro", "Hide aggro highlight" },
 }
 
--- spec = { pvp = {names}, restCombat = {names}, statusGlow = {names}, hideInRaid = true }.
--- Every unit frame also gets "Fade out of combat".
+local FRAME_HIDES = {
+  { "hideAlways", "Hide these frames" }, { "hideInRaid", "Hide in raid" }, { "hideInArena", "Hide in arena" },
+}
+
+-- spec = { pvp = {names}, restCombat = {names}, statusGlow = {names}, role = {names}, aggro = {names},
+-- hideAlways/hideInRaid/hideInArena = true }. Every unit frame also gets "Fade out of combat".
 function Settings:RegisterVisibility(skinKey, spec)
   local skin = ns.UF.byKey[skinKey]
   local d = skin.defaults
@@ -152,10 +158,12 @@ function Settings:RegisterVisibility(skinKey, spec)
       entries[#entries + 1] = { key = "options." .. h[2], kind = "check", label = h[3], group = "visibility", scope = "look" }
     end
   end
-  if spec.hideInRaid then
-    if d.options.hideInRaid == nil then d.options.hideInRaid = false end
-    entries[#entries + 1] = { key = "options.hideInRaid", kind = "check", label = "Hide in raid",
-      group = "visibility", scope = "place" }
+  for _, h in ipairs(FRAME_HIDES) do
+    if spec[h[1]] then
+      if d.options[h[1]] == nil then d.options[h[1]] = false end
+      entries[#entries + 1] = { key = "options." .. h[1], kind = "check", label = h[2], group = "visibility",
+        scope = "place" }
+    end
   end
   if d.options.fadeOutOfCombat == nil then d.options.fadeOutOfCombat = false end
   entries[#entries + 1] = { key = "options.fadeOutOfCombat", kind = "check", label = "Fade out of combat",

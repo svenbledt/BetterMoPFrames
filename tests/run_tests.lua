@@ -10,6 +10,7 @@ local TESTS = {
   "test_tooltip",
   "test_buffs",
   "test_bbf_auras",
+  "test_bbf_party",
   "test_tracker",
   "test_windows",
   "test_items",

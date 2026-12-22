@@ -54,7 +54,8 @@ ns.Settings:RegisterMovable({
 }, "group", "Party")
 ns.Settings:RegisterText("party", { health = F .. "HealthBarText", power = F .. "ManaBarText", name = F .. "Name" })
 ns.Settings:RegisterColor("party", F .. "HealthBar", F .. "Name")
-ns.Settings:RegisterVisibility("party", { pvp = { F .. "PVPIcon" }, hideInRaid = true })
+ns.Settings:RegisterVisibility("party", { pvp = { F .. "PVPIcon" }, role = { F .. "RoleIcon" }, aggro = { F .. "Flash" },
+  hideAlways = true, hideInRaid = true, hideInArena = true })
 
 -- Party pets: ToT art at 45%, drawn ART_X, ART_Y off the frame, which stays at Blizzard's
 -- own anchor because Blizzard re-anchors it in combat (docs/2026-12-21-party-pet-anchor.md).

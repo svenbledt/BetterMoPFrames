@@ -186,7 +186,7 @@ local function namesUsed(skin)
     local rel = point and point[2]
     if type(rel) == "string" and rel ~= "$parent" and rel ~= "UIParent" then names[#names + 1] = rel end
   end
-  for _, list in ipairs({ skin.hide or {}, skin.hooks or {}, skin.placeHooks or {} }) do
+  for _, list in ipairs({ skin.hide or {}, skin.hooks or {}, skin.placeHooks or {}, skin.hideWith or {} }) do
     for _, n in ipairs(list) do names[#names + 1] = n end
   end
   local d = skin.defaults or {}
@@ -475,13 +475,38 @@ end
 UF.inCombat = false
 local alphaTouched, mouseOff = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })
 
-local function raidHidden(skin)
-  return UF:Get(skin.key, "options.hideInRaid") == true and IsInRaid()
+function UF.InArena()
+  local _, kind = IsInInstance()
+  return kind == "arena"
 end
 
+local HIDE_OPTIONS = { "hideAlways", "hideInRaid", "hideInArena" }
+
+local function hideable(skin)
+  for _, option in ipairs(HIDE_OPTIONS) do
+    if UF:Default(skin.key, "options." .. option) ~= nil then return true end
+  end
+  return false
+end
+
+local function frameHidden(skin)
+  if UF:Get(skin.key, "options.hideAlways") == true then return true end
+  if UF:Get(skin.key, "options.hideInRaid") == true and IsInRaid() then return true end
+  return UF:Get(skin.key, "options.hideInArena") == true and UF.InArena()
+end
+
+-- Hidden frames are held at alpha 0: Blizzard sets party alpha itself (the not-present fade).
 local function applyAlpha(skin, frame)
+  if hideable(skin) then
+    local hide = frameHidden(skin)
+    forceHide(frame, hide)
+    for _, name in ipairs(skin.hideWith or {}) do
+      if _G[name] then forceHide(_G[name], hide) end
+    end
+    if hide then return end
+  end
   local fade = UF:Get(skin.key, "options.fadeOutOfCombat") == true and not UF.inCombat
-  local alpha = (raidHidden(skin) and 0) or (fade and 0.35) or nil
+  local alpha = fade and 0.35 or nil
   if alpha then
     frame:SetAlpha(alpha)
     alphaTouched[frame] = true
@@ -492,8 +517,8 @@ local function applyAlpha(skin, frame)
 end
 
 local function applyMouse(skin, frame)
-  if UF:Default(skin.key, "options.hideInRaid") == nil then return end
-  local off = raidHidden(skin)
+  if not hideable(skin) then return end
+  local off = frameHidden(skin)
   if off and not mouseOff[frame] then
     frame:EnableMouse(false)
     mouseOff[frame] = true
@@ -606,7 +631,7 @@ local function place(skin, frame, index)
     placing = false
   end
   if not (skin.layout or UF:Get(skin.key, "scale") or UF:Get(skin.key, "point") or UF:Get(skin.key, "size")
-    or UF:Get(skin.key, "groupPoint") or UF:Default(skin.key, "options.hideInRaid") ~= nil) then return end
+    or UF:Get(skin.key, "groupPoint") or hideable(skin)) then return end
   -- Only protected frames are locked in combat; others (castbars) move at once.
   if not frame:IsProtected() then return run() end
   ns.Secure:Run("place:" .. skin.key .. tostring(index), run)
@@ -688,6 +713,11 @@ ns:RegisterEvent("PLAYER_REGEN_ENABLED", function() combatChanged(false) end)
 ns:RegisterEvent("GROUP_ROSTER_UPDATE", function()
   if UF.enabled then eachSkinWith("hideInRaid", function(skin) UF:Place(skin.key) end) end
 end)
+for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA" }) do
+  ns:RegisterEvent(event, function()
+    if UF.enabled then eachSkinWith("hideInArena", function(skin) UF:Place(skin.key) end) end
+  end)
+end
 
 -- `pinned` skins snap back whenever any code re-anchors them, since more Blizzard
 -- paths move castbars and party pets than can be hooked by name.

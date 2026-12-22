@@ -19,6 +19,7 @@ ns.Settings:RegisterMovable({
   key = "arena",
   instances = { pattern = "ArenaEnemyFrame%d", count = 5 },
   loadOnDemand = "Blizzard_ArenaUI",
+  hideWith = { "ArenaEnemyFrames", "ArenaPrepFrames" },
   hooks = { "UnitFrameManaBar_UpdateType" },
   defaults = {
     bars = {
@@ -34,5 +35,5 @@ ns.Settings:RegisterMovable({
   },
 }, "group", "Arena")
 ns.Settings:RegisterColor("arena", F .. "HealthBar")
-ns.Settings:RegisterVisibility("boss", {})
-ns.Settings:RegisterVisibility("arena", {})
+ns.Settings:RegisterVisibility("boss", { hideAlways = true })
+ns.Settings:RegisterVisibility("arena", { hideAlways = true })
