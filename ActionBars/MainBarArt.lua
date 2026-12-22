@@ -95,6 +95,7 @@ local ARROWS = {
 local function styleArrows()
   for name, states in pairs(ARROWS) do
     local button = _G[name]
+    if button then button:SetHitRectInsets(0, 0, 0, 0) end
     for state, c in pairs(button and states or {}) do
       button["Set" .. state .. "Texture"](button, ns.UF.Media(SHEET))
       button["Get" .. state .. "Texture"](button):SetTexCoord(c[1] / 512, c[2] / 512, c[3] / 1024, c[4] / 1024)
