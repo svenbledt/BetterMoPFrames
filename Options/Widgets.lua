@@ -93,6 +93,113 @@ function W.EditBox(parent, w, h)
   return FUI.CreateEditBox(parent, w, h or 22)
 end
 
+local LIST_LINES, LINE_H = 7, 24
+
+local function copyList(list)
+  local out = {}
+  for k, v in pairs(type(list) == "table" and list or {}) do
+    if type(v) == "table" then
+      local e = {}
+      for fk, fv in pairs(v) do e[fk] = fv end
+      out[k] = e
+    end
+  end
+  return out
+end
+
+-- An editable spell list: a box for a name or spell ID, then one line per entry with a box per flag and
+-- a remove button. flags = { { key, label } }; parse(text) -> key, entry. onChange gets a fresh copy.
+function W.List(parent, text, flags, onChange, parse)
+  local f = row(parent, text)
+  f:SetHeight(ROW_H + LIST_LINES * LINE_H + 12)
+  f.label:ClearAllPoints()
+  f.label:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -9)
+  f.input = W.EditBox(f, CONTROL_W, 22)
+  f.input:SetPoint("TOPLEFT", f, "TOPLEFT", LABEL_W, -5)
+  local function change(mutate)
+    local copy = copyList(f.value)
+    mutate(copy)
+    onChange(copy)
+  end
+  local function add()
+    local key, entry = parse(f.input:GetText())
+    if key == nil then return end
+    f.input:SetText("")
+    change(function(list) list[key] = list[key] or entry end)
+  end
+  f.add = W.Button(f, "Add", add, 70, 22)
+  f.add:SetPoint("LEFT", f.input, "RIGHT", 8, 0)
+  f.input:SetScript("OnEnterPressed", add)
+
+  local holder = CreateFrame("Frame", nil, f)
+  holder:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -ROW_H - 4)
+  holder:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -26, 0)
+  FUI.AttachBoxBorder(holder, { 0, 0, 0, 0.35 })
+  local scroll = CreateFrame("ScrollFrame", nil, holder)
+  scroll:SetPoint("TOPLEFT", holder, "TOPLEFT", 6, -4)
+  scroll:SetPoint("BOTTOMRIGHT", holder, "BOTTOMRIGHT", -6, 4)
+  local child = CreateFrame("Frame", nil, scroll)
+  child:SetSize(LABEL_W + 360, 1)
+  scroll:SetScrollChild(child)
+  FUI.CreateScrollBar(holder, { scrollFrame = scroll })
+  f.lines = {}
+
+  local function lineAt(i)
+    local line = f.lines[i]
+    if line then return line end
+    line = CreateFrame("Frame", nil, child)
+    line:SetHeight(LINE_H)
+    line:SetPoint("TOPLEFT", child, "TOPLEFT", 0, -(i - 1) * LINE_H)
+    line:SetPoint("RIGHT", child, "RIGHT", 0, 0)
+    line.text = line:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    line.text:SetPoint("LEFT", line, "LEFT", 0, 0)
+    line.text:SetWidth(LABEL_W - 10)
+    line.text:SetJustifyH("LEFT")
+    line.flags = {}
+    local x = LABEL_W
+    for _, flag in ipairs(flags) do
+      local box = FUI.CreateCheckbox(line, flag.label, function(checked)
+        change(function(list)
+          if list[line.key] then list[line.key][flag.key] = checked and true or nil end
+        end)
+      end)
+      box:SetPoint("LEFT", line, "LEFT", x, 0)
+      line.flags[flag.key] = box
+      x = x + 82
+    end
+    line.remove = W.Button(line, "x", function()
+      change(function(list) list[line.key] = nil end)
+    end, 22, 20)
+    line.remove:SetPoint("LEFT", line, "LEFT", x, 0)
+    f.lines[i] = line
+    return line
+  end
+
+  function f:SetValue(list)
+    self.value = list
+    local keys = {}
+    for k, v in pairs(type(list) == "table" and list or {}) do
+      if type(v) == "table" then keys[#keys + 1] = k end
+    end
+    local function label(k)
+      local name = list[k].name
+      return type(name) == "string" and name or tostring(k)
+    end
+    table.sort(keys, function(x, y) return label(x):lower() < label(y):lower() end)
+    for i, k in ipairs(keys) do
+      local line = lineAt(i)
+      line.key = k
+      line.text:SetText(type(k) == "number" and (label(k) .. " (" .. k .. ")") or label(k))
+      for fk, box in pairs(line.flags) do box:SetChecked(list[k][fk] == true) end
+      line:Show()
+    end
+    for i = #keys + 1, #self.lines do self.lines[i]:Hide() end
+    child:SetHeight(math.max(#keys * LINE_H, 1))
+  end
+  function f:GetValue() return self.value end
+  return f
+end
+
 -- Multi-line text in a boxed, scrolling area; returns the edit box.
 function W.TextArea(parent, w, h)
   local holder = CreateFrame("Frame", nil, parent)
