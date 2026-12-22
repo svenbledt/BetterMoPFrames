@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-BetterMoPFrames: a full interface addon (unit frames, action bars, castbars, auras, minimap, chat, bags and the rest) for the **5.4.8 client, build 18414, `## Interface: 50400`**, running on the Whitemane private server. It is written from scratch against the real 5.4.8 API.
+BetterMoPFrames: a full interface addon (unit frames, action bars, castbars, auras, minimap, chat, bags and the rest) for the **5.4.8 client, build 18414, `## Interface: 50400`**. It is written from scratch against the real 5.4.8 API.
 
 It is **not a compat layer**. It does not depend on `../MoPCompat548`, does not shim retail APIs, and does not port retail code. When a retail feature has no 5.4.8 API behind it, build it from what 5.4.8 does have, or leave it out.
 
@@ -74,7 +74,7 @@ Run all three before claiming work is done. Offline tests prove logic only. Anyt
     Masque/ButtonFacade loaded: no button art, everything else stays.
   - `ActionBars/MicroArt.lua` (`ns.MicroArt`) draws retail micro buttons and bags in code and re-chains the shown
     micro buttons after `UpdateMicroButtons` (hidden ones leave no gap; skipped in vehicles and pet battles).
-    The bag arrow toggles `bags` `options.collapsed`. On Whitemane the "?" is `MainMenuMicroButton` (Help hidden); its latency bar is hidden.
+    The bag arrow toggles `bags` `options.collapsed`. On the target server the "?" is `MainMenuMicroButton` (Help hidden); its latency bar is hidden.
   - "Cast on key down" (`buttons` `keys.down`, off by default) writes 5.4.8's own `ActionButtonUseKeyDown` CVar,
     queued out of combat. No proxy buttons or override bindings: Blizzard keeps vehicle and pet-battle routing.
 - **Minimap, chat and tooltip** (`Minimap/`, `Chat/`, `Tooltip/`) are modules `ns.MinimapUI`, `ns.ChatUI`, `ns.TooltipUI`,

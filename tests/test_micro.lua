@@ -5,7 +5,7 @@ local MICRO = { "CharacterMicroButton", "SpellbookMicroButton", "TalentMicroButt
   "EJMicroButton", "StoreMicroButton", "MainMenuMicroButton", "HelpMicroButton" }
 local BAGS = { "CharacterBag0Slot", "CharacterBag1Slot", "CharacterBag2Slot", "CharacterBag3Slot" }
 
--- Whitemane's 12 shown buttons: HelpMicroButton is hidden, "?" is MainMenuMicroButton (probe 2026-12-22).
+-- This client's 12 shown buttons: HelpMicroButton is hidden, "?" is MainMenuMicroButton (probe 2026-12-22).
 local function boot(load, before)
   local a = load()
   for _, name in ipairs(MICRO) do

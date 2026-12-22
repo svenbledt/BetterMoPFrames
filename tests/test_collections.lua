@@ -109,7 +109,7 @@ function T.tabs_off_restores_stock(load)
   assert(retail(a, "PetJournalParentTab1"), "retail art not back")
 end
 
--- Whitemane's server adds WMCollectionsTab3-5 (Toy Box, Heirlooms, Appearances) after the journal loads,
+-- The server adds WMCollectionsTab3-5 (Toy Box, Heirlooms, Appearances) after the journal loads,
 -- chained the stock way, LEFT to the previous tab's RIGHT at -16 (in-game probe 2026-12-22).
 local function serverTabs(a)
   local prev = a.G.PetJournalParentTab2

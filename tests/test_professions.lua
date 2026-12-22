@@ -330,7 +330,7 @@ function T.right_click_favourites_a_recipe_per_character(load)
   open(a)
   local b = a.G.TradeSkillSkill2
   b.scripts.OnClick(b, "RightButton")
-  local saved = a.ns.db.recipeFavorites.Whitemane.Tester.Alchemy
+  local saved = a.ns.db.recipeFavorites.TestRealm.Tester.Alchemy
   assert(saved["Flask of Spring Blossoms"] == true, "favourite not saved per character and profession")
   assert(row(a, 2).star:IsShown() and isCell(a, row(a, 2).star, "favorite"), "favourite row without its star")
   assert(not row(a, 3).star:IsShown(), "other row starred")
@@ -349,7 +349,7 @@ function T.linked_recipes_cannot_be_favourited(load)
   local b = a.G.TradeSkillSkill2
   b.scripts.OnClick(b, "RightButton")
   local db = a.ns.db.recipeFavorites
-  assert(not (db and db.Whitemane and db.Whitemane.Tester), "someone else's recipe favourited")
+  assert(not (db and db.TestRealm and db.TestRealm.Tester), "someone else's recipe favourited")
 end
 
 function T.details_star_toggles_the_selected_recipe(load)
@@ -359,7 +359,7 @@ function T.details_star_toggles_the_selected_recipe(load)
   local star = a.ns.ProfessionsUI.layout.star
   assert(star:IsShown() and isCell(a, star.normal, "favorite-off"), "no grey star after the recipe name")
   star.scripts.OnClick(star)
-  assert(a.ns.db.recipeFavorites.Whitemane.Tester.Alchemy["Flask of Spring Blossoms"], "star did not save")
+  assert(a.ns.db.recipeFavorites.TestRealm.Tester.Alchemy["Flask of Spring Blossoms"], "star did not save")
   assert(isCell(a, star.normal, "favorite") and row(a, 2).star:IsShown(), "star and row not gold")
 end
 

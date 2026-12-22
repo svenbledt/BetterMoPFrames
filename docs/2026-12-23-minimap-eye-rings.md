@@ -50,7 +50,7 @@ options, a movable eye in the editor.
   (DFUI's MoP Classic build uses the same files). Media files are new: client restart needed.
 - Names come from FrameXML 18414 (now in `reference/FrameXML-18414/FrameXML/QueueStatusFrame.*`), listed in
   `UnitFrames/Names.lua`; the login probe confirms them.
-- Whitemane LFG/BG queue events firing the found state; the eye's frame level over Blizzard's (OnShow sets the
+- The server's LFG/BG queue events firing the found state; the eye's frame level over Blizzard's (OnShow sets the
   stock eye one level under the button, ours sits two above).
 - Rings on buttons that are not LibDBIcon (custom launchers with their own art): DragonUI's decoration words
   decide what hides.

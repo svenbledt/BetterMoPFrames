@@ -13,7 +13,7 @@
 **Spec:** `docs/superpowers/specs/2026-12-22-nameplates-design.md`, goal 3.
 
 ## Global Constraints
-- English quest text only (Whitemane's client); other locales get no quest marks.
+- English quest text only (this client); other locales get no quest marks.
 - The owner can't check combo points or totems in game yet (owner's call: build all four anyway).
 
 ## Review Focus

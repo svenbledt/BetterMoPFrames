@@ -12,7 +12,7 @@
 
 - `module = "ActionBars"`: nothing is touched while `ns.ActionBars:Active()` is false.
 - No masks (`CreateMaskTexture`, `SetMask`): 7.0+. Portrait follows DUI (`MicroButtonPortrait` 18x24).
-- Help: on Whitemane the "?" button is the game menu and `MainMenuMicroButton` is hidden (owner screenshot 2026-12-22). Both get the GameMenu cell; hidden buttons are skipped by the chain.
+- Help: on this client the "?" button is the game menu and `MainMenuMicroButton` is hidden (owner screenshot 2026-12-22). Both get the GameMenu cell; hidden buttons are skipped by the chain.
 - New media needs a full client restart.
 
 ## Cells (uimicromenu2x, 1024x512; cell 64x82, drawn 32x40)

@@ -11,3 +11,4 @@
 
 # Local-only notes (licensing, hosting)
 CLAUDE.local.md
+__pycache__/

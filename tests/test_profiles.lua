@@ -11,13 +11,13 @@ end
 function T.new_character_uses_default_profile(load)
   local a = boot(load)
   assert(a.ns:GetProfileName() == "Default")
-  assert(a.G.BetterMoPFramesDB.characters["Tester - Whitemane"].profile == "Default")
+  assert(a.G.BetterMoPFramesDB.characters["Tester - TestRealm"].profile == "Default")
 end
 
 function T.character_keeps_its_own_profile(load)
   local saved = {
     profiles = { Default = {}, Healer = { modules = { Bars = { scale = 3 } } } },
-    characters = { ["Tester - Whitemane"] = { profile = "Healer" } },
+    characters = { ["Tester - TestRealm"] = { profile = "Healer" } },
   }
   local a, mod = boot(load, saved)
   assert(a.ns:GetProfileName() == "Healer")
@@ -92,7 +92,7 @@ end
 function T.login_settles_spec_profile_silently(load)
   local saved = {
     profiles = { Default = {}, Heal = {} },
-    characters = { ["Tester - Whitemane"] = { profile = "Default", bySpec = true, specProfiles = { [2] = "Heal" } } },
+    characters = { ["Tester - TestRealm"] = { profile = "Default", bySpec = true, specProfiles = { [2] = "Heal" } } },
   }
   local a, mod = boot(load, saved)
   local changed, enabledOn = 0, nil

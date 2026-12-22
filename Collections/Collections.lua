@@ -25,7 +25,7 @@ ns.Settings:Register("collections", {
 
 local ADDON, FRAME = "Blizzard_PetJournal", "PetJournalParent"
 
--- Whitemane's server adds WMCollectionsTab3 onward (Toy Box, Heirlooms, Appearances) after the journal
+-- The server adds WMCollectionsTab3 onward (Toy Box, Heirlooms, Appearances) after the journal
 -- loads (in-game probe 2026-12-22), so the strip is re-read whenever the window opens.
 local SERVER_TABS = "WMCollectionsTab"
 

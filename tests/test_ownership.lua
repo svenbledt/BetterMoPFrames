@@ -29,7 +29,7 @@ end
 
 function T.ownership_counts_bags_and_gear_at_login(load)
   local a = boot(load)
-  local data = a.ns.db.owned.Whitemane.Tester
+  local data = a.ns.db.owned.TestRealm.Tester
   assert(data.bags[200] == 8, "stacks not summed across slots")
   assert(data.equipment[100] == 1, "equipped sword not counted")
   assert(data.class == "WARRIOR", "class not stored")
@@ -40,12 +40,12 @@ function T.ownership_bank_scanned_when_open(load)
   local a = boot(load)
   a.world:Fire("BANKFRAME_OPENED")
   a.ns.ItemOwnership:ScanBank()
-  assert(a.ns.db.owned.Whitemane.Tester.bank[200] == 10, "bank not counted")
+  assert(a.ns.db.owned.TestRealm.Tester.bank[200] == 10, "bank not counted")
 end
 
 function T.ownership_tooltip_lists_alts_current_first(load)
   local a = boot(load, function(a)
-    a.G.BetterMoPFramesDB = { owned = { Whitemane = { Alt = { class = "MAGE", bags = { [200] = 2 } } } } }
+    a.G.BetterMoPFramesDB = { owned = { TestRealm = { Alt = { class = "MAGE", bags = { [200] = 2 } } } } }
   end)
   a.link = POTION
   a.tip:GetScript("OnTooltipSetItem")(a.tip)

@@ -225,7 +225,7 @@ function T.spam_filters_each_kind(load)
   end
   assert(blocked(a, "CHAT_MSG_SYSTEM", "You have learned a new spell: Fireball."), "talent spam kept")
   assert(blocked(a, "CHAT_MSG_SYSTEM", "Your group has been disbanded."), "system spam kept")
-  assert(not blocked(a, "CHAT_MSG_SYSTEM", "Welcome to Whitemane."), "plain system text filtered")
+  assert(not blocked(a, "CHAT_MSG_SYSTEM", "Welcome to the realm."), "plain system text filtered")
   assert(blocked(a, "CHAT_MSG_TEXT_EMOTE", "Orc yells at his team members."), "emote spam kept")
   assert(blocked(a, "CHAT_MSG_PARTY", "LOW HEALTH: Bob"), "Gladius spam kept")
   assert(not blocked(a, "CHAT_MSG_PARTY", "low health on me, heal pls"), "party talk filtered")

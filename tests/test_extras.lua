@@ -17,7 +17,7 @@ end
 
 -- StaticPopup.lua 18414: PARTY_INVITE's OnAccept calls AcceptGroup; its OnHide declines unless accepted.
 local function inviteWorld(a)
-  a.friends, a.guild = { "Jaina" }, { "Thrall-Whitemane" }
+  a.friends, a.guild = { "Jaina" }, { "Thrall-TestRealm" }
   a.G.GetNumFriends = function() return #a.friends end
   a.G.GetFriendInfo = function(i) return a.friends[i] end
   a.G.IsInGuild = function() return true end
@@ -62,7 +62,7 @@ function T.invite_popup_shown_late_still_accepted(load)
   local a = boot(load, inviteWorld)
   a.ns.UF:Set("partyInvites", "options.friends", true, "look")
   a.popup:Hide()
-  a.world:Fire("PARTY_INVITE_REQUEST", "jaina-Whitemane")
+  a.world:Fire("PARTY_INVITE_REQUEST", "jaina-TestRealm")
   a.popup:Show()
   local later = a.ns.PartyInvites.later
   later:GetScript("OnUpdate")(later, 0)
@@ -219,7 +219,7 @@ end
 function T.alt_money_lists_every_character(load)
   local a = boot(load, function(a)
     moneyWorld(a)
-    a.G.BetterMoPFramesDB = { characterMoney = { ["Whitemane|Alt"] = { copper = 500, class = "MAGE" },
+    a.G.BetterMoPFramesDB = { characterMoney = { ["TestRealm|Alt"] = { copper = 500, class = "MAGE" },
       ["Other|Far"] = { copper = 7, class = "MAGE" } } }
   end)
   a.world:Fire("PLAYER_ENTERING_WORLD")
@@ -237,7 +237,7 @@ function T.alt_money_follows_money_changes(load)
   local a = boot(load, moneyWorld)
   a.money = 99
   a.world:Fire("PLAYER_MONEY")
-  local saved = a.ns.db.characterMoney["Whitemane|Tester"]
+  local saved = a.ns.db.characterMoney["TestRealm|Tester"]
   assert(saved and saved.copper == 99 and saved.class == "WARRIOR", "money not saved")
   local lines = hoverGold(a)
   assert(has(lines, "No other characters recorded yet"), "no hint for a lone character")

@@ -12,7 +12,7 @@ Every agent porting a DragonUI (or DragonflightUI) module reads this and `CLAUDE
 - Work on your own branch. Never merge, push, or touch `main`.
 
 ## Where things are (absolute paths; `reference/` is git-ignored, so worktrees don't have it)
-- Main checkout: `D:/WoW/Whitemane/whitemane-18414/Interface/AddOns/BetterMoPFrames`
+- Main checkout: the addon folder in the client's `Interface/AddOns`
 - DragonUI (3.3.5a, MIT, code may be copied with credit): `<main>/reference/DragonUI/DragonUI/`
   (`modules/`, `utils/`, `Textures/`, `THIRD_PARTY_NOTICES.md`)
 - DragonflightUI (MIT, supports MoP Classic): `<main>/reference/WoW-DragonflightUI/`

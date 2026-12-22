@@ -429,7 +429,7 @@ function M.newWorld()
     end
   end
 
-  world.player, world.realm, world.inCombat = "Tester", "Whitemane", false
+  world.player, world.realm, world.inCombat = "Tester", "TestRealm", false
   G.UnitName = function(unit)
     if unit == "player" then return world.player end
   end
