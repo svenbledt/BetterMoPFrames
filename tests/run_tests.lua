@@ -36,6 +36,7 @@ local TESTS = {
   "test_buttons",
   "test_skins",
   "test_bbf_castbars",
+  "test_bbf_misc",
   "test_text",
   "test_settings",
   "test_widgets",

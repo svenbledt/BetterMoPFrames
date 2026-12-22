@@ -339,6 +339,10 @@ ns.Names = {
     "GetQuestDifficultyColor", "LEVEL", "PVP", "FACTION_ALLIANCE", "FACTION_HORDE", "GetGuildInfo",
     -- minimap and error frame (Minimap.xml, UIErrorsFrame.lua, GlobalStrings.lua, 18414)
     "MinimapCluster", "Minimap", "UIErrorsFrame", "ERR_INV_FULL", "ERR_QUEST_LOG_FULL",
+    -- combo points, totems, eclipse, chi (ComboFrame/TotemFrame/EclipseBarFrame.xml, UIParent.lua, 18414)
+    "ComboFrame_Update", "ComboPoint1", "ComboPoint1Highlight", "ComboPoint1Shine", "ComboPoint5Highlight",
+    "UIFrameFadeRemoveFrame", "TotemFrameTotem1", "TotemFrameTotem1Duration", "TotemFrameTotem1IconCooldown",
+    "EclipseBarFramePowertext",
   },
   addons = { "Blizzard_ArenaUI", "Blizzard_TimeManager" },
 }
