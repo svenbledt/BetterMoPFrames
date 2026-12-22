@@ -106,7 +106,8 @@ A PostToolUse hook runs the lint on every edited addon `.lua` file.
 Add a name to `api548.txt` only after proving it exists in this client, and note the source:
 - in game: `/dump Name` or `/run print(type(Name))`, or a probe in the sibling `../MoPProbe548`;
 - the client binary `../../../Wow-64-rebuffed.exe` (IDA database `.i64` alongside), where Lua C API names are registered as strings;
-- `../MoPCompat548/tests/measured-*.txt` holds past in-game measurements.
+- `../MoPCompat548/tests/measured-*.txt` holds past in-game measurements;
+- the client's own FrameXML for build 18414: tekkub/wow-ui-source commit `86e516d0` ("Build 18414"), fetched into the git-ignored `reference/FrameXML-18414/` (owner, 2026-12-22). Also list such names in `UnitFrames/Names.lua` so the login probe confirms them.
 
 These are **not** proof: retail docs, wiki pages without a patch note, BBF or DragonUI code, and anything MoPCompat548 defines. MoPCompat548 is a shim, not the client.
 

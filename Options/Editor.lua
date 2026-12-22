@@ -386,6 +386,7 @@ function Editor:ShowBoxes()
     -- Bars turned off in Interface > ActionBars get no box.
     local watch = skin.watch and skin.instances and _G[skin.watch]
     if watch and not watch:IsShown() then frames = {} end
+    if skin.editorWhen and not skin.editorWhen() then frames = {} end
     if not frames[1] and self.boxes[key] then self.boxes[key]:Hide() end
     if frames[1] then
       local box = self.boxes[key] or makeBox(skin, frames)

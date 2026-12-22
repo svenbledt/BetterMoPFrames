@@ -129,7 +129,13 @@ add({ { pattern = "ChatFrame%dBackground", count = 10 }, { pattern = "ChatFrame%
   { pattern = "ChatFrame%dEditBoxLeft", count = 10 }, { pattern = "ChatFrame%dEditBoxFocusMid", count = 10 } })
 
 -- Our own frames that skins place (created by this addon, so always present).
-add({ "BetterMoPFramesGCD", "BetterMoPFramesTooltipAnchor" })
+add({ "BetterMoPFramesGCD", "BetterMoPFramesTooltipAnchor", "BetterMoPFramesBuffAnchor", "BetterMoPFramesEnchantAnchor" })
+
+-- Player auras (Buffs/Buffs.lua) and the quest tracker (Tracker/Tracker.lua); BuffButton%d are made on demand.
+add({ "BuffFrame", "ConsolidatedBuffs", "TemporaryEnchantFrame", each("TempEnchant%d", 3), each("TempEnchant%dBorder", 3),
+  "BuffFrame_UpdateAllBuffAnchors", "TemporaryEnchantFrame_Update", "WatchFrame", "WatchFrameHeader", "WatchFrameTitle",
+  "WatchFrameCollapseExpandButton", "WatchFrameLines", "WatchFrame_SetLine", "WatchFrame_Collapse", "WatchFrame_Expand",
+  "WatchFrame_Update", "MainMenuBarBackpackButton" })
 
 -- Tooltips Tooltip/Tooltip.lua restyles.
 add({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "GameTooltipStatusBar",

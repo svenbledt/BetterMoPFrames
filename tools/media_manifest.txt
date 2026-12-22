@@ -92,3 +92,5 @@ dragonui:DragonUI/Textures/Nameplates/Retail/cast-fill-interrupted.tga -> Namepl
 dragonui:DragonUI/Textures/Nameplates/Retail/aggro-flare.tga -> Nameplates/aggro-flare.tga   # DragonUI (retail nameplate art)
 dragonui:DragonUI/Textures/Nameplates/elite-icon.tga -> Nameplates/elite-icon.tga   # DragonUI (source not recorded; owner's call 2026-12-22)
 dragonui:DragonUI/Textures/Nameplates/rare-icon.tga -> Nameplates/rare-icon.tga   # DragonUI (source not recorded; owner's call 2026-12-22)
+dragonui:DragonUI/Textures/UI/CollapseButton.blp -> Buffs/CollapseButton.blp   # DragonUI (RetailUI atlas of Blizzard art)
+dragonui:DragonUI/Textures/UI/QuestTracker.BLP -> Tracker/QuestTracker.blp   # DragonUI (RetailUI atlas of Blizzard art)

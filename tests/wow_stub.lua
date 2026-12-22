@@ -120,6 +120,8 @@ function M.newWorld()
         fn(...)
       end
     end
+    function f:SetID(id) self.id = id end
+    function f:GetID() return self.id or 0 end
     function f:RegisterEvent(event) self.events[event] = true end
     function f:UnregisterEvent(event) self.events[event] = nil end
     function f:IsEventRegistered(event) return self.events[event] == true end
