@@ -626,4 +626,29 @@ function T.click_area_enlarged(load)
   assert(plate:GetWidth() == 141 and plate:GetHeight() == 39, "native click area not restored")
 end
 
+-- Owner 2026-12-22: the stock bar sits 9.45 px left of centre (room for the level); ours is centred.
+function T.bar_centred_on_plate(load)
+  local a = boot(load)
+  local plate = makePlate(a, 1)
+  plate.parts.health.GetCenter = function() return -9.45, -9.18 end
+  a.ns.Nameplates:Scan()
+  local _, _, _, x, y = plate.parts.health:GetPoint(1)
+  assert(x == 0, "bar off centre: " .. tostring(x))
+  assert(y == -9.18, "bar height on the plate changed: " .. tostring(y))
+end
+
+-- Owner 2026-12-22: Questie draws its own quest icons on plates; ours step aside.
+function T.quest_marks_step_aside_for_questie(load)
+  local a = boot(load, function(a)
+    extrasWorld(a)
+    a.G.IsAddOnLoaded = function(n) return n == "Questie" end
+  end)
+  local wolf, wolfP = styledPlate(a, 1)
+  wolf.parts.name:SetText("Mangy Wolf")
+  a.objectives = { { "Mangy Wolf slain: 3/10", "monster", false } }
+  a.world:Fire("QUEST_LOG_UPDATE")
+  a.ns.PlateStyle:Sync()
+  assert(not (wolfP.quest and wolfP.quest:IsShown()), "second quest icon next to Questie's")
+end
+
 return T

@@ -9,7 +9,8 @@ ns.UF:RegisterSkin({ key = "plateExtras", module = "Nameplates", label = "Extras
   defaults = { options = { quest = true, combo = true, totems = true, click = true },
     size = { clickWidth = 160, clickHeight = 45 } } })
 ns.Settings:Register("plateExtras", {
-  { key = "options.quest", kind = "check", label = "Quest marks on quest mobs", group = "features", scope = "look" },
+  { key = "options.quest", kind = "check", label = "Quest marks on quest mobs (off with Questie)", group = "features",
+    scope = "look" },
   { key = "options.combo", kind = "check", label = "Combo points on the target", group = "features", scope = "look" },
   { key = "options.totems", kind = "check", label = "Totems as icons", group = "features", scope = "look" },
   { key = "options.click", kind = "check", label = "Larger click area", group = "features", scope = "look" },
@@ -55,8 +56,9 @@ function Extras:Totem(p)
   return totems[p.name:GetText() or ""]
 end
 
+-- Questie draws its own (better informed) quest icons on plates.
 local function quest(plate, p)
-  local on = get("options.quest") and questNames[p.name:GetText() or ""]
+  local on = get("options.quest") and not IsAddOnLoaded("Questie") and questNames[p.name:GetText() or ""]
   if on and not p.quest then
     p.quest = p.art:CreateTexture(nil, "OVERLAY")
     p.quest:SetTexture(QUEST_ICON)

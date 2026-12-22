@@ -214,7 +214,8 @@ function Style.Apply(plate, p)
   p.font, _, p.fontFlags = p.name:GetFont()
   local px, py = plate:GetCenter()
   local hx, hy = p.health:GetCenter()
-  p.cx, p.cy = (px and hx) and hx - px or 0, (py and hy) and hy - py or 0
+  -- Centred across: the stock bar's 9 px left shift only made room for the level we hide.
+  p.cx, p.cy = 0, (py and hy) and hy - py or 0
   p.mark = p.art:CreateTexture(nil, "OVERLAY")
   p.mark:SetSize(MARK_SIZE, MARK_SIZE)
   p.mark:SetPoint("RIGHT", p.health, "LEFT", -MARK_GAP, 0)
