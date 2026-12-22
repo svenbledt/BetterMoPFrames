@@ -12,6 +12,7 @@ local MOUSEOVER_ALPHA = 0.25
 local MARK = { elite = "Nameplates\\elite-icon", rare = "Nameplates\\rare-icon" }
 local MARK_SIZE, MARK_GAP = 16, 4
 local CAST_GAP, CAST_FONT = 3, 9
+local STOCK_BAR_Y = -9.18
 local FONT = "Fonts\\FRIZQT__.TTF"
 
 -- Settings-only skins (no frame): one page each in the options' Nameplates section.
@@ -286,10 +287,9 @@ function Style.Apply(plate, p)
   -- The client resets the level's alpha; a near-zero width (TidyPlates' 5.4.8 trick) leaves nothing to draw.
   if p.level then p.levelWidth = p.level:GetWidth() end
   p.font, _, p.fontFlags = p.name:GetFont()
-  local px, py = plate:GetCenter()
-  local hx, hy = p.health:GetCenter()
-  -- Centred across: the stock bar's 9 px left shift only made room for the level we hide.
-  p.cx, p.cy = 0, (py and hy) and hy - py or 0
+  -- Centred across: the stock bar's 9 px left shift only made room for the level we hide. A new plate's
+  -- layout is stale (owner dump 2026-12-22: 500-1300 px), so the stock height is fixed, not measured.
+  p.cx, p.cy = 0, STOCK_BAR_Y
   p.mark = p.art:CreateTexture(nil, "OVERLAY")
   p.mark:SetSize(MARK_SIZE, MARK_SIZE)
   p.mark:SetPoint("RIGHT", p.health, "LEFT", -MARK_GAP, 0)

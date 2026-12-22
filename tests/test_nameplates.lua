@@ -749,6 +749,17 @@ function T.bar_centred_on_plate(load)
   assert(y == -9.18, "bar height on the plate changed: " .. tostring(y))
 end
 
+-- Owner dump 2026-12-22: plates styled while new read 500-1300 px for the bar, so it drew off the plate
+-- (name only) for every unit that plate was reused for. Good plates all read -9.18.
+function T.new_plate_bar_ignores_stale_layout(load)
+  local a = boot(load)
+  local plate = makePlate(a, 1)
+  plate.parts.health.GetCenter = function() return 120, 812.5 end
+  a.ns.Nameplates:Scan()
+  local _, _, _, x, y = plate.parts.health:GetPoint(1)
+  assert(x == 0 and y == -9.18, "bar placed from a stale layout: " .. tostring(y))
+end
+
 -- Owner 2026-12-22: Questie draws its own quest icons on plates; ours step aside.
 function T.quest_marks_step_aside_for_questie(load)
   local a = boot(load, function(a)
