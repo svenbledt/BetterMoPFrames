@@ -9,6 +9,7 @@ local TESTS = {
   "test_chat",
   "test_tooltip",
   "test_items",
+  "test_ownership",
   "test_compare",
   "test_nameplates",
   "test_auras",

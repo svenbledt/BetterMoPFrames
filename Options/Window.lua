@@ -38,6 +38,8 @@ local MODULES = {
   { key = "ItemLevel", label = "Item level", field = "itemLevel", section = "Item level", tab = "ui" },
   { key = "EquipmentCompare", label = "Compare gear without Shift", field = "equipmentCompare",
     section = "Gear comparison", tab = "ui" },
+  { key = "ItemOwnership", label = "Item counts on alts", field = "itemOwnership", section = "Item counts",
+    tab = "ui" },
 }
 
 local function generalPage(page)

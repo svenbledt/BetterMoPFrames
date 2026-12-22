@@ -46,6 +46,7 @@ Items\Slots.lua
 Items\Quality.lua
 Items\Level.lua
 Items\Compare.lua
+Items\Ownership.lua
 
 Options\ForeverUI\Shim.lua
 Options\ForeverUI\menu.lua
