@@ -137,6 +137,17 @@ add({ "BuffFrame", "ConsolidatedBuffs", "TemporaryEnchantFrame", each("TempEncha
   "WatchFrameCollapseExpandButton", "WatchFrameLines", "WatchFrame_SetLine", "WatchFrame_Collapse", "WatchFrame_Expand",
   "WatchFrame_Update", "MainMenuBarBackpackButton" })
 
+-- Windows Windows/Windows.lua gives retail chrome; load-on-demand ones (talents, macros, journals, PvP) not probed.
+for _, w in ipairs({ { "FriendsFrame", true }, { "PVEFrame" }, { "MailFrame", true }, { "MerchantFrame", true },
+  { "TimeManagerFrame", true } }) do
+  for _, s in ipairs({ "", "CloseButton", "Portrait", "PortraitFrame", "TopRightCorner", "TopLeftCorner", "TopBorder",
+    "BotLeftCorner", "BotRightCorner", "BottomBorder", "LeftBorder", "RightBorder", "Bg" }) do
+    add({ w[1] .. s })
+  end
+  if w[2] then add({ w[1] .. "BtnCornerLeft", w[1] .. "BtnCornerRight", w[1] .. "ButtonBottomBorder" }) end
+end
+add({ "FriendsFrameIcon", "TimeManagerGlobe" })
+
 -- Tooltips Tooltip/Tooltip.lua restyles.
 add({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "GameTooltipStatusBar",
   "GameTooltipTextLeft1" })

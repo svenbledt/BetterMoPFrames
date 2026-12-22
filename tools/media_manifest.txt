@@ -94,3 +94,12 @@ dragonui:DragonUI/Textures/Nameplates/elite-icon.tga -> Nameplates/elite-icon.tg
 dragonui:DragonUI/Textures/Nameplates/rare-icon.tga -> Nameplates/rare-icon.tga   # DragonUI (source not recorded; owner's call 2026-12-22)
 dragonui:DragonUI/Textures/UI/CollapseButton.blp -> Buffs/CollapseButton.blp   # DragonUI (RetailUI atlas of Blizzard art)
 dragonui:DragonUI/Textures/UI/QuestTracker.BLP -> Tracker/QuestTracker.blp   # DragonUI (RetailUI atlas of Blizzard art)
+dfui:Textures/UI/uiframemetal2x.blp -> Windows/uiframemetal2x.blp   # DragonflightUI
+dfui:Textures/UI/uiframemetalhorizontal2x.blp -> Windows/uiframemetalhorizontal2x.blp   # DragonflightUI
+dfui:Textures/UI/uiframemetalvertical2x.blp -> Windows/uiframemetalvertical2x.blp   # DragonflightUI
+dfui:Textures/UI/redbutton2x.blp -> Windows/redbutton2x.blp   # DragonflightUI
+dragonui:DragonUI/Textures/UI/uiframe-diamondmetal.blp -> Windows/uiframe-diamondmetal.blp   # DragonUI (DragonflightUI's cut)
+dragonui:DragonUI/Textures/UI/uiframe-diamondmetal-edges.blp -> Windows/uiframe-diamondmetal-edges.blp   # DragonUI (DragonflightUI's cut)
+dragonui:DragonUI/Textures/UI/uiframeinner.blp -> Windows/uiframeinner.blp   # DragonUI (DragonflightUI's cut)
+dragonui:DragonUI/Textures/UI/uiframe-inner.blp -> Windows/uiframe-inner.blp   # DragonUI (DragonflightUI's cut)
+dragonui:DragonUI/Textures/UI/uiframe-inner-vertical.blp -> Windows/uiframe-inner-vertical.blp   # DragonUI (DragonflightUI's cut)

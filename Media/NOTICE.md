@@ -14,6 +14,7 @@ A file that was cropped, repacked or re-encoded on the way here is still Blizzar
 | `ForeverUI/` | DragonUI by NeticSoul (github.com/NeticSoul/DragonUI): Blizzard's "WoW Forever" menu art, repacked by DragonUI |
 | `ActionBars/` | DragonUI by NeticSoul: Blizzard's action bar sheets as repacked by pretty_actionbar (s0h2x); `uiactionbar2x_forever` cut by DragonUI from WoW Forever's end-cap sheet |
 | `Nameplates/` | DragonUI by NeticSoul: its `Textures/Nameplates/Retail/` files, cut from Blizzard's retail nameplate and casting bar sheets (DragonUI `THIRD_PARTY_NOTICES.md`, "Retail nameplate artwork"); the atlas coordinates and slice layout in `Nameplates/Atlas.lua` are ported from DragonUI (MIT). `elite-icon.tga` and `rare-icon.tga` come from DragonUI's `Textures/Nameplates/`, whose source DragonUI does not record (owner's call to use them, 2026-12-22) |
+| `Windows/` | Retail window chrome (`uiframemetal*`, `redbutton2x`) via DragonflightUI by Karl-Heinz Schneider; the dialog and inset sheets (`uiframe-diamondmetal*`, `uiframe-inner*`, `uiframeinner`) via DragonUI by NeticSoul, which took them from DragonflightUI (DragonUI `THIRD_PARTY_NOTICES.md`). The atlas cells and nine-slice layouts in `Windows/Chrome.lua` are ported from DragonUI's `utils/atlas.lua` and `utils/nineslice.lua` (MIT) |
 | `XP/`, `Reputation/` | DragonUI by NeticSoul: DragonflightUI's experience and reputation art; `uiexperiencebar.blp` via pretty_actionbar / RetailUI |
 
 The addons named here are credited as conduits, not as authors of the art.
