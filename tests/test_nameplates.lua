@@ -34,6 +34,9 @@ end
 
 local function boot(load, before)
   local a = load()
+  a.role = "DAMAGER"
+  a.G.GetSpecialization = function() return 1 end
+  a.G.GetSpecializationRole = function() return a.role end
   a.world:MakeFrame("WorldFrame")
   a.G.WorldFrame.children = {}
   local other = a.world:MakeFrame("SomeAddonFrame")
@@ -176,6 +179,68 @@ function T.level_stays_hidden_after_client_reset(load)
   level:SetAlpha(1)
   a.ns.PlateStyle:Sync()
   assert(level:GetWidth() < 0.01, "level text can still draw after the client resets its alpha")
+end
+
+local function fillColor(p) return p.fill[5]:GetVertexColor() end
+
+local function setThreat(plate, r, g, b)
+  local glow = plate.parts.bars.textures[1]
+  if r then glow:SetVertexColor(r, g, b) glow:Show() else glow:Hide() end
+end
+
+function T.reaction_colours(load)
+  local a = boot(load)
+  local plate, p = styledPlate(a, 1)
+  for _, case in ipairs({ { { 1, 0, 0 }, "hostile" }, { { 1, 1, 0 }, "neutral" }, { { 0, 1, 0 }, "friendly" },
+    { { 0, 0, 1 }, "friendlyPlayer" }, { { 0.5, 0.5, 0.5 }, "tapped" }, { { 0.41, 0.8, 0.94 }, "enemyPlayer" } }) do
+    plate.parts.health:SetStatusBarColor(unpack(case[1]))
+    assert(a.ns.PlateStyle.Kind(p) == case[2], "bar colour not read as " .. case[2])
+  end
+end
+
+function T.threat_colours_by_role(load)
+  local a = boot(load)
+  local plate, p = styledPlate(a, 1)
+  plate.parts.health:SetStatusBarColor(1, 0, 0)
+  setThreat(plate, 1, 0, 0)
+  a.ns.PlateStyle:Sync()
+  local r, g, b = fillColor(p)
+  assert(r == 1 and g == 0.6 and b == 0, "dps holding aggro not orange")
+  setThreat(plate, 1, 1, 0.47)
+  a.ns.PlateStyle:Sync()
+  r, g = fillColor(p)
+  assert(r == 1 and g == 1, "dps gaining threat not yellow")
+  a.role = "TANK"
+  setThreat(plate, 1, 0, 0)
+  a.ns.PlateStyle:Sync()
+  r, g, b = fillColor(p)
+  assert(r == 0 and g == 1 and b == 0, "tank holding aggro not green")
+  setThreat(plate, nil)
+  a.ns.PlateStyle:Sync()
+  r, g, b = fillColor(p)
+  assert(r == 1 and g == 0 and b == 0, "no threat did not fall back to the bar colour")
+end
+
+function T.friendly_elite_no_mark(load)
+  local a = boot(load)
+  local plate, p = styledPlate(a, 1)
+  local elite = plate.parts.bars.textures[7]
+  elite:SetTexture("Interface\\Tooltips\\EliteNameplateIcon")
+  elite:Show()
+  plate.parts.health:SetStatusBarColor(0, 1, 0)
+  a.ns.PlateStyle:Sync()
+  assert(not p.mark:IsShown(), "friendly elite got a mark")
+end
+
+function T.class_cvar_written_once(load)
+  local a = boot(load, function(a) a.world.cvars.ShowClassColorInNameplate = "0" end)
+  assert(a.world.cvars.ShowClassColorInNameplate == "1", "class colours on plates not switched on")
+  assert(a.ns.db.plateClassWritten, "write not remembered")
+  local b = boot(load, function(b)
+    b.world.cvars.ShowClassColorInNameplate = "1"
+    b.G.IsAddOnLoaded = function(n) return n == "Plater" end
+  end)
+  assert(b.world.cvars.ShowClassColorInNameplate == "1", "a setting we never wrote was switched off")
 end
 
 return T

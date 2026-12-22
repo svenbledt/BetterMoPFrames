@@ -55,4 +55,4 @@ GetCVar SetCVar GetCVarBool
 UnitFactionGroup
 SetPortraitToTexture
 # binary 2026-12-22 (C API strings)
-CalendarGetDate SendChatMessage UnitAura
+CalendarGetDate SendChatMessage UnitAura GetSpecialization GetSpecializationRole

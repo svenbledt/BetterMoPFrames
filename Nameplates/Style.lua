@@ -21,8 +21,49 @@ local function layoutFill(p)
   A.LayoutSlice(p.fill, "barFill", health, w * math.max(0, math.min(1, fraction)), h, 0, 0, 0, 0)
 end
 
-local function colorFill(p)
+-- 5.4.8 plates carry no unit: the client's own bar colour says what the plate is.
+local function near(x, y) return math.abs(x - y) < 0.05 end
+function Style.Kind(p)
   local r, g, b = p.health:GetStatusBarColor()
+  if near(r, 1) and near(g, 0) and near(b, 0) then return "hostile" end
+  if near(r, 1) and near(g, 1) and near(b, 0) then return "neutral" end
+  if near(r, 0) and near(g, 1) and near(b, 0) then return "friendly" end
+  if near(r, 0) and near(g, 0) and near(b, 1) then return "friendlyPlayer" end
+  if near(r, g) and near(g, b) then return "tapped" end
+  return "enemyPlayer"
+end
+
+-- Threat steps from the stock glow's colour (DragonUI's buckets): 3 aggro, 2 losing, 1 gaining.
+local function threatStatus(glow)
+  if not glow or not glow:IsShown() then return 0 end
+  local r, g = glow:GetVertexColor()
+  if not r or r == 0 then return 0 end
+  if g < 0.5 then return 3 end
+  if g < 0.9 then return 2 end
+  return 1
+end
+
+local THREAT = {
+  tank = { [3] = { 0, 1, 0 }, [2] = { 1, 1, 0 } },
+  other = { [3] = { 1, 0.6, 0 }, [2] = { 1, 1, 0.4667 }, [1] = { 1, 1, 0.4667 } },
+}
+
+local function isTank()
+  local spec = GetSpecialization()
+  return spec ~= nil and GetSpecializationRole(spec) == "TANK"
+end
+
+local function threatColor(p)
+  local kind = Style.Kind(p)
+  if kind ~= "hostile" and kind ~= "neutral" then return nil end
+  local set = isTank() and THREAT.tank or THREAT.other
+  local c = set[threatStatus(p.threat)]
+  if c then return c[1], c[2], c[3] end
+end
+
+local function colorFill(p)
+  local r, g, b = threatColor(p)
+  if not r then r, g, b = p.health:GetStatusBarColor() end
   if r ~= p.r or g ~= p.g or b ~= p.b then
     p.r, p.g, p.b = r, g, b
     A.ColorSlice(p.fill, r, g, b)
@@ -87,8 +128,8 @@ end
 
 -- The stock dragon stays hidden but still tells elite (and, by its file, rare) apart.
 function Style.Mark(p)
-  local stock = p.elite
-  if not stock or not stock:IsShown() then
+  local stock, kind = p.elite, Style.Kind(p)
+  if not stock or not stock:IsShown() or kind == "friendly" or kind == "friendlyPlayer" then
     p.mark:Hide()
     return
   end

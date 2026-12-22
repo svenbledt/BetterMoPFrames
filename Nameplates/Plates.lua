@@ -63,7 +63,22 @@ end
 local scanner = CreateFrame("Frame")
 scanner:SetScript("OnUpdate", function() Nameplates:Scan() end)
 
+-- Enemy players are told apart by their class-coloured bars, so the client's setting goes on with the
+-- module; it goes back off only if this addon was the one that switched it on.
+local function classColors(on)
+  ns.Secure:Run("nameplates:classcolor", function()
+    if on and GetCVar("ShowClassColorInNameplate") ~= "1" then
+      SetCVar("ShowClassColorInNameplate", "1")
+      ns.db.plateClassWritten = true
+    elseif not on and ns.db.plateClassWritten then
+      SetCVar("ShowClassColorInNameplate", "0")
+      ns.db.plateClassWritten = nil
+    end
+  end)
+end
+
 ns:RegisterEvent("PLAYER_LOGIN", function()
   Nameplates.active = Nameplates:Active()
+  classColors(Nameplates.active)
   if not Nameplates.active then scanner:Hide() end
 end)
