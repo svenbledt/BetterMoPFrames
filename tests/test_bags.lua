@@ -59,6 +59,7 @@ function T.bags_restyle_container(load)
     assert(not a.G["ContainerFrame1" .. suffix]:IsShown(), "classic background left: " .. suffix)
   end
   assert(a.frame.backdrop, "no window chrome")
+  assert(a.ns.Chrome.IsApplied(a.frame), "bag window without the shared retail frame")
   local back = a.ns.Bags.slotBacks[a.G.ContainerFrame1Item1]
   assert(back and back:GetTexture() == a.ns.Bags.ART.slot, "no retail slot art")
   assert(not a.ns.Bags.slotBacks[a.G.ContainerFrame1Item17], "art on a slot past the bag's size")

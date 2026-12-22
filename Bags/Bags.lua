@@ -33,14 +33,17 @@ local ART = { slot = ns.UF.Media("Bags\\bagsitemslot2x"), bankSlot = ns.UF.Media
   rock = ns.UF.Media("Bags\\UI-Background-RockCata") }
 Bags.ART = ART
 local CLASSIC = { "BackgroundTop", "BackgroundMiddle1", "BackgroundMiddle2", "BackgroundBottom", "Background1Slot" }
-local BACKDROP = { bgFile = ART.rock, tile = true, tileSize = 256, edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-  edgeSize = 14, insets = { left = 3, right = 3, top = 3, bottom = 3 } }
+local BACKDROP = { bgFile = ART.rock, tile = true, tileSize = 256, insets = { left = 3, right = 3, top = 3, bottom = 3 } }
 
--- The one place a window gets its frame. Repoint to ns.Chrome.Apply once the shared retail chrome lands.
+-- The one place a window gets its frame: rock backdrop under the shared retail frame (ns.Chrome),
+-- the bag icon in its portrait ring.
 function Bags.chrome(frame)
   frame:SetBackdrop(BACKDROP)
   frame:SetBackdropColor(1, 1, 1, 1)
-  frame:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
+  if ns.Chrome then
+    ns.Chrome.Apply(frame, "PortraitFrameTemplate", { stock = false, portrait = { "$parentPortrait" },
+      close = "$parentCloseButton" })
+  end
 end
 
 local slotBacks, chromed = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })
