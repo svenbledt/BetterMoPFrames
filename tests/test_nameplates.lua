@@ -75,6 +75,7 @@ function T.probe_records_plate(load)
   assert(rec and rec.children == 2, "plate layout not recorded")
   assert(rec.bars and rec.bars.children[1] == "StatusBar", "bar group children not recorded")
   assert(rec.bars.regions[4] == "FontString", "bar group regions not recorded")
+  assert(rec.cast and rec.cast.regions[5] == "FontString", "cast bar regions not recorded")
 end
 
 return T

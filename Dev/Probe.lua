@@ -67,8 +67,10 @@ function ns.ProbePlate(plate)
   local rec = { name = plate:GetName(), children = plate:GetNumChildren(), plateRegions = types(plate:GetRegions()) }
   if bars then rec.bars = { children = types(bars:GetChildren()), regions = types(bars:GetRegions()) } end
   if names then rec.names = { regions = types(names:GetRegions()) } end
-  local _, cast = bars and bars:GetChildren()
-  if cast then rec.cast = { regions = types(cast:GetRegions()) } end
+  if bars then
+    local _, cast = bars:GetChildren()
+    if cast then rec.cast = { regions = types(cast:GetRegions()) } end
+  end
   ns.db.probe.plates = rec
 end
 
