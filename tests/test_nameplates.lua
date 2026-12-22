@@ -15,7 +15,18 @@ local function makePlate(a, n)
   bars.textures = { tex(), tex(), tex(), level, tex(), tex(), tex() }
   names.textures = { name }
   cast.textures = { tex(), tex(), tex(), tex(), spell, tex() }
-  plate.parts = { bars = bars, names = names, health = health, cast = cast, name = name, level = level }
+  plate.parts = { bars = bars, names = names, health = health, cast = cast, name = name, level = level,
+    threat = bars.textures[1], border = bars.textures[2], highlight = bars.textures[3],
+    castBorder = cast.textures[2], shield = cast.textures[3], icon = cast.textures[4], spell = spell }
+  for _, t in ipairs({ bars.textures[1], bars.textures[2], bars.textures[3], cast.textures[2], cast.textures[3] }) do
+    t:SetTexture("Interface\\Stock")
+  end
+  cast.textures[3]:Hide()
+  health:SetSize(110, 9)
+  cast:SetSize(110, 9)
+  health:SetMinMaxValues(0, 100)
+  health:SetValue(100)
+  plate:SetAlpha(1)
   a.G.WorldFrame.children[#a.G.WorldFrame.children + 1] = plate
   return plate
 end
@@ -76,6 +87,65 @@ function T.probe_records_plate(load)
   assert(rec.bars and rec.bars.children[1] == "StatusBar", "bar group children not recorded")
   assert(rec.bars.regions[4] == "FontString", "bar group regions not recorded")
   assert(rec.cast and rec.cast.regions[5] == "FontString", "cast bar regions not recorded")
+end
+
+local function styledPlate(a, n)
+  local plate = makePlate(a, n)
+  a.ns.Nameplates:Scan()
+  return plate, a.ns.Nameplates.plates[plate]
+end
+
+function T.plate_gets_retail_art(load)
+  local a = boot(load)
+  local plate, p = styledPlate(a, 1)
+  for _, k in ipairs({ "threat", "border", "highlight", "castBorder" }) do
+    assert(plate.parts[k]:GetTexture() == nil, "stock art kept: " .. k)
+  end
+  assert(p.bg and p.bg[5]:GetTexture():find("nameplate-bar", 1, true), "no retail capsule behind the health bar")
+  assert(plate.parts.health:GetStatusBarTexture():GetAlpha() == 0, "stock health fill still drawn")
+  assert(p.fill and p.fill[5]:IsShown(), "no retail health fill")
+  assert(tostring(plate.parts.cast.statusBarTexture):find("cast-fill-standard", 1, true), "cast bar not retail")
+end
+
+function T.cast_bar_states(load)
+  local a = boot(load)
+  local plate = styledPlate(a, 1)
+  local cast = plate.parts.cast
+  plate.parts.shield:Show()
+  cast:GetScript("OnShow")(cast)
+  assert(tostring(cast.statusBarTexture):find("uninterruptible", 1, true), "uninterruptible fill missing")
+  plate.parts.shield:Hide()
+  cast:GetScript("OnShow")(cast)
+  assert(tostring(cast.statusBarTexture):find("cast-fill-standard", 1, true), "standard fill not back")
+end
+
+function T.target_border_follows_target(load)
+  local a = boot(load)
+  local p1, d1 = styledPlate(a, 1)
+  local p2, d2 = styledPlate(a, 2)
+  a.G.UnitExists = function(u) return u == "target" or u == "player" end
+  p1:SetAlpha(1)
+  p2:SetAlpha(0.5)
+  a.ns.PlateStyle:Sync()
+  assert(d1.selected[5]:IsShown() and not d2.selected[5]:IsShown(), "selection border not on the target")
+  p1:SetAlpha(0.5)
+  p2:SetAlpha(1)
+  a.ns.PlateStyle:Sync()
+  assert(d2.selected[5]:IsShown() and not d1.selected[5]:IsShown(), "selection border did not follow the target")
+  a.world.inCombat = true
+  a.ns.PlateStyle:Sync()
+end
+
+function T.recycled_plate_restyled(load)
+  local a = boot(load)
+  local plate, p = styledPlate(a, 1)
+  local health = plate.parts.health
+  local full = p.fill[5]:GetWidth()
+  plate:Hide()
+  health:SetValue(50)
+  plate:Show()
+  plate:GetScript("OnShow")(plate)
+  assert(p.fill[5]:GetWidth() < full, "reused plate kept the old fill")
 end
 
 return T

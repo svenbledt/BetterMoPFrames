@@ -141,6 +141,7 @@ function M.newWorld()
       return self.fill
     end
     function f:SetStatusBarColor(r, g, b) self.statusBarColor = { r, g, b } end
+    function f:GetStatusBarColor() return unpack(self.statusBarColor or { 1, 1, 1 }) end
     function f:CreateTexture(texName, layer, _, sublevel)
       local t = newTexture(texName)
       t.parent = self
