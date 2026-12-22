@@ -51,6 +51,7 @@ dfui:Textures/Partyframe/UI-HUD-UnitFrame-Party-PortraitOn-Bar-Rage.blp -> Party
 dfui:Textures/Partyframe/UI-HUD-UnitFrame-Party-PortraitOn-Bar-RunicPower.blp -> Partyframe/UI-HUD-UnitFrame-Party-PortraitOn-Bar-RunicPower.blp   # DragonflightUI
 dfui:Textures/Partyframe/uipartyframe.blp -> Partyframe/uipartyframe.blp   # DragonflightUI
 dfui:Textures/Castbar/CastingBarChannel.blp -> Castbar/CastingBarChannel.blp   # DragonflightUI
+dfui:Textures/Castbar/CastingBarCrafting2.blp -> Castbar/CastingBarCrafting2.blp   # DragonflightUI
 dfui:Textures/Castbar/CastingBarInterrupted2.blp -> Castbar/CastingBarInterrupted2.blp   # DragonflightUI
 dfui:Textures/Castbar/CastingBarStandard2.blp -> Castbar/CastingBarStandard2.blp   # DragonflightUI
 dfui:Textures/Castbar/uicastingbar2x.blp -> Castbar/uicastingbar2x.blp   # DragonflightUI

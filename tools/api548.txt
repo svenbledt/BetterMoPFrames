@@ -123,3 +123,5 @@ SpellbookMicroButton UpdateMicroButtons MicroButtonTooltipText ToggleSpellBook C
 SPELLBOOK TRADE_SKILLS PAGE_NUMBER PET PET_TYPE_PET SLASH_PET_AUTOCASTTOGGLE1 SLASH_CLICK1 ERR_NOT_IN_COMBAT SPELLBOOK_AVAILABLE_AT SPELL_PASSIVE SPELLBOOK_ABILITIES_BUTTON NEWBIE_TOOLTIP_SPELLBOOK
 # FrameXML 18414 UIPanelTemplates.lua:222 (journal deselects the server-added collection tabs)
 PanelTemplates_DeselectTab
+# FrameXML-18414 MirrorTimer.lua (wow-ui-source 86e516d0): breath/fatigue timers.
+MirrorTimer_Show MirrorTimerColors

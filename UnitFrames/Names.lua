@@ -173,6 +173,7 @@ for _, strip in ipairs({ { "FriendsFrameTab", 4 }, { "MailFrameTab", 2 }, { "Mer
   add({ each(strip[1] .. "%d", strip[2]), each(strip[1] .. "%dMiddleDisabled", strip[2]) })
 end
 add({ "PlayerTalentFrame_UpdateTabs" })
+add({ each("MirrorTimer%d", 3), each("MirrorTimer%dStatusBar", 3), each("MirrorTimer%dText", 3) })
 add({ "LootFrame", "GroupLootContainer", each("LootButton%d", 4), each("LootButton%dNameFrame", 4) })
 add({ "BetterMoPFramesLowHealthFlash",
   "BetterMoPFramesPersonalResource", "BetterMoPFramesSwingMainHand", "BetterMoPFramesSwingOffHand",
@@ -374,7 +375,7 @@ ns.Names = {
     "ComboFrame_Update", "ComboPoint1", "ComboPoint1Highlight", "ComboPoint1Shine", "ComboPoint5Highlight",
     "UIFrameFadeRemoveFrame", "TotemFrameTotem1", "TotemFrameTotem1Duration", "TotemFrameTotem1IconCooldown",
     "EclipseBarFramePowertext", "GetQuestLogRewardXP", "SelectQuestLogEntry", "GetQuestLogSelection",
-    "MirrorTimer1Border", "MirrorTimer2Border", "MirrorTimer3Border", "LootSlot",
+    "MirrorTimer1Border", "MirrorTimer2Border", "MirrorTimer3Border", "MirrorTimer_Show", "MirrorTimerColors", "LootSlot",
     -- DragonUI book (SpellBookFrame.lua, SpellFlyout.lua, SecureHandlers.lua, MainMenuBarMicroButtons.lua, 18414)
     "GetNumSpellTabs", "GetSpellTabInfo", "GetSpellBookItemInfo", "GetSpellBookItemTexture", "HasPetSpells",
     "PetHasSpellbook", "GetSpellAutocast", "GetSpellAvailableLevel", "IsSelectedSpellBookItem", "PickupSpellBookItem",
