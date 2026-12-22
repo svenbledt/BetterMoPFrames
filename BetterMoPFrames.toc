@@ -46,6 +46,9 @@ Buffs\Buffs.lua
 Tracker\Tracker.lua
 Windows\Chrome.lua
 Windows\Windows.lua
+WorldMap\WorldMap.lua
+WorldMap\NavBar.lua
+WorldMap\Extras.lua
 
 Options\ForeverUI\Shim.lua
 Options\ForeverUI\menu.lua

@@ -313,6 +313,7 @@ function M.newWorld()
   world.cvars = {}
   G.SetCVar = function(name, value) world.cvars[name] = tostring(value) end
   G.GetCVar = function(name) return world.cvars[name] end
+  G.GetCVarBool = function(name) if world.cvars[name] == "1" then return 1 end end
   G.UIParent = newFrame("Frame", "UIParent")
 
   -- Blizzard objects for tests; `protected` frames refuse geometry changes in combat.

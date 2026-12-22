@@ -148,6 +148,12 @@ for _, w in ipairs({ { "FriendsFrame", true }, { "PVEFrame" }, { "MailFrame", tr
 end
 add({ "FriendsFrameIcon", "TimeManagerGlobe" })
 
+-- World map (WorldMap/): the windowed map's stock widgets the retail chrome re-anchors.
+add({ "WorldMapFrame", "WorldMapDetailFrame", "WorldMapPositioningGuide", "WorldMapFrameMiniBorderLeft",
+  "WorldMapFrameMiniBorderRight", "WorldMapFrameTitle", "WorldMapFrameCloseButton", "WorldMapFrameSizeUpButton",
+  "WorldMapShowDropDown", "WorldMapTitleButton", "WorldMap_ToggleSizeUp", "WorldMap_ToggleSizeDown",
+  "WorldMapFrame_SetOpacity", "WorldMapFrame_Update" })
+
 -- Tooltips Tooltip/Tooltip.lua restyles.
 add({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "GameTooltipStatusBar",
   "GameTooltipTextLeft1" })
