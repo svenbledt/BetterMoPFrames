@@ -97,6 +97,11 @@ Professions\Layout.lua
 Professions\RankBar.lua
 Spellbook\Spellbook.lua
 Spellbook\Cards.lua
+Spellbook\BookCatalog.lua
+Spellbook\BookFrame.lua
+Spellbook\BookCards.lua
+Spellbook\BookControls.lua
+Spellbook\BookSecure.lua
 Dialogs\Dialogs.lua
 Dialogs\RedButton.lua
 Dialogs\Dragons.lua

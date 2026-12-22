@@ -50,4 +50,14 @@ Each section's own list (more detail) is in the port's doc page under `docs/2026
     hands the stock look back live.
 23. Nameplate castbar: the spell icon hangs under the bar's left end (not over the bar), the spell name runs beside it; both stay put across casts and target changes.
 24. Main bar on page 2 (or any page with empty slots): every one of the 12 slots shows its empty background; drag a spell onto an empty slot and off again; no "action blocked" when the page changes in combat (stance/form swap).
-26. Minimap collector: toggle has the gold ring over the dragon portrait; box slides open/shut; icons centred in their cells, square icons stay inside their rings, no stray backing behind WIM or any other button.
+29. Minimap collector: toggle has the gold ring over the dragon portrait; box slides open/shut; icons centred in their cells, square icons stay inside their rings, no stray backing behind WIM or any other button.
+
+## DragonUI spellbook (new book, on by default; `docs/2026-12-23-spellbook-book.md`)
+25. Client restart (five new files). `P` and the micro button open the new book; `Shift-P` (pet book key) the pet
+    page; Escape and the red X close it. Then all of that again in combat.
+26. Cast a spell (left and right click), a flyout (mage portals / hunter pets), Shift-click link into chat, shift-drag
+    and plain drag onto a bar, in and out of combat. Pet: cast, right-click toggles autocast.
+27. Page arrows, mouse wheel and the General / Class / Pet tabs, in combat. Search "fire", hide passives / unlearned
+    (`/bmf` Windows → Spellbook), one-page mode, scale: the book shrinks to the screen.
+28. "Professions" tab: Blizzard's book opens on its professions page; craft from it (no "action blocked"). From there
+    Blizzard's own Spellbook tab still shows off-spec tabs. Book option off: `P` opens Blizzard's book as before.

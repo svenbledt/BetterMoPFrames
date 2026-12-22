@@ -26,6 +26,7 @@ local TESTS = {
   "test_collections",
   "test_professions",
   "test_spellbook",
+  "test_spellbook_book",
   "test_dialogs",
   "test_darkmode",
   "test_nameplates",

@@ -1,5 +1,8 @@
 # Spellbook (`SpellbookUI`), 2026-12-22
 
+Superseded for the spell and pet pages by DragonUI's own book (`docs/2026-12-23-spellbook-book.md`, option on by
+default); this restyle stays for Blizzard's book wherever it is still shown (professions, core abilities, off-spec).
+
 `Spellbook/Spellbook.lua` and `Spellbook/Cards.lua` give 5.4.8's own `SpellBookFrame` DragonUI's spellbook look
 (`modules/spellbook/`, MIT, NeticSoul): retail metal chrome (`ns.Chrome`), the evergreen paper with ribbon, wooden
 header strip and page corner, retail bottom tabs, retail side-tab backing, and DragonUI's spell cards (icon frame,
