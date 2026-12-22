@@ -123,7 +123,8 @@ local function colorFill(p)
   end
 end
 
--- DragonUI's modern plate: icon 1.2x the bar height under its left end, the spell name running from it.
+-- DragonUI's modern plate: icon 1.2x the bar height under its left end, the spell name running from it;
+-- an uninterruptible cast's shield takes the icon's slot (castFill hides the icon meanwhile).
 local function castIcon(p)
   local icon, spell, cast = p.icon, p.spell, p.cast
   if not icon then return end
@@ -132,6 +133,11 @@ local function castIcon(p)
   icon:SetPoint("TOPLEFT", cast, "BOTTOMLEFT", 0, -CAST_GAP)
   icon:SetSize(size, size)
   icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+  if p.shield then
+    p.shield:ClearAllPoints()
+    p.shield:SetPoint("RIGHT", icon, "RIGHT", 0, 0)
+    p.shield:SetSize(math.max(5, math.floor(size * 10 / 12 + 0.5)), size)
+  end
   if not spell then return end
   spell:ClearAllPoints()
   spell:SetPoint("LEFT", icon, "RIGHT", 2, 0)
@@ -141,7 +147,9 @@ local function castIcon(p)
 end
 
 local function castFill(p)
-  local fill = p.shield:IsShown() and A.CAST_FILL.uninterruptible
+  local shielded = p.shield:IsShown()
+  if p.icon then p.icon:SetAlpha(shielded and 0 or 1) end
+  local fill = shielded and A.CAST_FILL.uninterruptible
     or p.channeling and A.CAST_FILL.channel or A.CAST_FILL.standard
   if p.castFill ~= fill then
     p.castFill = fill

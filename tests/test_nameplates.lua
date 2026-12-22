@@ -160,6 +160,24 @@ function T.cast_fill_keeps_its_own_colour(load)
   assert(r == 1 and g == 1 and b == 1, "client tint kept on the cast fill: " .. r .. "," .. g .. "," .. b)
 end
 
+-- Retail (DragonUI LayoutCastIconShield): the 10x12 shield takes the spell icon's slot, the icon hides meanwhile.
+function T.uninterruptible_shield_takes_the_icon_slot(load)
+  local a = boot(load)
+  local plate = styledPlate(a, 1)
+  local cast, shield, icon = plate.parts.cast, plate.parts.shield, plate.parts.icon
+  cast:SetMinMaxValues(0, 2)
+  shield:Show()
+  cast:GetScript("OnShow")(cast)
+  cast:SetValue(0.4)
+  local p, rel, rp = shield:GetPoint(1)
+  assert(shield:GetNumPoints() == 1 and p == "RIGHT" and rel == icon and rp == "RIGHT", "shield not in the icon slot")
+  assert(math.abs(shield:GetHeight() - icon:GetHeight()) < 0.01, "shield not icon-tall")
+  assert(icon:GetAlpha() == 0, "icon drawn under the shield")
+  shield:Hide()
+  cast:SetValue(0.8)
+  assert(icon:GetAlpha() == 1, "icon stayed hidden on an interruptible cast")
+end
+
 function T.cast_icon_and_name_under_bar(load)
   local a = boot(load)
   local plate = styledPlate(a, 1)
