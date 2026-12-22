@@ -345,4 +345,71 @@ function T.player_arrow_is_retail_and_turns(load)
   assert(not arrow.driver:IsShown(), "arrow driver still running with the option off")
 end
 
+local function classes(a, map)
+  a.G.UnitClass = function(u) local c = map[u] if c then return c, c end end
+end
+
+function T.group_pins_class_coloured_circles(load)
+  local a = boot(load)
+  local G = a.G
+  classes(a, { party1 = "MAGE", raid3 = "WARRIOR", raid4 = "MAGE" })
+  local party = G.WorldMapParty1
+  party:Show()
+  G.WorldMapUnit_Update(party)
+  local pin = party.bmfPin
+  assert(pin and pin:IsShown() and pin:GetTexture():find("WorldMap\\whitecircle-raidblips", 1, true), "party pin not a circle")
+  assert(party.icon:GetAlpha() == 0, "stock blip still drawn under the circle")
+  local r, g, b = pin:GetVertexColor()
+  assert(r == 0.25 and g == 0.78 and b == 0.92, "circle not class coloured")
+  assert(party:GetWidth() == 11, "party pin not retail size")
+  a.world.subgroup = { raid3 = true }
+  local mine, other = G.WorldMapRaid1, G.WorldMapRaid2
+  mine.unit, other.unit = "raid3", "raid4"
+  mine:Show()
+  other:Show()
+  G.WorldMapUnit_Update(mine)
+  G.WorldMapUnit_Update(other)
+  assert(mine.bmfPin:GetTexture():find("whitedotcircle", 1, true) and mine:GetWidth() == 11, "own subgroup not dotted")
+  assert(other.bmfPin:GetTexture():find("whitecircle", 1, true) and other:GetWidth() == 8.25, "other subgroup not small")
+  -- Blizzard hands a raid pin to another unit with no fresh OnShow; the poll catches it.
+  other.unit = "raid3"
+  local driver = a.ns.WorldMapUI.groupPins.driver
+  driver.scripts.OnUpdate(driver, 1)
+  assert(other.bmfPin:GetTexture():find("whitedotcircle", 1, true), "re-owned raid pin not redressed")
+end
+
+function T.group_pins_pvp_afk_and_styles(load)
+  local a = boot(load)
+  local G = a.G
+  classes(a, { party1 = "MAGE" })
+  local party = G.WorldMapParty1
+  party:Show()
+  a.world.afk = "party1"
+  G.WorldMapUnit_Update(party)
+  local r, g, b = party.bmfPin:GetVertexColor()
+  assert(r == 0.5 and g == 0.2 and b == 0.8, "PvP-inactive pin not purple")
+  a.world.afk = nil
+  a.ns.UF:Set("worldmap", "options.groupPins", "icon", "look")
+  local pin = party.bmfPin
+  assert(pin:GetTexture() == "Interface\\TargetingFrame\\UI-Classes-Circles", "icon style not the class emblem")
+  local left, right = pin:GetTexCoord()
+  assert(left == 0.25 and right == 0.5 and party:GetWidth() == 17, "class emblem crop or size")
+  a.ns.UF:Set("worldmap", "options.groupPins", "blizzard", "look")
+  assert(not pin:IsShown() and party.icon:GetAlpha() == 1 and party:GetWidth() == 16, "stock blip not back")
+end
+
+function T.group_pin_tooltip_names_in_class_colour(load)
+  local a = boot(load)
+  local G = a.G
+  classes(a, { party1 = "MAGE" })
+  G.UnitName = function(u) if u == "party1" then return "Jaina" elseif u == "player" then return "Tester" end end
+  G.IsInRaid = function() return false end
+  G.GetNumGroupMembers = function() return 2 end
+  G.UnitHealth = function() return 50 end
+  G.UnitHealthMax = function() return 200 end
+  G.WorldMapUnit_OnEnter(G.WorldMapParty1)
+  local text = G.WorldMapTooltipTextLeft1:GetText()
+  assert(text == "|cff3fc6eaJaina|r |cffb3b3b325%|r", "tooltip " .. tostring(text))
+end
+
 return T
