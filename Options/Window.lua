@@ -34,6 +34,7 @@ local MODULES = {
   { key = "ChatUI", label = "Chat", field = "chat", section = "Chat" },
   { key = "TooltipUI", label = "Tooltip", field = "tooltip", section = "Tooltip" },
   { key = "Nameplates", label = "Nameplates", field = "nameplates", section = "Nameplates" },
+  { key = "ItemQuality", label = "Item quality borders", field = "itemQuality", section = "Item quality", tab = "ui" },
 }
 
 local function generalPage(page)

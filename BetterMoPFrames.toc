@@ -42,6 +42,8 @@ ActionBars\Buttons.lua
 ActionBars\Cooldowns.lua
 ActionBars\GCD.lua
 UnitFrames\Auras.lua
+Items\Slots.lua
+Items\Quality.lua
 
 Options\ForeverUI\Shim.lua
 Options\ForeverUI\menu.lua

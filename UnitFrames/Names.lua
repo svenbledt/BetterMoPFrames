@@ -135,6 +135,14 @@ add({ "BetterMoPFramesGCD", "BetterMoPFramesTooltipAnchor" })
 add({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "GameTooltipStatusBar",
   "GameTooltipTextLeft1" })
 
+-- Item slots the item quality/level overlays paint (Items/Slots.lua), bag/bank/loot frames (Bags/, Loot/).
+add({ each("ContainerFrame%d", 13), each("BankFrameItem%d", 28), each("MerchantItem%dItemButton", 12), "BankFrame",
+  "MerchantFrame" })
+for _, slot in ipairs({ "Head", "Neck", "Shoulder", "Back", "Chest", "Shirt", "Tabard", "Wrist", "Hands", "Waist",
+  "Legs", "Feet", "Finger0", "Finger1", "Trinket0", "Trinket1", "MainHand", "SecondaryHand" }) do
+  add({ "Character" .. slot .. "Slot" })
+end
+
 -- Regions of every action button the button skin (ActionBars/Buttons.lua) restyles.
 for _, bar in ipairs({ { "ActionButton%d", 12 }, { "MultiBarBottomLeftButton%d", 12 },
   { "MultiBarBottomRightButton%d", 12 }, { "MultiBarRightButton%d", 12 }, { "MultiBarLeftButton%d", 12 },
@@ -161,6 +169,8 @@ ns.Names = {
     "ActionButton_Update", "ActionButton_UpdateUsable", "ActionButton_UpdateHotkeys",
     "ReputationWatchBar_Update", "MoveMicroButtons", "UpdateMicroButtons",
     "CharacterMicroButton_SetPushed", "CharacterMicroButton_SetNormal", "GameTimeFrame_OnClick",
+    "ContainerFrame_Update", "BankFrameItemButton_Update", "PaperDollItemSlotButton_Update",
+    "MerchantFrame_UpdateMerchantInfo", "MerchantFrame_UpdateBuybackInfo",
   },
   methods = {
     { object = "PlayerFrame", method = "SetUserPlaced" },

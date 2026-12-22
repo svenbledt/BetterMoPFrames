@@ -45,7 +45,8 @@ local function loadAddon(opts)
   for _, path in ipairs(tocFiles()) do
     if not (opts and opts.skins == false and (path:match("^UnitFrames/Skins/") or path:match("^ActionBars/")
       or path:match("^Minimap/") or path:match("^Chat/") or path:match("^Tooltip/")
-      or path:match("^Nameplates/"))) then
+      or path:match("^Nameplates/") or path:match("^Items/") or path:match("^Bags/")
+      or path:match("^Loot/"))) then
       local chunk = assert(loadfile(path))
       setfenv(chunk, world.G)
       chunk("BetterMoPFrames", ns)
