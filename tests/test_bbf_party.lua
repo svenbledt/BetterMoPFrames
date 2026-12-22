@@ -301,4 +301,60 @@ function T.queue_timer_reads_the_battleground_expiry(load)
   assert(tick(a, 103) == nil, "timer stayed after the dialog closed")
 end
 
+-- LossOfControlFrame.xml (build 18414): parentKeys blackBg, RedLineTop, RedLineBottom, AbilityName, TimeLeft.
+local function locWorld(a)
+  local w, G = a.world, a.G
+  local f = w:MakeFrame("LossOfControlFrame")
+  f.blackBg, f.RedLineTop, f.RedLineBottom = f:CreateTexture(), f:CreateTexture(), f:CreateTexture()
+  f.AbilityName = f:CreateFontString()
+  f.AbilityName:SetFont("Fonts\\FRIZQT__.TTF", 20, "OUTLINE")
+  f.TimeLeft = w:MakeFrame()
+  G.LossOfControlFrame_SetUpDisplay = function() end
+end
+
+local function enableLoc(a) a.ns.LossOfControl.db.enabled = true end
+
+function T.loss_of_control_untouched_while_off(load)
+  local a = boot(load, locWorld)
+  a.ns.UF:Set("lossOfControl", "options.hideLines", true, "look")
+  a.G.LossOfControlFrame_SetUpDisplay(a.G.LossOfControlFrame)
+  local f = a.G.LossOfControlFrame
+  assert(f.RedLineTop:GetAlpha() == 1 and f:GetNumPoints() == 0, "touched while the module is off")
+end
+
+function T.loss_of_control_hides_lines_and_background(load)
+  local a = boot(load, locWorld)
+  enableLoc(a)
+  local f = a.G.LossOfControlFrame
+  a.ns.UF:Set("lossOfControl", "options.hideLines", true, "look")
+  a.G.LossOfControlFrame_SetUpDisplay(f)
+  assert(f.RedLineTop:GetAlpha() == 0 and f.RedLineBottom:GetAlpha() == 0, "red lines shown")
+  assert(f.blackBg:GetAlpha() == 1, "background hidden with its own option off")
+  a.ns.UF:Set("lossOfControl", "options.hideBackground", true, "look")
+  assert(f.blackBg:GetAlpha() == 0, "background shown")
+  a.ns.UF:Set("lossOfControl", "options.hideLines", false, "look")
+  assert(f.RedLineTop:GetAlpha() == 1, "lines not given back")
+end
+
+function T.loss_of_control_text_and_timer_scale(load)
+  local a = boot(load, locWorld)
+  enableLoc(a)
+  local f = a.G.LossOfControlFrame
+  a.ns.UF:Set("lossOfControl", "options.textScale", 1.5, "look")
+  a.ns.UF:Set("lossOfControl", "options.timerScale", 0.8, "look")
+  local _, size = f.AbilityName:GetFont()
+  assert(size == 30 and f.TimeLeft:GetScale() == 0.8, "text or timer not scaled")
+  a.ns.UF:Set("lossOfControl", "options.textScale", 1, "look")
+  local _, back = f.AbilityName:GetFont()
+  assert(back == 20, "text size not given back")
+end
+
+function T.loss_of_control_moves_and_scales(load)
+  local a = boot(load, locWorld)
+  enableLoc(a)
+  a.ns.UF:Set("lossOfControl", "scale", 1.25, "place")
+  assert(a.G.LossOfControlFrame:GetScale() == 1.25, "frame not scaled")
+  assert(a.G.LossOfControlFrame:GetPoint() == "CENTER", "not placed at Blizzard's own spot")
+end
+
 return T

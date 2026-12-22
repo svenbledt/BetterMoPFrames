@@ -53,6 +53,7 @@ Extras\PersonalResource.lua
 Extras\SwingTimer.lua
 Extras\KeyBind.lua
 Extras\QueueTimer.lua
+Extras\LossOfControl.lua
 ActionBars\Buttons.lua
 ActionBars\Cooldowns.lua
 ActionBars\GCD.lua
