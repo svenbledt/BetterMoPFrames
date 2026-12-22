@@ -26,6 +26,7 @@ add({
   "PlayerStatusGlow", "PlayerAttackBackground", "PlayerGuideIcon", "PlayerPVPTimerText",
   "TargetFrameTextureFrameLeaderIcon", "FocusFrameTextureFrameLeaderIcon",
   each("TargetFrameToTDebuff%d", 4), each("FocusFrameToTDebuff%d", 4),
+  "UnitFramePortrait_Update", "UnitFrameHealPredictionBars_Update",
 })
 
 for _, unit in ipairs({ "TargetFrame", "FocusFrame" }) do

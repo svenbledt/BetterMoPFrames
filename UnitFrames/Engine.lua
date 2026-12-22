@@ -770,6 +770,9 @@ function UF:Place(skinKey, only)
   eachFrame(skin, function(frame, index) place(skin, frame, index) end, only)
 end
 
+-- Helpers that draw on a skinned frame (portraits, indicators) add fn(skin, frame, index) here.
+UF.restylers = {}
+
 -- Look only: what the `hooks` re-run after Blizzard repaints a frame.
 function UF:Restyle(skinKey, only)
   local skin = self.byKey[skinKey]
@@ -781,6 +784,7 @@ function UF:Restyle(skinKey, only)
     applyOptionPieces(skin, frame)
     applyOptionHides(skin, index)
     applyAlpha(skin, frame)
+    for _, fn in ipairs(UF.restylers) do fn(skin, frame, index) end
   end, only)
 end
 

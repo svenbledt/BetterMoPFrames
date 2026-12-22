@@ -247,4 +247,62 @@ function T.flat_bar_texture_colours_the_bars(load)
   assert(UF:Get("player", "options.barTexture") == "", "unknown texture accepted")
 end
 
+local CIRCLES = "Interface\\TargetingFrame\\UI-Classes-Circles"
+
+local function portraitWorld(a)
+  for _, name in ipairs({ "PlayerFrame", "TargetFrame" }) do
+    local f = a.G[name]
+    f.portrait = a.world:MakeTexture(name == "PlayerFrame" and "PlayerPortrait" or "TargetFramePortrait")
+  end
+  a.world.targetIsPlayer = true
+  a.G.UnitIsPlayer = function(unit) return unit == "player" or a.world.targetIsPlayer end
+  a.G.UnitClass = function() return "Paladin", "PALADIN" end
+  a.G.CLASS_ICON_TCOORDS = { PALADIN = { 0, 0.25, 0.5, 0.75 } }
+  a.G.SetPortraitTexture = function(tex, unit) tex:SetTexture("portrait:" .. unit) end
+  a.G.UnitFramePortrait_Update = function(self) a.G.SetPortraitTexture(self.portrait, self.unit) end
+  a.G.GetSpecialization = function() return 2 end
+  a.G.UnitIsUnit = function(u1, u2) return u1 == u2 end
+  a.G.GetSpecializationInfo = function(i) return 66, "Protection", "", "Interface\\Icons\\Spec" .. i end
+end
+
+local function coords(tex) return table.concat(tex.texcoord or {}, ",") end
+
+function T.class_portrait_for_players_only(load)
+  local a = boot(load, portraitWorld)
+  local UF, tex = a.ns.UF, a.G.TargetFramePortrait
+  UF:Set("target", "options.portrait", "class", "look")
+  assert(tex:GetTexture() == CIRCLES and coords(tex) == "0,0.25,0.5,0.75", "class icon not shown: " .. tostring(tex:GetTexture()))
+  a.G.UnitFramePortrait_Update(a.G.TargetFrame)
+  assert(tex:GetTexture() == CIRCLES, "Blizzard's portrait update won")
+  a.world.targetIsPlayer = false
+  a.G.UnitFramePortrait_Update(a.G.TargetFrame)
+  assert(tex:GetTexture() == "portrait:target" and coords(tex) == "0,1,0,1", "npc lost its portrait")
+  a.world.targetIsPlayer = true
+  UF:Set("target", "options.portrait", "default", "look")
+  assert(tex:GetTexture() == "portrait:target" and coords(tex) == "0,1,0,1", "default portrait not restored")
+end
+
+function T.spec_portrait_for_the_player(load)
+  local a = boot(load, portraitWorld)
+  a.ns.UF:Set("player", "options.portrait", "spec", "look")
+  assert(a.G.PlayerPortrait.portrait == "Interface\\Icons\\Spec2", "spec icon not used")
+  local offered
+  for _, e in ipairs(a.ns.Settings:For("target")) do
+    if e.key == "options.portrait" then
+      for _, c in ipairs(e.choices) do if c.value == "spec" then offered = true end end
+    end
+  end
+  assert(not offered, "spec offered where only the player's spec is known")
+end
+
+function T.flip_portrait_mirrors_the_texture(load)
+  local a = boot(load, portraitWorld)
+  local UF, tex = a.ns.UF, a.G.TargetFramePortrait
+  UF:Set("target", "options.flipPortrait", true, "look")
+  assert(coords(tex) == "1,0,0,1", "portrait not flipped: " .. coords(tex))
+  UF:Set("target", "options.portrait", "class", "look")
+  assert(coords(tex) == "0.25,0,0.5,0.75", "class icon not flipped: " .. coords(tex))
+  assert(UF:Default("target", "options.flipPortrait") == false and UF:Default("player", "options.flipPortrait") == nil)
+end
+
 return T

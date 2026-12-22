@@ -71,6 +71,8 @@ PaperDollItemSlotButton_Update MerchantFrame_UpdateMerchantInfo MerchantFrame_Up
 MERCHANT_ITEMS_PER_PAGE BUYBACK_ITEMS_PER_PAGE NUM_CONTAINER_FRAMES BankFrame MerchantFrame LootFrame
 LootFrame_UpdateButton GroupLootContainer GroupLootFrame_OnShow ITEM_QUALITY_COLORS
 GameTooltip_ShowCompareItem ItemRefTooltip BagItemSearchBox BankItemSearchBox ContainerFrame1 GameTooltip_Hide
+# binary 2026-12-22 (C API strings in Wow-64-rebuffed.exe): BBF unit-frame package
+GetSpecializationInfo IsStealthed UnitRace
 # binary 2026-12-22 (C API strings in Wow-64-rebuffed.exe): DragonUI extras port
 UnitIsUnit GetNumFriends GetFriendInfo IsInGuild GetNumGuildMembers GetGuildRosterInfo ShowFriends GuildRoster
 UnitHealth UnitHealthMax GetMoney GetCoinTextureString UnitPower UnitPowerMax UnitGetIncomingHeals UnitGetTotalAbsorbs
