@@ -1,0 +1,232 @@
+local _, ns = ...
+
+-- SpellButton1..12 drawn as DragonUI's spell cards (modules/spellbook/book_slots.lua, MIT, (c) NeticSoul).
+-- The buttons are protected: textures added, stock art hidden by alpha; points, scripts and fields stay Blizzard's.
+local SpellbookUI = ns.SpellbookUI
+local Cards = {}
+SpellbookUI.Cards = Cards
+
+local NUM_BUTTONS = 12
+-- DragonUI measures its art on a 48 px well holding a 41 px icon; Blizzard's icon fills its 37 px button.
+local ICON = 37
+local WELL = ICON * 48 / 41
+local GROW, PAD, K = WELL / 40, (WELL - ICON) / 2, WELL / 48
+local SHAPES = {
+  learned = { ring = "spellbook-item-iconframe", -11, 1, 1, -7 },
+  future = { ring = "spellbook-item-iconframe-inactive", -10, 1, 2, -5 },
+}
+local SQUARE = SHAPES.learned
+local OFF_SPEC = { 0.38, 0.34, 0.3 }
+local PLATE_REST, PLATE_HOVER = 0.25, 1
+
+local cards, bound = {}, nil
+local driver, glowClock = nil, 0
+
+local function onWell(tex, button, shape)
+  tex:ClearAllPoints()
+  tex:SetPoint("TOPLEFT", button, "TOPLEFT", -PAD + shape[1] * GROW, PAD + shape[2] * GROW)
+  tex:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", PAD + shape[3] * GROW, -PAD + shape[4] * GROW)
+end
+
+local function art(button, layer, sub, atlas)
+  local t = button:CreateTexture(nil, layer)
+  t:SetDrawLayer(layer, sub)
+  if atlas then SpellbookUI.SetAtlas(t, atlas) end
+  t:Hide()
+  return t
+end
+
+local function stockParts(button)
+  local name = button:GetName()
+  return { button.EmptySlot, button.TextBackground, button.TextBackground2, _G[name .. "SlotFrame"],
+    button.UnlearnedFrame, button.TrainFrame, button.TrainTextBackground, button.TrainBook, button.IconTextureBg,
+    button:GetHighlightTexture() }
+end
+
+local function build(button)
+  local card = { button = button }
+  card.plate = art(button, "BACKGROUND", 1, "spellbook-item-backplate")
+  card.plate:SetSize(256 * K, 64 * K)
+  card.plate:SetPoint("CENTER", button, "LEFT", -PAD + 216 * K / 2 + 5 * K, -5 * K)
+  card.halo = art(button, "BORDER", 0, "spellbook-item-needtrainer-shadow")
+  card.halo:SetSize(56 * GROW, 56 * GROW)
+  card.halo:SetPoint("CENTER", button, "CENTER", 0, 0)
+  card.scroll = art(button, "BORDER", 1, "spellbook-item-needtrainer-iconframe-backplate")
+  onWell(card.scroll, button, SQUARE)
+  card.ring = art(button, "OVERLAY", -2)
+  card.hover = art(button, "HIGHLIGHT", 0, "spellbook-item-iconframe-hover")
+  card.hover:SetBlendMode("ADD")
+  card.hover:SetAlpha(0.35)
+  onWell(card.hover, button, SQUARE)
+  card.glow = art(button, "OVERLAY", 3, "spellbook-item-unassigned-glow")
+  card.glow:SetBlendMode("ADD")
+  card.glow:SetPoint("TOPLEFT", button, "TOPLEFT", -PAD - 4 * GROW, PAD + 3 * GROW)
+  card.glow:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", PAD + 3 * GROW, -PAD - 3 * GROW)
+  cards[button] = card
+  return card
+end
+
+local function hideCard(card)
+  card.state = nil
+  for _, key in ipairs({ "plate", "halo", "scroll", "ring", "hover", "glow" }) do card[key]:Hide() end
+end
+
+local function conceal(card, on)
+  for _, r in ipairs(stockParts(card.button)) do
+    if on then SpellbookUI.Conceal(r) else SpellbookUI.Reveal(r) end
+  end
+  card.concealed = on
+end
+
+-- What Blizzard's SpellButton_UpdateButton just showed: no icon, the trainer frame, the unlearned look, or a spell.
+local function stateOf(button)
+  if not _G[button:GetName() .. "IconTexture"]:IsShown() then return nil end
+  if button.TrainFrame:IsShown() then return "trainer" end
+  if button.UnlearnedFrame:IsShown() or button.IconTextureBg:IsShown() then return "future" end
+  return "learned"
+end
+
+local function offSpec(button)
+  return SpellBookFrame.bookType == BOOKTYPE_SPELL and (button.offSpecID or 0) ~= 0
+end
+
+-- Action slots 1-120 by spell name, as DragonUI's ScanActionBars; macros count by the spell they show.
+local function scanBars()
+  bound = {}
+  for slot = 1, 120 do
+    local kind, id = GetActionInfo(slot)
+    local name
+    if kind == "spell" and id then
+      name = GetSpellInfo(id)
+    elseif kind == "macro" and id then
+      name = GetMacroSpell(id)
+    end
+    if name then bound[name:lower()] = true end
+  end
+end
+
+local function wantsGlow(card)
+  local button = card.button
+  if not (SpellbookUI.Option("highlightUnbound") and card.state == "learned") then return false end
+  if SpellBookFrame.bookType ~= BOOKTYPE_SPELL or offSpec(button) then return false end
+  local slot, slotType = SpellBook_GetSpellBookSlot(button)
+  if not slot or slotType ~= "SPELL" or IsPassiveSpell(slot, BOOKTYPE_SPELL) then return false end
+  local name = button.SpellName:GetText()
+  if not name then return false end
+  if not bound then scanBars() end
+  return not bound[name:lower()]
+end
+
+-- DragonUI's glowStep: alpha eases 1 -> 0.5 -> 1 once a second.
+local function pulse(_, elapsed)
+  glowClock = (glowClock + elapsed) % 1
+  local u = glowClock < 0.5 and 1 - glowClock / 0.5 or (glowClock - 0.5) / 0.5
+  local alpha, any = 1 - 0.5 * u * u, false
+  for _, card in pairs(cards) do
+    if card.glow:IsShown() then
+      card.glow:SetAlpha(alpha)
+      any = true
+    end
+  end
+  if not any or not SpellBookFrame:IsVisible() then driver:Hide() end
+end
+
+local function paintGlow(card)
+  local on = card.state ~= nil and wantsGlow(card)
+  SpellbookUI.Show(card.glow, on)
+  if on then
+    driver = driver or CreateFrame("Frame")
+    driver:SetScript("OnUpdate", pulse)
+    driver:Show()
+  end
+end
+
+local function ink(fs, color)
+  fs:SetTextColor(color[1], color[2], color[3])
+  fs:SetShadowOffset(0, 0)
+end
+
+function Cards.Paint(button)
+  local card = cards[button]
+  if not SpellbookUI.applied then
+    if card then
+      hideCard(card)
+      if card.concealed then conceal(card, false) end
+    end
+    return
+  end
+  card = card or build(button)
+  if not card.concealed then conceal(card, true) end
+  card.state = stateOf(button)
+  if not card.state then
+    hideCard(card)
+    return
+  end
+  local shape = card.state == "learned" and SHAPES.learned or SHAPES.future
+  SpellbookUI.SetAtlas(card.ring, shape.ring)
+  onWell(card.ring, button, shape)
+  card.ring:Show()
+  card.hover:Show()
+  card.plate:SetAlpha(PLATE_REST)
+  card.plate:Show()
+  SpellbookUI.Show(card.halo, card.state == "trainer")
+  SpellbookUI.Show(card.scroll, card.state == "trainer")
+  local INK = SpellbookUI.INK
+  ink(button.SpellName, offSpec(button) and OFF_SPEC or INK)
+  ink(button.SpellSubName, INK)
+  ink(button.SeeTrainerString, INK)
+  paintGlow(card)
+end
+
+-- Reads what Blizzard last drew; never runs SpellButton_UpdateButton, whose fields would then be tainted.
+function Cards.PaintAll()
+  for i = 1, NUM_BUTTONS do
+    local button = _G["SpellButton" .. i]
+    if button then Cards.Paint(button) end
+  end
+end
+
+local function barsChanged()
+  bound = nil
+  -- Stance and vehicle swaps fire this for every slot; a closed book repaints when Blizzard next updates it.
+  if not (SpellbookUI.applied and SpellBookFrame:IsShown() and SpellbookUI.Option("highlightUnbound")) then return end
+  for _, card in pairs(cards) do
+    if card.state then paintGlow(card) end
+  end
+end
+
+local function enter(button)
+  local card = cards[button]
+  if card and card.state == "learned" and SpellbookUI.applied then card.plate:SetAlpha(PLATE_HOVER) end
+end
+local function leave(button)
+  local card = cards[button]
+  if card then card.plate:SetAlpha(PLATE_REST) end
+end
+
+-- Hooked, never set, and out of combat: OnEnter/OnLeave stay Blizzard's handlers and feed no secure path.
+local hovered = false
+function Cards.HookHover()
+  if hovered then return end
+  ns.Secure:Run("spellbook:hover", function()
+    if hovered then return end
+    hovered = true
+    for i = 1, NUM_BUTTONS do
+      local button = _G["SpellButton" .. i]
+      if button then
+        button:HookScript("OnEnter", enter)
+        button:HookScript("OnLeave", leave)
+      end
+    end
+  end)
+end
+
+function Cards.Install()
+  local mine = {}
+  for i = 1, NUM_BUTTONS do mine[_G["SpellButton" .. i] or false] = true end
+  hooksecurefunc("SpellButton_UpdateButton", function(button)
+    if mine[button] then Cards.Paint(button) end
+  end)
+  ns:RegisterEvent("ACTIONBAR_SLOT_CHANGED", barsChanged)
+  ns:RegisterEvent("UPDATE_MACROS", barsChanged)
+end

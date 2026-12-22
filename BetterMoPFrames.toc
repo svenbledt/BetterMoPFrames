@@ -76,6 +76,8 @@ WorldMap\Extras.lua
 Collections\Tabs.lua
 Collections\Collections.lua
 Professions\Professions.lua
+Spellbook\Spellbook.lua
+Spellbook\Cards.lua
 
 Options\ForeverUI\Shim.lua
 Options\ForeverUI\menu.lua
