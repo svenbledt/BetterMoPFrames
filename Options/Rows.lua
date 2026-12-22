@@ -35,7 +35,7 @@ local function makeRow(parent, skinKey, entry)
 end
 
 local GROUP_TITLES = {
-  position = "Position", text = "Text", color = "Colours", colors = "Bar colours", bigdebuffs = "Big debuffs", visibility = "Visibility", castbar = "Castbar",
+  position = "Position", text = "Text", color = "Colours", colors = "Bar colours", bigdebuffs = "Big debuffs", tweaks = "Icon and level tweaks", visibility = "Visibility", castbar = "Castbar",
   keys = "Key presses", features = "Features", style = "Frame style", size = "Size", filter = "Filters", sort = "Order", glow = "Glows",
   lists = "Aura lists",
 }

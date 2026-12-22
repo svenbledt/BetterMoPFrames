@@ -34,6 +34,7 @@ UnitFrames\MirrorTimers.lua
 UnitFrames\PixelBorder.lua
 UnitFrames\SmoothBars.lua
 UnitFrames\BigDebuffs.lua
+UnitFrames\IconTweaks.lua
 UnitFrames\Skins\Portraits.lua
 UnitFrames\Skins\Indicators.lua
 UnitFrames\Skins\ArenaNames.lua

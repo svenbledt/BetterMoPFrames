@@ -117,6 +117,7 @@ local SUBTABS = {
   { key = "visibility", label = "Visibility", groups = { visibility = true } },
   { key = "auras", label = "Auras", groups = { bigdebuffs = true, filter = true, sort = true, glow = true, lists = true } },
   { key = "keys", label = "Key presses", groups = { keys = true } },
+  { key = "tweaks", label = "Icon tweaks", groups = { tweaks = true } },
 }
 local TAB_OF = {}
 for _, t in ipairs(SUBTABS) do

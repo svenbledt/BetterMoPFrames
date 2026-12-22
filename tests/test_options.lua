@@ -121,7 +121,7 @@ function T.frame_page_splits_into_tabs(load)
   local page = a.G.BetterMoPFramesOptions.page
   local labels = {}
   for _, t in ipairs(page.tabs) do labels[#labels + 1] = t.label end
-  assert(table.concat(labels, ",") == "Look,Text,Indicators,Visibility,Auras", table.concat(labels, ","))
+  assert(table.concat(labels, ",") == "Look,Text,Indicators,Visibility,Auras,Icon tweaks", table.concat(labels, ","))
   local seen = 0
   for _, t in ipairs(page.tabs) do seen = seen + #t.rows end
   assert(seen == #page.rows and seen > 0, "a row is in no tab or in two")

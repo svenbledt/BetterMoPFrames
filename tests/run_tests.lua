@@ -9,6 +9,7 @@ local TESTS = {
   "test_smooth_bars",
   "test_bbf_phase2",
   "test_bigdebuffs",
+  "test_icontweaks",
   "test_micro",
   "test_minimap",
   "test_chat",

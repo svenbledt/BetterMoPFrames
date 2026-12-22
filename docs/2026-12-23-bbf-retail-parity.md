@@ -55,3 +55,7 @@ centred and moved names (Settings).
 - Step 5 (part): big debuffs (`UnitFrames/BigDebuffs.lua`): own list of 5.4.8 aura IDs, each checked against
   the 5.4.8 spell data (Survival Instincts' real aura is 50322). No cooldown swipe (a Cooldown frame would draw
   over the frame art) and no interrupt lockouts (would need the combat log on the bus).
+- Step 5 done: icon and level tweaks (`UnitFrames/IconTweaks.lua`): offsets ride on the last foreign placement
+  (no drift); textures resize by size, text by font size (5.4.8 textures have no SetScale). BBF's ring scale and
+  status-text moves are left out: the retail level ring does not exist here, status text has its own settings.
+  BBF parity phase 2 is complete apart from these rulings.
