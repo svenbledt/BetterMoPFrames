@@ -123,6 +123,24 @@ function T.cast_bar_states(load)
   assert(tostring(cast.statusBarTexture):find("cast-fill-standard", 1, true), "standard fill not back")
 end
 
+function T.cast_icon_and_name_under_bar(load)
+  local a = boot(load)
+  local plate = styledPlate(a, 1)
+  local cast, icon, spell = plate.parts.cast, plate.parts.icon, plate.parts.spell
+  local point, rel, relPoint, x, y = icon:GetPoint(1)
+  assert(point == "TOPLEFT" and rel == cast and relPoint == "BOTTOMLEFT" and x == 0 and y == -3,
+    "icon not hung under the bar's left end: " .. tostring(point) .. " " .. tostring(relPoint))
+  assert(icon.width == 11 and icon.height == 11, "icon not 1.2x the cast height: " .. tostring(icon.width))
+  assert(icon.texcoord and icon.texcoord[1] == 0.08, "icon edges not cropped")
+  point, rel, relPoint = spell:GetPoint(1)
+  assert(point == "LEFT" and rel == icon and relPoint == "RIGHT", "spell name not beside the icon")
+  assert(spell.justify == "LEFT", "spell name not left-justified")
+  assert(spell.font and spell.font[2] == 9 and spell.font[3] == "OUTLINE", "spell name font not 9 outline")
+  icon:ClearAllPoints()
+  cast:GetScript("OnShow")(cast)
+  assert(icon:GetPoint(1) == "TOPLEFT", "icon not re-placed when a cast starts")
+end
+
 function T.target_border_follows_target(load)
   local a = boot(load)
   local p1, d1 = styledPlate(a, 1)

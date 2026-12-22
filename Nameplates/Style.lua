@@ -11,7 +11,7 @@ local SEL_PAD, CAST_PAD = 4, 3
 local MOUSEOVER_ALPHA = 0.25
 local MARK = { elite = "Nameplates\\elite-icon", rare = "Nameplates\\rare-icon" }
 local MARK_SIZE, MARK_GAP = 16, 4
-local CAST_GAP = 3
+local CAST_GAP, CAST_FONT = 3, 9
 local FONT = "Fonts\\FRIZQT__.TTF"
 
 -- Settings-only skins (no frame): one page each in the options' Nameplates section.
@@ -119,7 +119,25 @@ local function colorFill(p)
   end
 end
 
+-- DragonUI's modern plate: icon 1.2x the bar height under its left end, the spell name running from it.
+local function castIcon(p)
+  local icon, spell, cast = p.icon, p.spell, p.cast
+  if not icon then return end
+  local size = math.max(6, math.floor(cast:GetHeight() * 1.2 + 0.5))
+  icon:ClearAllPoints()
+  icon:SetPoint("TOPLEFT", cast, "BOTTOMLEFT", 0, -CAST_GAP)
+  icon:SetSize(size, size)
+  icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+  if not spell then return end
+  spell:ClearAllPoints()
+  spell:SetPoint("LEFT", icon, "RIGHT", 2, 0)
+  spell:SetPoint("RIGHT", cast, "RIGHT", -4, 0)
+  spell:SetJustifyH("LEFT")
+  spell:SetFont(FONT, CAST_FONT, "OUTLINE")
+end
+
 local function castState(p)
+  castIcon(p)
   local fill = p.shield:IsShown() and A.CAST_FILL.uninterruptible or A.CAST_FILL.standard
   if p.castFill ~= fill then
     p.castFill = fill
