@@ -335,6 +335,8 @@ ns.Names = {
     "CHAT_EMOTE_UNKNOWN", "CHAT_SAY_UNKNOWN", "DURABILITYDAMAGE_DEATH", "ChatFrameMenuButton", "FriendsMicroButton",
     "ChatFrame1ButtonFrameUpButton", "ChatFrame1ButtonFrameDownButton", "ChatFrame1ButtonFrameBottomButton",
     "IsActiveBattlefieldArena",
+    -- tooltip tweaks (UIParent.lua, GlobalStrings.lua, 18414)
+    "GetQuestDifficultyColor", "LEVEL", "PVP", "FACTION_ALLIANCE", "FACTION_HORDE", "GetGuildInfo",
   },
   addons = { "Blizzard_ArenaUI", "Blizzard_TimeManager" },
 }

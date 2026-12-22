@@ -346,6 +346,12 @@ function M.newWorld()
   G.UnitIsDeadOrGhost = function() return false end
   G.UnitHealth = function() return 1 end
   G.UnitHealthMax = function() return 1 end
+  G.GetGuildInfo = function() return nil end
+  G.UnitLevel = function() return 90 end
+  G.UnitIsTapped = function() return false end
+  G.UnitIsTappedByPlayer = function() return false end
+  G.IsInInstance = function() return nil, "none" end
+  G.IsActiveBattlefieldArena = function() return nil end
   G.geterrorhandler = function() return function(err) error(err, 0) end end
   G.hooksecurefunc = function(a, b, c)
     local tbl, name, fn = G, a, b
