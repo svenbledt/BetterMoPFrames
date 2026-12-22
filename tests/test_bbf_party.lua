@@ -234,4 +234,71 @@ function T.raid_manager_fades_until_moused_over(load)
   assert(m.bg:GetAlpha() == 1, "manager not given back")
 end
 
+-- LFGFrame.xml and PVPHelper.xml (build 18414): the dungeon and battleground ready dialogs.
+local function queueWorld(a)
+  local w, G = a.world, a.G
+  w.time = 100
+  w.sounds = {}
+  G.PlaySound = function(name, channel) w.sounds[#w.sounds + 1] = name .. ":" .. tostring(channel) end
+  w:MakeFrame("LFGDungeonReadyPopup"):Hide()
+  w:MakeFrame("PVPReadyDialog"):Hide()
+  G.PVPReadyDialog_Display = function(self, index) self.activeIndex = index end
+  w.expires = 85
+  G.GetBattlefieldPortExpiration = function() return w.expires end
+end
+
+local function tick(a, now)
+  a.world.time = now
+  local f = a.ns.QueueTimer.frame
+  if f:IsShown() then f.scripts.OnUpdate(f, 0.1) end
+  return f:IsShown() and f.text:GetText() or nil
+end
+
+local function enableQueue(a) a.ns.QueueTimer.db.enabled = true end
+
+function T.queue_timer_off_by_default(load)
+  local a = boot(load, queueWorld)
+  a.G.LFGDungeonReadyPopup:Show()
+  a.world:Fire("LFG_PROPOSAL_SHOW")
+  assert(tick(a, 110) == nil and #a.world.sounds == 0, "queue timer ran while switched off")
+end
+
+function T.queue_timer_counts_down_a_dungeon_proposal(load)
+  local a = boot(load, queueWorld)
+  enableQueue(a)
+  a.G.LFGDungeonReadyPopup:Show()
+  a.world:Fire("LFG_PROPOSAL_SHOW")
+  assert(a.world.sounds[1] == "ReadyCheck:Master", "no alarm on the master channel")
+  assert(tick(a, 110):find("30"), "wrong time left")
+  a.G.LFGDungeonReadyPopup:Hide()
+  a.world:Fire("LFG_PROPOSAL_SUCCEEDED")
+  assert(tick(a, 111) == nil, "timer stayed after the proposal")
+end
+
+function T.queue_timer_warns_once_when_time_runs_low(load)
+  local a = boot(load, queueWorld)
+  enableQueue(a)
+  a.ns.UF:Set("queueTimer", "options.warning", true, "look")
+  a.ns.UF:Set("queueTimer", "options.sound", false, "look")
+  a.G.LFGDungeonReadyPopup:Show()
+  a.world:Fire("LFG_PROPOSAL_SHOW")
+  tick(a, 120)
+  assert(#a.world.sounds == 0, "sound with the alarm off or warning too early")
+  tick(a, 135)
+  tick(a, 136)
+  assert(#a.world.sounds == 1 and a.world.sounds[1] == "RaidWarning:Master", "warning not played exactly once")
+end
+
+function T.queue_timer_reads_the_battleground_expiry(load)
+  local a = boot(load, queueWorld)
+  enableQueue(a)
+  a.G.PVPReadyDialog:Show()
+  a.G.PVPReadyDialog_Display(a.G.PVPReadyDialog, 2)
+  assert(tick(a, 101):find("85"), "seconds not shown")
+  a.world.expires = 61000
+  assert(tick(a, 102):find("61"), "milliseconds not turned into seconds")
+  a.G.PVPReadyDialog:Hide()
+  assert(tick(a, 103) == nil, "timer stayed after the dialog closed")
+end
+
 return T

@@ -326,6 +326,9 @@ ns.Names = {
     -- Extras/ (DragonUI's small features)
     "StaticPopup_FindVisible", "UNKNOWN", "NUM_CONTAINER_FRAMES", "CooldownFrame_SetTimer", "PowerBarColor", "SPELL_POWER_MANA",
     "INVTYPE_WEAPONMAINHAND", "INVTYPE_WEAPONOFFHAND", "INVTYPE_RANGED",
+    -- BBF package D (party/arena/raid, queue timer, loss of control)
+    "GetArenaOpponentSpec", "GetSpecializationInfoByID", "GetUnitName", "GetBattlefieldPortExpiration",
+    "PVPReadyDialog", "LFGDungeonReadyPopup", "C_LossOfControl",
   },
   addons = { "Blizzard_ArenaUI", "Blizzard_TimeManager" },
 }

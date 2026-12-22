@@ -52,6 +52,7 @@ Extras\AuraTimers.lua
 Extras\PersonalResource.lua
 Extras\SwingTimer.lua
 Extras\KeyBind.lua
+Extras\QueueTimer.lua
 ActionBars\Buttons.lua
 ActionBars\Cooldowns.lua
 ActionBars\GCD.lua
