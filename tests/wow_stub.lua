@@ -122,6 +122,8 @@ function M.newWorld()
       end
     end
     function f:SetID(id) self.id = id end
+    function f:SetAttribute(k, v) self.attributes = self.attributes or {} self.attributes[k] = v end
+    function f:GetAttribute(k) return self.attributes and self.attributes[k] end
     function f:GetID() return self.id or 0 end
     function f:RegisterEvent(event) self.events[event] = true end
     function f:UnregisterEvent(event) self.events[event] = nil end
@@ -307,6 +309,7 @@ function M.newWorld()
   G.UnitExists = function(unit) return unit == "player" end
   G.UnitHasVehicleUI = function() return false end
   G.IsAddOnLoaded = function() return false end
+  G.GetAddOnInfo = function(name) return name, nil, nil, nil, nil, "MISSING" end
   G.GetNumShapeshiftForms = function() return 0 end
   G.IsUsableAction = function() return true, false end
   G.IsActionInRange = function() return 1 end
@@ -314,6 +317,7 @@ function M.newWorld()
   world.cvars = {}
   G.SetCVar = function(name, value) world.cvars[name] = tostring(value) end
   G.GetCVar = function(name) return world.cvars[name] end
+  G.GetCVarBool = function(name) if world.cvars[name] == "1" then return 1 end end
   G.UIParent = newFrame("Frame", "UIParent")
 
   -- Blizzard objects for tests; `protected` frames refuse geometry changes in combat.

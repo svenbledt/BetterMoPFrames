@@ -1,0 +1,276 @@
+local T = {}
+
+local CLOSE_UP = "Interface\\Buttons\\UI-Panel-MinimizeButton-Up"
+local BIGGER_UP = "Interface\\Buttons\\UI-Panel-BiggerButton-Up"
+
+local function button(a, name, parent, normal)
+  local b = a.G.CreateFrame("Button", name, parent)
+  b:SetSize(32, 32)
+  b:SetNormalTexture(normal)
+  b:SetPushedTexture(normal)
+  b:SetDisabledTexture(normal)
+  b:SetHighlightTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight")
+  return b
+end
+
+-- WorldMapFrame as WorldMapFrame.xml / .lua (build 18414) build it; the size toggles do what theirs do.
+local function worldMap(a)
+  local w, G = a.world, a.G
+  G.WORLDMAP_WINDOWED_SIZE, G.WORLDMAP_QUESTLIST_SIZE, G.WORLDMAP_FULLMAP_SIZE = 0.573, 0.691, 1.0
+  G.WORLDMAP_POI_FRAMELEVEL, G.WORLDMAP_WORLD_ID, G.WORLDMAP_COSMIC_ID = 100, 0, -1
+  G.WORLDMAP_SETTINGS = { opacity = 0, locked = true, size = 0.691 }
+  G.WORLD_MAP = "World Map"
+  local f = w:MakeFrame("WorldMapFrame")
+  f:SetFrameLevel(87)
+  f:Hide()
+  local guide = w:MakeFrame("WorldMapPositioningGuide")
+  local left = f:CreateTexture("WorldMapFrameMiniBorderLeft", "ARTWORK")
+  local right = f:CreateTexture("WorldMapFrameMiniBorderRight", "ARTWORK")
+  local title = f:CreateFontString("WorldMapFrameTitle")
+  title:SetText("World Map")
+  local detail = w:MakeFrame("WorldMapDetailFrame")
+  detail:SetSize(1002, 668)
+  detail.rect = { 100, 300, 1002, 668 }
+  w:MakeFrame("WorldMapButton"):SetSize(1002, 668)
+  local close = button(a, "WorldMapFrameCloseButton", f, CLOSE_UP)
+  close:SetPoint("TOPRIGHT", guide, "TOPRIGHT", 4, 4)
+  local down = button(a, "WorldMapFrameSizeDownButton", f, "Interface\\Buttons\\UI-Panel-SmallerButton-Up")
+  local up = button(a, "WorldMapFrameSizeUpButton", f, BIGGER_UP)
+  up:SetPoint("TOPLEFT", down, "TOPLEFT", 0, 0)
+  up:Hide()
+  local show = w:MakeFrame("WorldMapShowDropDown")
+  show:SetPoint("BOTTOMRIGHT", guide, "BOTTOMRIGHT", 10, -2)
+  local titleButton = a.G.CreateFrame("Button", "WorldMapTitleButton", f)
+  titleButton:SetPoint("TOPLEFT", left, "TOPLEFT", 0, 0)
+  G.WorldMapFrame_SetOpacity = function(opacity)
+    local alpha = 0.5 + (1 - opacity) * 0.5
+    left:SetAlpha(alpha)
+    right:SetAlpha(alpha)
+    up:SetAlpha(alpha)
+    close:SetAlpha(alpha)
+  end
+  G.WorldMap_ToggleSizeUp = function()
+    G.WORLDMAP_SETTINGS.size = G.WORLDMAP_QUESTLIST_SIZE
+    down:Show()
+    up:Hide()
+    left:Hide()
+    right:Hide()
+    titleButton:Hide()
+    close:SetPoint("TOPRIGHT", guide, 4, 4)
+    title:ClearAllPoints()
+    title:SetPoint("CENTER", 0, 372)
+    G.WorldMapFrame_SetOpacity(0)
+  end
+  G.WorldMap_ToggleSizeDown = function()
+    G.WORLDMAP_SETTINGS.size = G.WORLDMAP_WINDOWED_SIZE
+    down:Hide()
+    up:Show()
+    left:Show()
+    right:Show()
+    titleButton:Show()
+    close:SetPoint("TOPRIGHT", right, "TOPRIGHT", -44, 5)
+    title:ClearAllPoints()
+    title:SetPoint("TOP", detail, 0, 20)
+    G.WorldMapFrame_SetOpacity(G.WORLDMAP_SETTINGS.opacity)
+  end
+  G.WorldMapFrame_Update = function() end
+  -- Map model: continent 1 "Kalimdor" with zones, a three-floor dungeon when asked.
+  w.map = { continent = 1, zone = 2, floors = 0, floor = 0 }
+  G.GetMapContinents = function() return "Kalimdor", "Eastern Kingdoms" end
+  G.GetMapZones = function(c) if c == 1 then return "Ashenvale", "Durotar" end return "Elwynn Forest" end
+  G.GetCurrentMapContinent = function() return w.map.continent end
+  G.GetCurrentMapZone = function() return w.map.zone end
+  G.GetNumDungeonMapLevels = function() return w.map.floors end
+  G.GetCurrentMapDungeonLevel = function() return w.map.floor end
+  G.GetMapInfo = function() return "Durotar" end
+  G.SetMapZoom = function(c, z) w.map.continent, w.map.zone = c, z or 0 end
+  G.SetDungeonMapLevel = function(l) w.map.floor = l end
+  G.DungeonUsesTerrainMap = function() return false end
+  G.IsInInstance = function() return false end
+  G.GetRealZoneText = function() return "Ragefire Chasm" end
+  G.FLOOR_NUMBER = "Floor %d"
+  G.WORLD = "World"
+  G.PLAYER = "Player"
+  G.GetPlayerMapPosition = function() return w.px or 0, w.py or 0 end
+  G.GetCursorPosition = function() return w.cx or 0, w.cy or 0 end
+  G.GetUnitSpeed = function() return w.speed or 0 end
+  return f
+end
+
+local function boot(load, opts)
+  opts = opts or {}
+  local a = load()
+  worldMap(a)
+  local loaded = opts.loaded or {}
+  a.G.IsAddOnLoaded = function(n) return loaded[n] == true end
+  local pending = opts.pending or {}
+  a.G.GetAddOnInfo = function(n) if pending[n] then return n, n, "", 1, 1 end return n, nil, nil, nil, nil, "MISSING" end
+  a.world.cvars.miniWorldMap = opts.cvar or "1"
+  if opts.before then opts.before(a) end
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  if opts.loaded_ then opts.loaded_(a) end
+  -- Blizzard's VARIABLES_LOADED handler: windowed when the CVar says so.
+  if a.G.GetCVarBool("miniWorldMap") then a.G.WorldMap_ToggleSizeDown() end
+  a.world:Fire("PLAYER_LOGIN")
+  return a
+end
+
+local function windowedChrome(a)
+  local border = a.ns.WorldMapUI.border
+  if not (border and border:IsShown()) then return false, "no border" end
+  local pieces = a.ns.Chrome.Pieces(border) or border.pieces
+  for _, key in ipairs({ "TopLeftCorner", "TopRightCorner", "BottomLeftCorner", "BottomRightCorner", "TopEdge",
+    "BottomEdge", "LeftEdge", "RightEdge" }) do
+    local p = pieces and pieces[key]
+    if not (p and p:IsShown() and tostring(p:GetTexture()):find("Windows\\uiframemetal", 1, true)) then
+      return false, key
+    end
+  end
+  return true
+end
+
+function T.windowed_map_gets_retail_chrome(load)
+  local a = boot(load)
+  local G = a.G
+  local ok, why = windowedChrome(a)
+  assert(ok, "no retail frame on the windowed map: " .. tostring(why))
+  local border = a.ns.WorldMapUI.border
+  local p, rel = border:GetPoint(1)
+  assert(p == "TOPLEFT" and rel == G.WorldMapDetailFrame, "chrome not hung off the map canvas")
+  assert(G.WorldMapFrameMiniBorderLeft:GetAlpha() == 0 and G.WorldMapFrameMiniBorderRight:GetAlpha() == 0,
+    "stock windowed border still drawn")
+  local close = G.WorldMapFrameCloseButton
+  assert(close:GetNormalTexture():GetTexture():find("Windows\\redbutton2x", 1, true), "close button not red")
+  local cp, crel = close:GetPoint(1)
+  assert(close:GetNumPoints() == 1 and cp == "TOPRIGHT" and crel == border, "close not in the chrome corner")
+  local up = G.WorldMapFrameSizeUpButton
+  assert(up:GetNormalTexture():GetTexture():find("Windows\\redbutton2x", 1, true), "size button not retail")
+  assert(up:GetWidth() == 24, "size button not retail size")
+  assert(G.WorldMapFrameTitle:GetAlpha() == 0, "stock title drawn under the chrome")
+  assert(a.ns.WorldMapUI.title:GetText() == "World Map", "retail title missing")
+  local sp, srel = G.WorldMapShowDropDown:GetPoint(1)
+  assert(G.WorldMapShowDropDown:GetNumPoints() == 1 and srel == border, "map options left under the canvas")
+  local tp, trel = G.WorldMapTitleButton:GetPoint(1)
+  assert(trel == border, "drag/options strip not over the title band")
+end
+
+function T.opacity_keeps_stock_border_hidden(load)
+  local a = boot(load)
+  a.G.WORLDMAP_SETTINGS.opacity = 1
+  a.G.WorldMapFrame_SetOpacity(1)
+  assert(a.G.WorldMapFrameMiniBorderLeft:GetAlpha() == 0, "opacity brought the stock border back")
+  assert(a.ns.WorldMapUI.border:GetAlpha() == 0.5, "chrome ignores the map opacity")
+end
+
+function T.fullscreen_map_left_to_blizzard(load)
+  local a = boot(load)
+  local G = a.G
+  G.WorldMap_ToggleSizeUp()
+  assert(not a.ns.WorldMapUI.border:IsShown(), "chrome over the fullscreen map")
+  local close = G.WorldMapFrameCloseButton
+  assert(close:GetNormalTexture():GetTexture() == CLOSE_UP, "stock close art not back")
+  local p, rel, _, x, y = close:GetPoint(1)
+  assert(close:GetNumPoints() == 1 and rel == G.WorldMapPositioningGuide and x == 4 and y == 4, "close not where FrameXML puts it")
+  assert(G.WorldMapFrameTitle:GetAlpha() == 1, "stock title hidden fullscreen")
+  local _, srel, _, sx = G.WorldMapShowDropDown:GetPoint(1)
+  assert(srel == G.WorldMapPositioningGuide and sx == 10, "map options not back at FrameXML's spot")
+  G.WorldMap_ToggleSizeDown()
+  assert(windowedChrome(a), "chrome not back on the windowed map")
+  assert(close:GetNormalTexture():GetTexture():find("redbutton2x", 1, true), "close not red again")
+end
+
+function T.fullscreen_at_login_leaves_stock(load)
+  local a = boot(load, { cvar = "0", before = function(a) a.G.GetCVarBool = function() return false end end })
+  assert(not (a.ns.WorldMapUI.border and a.ns.WorldMapUI.border:IsShown()), "chrome shown on the fullscreen map")
+  assert(a.G.WorldMapFrameCloseButton:GetNormalTexture():GetTexture() == CLOSE_UP, "close skinned fullscreen")
+end
+
+function T.windowed_cvar_set_before_blizzard_reads_it(load)
+  local a = boot(load, { cvar = "0" })
+  assert(a.world.cvars.miniWorldMap == "1", "miniWorldMap not set for Blizzard's VARIABLES_LOADED")
+  assert(windowedChrome(a), "map not windowed")
+end
+
+function T.mapster_leaves_map_alone(load)
+  local a = boot(load, { cvar = "0", loaded = { Mapster = true } })
+  assert(a.world.cvars.miniWorldMap == "0", "CVar changed with Mapster loaded")
+  assert(a.ns.WorldMapUI.border == nil, "chrome built with Mapster loaded")
+end
+
+-- Mapster loads after us (alphabetical), so at our OnInitialize it is only enabled, not loaded yet.
+function T.mapster_still_loading_keeps_cvar(load)
+  local a = boot(load, { cvar = "0", pending = { Mapster = true } })
+  assert(a.world.cvars.miniWorldMap == "0", "CVar changed while Mapster is about to load")
+end
+
+function T.module_off_leaves_map_alone(load)
+  local a = boot(load, { loaded_ = function(a) a.ns.WorldMapUI.db.enabled = false end })
+  assert(a.ns.WorldMapUI.border == nil, "chrome built with the module off")
+  assert(a.G.WorldMapFrameMiniBorderLeft:GetAlpha() == 1, "stock border hidden with the module off")
+end
+
+function T.breadcrumb_world_continent_zone(load)
+  local a = boot(load)
+  local nav = a.ns.WorldMapUI.nav
+  nav:Refresh()
+  local names = {}
+  for _, c in ipairs(nav.crumbs) do
+    if c:IsShown() then names[#names + 1] = c.text:GetText() end
+  end
+  assert(table.concat(names, ">") == "World>Kalimdor>Durotar", "crumbs " .. table.concat(names, ">"))
+  nav.crumbs[2]:Click()
+  assert(a.world.map.continent == 1 and a.world.map.zone == 0, "continent crumb did not zoom out")
+  nav.crumbs[1]:Click()
+  assert(a.world.map.continent == 0, "World crumb did not zoom out")
+end
+
+function T.breadcrumb_floor_and_list(load)
+  local a = boot(load)
+  a.world.map.floors, a.world.map.floor = 3, 2
+  local nav = a.ns.WorldMapUI.nav
+  nav:Refresh()
+  local last = nav.crumbs[4]
+  assert(last and last:IsShown() and last.text:GetText() == "Floor 2", "no floor crumb")
+  local entries = nav:Entries(4)
+  assert(#entries == 3 and entries[3].text == "Floor 3", "floor list")
+  entries[3].func()
+  assert(a.world.map.floor == 3, "floor pick not applied")
+  local zones = nav:Entries(2)
+  assert(#zones == 2 and zones[1].text == "Ashenvale", "zone list")
+end
+
+function T.breadcrumb_off_hides_bar(load)
+  local a = boot(load)
+  a.ns.UF:Set("worldmap", "options.navbar", false, "look")
+  assert(not a.ns.WorldMapUI.nav.bar:IsShown(), "breadcrumb shown with the option off")
+end
+
+function T.coordinates_read_player_and_cursor(load)
+  local a = boot(load)
+  a.world.px, a.world.py = 0.4512, 0.123
+  a.world.cx, a.world.cy = 100 + 501, 300 + 668 - 66.8
+  local coords = a.ns.WorldMapUI.coords
+  coords.since = 1
+  coords.frame.scripts.OnUpdate(coords.frame, 1)
+  assert(coords.player:GetText() == "Player: 45.1, 12.3", "player " .. tostring(coords.player:GetText()))
+  assert(coords.cursor:GetText() == "Cursor: 50.0, 10.0", "cursor " .. tostring(coords.cursor:GetText()))
+  a.ns.UF:Set("worldmap", "options.coords", false, "look")
+  assert(not coords.frame:IsShown(), "coordinates shown with the option off")
+end
+
+function T.map_fades_while_moving(load)
+  local a = boot(load)
+  local fade = a.ns.WorldMapUI.fade
+  a.world.speed = 7
+  fade.frame.scripts.OnUpdate(fade.frame, 1)
+  assert(a.G.WorldMapFrame:GetAlpha() == 0.5, "map not faded while moving")
+  a.world.speed = 0
+  fade.frame.scripts.OnUpdate(fade.frame, 1)
+  assert(a.G.WorldMapFrame:GetAlpha() == 1, "map not restored when standing")
+  a.ns.UF:Set("worldmap", "options.fade", false, "look")
+  a.world.speed = 7
+  fade.frame.scripts.OnUpdate(fade.frame, 1)
+  assert(a.G.WorldMapFrame:GetAlpha() == 1, "faded with the option off")
+end
+
+return T

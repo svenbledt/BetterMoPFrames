@@ -19,6 +19,9 @@ local TESTS = {
   "test_compare",
   "test_extras",
   "test_character",
+  "test_worldmap",
+  "test_collections",
+  "test_professions",
   "test_nameplates",
   "test_auras",
   "test_profiles",
@@ -64,6 +67,9 @@ local UI_DIRS = {
   "Windows/",
   "Extras/",
   "Character/",
+  "WorldMap/",
+  "Collections/",
+  "Professions/",
 }
 local function uiModule(path)
   for _, dir in ipairs(UI_DIRS) do

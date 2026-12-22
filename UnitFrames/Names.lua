@@ -193,6 +193,12 @@ add({ "PaperDollFrame", "CharacterModelFrame", "CharacterStatsPane", "Reputation
   "SetPaperDollBackground", "ReputationFrame_Update", "FauxScrollFrame_GetOffset", "HybridScrollFrame_GetOffset",
   "CLASS_ICON_TCOORDS", "NUM_FACTIONS_DISPLAYED" })
 
+-- World map (WorldMap/): the windowed map's stock widgets the retail chrome re-anchors.
+add({ "WorldMapFrame", "WorldMapDetailFrame", "WorldMapPositioningGuide", "WorldMapFrameMiniBorderLeft",
+  "WorldMapFrameMiniBorderRight", "WorldMapFrameTitle", "WorldMapFrameCloseButton", "WorldMapFrameSizeUpButton",
+  "WorldMapShowDropDown", "WorldMapTitleButton", "WorldMap_ToggleSizeUp", "WorldMap_ToggleSizeDown",
+  "WorldMapFrame_SetOpacity", "WorldMapFrame_Update" })
+
 -- Tooltips Tooltip/Tooltip.lua restyles.
 add({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "GameTooltipStatusBar",
   "GameTooltipTextLeft1" })
