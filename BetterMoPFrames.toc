@@ -32,6 +32,7 @@ ActionBars\MicroBags.lua
 ActionBars\MicroArt.lua
 Minimap\Minimap.lua
 Chat\Chat.lua
+Tooltip\Tooltip.lua
 ActionBars\Buttons.lua
 ActionBars\Cooldowns.lua
 ActionBars\GCD.lua

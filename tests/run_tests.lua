@@ -7,6 +7,7 @@ local TESTS = {
   "test_micro",
   "test_minimap",
   "test_chat",
+  "test_tooltip",
   "test_auras",
   "test_profiles",
   "test_probe",

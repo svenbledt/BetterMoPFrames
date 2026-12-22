@@ -32,6 +32,7 @@ local MODULES = {
   { key = "ActionBars", label = "Action bars", field = "actionBars", section = "Action bars" },
   { key = "MinimapUI", label = "Minimap", field = "minimap", section = "Minimap" },
   { key = "ChatUI", label = "Chat", field = "chat", section = "Chat" },
+  { key = "TooltipUI", label = "Tooltip", field = "tooltip", section = "Tooltip" },
 }
 
 local function generalPage(page)

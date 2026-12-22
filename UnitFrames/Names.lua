@@ -125,7 +125,11 @@ add({ { pattern = "ChatFrame%dBackground", count = 10 }, { pattern = "ChatFrame%
   { pattern = "ChatFrame%dEditBoxLeft", count = 10 }, { pattern = "ChatFrame%dEditBoxFocusMid", count = 10 } })
 
 -- Our own frames that skins place (created by this addon, so always present).
-add({ "BetterMoPFramesGCD" })
+add({ "BetterMoPFramesGCD", "BetterMoPFramesTooltipAnchor" })
+
+-- Tooltips Tooltip/Tooltip.lua restyles.
+add({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "GameTooltipStatusBar",
+  "GameTooltipTextLeft1" })
 
 -- Regions of every action button the button skin (ActionBars/Buttons.lua) restyles.
 for _, bar in ipairs({ { "ActionButton%d", 12 }, { "MultiBarBottomLeftButton%d", 12 },
@@ -184,7 +188,7 @@ ns.Names = {
     "UnitHasVehicleUI", "C_PetBattles",
     "GetNumShapeshiftForms", "IsAddOnLoaded",
     "ChatFrame_AddMessageEventFilter", "ToggleChatColorNamesByClassGroup", "CHAT_CONFIG_CHAT_LEFT", "NUM_CHAT_WINDOWS",
-    "FCFTab_UpdateColors", "FCF_SetWindowColor",
+    "FCFTab_UpdateColors", "FCF_SetWindowColor", "GameTooltip_SetDefaultAnchor",
   },
   addons = { "Blizzard_ArenaUI", "Blizzard_TimeManager" },
 }
