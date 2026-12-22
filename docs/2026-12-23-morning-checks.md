@@ -70,3 +70,4 @@ Each section's own list (more detail) is in the port's doc page under `docs/2026
 36. Uninterruptible enemy casts: the small shield sits where the spell icon is (icon hidden meanwhile), not under the bar.
 37. Enemy cast start: no single frame with the bar lower/wider and a big shield; the first frame already shows our layout.
 38. Guild window (J): retail frame like the other windows, guild emblem in the portrait ring (no square tabard around it), five retail tabs in one strip that stay laid out after reopening; "Retail frame on Guild" off restores the stock window and tab overlap.
+39. World map with the quest list hidden (narrow): the folded-crumb button between World and the zone shows its gold "<" in full and opens the hidden levels on click.

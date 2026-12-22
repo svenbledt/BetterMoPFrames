@@ -294,6 +294,20 @@ function T.breadcrumb_floor_and_list(load)
   assert(#zones == 2 and zones[1].text == "Ashenvale", "zone list")
 end
 
+-- Owner 2026-12-23: in the narrow (quests hidden) map the folded crumb's button showed as a sliver. Its art is a
+-- 22 px body plus an end cap; the World banner's 21 px end cap hid the body, so it starts past that cap.
+function T.overflow_button_clears_the_home_endcap(load)
+  local a = boot(load)
+  local nav = a.ns.WorldMapUI.nav
+  nav.bar:SetWidth(150)
+  nav:Refresh()
+  local o = nav.overflow
+  assert(o and o:IsShown() and not nav.crumbs[2]:IsShown(), "fixture: Kalimdor not folded")
+  local p, rel, rp, x = o:GetPoint(1)
+  assert(p == "LEFT" and rel == nav.crumbs[1] and rp == "RIGHT" and x == 21, "overflow body under the home end cap")
+  assert(o.under and o.under:IsShown(), "no tile under the home end cap")
+end
+
 function T.breadcrumb_off_hides_bar(load)
   local a = boot(load)
   a.ns.UF:Set("worldmap", "options.navbar", false, "look")

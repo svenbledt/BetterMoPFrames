@@ -216,6 +216,12 @@ local function overflow()
   set(b:GetNormalTexture(), "overflowUp")
   b:SetPushedTexture(NAV)
   set(b:GetPushedTexture(), "overflowDown")
+  -- The art is a 22 px body plus its own end cap: the button starts past the home banner's end cap, and the
+  -- strip under that cap gets the crumbs' tile, as each crumb's own tile runs under the cap before it.
+  b.under = b:CreateTexture(nil, "BACKGROUND")
+  set(b.under, "buttonTile", false, true)
+  b.under:SetSize(ENDCAP_W + 2, 30)
+  b.under:SetPoint("RIGHT", b, "LEFT", 2, 0)
   b:SetScript("OnClick", function(self)
     local list = {}
     for _, e in ipairs(self.hidden) do list[#list + 1] = { text = e.name, func = e.onClick } end
@@ -280,7 +286,7 @@ function Nav:Refresh()
     total = total + c.width
   end
   local first = #entries
-  local budget = available - self.crumbs[1].width - (total > available and OVERFLOW_W or 0)
+  local budget = available - self.crumbs[1].width - (total > available and OVERFLOW_W + ENDCAP_W or 0)
   local run = 0
   for i = #entries, 2, -1 do
     run = run + self.crumbs[i].width
@@ -298,7 +304,7 @@ function Nav:Refresh()
     level = level - 1
     o:SetFrameLevel(level)
     o:ClearAllPoints()
-    o:SetPoint("LEFT", previous, "RIGHT", 0, 0)
+    o:SetPoint("LEFT", previous, "RIGHT", ENDCAP_W, 0)
     o:Show()
     previous = o
   elseif self.overflow then
