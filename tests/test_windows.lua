@@ -114,8 +114,8 @@ end
 
 -- GuildFrame (Blizzard_GuildUI.xml, build 18414): ButtonFrameTemplate, the tabard as its portrait, five
 -- CharacterFrameTabButtonTemplate tabs; GuildFrame_OnShow re-anchors them 15 px into each other.
-local function guildTab(a, i, f)
-  local G, name = a.G, "GuildFrameTab" .. i
+local function tabButton(a, name, f)
+  local G = a.G
   local t = G.CreateFrame("Button", name, f)
   t:SetSize(10, 32)
   for _, part in ipairs({ "Left", "Middle", "Right" }) do
@@ -142,7 +142,7 @@ local function openGuild(a)
   G.GuildFrameTabardBackground:SetTexture("Interface\\GuildFrame\\GuildFrame")
   G.GuildFrameTabardBackground:SetTexCoord(0.63183594, 0.69238281, 0.61914063, 0.74023438)
   G.GuildFrameTabardEmblem:SetSize(64, 64)
-  for i = 1, 5 do guildTab(a, i, f) end
+  for i = 1, 5 do tabButton(a, "GuildFrameTab" .. i, f) end
   G.PanelTemplates_TabResize = function() end
   G.PanelTemplates_SelectTab = function() end
   G.PanelTemplates_DeselectTab = function() end
@@ -179,6 +179,83 @@ function T.guild_window_gets_retail_frame_and_tabs(load)
   assert(p == "LEFT" and rel == G.GuildFrameTab1 and rp == "RIGHT" and x == -15, "stock guild tab chain not restored")
   assert(G.GuildFrameTabardBorder:GetAlpha() == 1, "tabard border not restored")
   assert(bg:GetTexture() == "Interface\\GuildFrame\\GuildFrame", "tabard background art not restored")
+end
+
+-- Owner 2026-12-23: every tabbed window gets retail tabs. Stock chains as their 18414 XML lays them out.
+local function stockStrip(a, frame, count)
+  local G = a.G
+  for i = 1, count do
+    local t = tabButton(a, frame .. "Tab" .. i, G[frame])
+    if i == 1 then t:SetPoint("BOTTOMLEFT", G[frame], "BOTTOMLEFT", 5, -30)
+    else t:SetPoint("LEFT", G[frame .. "Tab" .. (i - 1)], "RIGHT", -15, 0) end
+  end
+end
+
+local function panelStubs(G)
+  G.PanelTemplates_TabResize = function() end
+  G.PanelTemplates_SelectTab = function() end
+  G.PanelTemplates_DeselectTab = function() end
+end
+
+local function retailStrip(a, frame, count)
+  local G = a.G
+  local prev
+  for i = 1, count do
+    local t = G[frame .. "Tab" .. i]
+    if t:IsShown() then
+      if not tostring(G[frame .. "Tab" .. i .. "Left"]:GetTexture()):find("uiframetabs", 1, true) then return false end
+      local p, rel, rp, x = t:GetPoint(1)
+      if prev and not (p == "TOPLEFT" and rel == prev and rp == "TOPRIGHT" and x == 1) then return false end
+      if not prev and not (p == "TOPLEFT" and rel == G[frame] and rp == "BOTTOMLEFT") then return false end
+      prev = t
+    end
+  end
+  return true
+end
+
+local STRIPS = { FriendsFrame = 4, MailFrame = 2, MerchantFrame = 2, PVEFrame = 2 }
+
+function T.every_tabbed_window_gets_retail_tabs(load)
+  local a = boot(load, { before = function(a)
+    panelStubs(a.G)
+    for frame, count in pairs(STRIPS) do stockStrip(a, frame, count) end
+  end })
+  local G = a.G
+  for frame, count in pairs(STRIPS) do assert(retailStrip(a, frame, count), frame .. " tabs not in the retail strip") end
+  G.FriendsFrameTab2:Hide()
+  assert(retailStrip(a, "FriendsFrame", 4), "strip left a gap for a hidden tab")
+  G.FriendsFrameTab2:Show()
+  assert(retailStrip(a, "FriendsFrame", 4), "re-shown tab not back in the strip")
+  a.ns.UF:Set("windows", "frames.FriendsFrame", false, "look")
+  local p, rel, rp, x = G.FriendsFrameTab3:GetPoint(1)
+  assert(p == "LEFT" and rel == G.FriendsFrameTab2 and rp == "RIGHT" and x == -15, "stock friends chain not restored")
+  assert(not tostring(G.FriendsFrameTab3Left:GetTexture()):find("uiframetabs", 1, true), "retail art kept with the check off")
+  assert(retailStrip(a, "MailFrame", 2), "other windows lost their tabs")
+end
+
+function T.talent_tabs_stay_retail_after_update_tabs(load)
+  local a = boot(load)
+  local G = a.G
+  panelStubs(G)
+  window(a, "PlayerTalentFrame", true)
+  stockStrip(a, "PlayerTalentFrame", 4)
+  G.PlayerTalentFrameTab4:Hide()
+  G.PlayerTalentFrame_UpdateTabs = function()
+    local x = 15
+    for i = 1, 4 do
+      local t = G["PlayerTalentFrameTab" .. i]
+      if t:IsShown() then
+        t:ClearAllPoints()
+        t:SetPoint("TOPLEFT", G.PlayerTalentFrame, "BOTTOMLEFT", x, 1)
+        x = x + 60
+      end
+    end
+  end
+  a.loaded.Blizzard_TalentUI = true
+  a.world:Fire("ADDON_LOADED", "Blizzard_TalentUI")
+  assert(retailStrip(a, "PlayerTalentFrame", 4), "talent tabs not in the retail strip")
+  G.PlayerTalentFrame_UpdateTabs()
+  assert(retailStrip(a, "PlayerTalentFrame", 4), "PlayerTalentFrame_UpdateTabs put the stock layout back")
 end
 
 function T.load_on_demand_window_loaded_before_login(load)

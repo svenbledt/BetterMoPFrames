@@ -168,6 +168,11 @@ end
 add({ "FriendsFrameIcon", "TimeManagerGlobe" })
 add({ "GuildFrameTabardBackground", "GuildFrameTabardEmblem", "GuildFrameTabardBorder", "GuildFrame_OnShow",
   each("GuildFrameTab%d", 5), each("GuildFrameTab%dMiddleDisabled", 5) })
+for _, strip in ipairs({ { "FriendsFrameTab", 4 }, { "MailFrameTab", 2 }, { "MerchantFrameTab", 2 },
+  { "PVEFrameTab", 2 }, { "PlayerTalentFrameTab", 4 } }) do
+  add({ each(strip[1] .. "%d", strip[2]), each(strip[1] .. "%dMiddleDisabled", strip[2]) })
+end
+add({ "PlayerTalentFrame_UpdateTabs" })
 add({ "LootFrame", "GroupLootContainer", each("LootButton%d", 4), each("LootButton%dNameFrame", 4) })
 add({ "BetterMoPFramesLowHealthFlash",
   "BetterMoPFramesPersonalResource", "BetterMoPFramesSwingMainHand", "BetterMoPFramesSwingOffHand",

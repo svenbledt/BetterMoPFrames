@@ -136,3 +136,45 @@ function Tabs.Chain(tabs, owner, x, y)
   end
 end
 
+
+-- A window's whole strip: skinned and chained, re-chained after each named Blizzard re-layout and whenever a tab
+-- shows or hides (Mail's trial tab, Talents' pet tab). Detach puts the stock art and anchors back.
+local strips = setmetatable({}, { __mode = "k" })
+
+function Tabs.Attach(owner, list, after)
+  local s = strips[owner]
+  if not s then
+    s = { anchors = {}, hooked = {}, watched = {} }
+    strips[owner] = s
+  end
+  s.list, s.on = list, true
+  local function rechain()
+    if s.on then Tabs.Chain(s.list, owner) end
+  end
+  for _, tab in ipairs(list) do
+    if not saved[tab] then s.anchors[tab] = points(tab) end
+    Tabs.Skin(tab)
+    if not s.watched[tab] then
+      s.watched[tab] = true
+      tab:HookScript("OnShow", rechain)
+      tab:HookScript("OnHide", rechain)
+    end
+  end
+  Tabs.Chain(list, owner)
+  for _, name in ipairs(after or {}) do
+    if not s.hooked[name] and _G[name] then
+      s.hooked[name] = true
+      hooksecurefunc(name, rechain)
+    end
+  end
+end
+
+function Tabs.Detach(owner)
+  local s = strips[owner]
+  if not (s and s.on) then return end
+  s.on = false
+  for _, tab in ipairs(s.list) do
+    Tabs.Restore(tab)
+    if s.anchors[tab] then load(tab, s.anchors[tab]) end
+  end
+end

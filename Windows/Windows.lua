@@ -17,12 +17,13 @@ end
 
 -- addon: the load-on-demand Blizzard addon that builds the frame (FrameXML-18414).
 local WINDOWS = {
-  { frame = "FriendsFrame", label = "Friends" },
-  { frame = "PVEFrame", label = "Dungeon finder" },
+  { frame = "FriendsFrame", label = "Friends", tabs = { prefix = "FriendsFrameTab", count = 4 } },
+  { frame = "PVEFrame", label = "Dungeon finder", tabs = { prefix = "PVEFrameTab", count = 2 } },
   { frame = "PVPUIFrame", label = "PvP", addon = "Blizzard_PVPUI" },
-  { frame = "MailFrame", label = "Mail" },
-  { frame = "MerchantFrame", label = "Merchant" },
-  { frame = "PlayerTalentFrame", label = "Talents", addon = "Blizzard_TalentUI" },
+  { frame = "MailFrame", label = "Mail", tabs = { prefix = "MailFrameTab", count = 2 } },
+  { frame = "MerchantFrame", label = "Merchant", tabs = { prefix = "MerchantFrameTab", count = 2 } },
+  { frame = "PlayerTalentFrame", label = "Talents", addon = "Blizzard_TalentUI",
+    tabs = { prefix = "PlayerTalentFrameTab", count = 4, after = { "PlayerTalentFrame_UpdateTabs" } } },
   { frame = "MacroFrame", label = "Macros", addon = "Blizzard_MacroUI" },
   { frame = "EncounterJournal", label = "Dungeon journal", addon = "Blizzard_EncounterJournal" },
   { frame = "PetJournalParent", label = "Mounts and pets", addon = "Blizzard_PetJournal" },
@@ -31,8 +32,7 @@ local WINDOWS = {
   { frame = "GuildFrame", label = "Guild", addon = "Blizzard_GuildUI",
     opts = { portrait = { "$parentTabardBackground", "$parentTabardEmblem" }, disc = { "$parentTabardBackground" },
       hide = { "$parentTabardBorder" } },
-    tabs = { prefix = "GuildFrameTab", count = 5, after = "GuildFrame_OnShow", first = { "BOTTOMLEFT", 11, -30 },
-      overlap = -15 } },
+    tabs = { prefix = "GuildFrameTab", count = 5, after = { "GuildFrame_OnShow" } } },
   { frame = "TimeManagerFrame", label = "Clock", addon = "Blizzard_TimeManager",
     opts = { portrait = { "TimeManagerGlobe" } } },
 }
@@ -53,36 +53,11 @@ local function tabList(spec)
   return out
 end
 
--- The XML chain (Blizzard_GuildUI.xml 18414): the first tab under the frame, each next one overlapping.
-local function stockTabs(spec, frame, list)
-  list[1]:ClearAllPoints()
-  list[1]:SetPoint(spec.first[1], frame, spec.first[1], spec.first[2], spec.first[3])
-  for i = 2, #list do
-    list[i]:ClearAllPoints()
-    list[i]:SetPoint("LEFT", list[i - 1], "RIGHT", spec.overlap, 0)
-  end
-end
-
-local tabsOn = {}
-
+-- Every strip is CharacterFrameTabButtonTemplate in 18414 (PvP has none); Blizzard's own re-layouts are in `after`.
 local function refreshTabs(w, frame, on)
-  local spec = w.tabs
-  local list = tabList(spec)
-  if #list < spec.count then return end
-  if on then
-    for _, t in ipairs(list) do ns.RetailTabs.Skin(t) end
-    ns.RetailTabs.Chain(list, frame)
-  elseif tabsOn[w] then
-    for _, t in ipairs(list) do ns.RetailTabs.Restore(t) end
-    stockTabs(spec, frame, list)
-  end
-  tabsOn[w] = on
-  if not spec.hooked and _G[spec.after] then
-    spec.hooked = true
-    hooksecurefunc(spec.after, function()
-      if tabsOn[w] then ns.RetailTabs.Chain(tabList(spec), frame) end
-    end)
-  end
+  local list = tabList(w.tabs)
+  if #list < w.tabs.count then return end
+  if on then ns.RetailTabs.Attach(frame, list, w.tabs.after) else ns.RetailTabs.Detach(frame) end
 end
 
 function WindowsUI:Refresh(w)

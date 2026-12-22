@@ -489,6 +489,34 @@ function T.inspect_styled_when_its_addon_loads(load)
   assert(not a.ns.Chrome.IsApplied(a.G.InspectFrame), "inspect chrome kept with the check off")
 end
 
+function T.inspect_tabs_are_retail(load)
+  local a = boot(load)
+  local G = a.G
+  G.PanelTemplates_TabResize = function() end
+  G.PanelTemplates_SelectTab = function() end
+  G.PanelTemplates_DeselectTab = function() end
+  local f = buttonFrame(a, "InspectFrame", 338, 424)
+  for i = 1, 4 do
+    local name = "InspectFrameTab" .. i
+    local t = G.CreateFrame("Button", name, f)
+    for _, part in ipairs({ "Left", "Middle", "Right" }) do
+      t:CreateTexture(name .. part, "BACKGROUND")
+      t:CreateTexture(name .. part .. "Disabled", "BACKGROUND")
+    end
+    t:CreateFontString(name .. "Text"):SetText(name)
+    if i == 1 then t:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 11, 2)
+    else t:SetPoint("LEFT", G["InspectFrameTab" .. (i - 1)], "RIGHT", -16, 0) end
+  end
+  a.loaded.Blizzard_InspectUI = true
+  a.world:Fire("ADDON_LOADED", "Blizzard_InspectUI")
+  local p, rel, rp, x = G.InspectFrameTab3:GetPoint(1)
+  assert(p == "TOPLEFT" and rel == G.InspectFrameTab2 and rp == "TOPRIGHT" and x == 1, "inspect tabs not chained retail")
+  assert(tostring(G.InspectFrameTab3Left:GetTexture()):find("uiframetabs", 1, true), "inspect tabs kept stock art")
+  set(a, "inspect", false)
+  p, rel, rp, x = G.InspectFrameTab3:GetPoint(1)
+  assert(p == "LEFT" and rel == G.InspectFrameTab2 and x == -16, "stock inspect chain not restored")
+end
+
 function T.inspect_loaded_before_login(load)
   local a = boot(load, { loaded = { Blizzard_InspectUI = true },
     fakes = function(a) buttonFrame(a, "InspectFrame", 338, 424) end })
