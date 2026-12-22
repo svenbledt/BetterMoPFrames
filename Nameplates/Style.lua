@@ -9,6 +9,8 @@ local A = ns.PlateAtlas
 local BG_PAD = { 2, 3, 6, 6 }
 local SEL_PAD, CAST_PAD = 4, 3
 local MOUSEOVER_ALPHA = 0.25
+local MARK = { elite = "Nameplates\\elite-icon", rare = "Nameplates\\rare-icon" }
+local MARK_SIZE, MARK_GAP = 16, 4
 
 local function layoutFill(p)
   local health = p.health
@@ -63,6 +65,13 @@ function Style.Apply(plate, p)
     A.Apply(p.shield, "castShield")
     p.shield:SetSize(10, 12)
   end
+  for _, region in ipairs({ p.level, p.skull, p.elite }) do
+    if region then region:SetAlpha(0) end
+  end
+  p.mark = p.health:CreateTexture(nil, "OVERLAY")
+  p.mark:SetSize(MARK_SIZE, MARK_SIZE)
+  p.mark:SetPoint("RIGHT", p.health, "LEFT", -MARK_GAP, 0)
+  p.mark:Hide()
   p.mouse = p.health:CreateTexture(nil, "OVERLAY")
   p.mouse:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-BarFill")
   p.mouse:SetAllPoints(p.health)
@@ -74,6 +83,18 @@ function Style.Apply(plate, p)
   Style.Layout(p)
 end
 
+-- The stock dragon stays hidden but still tells elite (and, by its file, rare) apart.
+function Style.Mark(p)
+  local stock = p.elite
+  if not stock or not stock:IsShown() then
+    p.mark:Hide()
+    return
+  end
+  local file = tostring(stock:GetTexture() or "")
+  p.mark:SetTexture(A.Media(file:find("[Rr]are") and MARK.rare or MARK.elite))
+  p.mark:Show()
+end
+
 -- Target and mouseover have no event per plate in 5.4.8: the target is the plate the client
 -- leaves at full alpha, the mouseover the one whose stock highlight is shown. Read ten times a second.
 function Style:Sync()
@@ -83,6 +104,7 @@ function Style:Sync()
       A.ShowSlice(p.selected, hasTarget and plate:GetAlpha() > 0.99)
       if p.highlight:IsShown() then p.mouse:Show() else p.mouse:Hide() end
       colorFill(p)
+      Style.Mark(p)
     end
   end)
 end

@@ -148,4 +148,23 @@ function T.recycled_plate_restyled(load)
   assert(p.fill[5]:GetWidth() < full, "reused plate kept the old fill")
 end
 
+-- Owner 2026-12-22: the stock dragon, skull and level mixed old art into the retail plate.
+function T.elite_mark_replaces_stock(load)
+  local a = boot(load)
+  local plate, p = styledPlate(a, 1)
+  local bars = plate.parts.bars
+  local level, skull, elite = bars.textures[4], bars.textures[5], bars.textures[7]
+  elite:SetTexture("Interface\\Tooltips\\EliteNameplateIcon")
+  elite:Show()
+  a.ns.PlateStyle:Sync()
+  assert(level:GetAlpha() == 0 and skull:GetAlpha() == 0 and elite:GetAlpha() == 0, "stock level/skull/dragon still drawn")
+  assert(p.mark:IsShown() and p.mark:GetTexture():find("elite-icon", 1, true), "no retail elite mark")
+  elite:SetTexture("Interface\\Tooltips\\RareEliteNameplateIcon")
+  a.ns.PlateStyle:Sync()
+  assert(p.mark:GetTexture():find("rare-icon", 1, true), "rare shown as elite")
+  elite:Hide()
+  a.ns.PlateStyle:Sync()
+  assert(not p.mark:IsShown(), "mark on a normal mob")
+end
+
 return T

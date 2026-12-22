@@ -90,3 +90,5 @@ dragonui:DragonUI/Textures/Nameplates/Retail/cast-fill-channel.tga -> Nameplates
 dragonui:DragonUI/Textures/Nameplates/Retail/cast-fill-uninterruptible.tga -> Nameplates/cast-fill-uninterruptible.tga   # DragonUI (retail nameplate art)
 dragonui:DragonUI/Textures/Nameplates/Retail/cast-fill-interrupted.tga -> Nameplates/cast-fill-interrupted.tga   # DragonUI (retail nameplate art)
 dragonui:DragonUI/Textures/Nameplates/Retail/aggro-flare.tga -> Nameplates/aggro-flare.tga   # DragonUI (retail nameplate art)
+dragonui:DragonUI/Textures/Nameplates/elite-icon.tga -> Nameplates/elite-icon.tga   # DragonUI (source not recorded; owner's call 2026-12-22)
+dragonui:DragonUI/Textures/Nameplates/rare-icon.tga -> Nameplates/rare-icon.tga   # DragonUI (source not recorded; owner's call 2026-12-22)
