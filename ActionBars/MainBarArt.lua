@@ -248,9 +248,11 @@ pending:SetScript("OnUpdate", function(self, dt)
   if self.wait > 0 then return end
   self:Hide()
   QuestXP:Update()
+  self.ran = GetTime()
 end)
+-- Selecting entries may raise QUEST_LOG_UPDATE itself; updates within a second of our own pass are ours.
 local function later()
-  if not xpOpt("questXP") then return end
+  if not xpOpt("questXP") or GetTime() - (pending.ran or -10) < 1 then return end
   pending.wait = 0.5
   pending:Show()
 end
