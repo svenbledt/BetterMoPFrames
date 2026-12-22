@@ -146,6 +146,20 @@ function T.cast_fill_cropped_and_channel_art(load)
   assert(tostring(cast.statusBarTexture):find("uninterruptible", 1, true), "shielded channel not uninterruptible")
 end
 
+-- In-game probe 2026-12-22: a shielded cast drew its near-white art green. The client tints the bar;
+-- DragonUI resets the fill to white (castbar.lua PrepareCastFillTexture) so the art keeps its own colour.
+function T.cast_fill_keeps_its_own_colour(load)
+  local a = boot(load)
+  local plate = styledPlate(a, 1)
+  local cast = plate.parts.cast
+  cast:SetMinMaxValues(0, 2)
+  cast:GetScript("OnShow")(cast)
+  cast:SetStatusBarColor(0, 1, 0)
+  cast:SetValue(0.4)
+  local r, g, b = cast:GetStatusBarColor()
+  assert(r == 1 and g == 1 and b == 1, "client tint kept on the cast fill: " .. r .. "," .. g .. "," .. b)
+end
+
 function T.cast_icon_and_name_under_bar(load)
   local a = boot(load)
   local plate = styledPlate(a, 1)

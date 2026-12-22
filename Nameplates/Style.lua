@@ -155,13 +155,15 @@ local function castState(p)
 end
 
 -- The client's plate never says cast or channel: a channel counts down (DragonUI tells it the same way).
--- The fill is cropped to the progress, as DragonUI does, so the retail art is never squeezed.
+-- The fill is cropped to the progress and kept white (the client tints it), as DragonUI does.
 local function castProgress(p, value)
   local lo, hi = p.cast:GetMinMaxValues()
   if not (value and lo and hi and hi > lo) then return end
   if p.castLast and value ~= p.castLast then p.channeling = value < p.castLast or nil end
   p.castLast = value
   castFill(p)
+  local r, g, b = p.cast:GetStatusBarColor()
+  if r ~= 1 or g ~= 1 or b ~= 1 then p.cast:SetStatusBarColor(1, 1, 1) end
   local right = math.max(0.01, math.min(1, (value - lo) / (hi - lo)))
   p.cast:GetStatusBarTexture():SetTexCoord(0, right, 0, 1)
 end
