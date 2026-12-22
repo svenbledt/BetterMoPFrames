@@ -34,6 +34,7 @@ local MODULES = {
   { key = "ChatUI", label = "Chat", field = "chat", section = "Chat" },
   { key = "TooltipUI", label = "Tooltip", field = "tooltip", section = "Tooltip" },
   { key = "Nameplates", label = "Nameplates", field = "nameplates", section = "Nameplates" },
+  { key = "PartyInvites", label = "Party invites", field = "partyInvites", section = "Extras", tab = "ui" },
 }
 
 local function generalPage(page)
@@ -47,24 +48,31 @@ local function generalPage(page)
   local help = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   help:SetPoint("TOPLEFT", version, "BOTTOMLEFT", 0, -8)
   help:SetText("/bmf opens this window, /bmf edit the editor mode.")
-  local above = help
-  for i, m in ipairs(MODULES) do
+  -- The switches scroll: with the extras there are more than the page holds.
+  local area = CreateFrame("Frame", nil, page)
+  area:SetPoint("TOPLEFT", help, "BOTTOMLEFT", 0, -16)
+  area:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", 0, 0)
+  area:SetSize(page:GetWidth(), page:GetHeight() - 90)
+  local child = ns.W.ScrollPage(area)
+  local y = 0
+  for _, m in ipairs(MODULES) do
     local mod = ns[m.key]
-    local check = ns.W.Check(page, m.label .. " (needs /reload)", function(on) mod.db.enabled = on end)
-    check:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, i == 1 and -16 or 0)
-    check:SetPoint("RIGHT", page, "RIGHT", 0, 0)
+    local check = ns.W.Check(child, m.label .. " (needs /reload)", function(on) mod.db.enabled = on end)
+    check:SetPoint("TOPLEFT", child, "TOPLEFT", 0, -y)
+    check:SetPoint("RIGHT", child, "RIGHT", 0, 0)
     check:SetChecked(mod.db.enabled)
     page[m.field] = check
-    above = check
+    y = y + check:GetHeight()
     local blocker = mod:Blocker()
     if blocker then
-      local why = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-      why:SetPoint("TOPLEFT", check, "BOTTOMLEFT", 0, -4)
+      local why = child:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+      why:SetPoint("TOPLEFT", child, "TOPLEFT", 0, -y - 4)
       why:SetTextColor(1, 0.3, 0.3)
       why:SetText(m.label .. " is off while " .. blocker .. " is loaded.")
-      above = why
+      y = y + 22
     end
   end
+  child:SetHeight(math.max(y, 1))
 end
 
 -- One page per frame: its rows under section headers, scrolling when they run long.
@@ -138,15 +146,21 @@ function Options:Build()
     add(skin.key, skin.label, function(page) framePage(page, skin, false) end)
   end
   list:Gap()
+  -- Modules sharing a section (the extras) list under one header.
+  local section
   for _, m in ipairs(MODULES) do
     if ns[m.key]:Active() then
-      list:AddHeader(m.section)
+      if m.section ~= section then
+        if section then list:Gap() end
+        list:AddHeader(m.section)
+        section = m.section
+      end
       for _, skin in ipairs(listedSkins(false, m.key)) do
         add(skin.key, skin.label, function(page) framePage(page, skin, false) end)
       end
-      list:Gap()
     end
   end
+  if section then list:Gap() end
   list:AddHeader("Castbars")
   for _, skin in ipairs(listedSkins(true)) do
     add(skin.key, skin.label, function(page) framePage(page, skin, true) end)

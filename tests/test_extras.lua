@@ -1,0 +1,102 @@
+-- DragonUI's small on-screen features (Extras/), each its own module with one options page.
+local T = {}
+
+local function boot(load, before)
+  local a = load()
+  a.G.RAID_CLASS_COLORS = { MAGE = { r = 0.41, g = 0.8, b = 0.94 }, WARRIOR = { r = 0.78, g = 0.61, b = 0.43 } }
+  a.G.GameTooltip = a.world:MakeFrame("GameTooltip")
+  if before then before(a) end
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  return a
+end
+
+-- StaticPopup.lua 18414: PARTY_INVITE's OnAccept calls AcceptGroup; its OnHide declines unless accepted.
+local function inviteWorld(a)
+  a.friends, a.guild = { "Jaina" }, { "Thrall-Whitemane" }
+  a.G.GetNumFriends = function() return #a.friends end
+  a.G.GetFriendInfo = function(i) return a.friends[i] end
+  a.G.IsInGuild = function() return true end
+  a.G.GetNumGuildMembers = function() return #a.guild end
+  a.G.GetGuildRosterInfo = function(i) return a.guild[i] end
+  a.G.ShowFriends = function() a.askedFriends = true end
+  a.G.GuildRoster = function() a.askedGuild = true end
+  a.popup = a.world:MakeFrame("StaticPopup1")
+  a.G.StaticPopupDialogs.PARTY_INVITE = { OnAccept = function(popup) a.accepted = popup end }
+  a.G.StaticPopup_FindVisible = function(which)
+    if which == "PARTY_INVITE" and a.popup:IsShown() then return a.popup end
+  end
+end
+
+local function invite(a, name)
+  a.accepted = nil
+  a.popup:Show()
+  a.world:Fire("PARTY_INVITE_REQUEST", name)
+end
+
+function T.invites_not_accepted_by_default(load)
+  local a = boot(load, inviteWorld)
+  invite(a, "Jaina")
+  assert(not a.accepted, "accepted with both options off (DragonUI's default)")
+end
+
+function T.invites_from_friends_and_guild_accepted_through_the_popup(load)
+  local a = boot(load, inviteWorld)
+  a.ns.UF:Set("partyInvites", "options.friends", true, "look")
+  invite(a, "Jaina")
+  assert(a.accepted == a.popup and not a.popup:IsShown(), "friend's invite not accepted through the popup")
+  invite(a, "Thrall")
+  assert(not a.accepted, "guild invite accepted with the guild option off")
+  a.ns.UF:Set("partyInvites", "options.guild", true, "look")
+  invite(a, "Thrall")
+  assert(a.accepted, "guild member's invite not accepted")
+  invite(a, "Stranger")
+  assert(not a.accepted and a.popup:IsShown(), "stranger's invite accepted")
+end
+
+function T.invite_popup_shown_late_still_accepted(load)
+  local a = boot(load, inviteWorld)
+  a.ns.UF:Set("partyInvites", "options.friends", true, "look")
+  a.popup:Hide()
+  a.world:Fire("PARTY_INVITE_REQUEST", "jaina-Whitemane")
+  a.popup:Show()
+  local later = a.ns.PartyInvites.later
+  later:GetScript("OnUpdate")(later, 0)
+  assert(a.accepted, "popup shown after the event was not accepted")
+end
+
+function T.invite_caches_filled_at_login(load)
+  local a = boot(load, function(a)
+    inviteWorld(a)
+  end)
+  assert(not a.askedFriends, "asked for friends with the option off")
+  a.ns.UF:Set("partyInvites", "options.guild", true, "look")
+  assert(a.askedGuild, "guild roster not requested when the option came on")
+end
+
+-- Each extra has a switch on the General page and its own page under one "Extras" header.
+local function listed(a, key)
+  for _, b in ipairs(a.ns.Options.window.list.buttons) do
+    if b.key == key then return b end
+  end
+end
+
+function T.extras_get_switches_and_pages(load)
+  local a = boot(load)
+  a.ns.Options:Toggle()
+  local general = a.ns.Options.window.pages.general
+  for _, field in ipairs({ "partyInvites" }) do
+    assert(general[field], "no General-page switch for " .. field)
+  end
+  for _, key in ipairs({ "partyInvites" }) do
+    assert(listed(a, key), "no options page for " .. key)
+  end
+  local headers = a.ns.Options.window.list.headers
+  a.ns.PartyInvites.db.enabled = false
+  a.ns.Options.window = nil
+  a.ns.Options:Toggle()
+  assert(not listed(a, "partyInvites"), "page listed for a switched-off extra")
+  assert(a.ns.Options.window.list.headers <= headers, "a switched-off extra added a header")
+end
+
+return T

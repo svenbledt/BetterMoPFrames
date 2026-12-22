@@ -40,6 +40,8 @@ Nameplates\Atlas.lua
 Nameplates\Style.lua
 Nameplates\Auras.lua
 Nameplates\Extras.lua
+Extras\Extras.lua
+Extras\PartyInvites.lua
 ActionBars\Buttons.lua
 ActionBars\Cooldowns.lua
 ActionBars\GCD.lua
