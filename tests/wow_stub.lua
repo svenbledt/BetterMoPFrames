@@ -308,6 +308,7 @@ function M.newWorld()
   G.UnitExists = function(unit) return unit == "player" end
   G.UnitHasVehicleUI = function() return false end
   G.IsAddOnLoaded = function() return false end
+  G.GetAddOnInfo = function(name) return name, nil, nil, nil, nil, "MISSING" end
   G.GetNumShapeshiftForms = function() return 0 end
   G.IsUsableAction = function() return true, false end
   G.IsActionInRange = function() return 1 end

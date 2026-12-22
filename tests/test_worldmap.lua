@@ -103,6 +103,8 @@ local function boot(load, opts)
   worldMap(a)
   local loaded = opts.loaded or {}
   a.G.IsAddOnLoaded = function(n) return loaded[n] == true end
+  local pending = opts.pending or {}
+  a.G.GetAddOnInfo = function(n) if pending[n] then return n, n, "", 1, 1 end return n, nil, nil, nil, nil, "MISSING" end
   a.world.cvars.miniWorldMap = opts.cvar or "1"
   if opts.before then opts.before(a) end
   a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
@@ -193,6 +195,12 @@ function T.mapster_leaves_map_alone(load)
   local a = boot(load, { cvar = "0", loaded = { Mapster = true } })
   assert(a.world.cvars.miniWorldMap == "0", "CVar changed with Mapster loaded")
   assert(a.ns.WorldMapUI.border == nil, "chrome built with Mapster loaded")
+end
+
+-- Mapster loads after us (alphabetical), so at our OnInitialize it is only enabled, not loaded yet.
+function T.mapster_still_loading_keeps_cvar(load)
+  local a = boot(load, { cvar = "0", pending = { Mapster = true } })
+  assert(a.world.cvars.miniWorldMap == "0", "CVar changed while Mapster is about to load")
 end
 
 function T.module_off_leaves_map_alone(load)

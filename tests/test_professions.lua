@@ -129,6 +129,17 @@ function T.hover_arms_secure_catcher_out_of_combat(load)
   assert(not c:IsShown(), "catcher armed over the open profession")
 end
 
+function T.catcher_dropped_once_its_profession_opens(load)
+  local a = boot(load, { prof2 = 3 })
+  open(a)
+  local tab = a.ns.ProfessionsUI.tabs.buttons[2]
+  tab.scripts.OnEnter(tab)
+  a.world.line = "Mining"
+  a.G.TradeSkillFrame_Update()
+  assert(not a.ns.ProfessionsUI.tabs.catcher:IsShown(), "a second click would cast the open profession again")
+  assert(tab.selected:IsShown(), "switched profession not marked")
+end
+
 function T.no_catcher_in_combat(load)
   local a = boot(load, { prof2 = 3 })
   open(a)

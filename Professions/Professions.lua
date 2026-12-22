@@ -162,6 +162,8 @@ function Tabs.Refresh()
     tab:Show()
   end
   for i = #list + 1, #Tabs.buttons do Tabs.buttons[i]:Hide() end
+  local c = Tabs.catcher
+  if c and c.owner and (not c.owner:IsShown() or isCurrent(c.owner)) then Tabs.Disarm() end
 end
 
 function ProfessionsUI:Refresh()

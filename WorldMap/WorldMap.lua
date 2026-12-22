@@ -43,9 +43,17 @@ function WorldMapUI.IsWindowed()
   return WORLDMAP_SETTINGS.size == WORLDMAP_WINDOWED_SIZE
 end
 
+-- A map replacer later in the load order is not loaded yet at our OnInitialize, only enabled (DragonUI's check).
+local function replacerPending()
+  for _, name in ipairs(BLOCKERS) do
+    local _, _, _, enabled, loadable = GetAddOnInfo(name)
+    if enabled and loadable then return true end
+  end
+end
+
 -- Blizzard reads miniWorldMap once, at VARIABLES_LOADED, after every ADDON_LOADED; set here, it opens windowed.
 function WorldMapUI:OnInitialize()
-  if self:Active() and WorldMapUI.Opt("windowed") and not GetCVarBool("miniWorldMap") then
+  if self:Active() and not replacerPending() and WorldMapUI.Opt("windowed") and not GetCVarBool("miniWorldMap") then
     SetCVar("miniWorldMap", 1)
   end
 end
