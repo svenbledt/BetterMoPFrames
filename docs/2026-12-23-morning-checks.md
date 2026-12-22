@@ -29,6 +29,6 @@ Each section's own list (more detail) is in the port's doc page under `docs/2026
     on its button; combo points and totems.
 
 ## Dark mode (off by default)
-15. General page → Dark mode on, `/reload`: frames, castbar borders, action-button borders, minimap border, window
-    frames dark; icons, portraits, bar fills, glows, red close buttons not. Intensity/colour apply live; off restores.
-    Decide: DragonUI leaves window frames bright; ours darkens them (drop one line in `DarkMode/Targets.lua` if not).
+15. General page → Dark mode on, `/reload`: unit frames, castbar borders, action-button borders, minimap border dark;
+    icons, portraits, bar fills, glows and windows not (windows stay bright, as in DragonUI and BBF).
+    Intensity/colour apply live; off restores.
