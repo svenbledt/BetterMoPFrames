@@ -103,3 +103,8 @@ dragonui:DragonUI/Textures/UI/uiframe-diamondmetal-edges.blp -> Windows/uiframe-
 dragonui:DragonUI/Textures/UI/uiframeinner.blp -> Windows/uiframeinner.blp   # DragonUI (DragonflightUI's cut)
 dragonui:DragonUI/Textures/UI/uiframe-inner.blp -> Windows/uiframe-inner.blp   # DragonUI (DragonflightUI's cut)
 dragonui:DragonUI/Textures/UI/uiframe-inner-vertical.blp -> Windows/uiframe-inner-vertical.blp   # DragonUI (DragonflightUI's cut)
+dfui:Textures/UI/uiframetabs.blp -> Windows/uiframetabs.blp   # DragonflightUI
+dragonui:DragonUI/Textures/CharacterPanel/characterpanelbackground.blp -> Character/characterpanelbackground.blp   # DragonUI (DragonUI_NewEra)
+dragonui:DragonUI/Textures/CharacterPanel/characterinfoclasses-a.blp -> Character/characterinfoclasses-a.blp   # DragonUI (DragonUI_NewEra)
+dragonui:DragonUI/Textures/CharacterPanel/characterinfoclasses-b.blp -> Character/characterinfoclasses-b.blp   # DragonUI (DragonUI_NewEra)
+dragonui:DragonUI/Textures/CharacterPanel/listexpand.blp -> Character/listexpand.blp   # DragonUI (DragonUI_NewEra)
