@@ -429,20 +429,23 @@ local function ringWorld(a)
   a.bars = dbIcon(a, "LibDBIcon10_Bars")
 end
 
-local function rings(button)
+local function rings(button, art)
   local n, ring = 0, nil
   for _, t in ipairs({ button:GetRegions() }) do
-    if (t:GetTexture() or ""):find("minimap-trackingborder", 1, true) then n, ring = n + 1, t end
+    if (t:GetTexture() or ""):find(art or "Minimap\\border_buttons", 1, true) then n, ring = n + 1, t end
   end
   return n, ring
 end
 
-function T.addon_buttons_get_gold_ring(load)
+-- Owner screenshot 2026-12-22: DragonUI's addon buttons wear its thin ring (border_buttons, 23 px), not the
+-- thick tracking border the collector toggle keeps.
+function T.addon_buttons_get_dragonui_ring(load)
   local a = boot(load, ringWorld)
   local b = a.bars
   local n, ring = rings(b)
-  assert(n == 1 and ring:IsShown(), "no gold ring")
-  assert(fileExists("Media/Minimap/minimap-trackingborder.blp"), "ring art missing")
+  assert(n == 1 and ring:IsShown(), "no DragonUI ring")
+  assert(fileExists("Media/Minimap/border_buttons.tga"), "ring art missing")
+  assert(ring:GetWidth() == 23, "ring not DragonUI's 23 px: " .. tostring(ring:GetWidth()))
   local p, rel, rp = ring:GetPoint(1)
   assert(p == "CENTER" and rel == b and rp == "CENTER", "ring not centred")
   assert(b.overlay:GetAlpha() == 0, "stock border still shown")
@@ -546,7 +549,7 @@ function T.square_icons_fit_inside_the_ring(load)
   local _, _, _, x = b:GetNormalTexture():GetPoint(1)
   assert(x == 2, "square icon drawn edge to edge: its corners stick out of the ring")
   local _, ring = rings(b)
-  assert(ring:GetWidth() == 25, "ring not DragonUI's 25")
+  assert(ring:GetWidth() == 23, "ring not DragonUI's 23")
 end
 
 function T.collector_cells_like_dragonui(load)
@@ -577,7 +580,7 @@ end
 function T.collector_toggle_wears_the_gold_ring(load)
   local a = boot(load, ringWorld)
   local t = a.ns.MinimapCollector.toggle
-  local n, ring = rings(t)
+  local n, ring = rings(t, "minimap-trackingborder")
   assert(n == 1, "toggle has no gold ring")
   assert(ring:GetWidth() == 25 and ring:GetDrawLayer() == "OVERLAY", "ring not 25 over the icon")
 end

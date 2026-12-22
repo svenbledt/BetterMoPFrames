@@ -1,12 +1,14 @@
 -- Addon minimap buttons dressed like DragonUI's (modules/minimap.lua BuildAddonIconLayout, ShowAddonIconLayout,
 -- UnskinAddonButton; MIT, (c) NeticSoul): stock border hidden, backing disk and icon inset under a ring.
--- The ring is DragonflightUI's minimap-trackingborder (Blizzard art), cut to the ring itself.
+-- Addon buttons wear DragonUI's thin border_buttons ring (Blizzard art via pretty_minimap); the collector
+-- toggle keeps DragonflightUI's gold minimap-trackingborder, cut to the ring itself.
 local _, ns = ...
 
 local Rings = { skinned = {} }
 ns.MinimapRings = Rings
 
 local RING = "Minimap\\minimap-trackingborder"
+local BUTTON_RING = "Minimap\\border_buttons.tga"
 local RING_COORDS = { 4 / 64, 36 / 64, 3 / 64, 35 / 64 }
 local DECORATION = { "Border", "Background", "AlphaMask" }
 -- Round backing disks stay, laid under the icon: WIM tints its disk and prints the unread count on it.
@@ -14,7 +16,7 @@ local DISC = { "background", "alphamask" }
 -- DragonUI's collector size (NormalizeSkinned: 21 button, 25 ring). A square icon inset 2 keeps its corners
 -- under the ring's band; DragonUI's edge-to-edge stateful icons stuck out of it.
 local SIDE, INSET = 21, 2
-Rings.SIDE, Rings.RING_SIZE = SIDE, 25
+Rings.SIDE, Rings.RING_SIZE, Rings.BUTTON_RING_SIZE = SIDE, 25, 23
 
 -- Saved looks live here, keyed weakly, rather than as fields on other addons' textures.
 local saved = setmetatable({}, { __mode = "k" })
@@ -137,6 +139,8 @@ local function build(button)
   end
   for _, region in ipairs(state.primary) do guardCrop(region) end
   state.ring = Rings.Ring(button)
+  state.ring:SetTexture(ns.UF.Media(BUTTON_RING))
+  state.ring:SetTexCoord(0, 1, 0, 1)
   Rings.skinned[button] = state
   return state
 end
@@ -168,7 +172,7 @@ function Rings:Skin(button)
     region:ClearAllPoints()
     region:SetAllPoints(button)
   end
-  state.ring:SetSize(Rings.RING_SIZE, Rings.RING_SIZE)
+  state.ring:SetSize(Rings.BUTTON_RING_SIZE, Rings.BUTTON_RING_SIZE)
   state.ring:Show()
   state.active = true
 end

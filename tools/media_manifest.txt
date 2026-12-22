@@ -158,3 +158,4 @@ retail:5390329/interface/common/commondropdown.blp -> Settings/commondropdown.tg
 retail:4331838/interface/buttons/minimalscrollbarproportional.blp -> Settings/minimalscrollbarproportional.tga   # retail client
 retail:5142787/interface/buttons/minimalscrollbarsmallproportional.blp -> Settings/minimalscrollbarsmallproportional.tga   # retail client
 retail:5142784/interface/buttons/minimalscrollbarsmallvertical.blp -> Settings/minimalscrollbarsmallvertical.tga   # retail client
+dragonui:DragonUI/Textures/Minimap/border_buttons.tga -> Minimap/border_buttons.tga   # DragonUI (addon button ring, Blizzard art via pretty_minimap)
