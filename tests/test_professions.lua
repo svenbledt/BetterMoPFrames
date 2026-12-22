@@ -20,9 +20,106 @@ local function tradeSkill(a)
   close:SetNormalTexture(CLOSE_UP)
   f.CloseButton = close
   G.TradeSkillFrame_Update = function() end
+  G.TradeSkillFrame_SetSelection = function() end
   f:Hide()
   return f
 end
+
+-- The list, details and rank bar parts of Blizzard_TradeSkillUI.xml (build 18414) the layout restyles.
+local RECIPES = {
+  { "Flasks", "header", 0, 1 },
+  { "Flask of Spring Blossoms", "optimal", 2, nil, 1 },
+  { "Flask of Warm Sun", "trivial", 0 },
+  { "Elixirs", "header", 0, nil },
+}
+
+local function rows(a)
+  local G, w, f = a.G, a.world, a.G.TradeSkillFrame
+  G.TRADE_SKILLS_DISPLAYED, G.MAX_TRADE_SKILL_REAGENTS = 8, 8
+  w.recipes, w.selected, w.links, w.quality = RECIPES, 0, {}, {}
+  f:CreateTexture("TradeSkillHorizontalBarLeft", "ARTWORK")
+  w:MakeFrame("TradeSkillFrameInset")
+  for _, n in ipairs({ "TradeSkillExpandTabLeft", "TradeSkillExpandTabMiddle", "TradeSkillExpandTabRight" }) do
+    f:CreateTexture(n, "BACKGROUND")
+  end
+  for i = 1, 8 do
+    local b = G.CreateFrame("Button", "TradeSkillSkill" .. i, f)
+    b:SetSize(293, 16)
+    b:SetNormalTexture("Interface\\Buttons\\UI-MinusButton-UP")
+    b:SetHighlightTexture(b:CreateTexture("TradeSkillSkill" .. i .. "Highlight"))
+    b:SetFontString(b:CreateFontString("TradeSkillSkill" .. i .. "Text"))
+    b:SetScript("OnClick", function(self, button)
+      if button == "LeftButton" then G.TradeSkillFrame_SetSelection(self:GetID()) end
+    end)
+  end
+  G.CreateFrame("Frame", "TradeSkillHighlightFrame", f)
+  G.TradeSkillHighlightFrame:CreateTexture("TradeSkillHighlight", "ARTWORK")
+  local list = G.CreateFrame("ScrollFrame", "TradeSkillListScrollFrame", f)
+  list:CreateTexture(nil, "BACKGROUND")
+  list:CreateTexture(nil, "BACKGROUND")
+  local detail = G.CreateFrame("ScrollFrame", "TradeSkillDetailScrollFrame", f)
+  detail:SetSize(297, 174)
+  detail:CreateTexture("TradeSkillDetailScrollFrameTop", "BACKGROUND")
+  detail:CreateTexture("TradeSkillDetailScrollFrameBottom", "BACKGROUND")
+  local child = G.CreateFrame("Frame", "TradeSkillDetailScrollChildFrame", detail)
+  child:CreateTexture("TradeSkillDetailHeaderLeft", "BACKGROUND")
+  child:CreateTexture(nil, "BACKGROUND")
+  child:CreateFontString("TradeSkillSkillName")
+  child:CreateFontString("TradeSkillSkillCooldown")
+  local icon = G.CreateFrame("Button", "TradeSkillSkillIcon", child)
+  icon:SetSize(37, 37)
+  icon:CreateFontString("TradeSkillSkillIconCount")
+  for i = 1, 8 do
+    local r = G.CreateFrame("Button", "TradeSkillReagent" .. i, child)
+    r:SetSize(147, 41)
+    r.icon = r:CreateTexture("TradeSkillReagent" .. i .. "IconTexture", "BACKGROUND")
+    r.icon:SetSize(39, 39)
+    r:CreateTexture("TradeSkillReagent" .. i .. "NameFrame", "BACKGROUND")
+    r:CreateFontString("TradeSkillReagent" .. i .. "Name")
+    r:Hide()
+  end
+  local rank = G.CreateFrame("StatusBar", "TradeSkillRankFrame", f)
+  rank:SetSize(236, 14)
+  rank:CreateTexture("TradeSkillRankFrameBorder", "ARTWORK")
+  rank:CreateTexture("TradeSkillRankFrameBackground", "BACKGROUND")
+  rank:CreateFontString("TradeSkillRankFrameSkillRank")
+  rank:SetStatusBarTexture("Interface\\PaperDollInfoFrame\\UI-Character-Skills-Bar")
+
+  G.GetTradeSkillInfo = function(i)
+    local r = w.recipes[i]
+    if r then return r[1], r[2], r[3], r[4], nil, r[5] or 0 end
+  end
+  G.GetNumTradeSkills = function() return #w.recipes end
+  G.GetTradeSkillSelectionIndex = function() return w.selected end
+  G.GetTradeSkillItemLink = function(i) return w.links[i] end
+  G.GetTradeSkillReagentItemLink = function(i, r) return w.links[i * 100 + r] end
+  G.GetItemInfo = function(link) if link then return link, link, w.quality[link] or 1 end end
+  G.IsModifiedClick = function() return w.modified end
+  G.GetTradeSkillLine = function() return w.line or "Alchemy", w.rank or 500, 600, 0 end
+  -- What TradeSkillFrame_Update / _SetSelection leave on these widgets (Blizzard_TradeSkillUI.lua, build 18414).
+  G.TradeSkillFrame_Update = function()
+    for i = 1, 8 do
+      local b = G["TradeSkillSkill" .. i]
+      b:SetID(i)
+      local r = w.recipes[i]
+      if r and (r[2] == "header") then
+        b:SetNormalTexture(r[4] and "Interface\\Buttons\\UI-MinusButton-Up" or "Interface\\Buttons\\UI-PlusButton-Up")
+      elseif r then
+        b:SetNormalTexture("")
+      end
+      if r then b:Show() else b:Hide() end
+    end
+    G.TradeSkillRankFrame:SetMinMaxValues(0, 600)
+    G.TradeSkillRankFrame:SetValue(w.rank or 500)
+  end
+  G.TradeSkillFrame_SetSelection = function(id)
+    w.selected = id
+    G.TradeSkillSkillName:SetText(w.recipes[id][1])
+    G.TradeSkillSkillIcon:SetNormalTexture("Interface\\Icons\\Trade_Alchemy_PotionD4")
+    for r = 1, 2 do G["TradeSkillReagent" .. r]:Show() end
+  end
+end
+
 
 -- Spellbook profession data as GetProfessions / GetProfessionInfo return it (SpellBookFrame.lua, build 18414).
 local PROFS = {
@@ -67,12 +164,17 @@ local function boot(load, opts)
 end
 
 local function open(a)
-  local f = a.G.TradeSkillFrame or tradeSkill(a)
+  local f = a.G.TradeSkillFrame
+  if not f then
+    f = tradeSkill(a)
+    rows(a)
+  end
   if not a.loaded.Blizzard_TradeSkillUI then
     a.loaded.Blizzard_TradeSkillUI = true
     a.world:Fire("ADDON_LOADED", "Blizzard_TradeSkillUI")
   end
   f:Show()
+  a.G.TradeSkillFrame_Update()
   return f
 end
 
@@ -171,6 +273,122 @@ function T.elvui_leaves_tradeskill_alone(load)
   local a = boot(load, { loaded = { ElvUI = true } })
   open(a)
   assert(not chromed(a), "styled with ElvUI loaded")
+end
+
+-- Layout: backdrop, recipe rows, details card, favourites -----------------------------------------------------
+
+local function isCell(a, tex, name)
+  local e = a.ns.ProfessionsArt.ATLAS[name]
+  return tex.texture == e[1] and tex.texcoord ~= nil and math.abs(tex.texcoord[1] - e[4]) < 1e-6
+    and math.abs(tex.texcoord[3] - e[6]) < 1e-6
+end
+
+local function row(a, i) return a.ns.ProfessionsUI.layout.Row(a.G["TradeSkillSkill" .. i]) end
+
+function T.backdrop_replaces_the_stock_ground(load)
+  local a = boot(load)
+  open(a)
+  local L = a.ns.ProfessionsUI.layout
+  assert(L.backdrop and L.backdrop:IsShown() and isCell(a, L.backdrop, "bg-crafting"), "no crafting backdrop")
+  assert(a.G.TradeSkillFrameBg:GetAlpha() == 0 and a.G.TradeSkillFrameInset:GetAlpha() == 0, "stock ground kept")
+  assert(a.G.TradeSkillHorizontalBarLeft:GetAlpha() == 0, "stock divider kept")
+  assert(a.G.TradeSkillDetailHeaderLeft:GetAlpha() == 0, "stock detail header kept")
+end
+
+function T.header_rows_get_retail_header_and_toggle(load)
+  local a = boot(load)
+  open(a)
+  local r1, r4 = row(a, 1), row(a, 4)
+  assert(r1.header[1]:IsShown() and r1.header[2].texture == a.ns.ProfessionsArt.ATLAS.header[1], "header row without header art")
+  assert(isCell(a, r1.toggle, "header-minus") and r1.toggle:IsShown(), "expanded header not a minus")
+  assert(isCell(a, r4.toggle, "header-plus"), "collapsed header not a plus")
+  assert(a.G.TradeSkillSkill1:GetNormalTexture():GetAlpha() == 0, "stock +/- kept beside ours")
+  assert(not r1.pip:IsShown(), "header got a skill-up pip")
+end
+
+function T.recipe_rows_keep_difficulty_and_get_pips(load)
+  local a = boot(load)
+  open(a)
+  local r2, r3 = row(a, 2), row(a, 3)
+  assert(not r2.header[1]:IsShown(), "recipe row got header art")
+  assert(r2.pip:IsShown() and isCell(a, r2.pip, "skill-high"), "optimal recipe without the high pip")
+  assert(not r3.pip:IsShown(), "trivial recipe got a pip")
+  assert(r2.hover.layer == "HIGHLIGHT" and isCell(a, r2.hover, "recipe-hover"), "no retail hover")
+end
+
+function T.selected_recipe_gets_the_active_bar(load)
+  local a = boot(load)
+  open(a)
+  a.G.TradeSkillSkill2.scripts.OnClick(a.G.TradeSkillSkill2, "LeftButton")
+  assert(row(a, 2).selected:IsShown() and isCell(a, row(a, 2).selected, "recipe-active"), "selection not lit")
+  assert(not row(a, 3).selected:IsShown(), "unselected row lit")
+  assert(a.G.TradeSkillHighlight:GetAlpha() == 0, "stock selection bar kept")
+end
+
+function T.right_click_favourites_a_recipe_per_character(load)
+  local a = boot(load)
+  open(a)
+  local b = a.G.TradeSkillSkill2
+  b.scripts.OnClick(b, "RightButton")
+  local saved = a.ns.db.recipeFavorites.Whitemane.Tester.Alchemy
+  assert(saved["Flask of Spring Blossoms"] == true, "favourite not saved per character and profession")
+  assert(row(a, 2).star:IsShown() and isCell(a, row(a, 2).star, "favorite"), "favourite row without its star")
+  assert(not row(a, 3).star:IsShown(), "other row starred")
+  assert(a.world.selected == 0, "right-click selected the recipe")
+  b.scripts.OnClick(b, "RightButton")
+  assert(saved["Flask of Spring Blossoms"] == nil and not row(a, 2).star:IsShown(), "favourite not removed")
+  local h = a.G.TradeSkillSkill1
+  h.scripts.OnClick(h, "RightButton")
+  assert(next(saved) == nil, "a header became a favourite")
+end
+
+function T.linked_recipes_cannot_be_favourited(load)
+  local a = boot(load)
+  a.world.linked = true
+  open(a)
+  local b = a.G.TradeSkillSkill2
+  b.scripts.OnClick(b, "RightButton")
+  local db = a.ns.db.recipeFavorites
+  assert(not (db and db.Whitemane and db.Whitemane.Tester), "someone else's recipe favourited")
+end
+
+function T.details_star_toggles_the_selected_recipe(load)
+  local a = boot(load)
+  open(a)
+  a.G.TradeSkillFrame_SetSelection(2)
+  local star = a.ns.ProfessionsUI.layout.star
+  assert(star:IsShown() and isCell(a, star.normal, "favorite-off"), "no grey star after the recipe name")
+  star.scripts.OnClick(star)
+  assert(a.ns.db.recipeFavorites.Whitemane.Tester.Alchemy["Flask of Spring Blossoms"], "star did not save")
+  assert(isCell(a, star.normal, "favorite") and row(a, 2).star:IsShown(), "star and row not gold")
+end
+
+function T.details_card_product_ring_and_reagent_frames(load)
+  local a = boot(load)
+  open(a)
+  a.world.links[2], a.world.quality["item:flask"] = "item:flask", 3
+  a.world.links[201], a.world.quality.herb = "herb", 2
+  a.G.TradeSkillFrame_SetSelection(2)
+  local L = a.ns.ProfessionsUI.layout
+  assert(L.card[1]:IsShown() and isCell(a, L.card[1], "card-base"), "no parchment card")
+  assert(a.G.TradeSkillSkillIcon:GetNormalTexture():GetAlpha() == 0, "square product icon kept")
+  assert(L.round.portrait == "Interface\\Icons\\Trade_Alchemy_PotionD4", "product icon not round")
+  assert(isCell(a, L.ring, "ring-blue"), "rare product without the blue ring")
+  assert(a.G.TradeSkillReagent1NameFrame:GetAlpha() == 0, "stock reagent name frame kept")
+  assert(isCell(a, L.slots[1], "slot-frame-green") and isCell(a, L.slots[2], "square-frame"), "reagent frames")
+end
+
+function T.layout_and_rank_bar_options_restore_stock(load)
+  local a = boot(load)
+  open(a)
+  a.ns.UF:Set("professions", "options.layout", false, "look")
+  local L = a.ns.ProfessionsUI.layout
+  assert(not L.backdrop:IsShown() and a.G.TradeSkillFrameBg:GetAlpha() == 1, "backdrop kept with the option off")
+  assert(a.G.TradeSkillSkill1:GetNormalTexture():GetAlpha() == 1 and not row(a, 1).toggle:IsShown(), "rows kept")
+  assert(a.G.TradeSkillHighlight:GetAlpha() == 1 and a.G.TradeSkillReagent1NameFrame:GetAlpha() == 1, "details kept")
+  assert(not L.card[1]:IsShown() and not L.star:IsShown(), "card kept")
+  a.G.TradeSkillFrame_Update()
+  assert(not row(a, 1).header[1]:IsShown(), "rows restyled after the option went off")
 end
 
 return T

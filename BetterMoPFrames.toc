@@ -75,7 +75,9 @@ WorldMap\NavBar.lua
 WorldMap\Extras.lua
 Collections\Tabs.lua
 Collections\Collections.lua
+Professions\Art.lua
 Professions\Professions.lua
+Professions\Layout.lua
 Spellbook\Spellbook.lua
 Spellbook\Cards.lua
 Dialogs\Dialogs.lua

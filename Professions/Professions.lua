@@ -1,6 +1,7 @@
 -- Professions: 5.4.8's TradeSkillFrame (Blizzard_TradeSkillUI, build 18414) in the retail look of DragonUI's
--- modules/professions (MIT, (c) NeticSoul): the retail window chrome and its profession side tabs. Blizzard's
--- frame stays the host and engine, as in DragonUI; what was left out: docs/2026-12-22-maps-port.md.
+-- modules/professions (MIT, (c) NeticSoul): the retail window chrome and its profession side tabs here; the recipe
+-- list, details card and favourites in Layout.lua, the rank bar in RankBar.lua. Blizzard's frame stays the host and
+-- engine, as in DragonUI; what was left out: docs/2026-12-22-professions-layout.md.
 local _, ns = ...
 
 local ProfessionsUI = ns:NewModule("ProfessionsUI", { enabled = true })
@@ -17,13 +18,25 @@ function ProfessionsUI:Active()
 end
 
 ns.UF:RegisterSkin({ key = "professions", module = "ProfessionsUI", label = "Professions",
-  defaults = { options = { chrome = true, tabs = true } } })
+  defaults = { options = { chrome = true, tabs = true, layout = true, rankbar = true } } })
 ns.Settings:Register("professions", {
   { key = "options.chrome", kind = "check", label = "Retail frame on the profession window", group = "features", scope = "look" },
   { key = "options.tabs", kind = "check", label = "Profession side tabs", group = "features", scope = "look" },
+  { key = "options.layout", kind = "check", label = "Retail recipe list, details card and favourites", group = "features", scope = "look" },
+  { key = "options.rankbar", kind = "check", label = "Animated rank bar", group = "features", scope = "look" },
 })
 
 local function opt(key) return ns.UF:Get("professions", "options." .. key) end
+ProfessionsUI.Opt = opt
+
+-- Layout.lua and RankBar.lua: each part has Refresh() (options, install) and Update() (after Blizzard redraws).
+local parts = {}
+function ProfessionsUI.AddPart(part) parts[#parts + 1] = part end
+local function each(method)
+  for _, part in ipairs(parts) do
+    if part[method] then part[method]() end
+  end
+end
 local ADDON = "Blizzard_TradeSkillUI"
 
 -- Skill lines whose spell opens TradeSkillFrame; Mining opens it through Smelting (spell 2656).
@@ -174,6 +187,7 @@ function ProfessionsUI:Refresh()
     ns.Chrome.Restore(TradeSkillFrame)
   end
   Tabs.Refresh()
+  each("Refresh")
 end
 
 function ProfessionsUI:Install()
@@ -181,7 +195,11 @@ function ProfessionsUI:Install()
   self.installed = true
   TradeSkillFrame:HookScript("OnShow", function() Tabs.Refresh() end)
   TradeSkillFrame:HookScript("OnHide", Tabs.Disarm)
-  hooksecurefunc("TradeSkillFrame_Update", function() Tabs.Refresh() end)
+  hooksecurefunc("TradeSkillFrame_Update", function()
+    Tabs.Refresh()
+    each("Update")
+  end)
+  hooksecurefunc("TradeSkillFrame_SetSelection", function() each("Update") end)
   self:Refresh()
 end
 
