@@ -44,6 +44,8 @@ ActionBars\GCD.lua
 UnitFrames\Auras.lua
 Buffs\Buffs.lua
 Tracker\Tracker.lua
+Windows\Chrome.lua
+Windows\Windows.lua
 
 Options\ForeverUI\Shim.lua
 Options\ForeverUI\menu.lua
