@@ -114,6 +114,47 @@ function T.category_list_shows_every_frame(load)
   end
 end
 
+-- Owner 2026-12-23: frame pages grew past 30 options; each page splits into sub-tabs by section.
+function T.frame_page_splits_into_tabs(load)
+  local a = bootFull(load)
+  a.ns.Options:Select("player")
+  local page = a.G.BetterMoPFramesOptions.page
+  local labels = {}
+  for _, t in ipairs(page.tabs) do labels[#labels + 1] = t.label end
+  assert(table.concat(labels, ",") == "Look,Text,Indicators,Visibility", table.concat(labels, ","))
+  local seen = 0
+  for _, t in ipairs(page.tabs) do seen = seen + #t.rows end
+  assert(seen == #page.rows and seen > 0, "a row is in no tab or in two")
+  page:SelectTab("text")
+  for _, t in ipairs(page.tabs) do
+    assert(t.holder:IsShown() == (t.key == "text"), "tab " .. t.key .. " shown wrongly")
+  end
+  for _, row in ipairs(page.tabsByKey.text.rows) do assert(row.entry.group == "text", "non-text row on Text") end
+  a.ns.Options:Select("castbar")
+  local cast = a.G.BetterMoPFramesOptions.page
+  assert(#cast.tabs <= 1, "a short page got tabs")
+end
+
+-- Owner 2026-12-23: a search box finds any option by name and jumps to it.
+function T.search_finds_an_option_and_jumps_to_it(load)
+  local a = bootFull(load)
+  a.ns.Options:Toggle()
+  local win = a.G.BetterMoPFramesOptions
+  win.search:SetText("flip portrait")
+  win.search.scripts.OnTextChanged(win.search, true)
+  local hit
+  for _, r in ipairs(win.results) do
+    if r:IsShown() and r.skinKey == "target" then hit = r end
+  end
+  assert(hit and hit.text:find("Target", 1, true) and hit.text:find("Flip portrait", 1, true), "target's option not found")
+  hit.scripts.OnClick(hit)
+  assert(win.page == win.pages.target, "did not open the target page")
+  assert(win.page.current == "features", "did not open the option's tab")
+  win.search:SetText("")
+  win.search.scripts.OnTextChanged(win.search, true)
+  for _, r in ipairs(win.results) do assert(not r:IsShown(), "results left after clearing") end
+end
+
 function T.interface_options_panel_registered(load)
   local a = bootFull(load)
   assert(#a.world.optionPanels == 1 and a.world.optionPanels[1].name == "BetterMoPFrames")

@@ -74,6 +74,8 @@ function Rows.Build(parent, skinKey, groups, headers)
   return rows, y
 end
 
+Rows.GROUP_TITLES = GROUP_TITLES
+
 function Rows.RefreshAll()
   for row in pairs(live) do row:Refresh() end
 end

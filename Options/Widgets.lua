@@ -286,6 +286,13 @@ function W.Tab(parent, text, onClick)
   return tab
 end
 
+-- The kit's search box (magnifier, hint, clear button); onChange(text) on every edit.
+function W.Search(parent, width, hint, onChange)
+  local box = FUI.CreateSearchBox(parent, width, hint)
+  box:HookScript("OnTextChanged", function(self) onChange(self:GetText() or "") end)
+  return box
+end
+
 function W.CategoryList(parent)
   local list = CreateFrame("ScrollFrame", nil, parent)
   local child = CreateFrame("Frame", nil, list)

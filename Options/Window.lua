@@ -6,6 +6,7 @@ local Options = {}
 ns.Options = Options
 
 local WIDTH, HEIGHT, LIST_W, LIST_GAP, HEADER_H = 920, 640, 197, 16, 54
+local SEARCH_ROOM, RESULT_H, MAX_RESULTS = 30, 22, 60
 
 local function isCastbar(skinKey)
   for _, entry in ipairs(ns.Settings:For(skinKey)) do
@@ -108,14 +109,90 @@ local function generalPage(page)
   child:SetHeight(math.max(y, 1))
 end
 
--- One page per frame: its rows under section headers, scrolling when they run long.
-local function framePage(page, skin, castbars)
-  local child = ns.W.ScrollPage(page)
-  local groups = not castbars and { position = true, size = true, text = true, color = true, visibility = true, keys = true,
-    features = true, filter = true, sort = true, glow = true, lists = true } or nil
-  local rows, height = ns.Rows.Build(child, skin.key, groups, true)
+-- Owner 2026-12-23: long frame pages split into sub-tabs; a group missing here gets a tab of its own.
+local SUBTABS = {
+  { key = "look", label = "Look", groups = { position = true, size = true, color = true, style = true } },
+  { key = "text", label = "Text", groups = { text = true } },
+  { key = "features", label = "Indicators", groups = { features = true } },
+  { key = "visibility", label = "Visibility", groups = { visibility = true } },
+  { key = "auras", label = "Auras", groups = { filter = true, sort = true, glow = true, lists = true } },
+  { key = "keys", label = "Key presses", groups = { keys = true } },
+}
+local TAB_OF = {}
+for _, t in ipairs(SUBTABS) do
+  for g in pairs(t.groups) do TAB_OF[g] = t.key end
+end
+local SUBTAB_H, MIN_ROWS_FOR_TABS = 34, 12
+
+-- The sub-tabs a skin's options fill, in SUBTABS order; castbar rows only on castbar pages.
+local function tabsFor(skinKey, castbars)
+  local used, extra = {}, {}
+  for _, e in ipairs(ns.Settings:For(skinKey)) do
+    if castbars or e.group ~= "castbar" then
+      local k = TAB_OF[e.group]
+      if k then used[k] = true elseif not extra[e.group] then
+        extra[e.group] = true
+        extra[#extra + 1] = e.group
+      end
+    end
+  end
+  local out = {}
+  for _, t in ipairs(SUBTABS) do
+    if used[t.key] then out[#out + 1] = t end
+  end
+  for _, g in ipairs(extra) do
+    out[#out + 1] = { key = g, label = ns.Rows.GROUP_TITLES[g] or g, groups = { [g] = true } }
+  end
+  return out
+end
+Options.TabOf = function(group) return TAB_OF[group] or group end
+
+local function fillTab(holder, skinKey, groups)
+  local child = ns.W.ScrollPage(holder)
+  local rows, height = ns.Rows.Build(child, skinKey, groups, true)
   child:SetHeight(math.max(height, 1))
-  page.rows = rows
+  return rows
+end
+
+-- One page per frame: its rows under section headers, scrolling; long pages split into sub-tabs.
+local function framePage(page, skin, castbars)
+  local specs = tabsFor(skin.key, castbars)
+  local count = #ns.Settings:For(skin.key)
+  page.tabs, page.tabsByKey, page.rows = {}, {}, {}
+  if #specs <= 1 or count < MIN_ROWS_FOR_TABS then
+    local groups = {}
+    for _, t in ipairs(specs) do
+      for g in pairs(t.groups) do groups[g] = true end
+    end
+    if castbars then groups = nil end
+    page.rows = fillTab(page, skin.key, groups)
+  else
+    for i, spec in ipairs(specs) do
+      local holder = CreateFrame("Frame", nil, page)
+      holder:SetPoint("TOPLEFT", page, "TOPLEFT", 0, -SUBTAB_H)
+      holder:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", 0, 0)
+      holder:SetSize(page:GetWidth(), page:GetHeight() - SUBTAB_H)
+      local rows = fillTab(holder, skin.key, spec.groups)
+      local tab = { key = spec.key, label = spec.label, holder = holder, rows = rows }
+      tab.button = ns.W.Tab(page, spec.label, function() page:SelectTab(spec.key) end)
+      if i == 1 then
+        tab.button:SetPoint("TOPLEFT", page, "TOPLEFT", 0, 0)
+      else
+        tab.button:SetPoint("LEFT", page.tabs[i - 1].button, "RIGHT", 2, 0)
+      end
+      for _, r in ipairs(rows) do page.rows[#page.rows + 1] = r end
+      page.tabs[i], page.tabsByKey[spec.key] = tab, tab
+    end
+    function page:SelectTab(key)
+      if not self.tabsByKey[key] then key = self.tabs[1].key end
+      for _, t in ipairs(self.tabs) do
+        t.button:SetSelected(t.key == key)
+        if t.key == key then t.holder:Show() else t.holder:Hide() end
+      end
+      self.current = key
+    end
+    page:SelectTab(specs[1].key)
+  end
   local blocker = skin.key == "buttons" and ns.Buttons:SkinBlocked()
   if blocker then
     page.note = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -158,6 +235,7 @@ function Options:Build()
     page:Show()
     current = page
     win.page = page
+    if key ~= "search" then win.lastShown = { key = key, text = text, build = build } end
   end
   win.pages = pages
 
@@ -174,7 +252,7 @@ function Options:Build()
     local holder = CreateFrame("Frame", nil, inset)
     holder:SetAllPoints(inset)
     local list = ns.W.CategoryList(holder)
-    list:SetPoint("TOPLEFT", inset, "TOPLEFT", 1, -12)
+    list:SetPoint("TOPLEFT", inset, "TOPLEFT", 1, -12 - SEARCH_ROOM)
     list:SetPoint("BOTTOMLEFT", inset, "BOTTOMLEFT", 1, 12)
     list:SetWidth(LIST_W)
     local tab
@@ -231,8 +309,76 @@ function Options:Build()
   for _, tab in ipairs(win.tabs) do
     if not tab.list.buttons[1] then tab:Hide() end
   end
+  self:BuildSearch(win, inset, show)
   first:GetScript("OnClick")(first)
   return win
+end
+
+-- Search: every listed page's options whose label holds the text; a result opens its page and tab.
+function Options:BuildSearch(win, inset, show)
+  local results, before = {}, nil
+  win.results = results
+  local function jump(r)
+    win.search:SetText("")
+    win.search:ClearFocus()
+    Options:Select(r.skinKey)
+    local page = win.pages[r.skinKey]
+    if page and page.SelectTab then page:SelectTab(Options.TabOf(r.entry.group)) end
+  end
+  local function resultsPage(page)
+    page.child = ns.W.ScrollPage(page)
+    page.empty = page.child:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+    page.empty:SetPoint("TOPLEFT", page.child, "TOPLEFT", 0, -4)
+    page.empty:SetText("No option matches.")
+  end
+  local function result(i, page)
+    local r = results[i]
+    if r then return r end
+    r = CreateFrame("Button", nil, page.child)
+    r:SetHeight(RESULT_H)
+    r:SetPoint("TOPLEFT", page.child, "TOPLEFT", 0, -(i - 1) * RESULT_H)
+    r:SetPoint("RIGHT", page.child, "RIGHT", 0, 0)
+    r.label = r:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    r.label:SetPoint("LEFT", r, "LEFT", 4, 0)
+    r.label:SetJustifyH("LEFT")
+    r:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+    r:SetScript("OnClick", jump)
+    results[i] = r
+    return r
+  end
+  local function run(text)
+    text = text:lower():gsub("^%s+", ""):gsub("%s+$", "")
+    if #text < 2 then
+      for _, r in ipairs(results) do r:Hide() end
+      if before and win.page == win.pages.search then show(before.key, before.text, before.build) end
+      return
+    end
+    if win.page ~= win.pages.search then before = win.lastShown end
+    show("search", "Search results", resultsPage)
+    local page = win.pages.search
+    local n = 0
+    for _, b in ipairs(win.list.buttons) do
+      local skin = ns.UF.byKey[b.key]
+      for _, e in ipairs(skin and ns.Settings:For(skin.key) or {}) do
+        if n < MAX_RESULTS and tostring(e.label):lower():find(text, 1, true) then
+          n = n + 1
+          local r = result(n, page)
+          r.skinKey, r.entry = skin.key, e
+          local tab = Options.TabOf(e.group)
+          local tabLabel = tab
+          for _, t in ipairs(SUBTABS) do if t.key == tab then tabLabel = t.label end end
+          r.text = ("%s  >  %s  >  %s"):format(skin.label or skin.key, tabLabel, e.label)
+          r.label:SetText(r.text)
+          r:Show()
+        end
+      end
+    end
+    for i = n + 1, #results do results[i]:Hide() end
+    if n == 0 then page.empty:Show() else page.empty:Hide() end
+    page.child:SetHeight(math.max(n * RESULT_H, 1))
+  end
+  win.search = ns.W.Search(inset, LIST_W - 12, "Search options", run)
+  win.search:SetPoint("TOPLEFT", inset, "TOPLEFT", 8, -10)
 end
 
 -- Opens the window on a list entry by key ("general", "profiles" or a skin key).
