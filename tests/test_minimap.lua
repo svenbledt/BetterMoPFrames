@@ -171,4 +171,76 @@ function T.ping_name_fades_after_the_ping(load)
   assert(not a.ns.MinimapPing.label:IsShown(), "name outlived the ping")
 end
 
+-- DragonUI minimap_collector.lua: named addon buttons on the minimap move into a pop-out box.
+local function addonButton(a, name, parent)
+  local b = a.G.CreateFrame("Button", name, parent or a.G.Minimap)
+  b:SetScript("OnClick", function() end)
+  b:SetPoint("CENTER", a.G.Minimap, "CENTER", 50, 50)
+  b:SetSize(31, 31)
+  return b
+end
+
+local function collectorWorld(a)
+  a.G.Minimap:SetSize(140, 140)
+  addonButton(a, "LibDBIcon10_Foo")
+  addonButton(a, "QueueStatusMinimapButton")
+  a.pin = addonButton(a, nil)
+  a.gather = addonButton(a, "GatherMatePin12")
+end
+
+function T.collector_gathers_named_addon_buttons(load)
+  local a = boot(load, collectorWorld)
+  local c, b = a.ns.MinimapCollector, a.G.LibDBIcon10_Foo
+  assert(c.box and b:GetParent() == c.box, "addon button not collected")
+  assert(not c.box:IsShown(), "box open at login")
+  for _, other in ipairs({ a.G.QueueStatusMinimapButton, a.pin, a.gather }) do
+    assert(other:GetParent() == a.G.Minimap, "collected a Blizzard button or a map pin")
+  end
+  c.toggle:Click()
+  assert(c.box:IsShown() and b:IsShown(), "left-click did not open the box")
+  c.toggle:Click()
+  assert(not c.box:IsShown(), "second click did not close the box")
+end
+
+function T.collector_keeps_buttons_when_their_addon_moves_them(load)
+  local a = boot(load, collectorWorld)
+  local c, b = a.ns.MinimapCollector, a.G.LibDBIcon10_Foo
+  b:ClearAllPoints()
+  b:SetPoint("CENTER", a.G.Minimap, "CENTER", -40, 10)
+  local _, rel = b:GetPoint(1)
+  assert(rel == c.box and b:GetNumPoints() == 1, "the addon pulled its button out of the box")
+end
+
+function T.collector_off_gives_buttons_back(load)
+  local a = boot(load, collectorWorld)
+  local c, b = a.ns.MinimapCollector, a.G.LibDBIcon10_Foo
+  a.ns.UF:Set("minimap", "options.collector", false, "look")
+  assert(b:GetParent() == a.G.Minimap, "button not handed back")
+  local _, rel, _, x, y = b:GetPoint(1)
+  assert(rel == a.G.Minimap and x == 50 and y == 50, "button not back at its spot")
+  assert(not c.toggle:IsShown(), "toggle shown with the option off")
+  a.ns.UF:Set("minimap", "options.collector", true, "look")
+  assert(b:GetParent() == c.box and c.toggle:IsShown(), "not collected again")
+end
+
+function T.collector_toggle_sits_on_the_rim(load)
+  local a = boot(load, collectorWorld)
+  local t = a.ns.MinimapCollector.toggle
+  local p, rel, rp, x, y = t:GetPoint(1)
+  assert(p == "CENTER" and rel == a.G.Minimap and rp == "CENTER", "toggle not on the minimap")
+  local r = math.sqrt(x * x + y * y)
+  assert(r > 50 and r < 80 and x < 0 and y < 0, "toggle not at 203 degrees on the rim")
+end
+
+function T.collector_skips_hidden_buttons_until_shown(load)
+  local a = boot(load, function(a)
+    collectorWorld(a)
+    addonButton(a, "LibDBIcon10_Off"):Hide()
+  end)
+  local c, off = a.ns.MinimapCollector, a.G.LibDBIcon10_Off
+  assert(off:GetParent() == a.G.Minimap, "hidden button collected")
+  off:Show()
+  assert(off:GetParent() == c.box and not off:IsShown(), "shown button not collected")
+end
+
 return T
