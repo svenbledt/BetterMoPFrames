@@ -61,7 +61,16 @@ local function threatColor(p)
   if c then return c[1], c[2], c[3] end
 end
 
+-- The stock fill tied with ours on ARTWORK (either drew on top) and the client resets its alpha:
+-- sink it under the capsule and zero it again each pass.
+local function hideStockFill(p)
+  local stock = p.health:GetStatusBarTexture()
+  if stock:GetDrawLayer() ~= "BACKGROUND" then stock:SetDrawLayer("BACKGROUND", -8) end
+  if stock:GetAlpha() ~= 0 then stock:SetAlpha(0) end
+end
+
 local function colorFill(p)
+  hideStockFill(p)
   local r, g, b = threatColor(p)
   if not r then r, g, b = p.health:GetStatusBarColor() end
   if r ~= p.r or g ~= p.g or b ~= p.b then
@@ -93,7 +102,6 @@ function Style.Apply(plate, p)
   for _, region in ipairs({ p.threat, p.border, p.highlight, p.castBorder }) do
     if region then region:SetTexture(nil) end
   end
-  p.health:GetStatusBarTexture():SetAlpha(0)
   p.bg = A.CreateSlice(p.health, "BACKGROUND")
   p.fill = A.CreateSlice(p.health, "ARTWORK")
   p.selected = A.CreateSlice(p.health, "OVERLAY")

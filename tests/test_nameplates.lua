@@ -243,4 +243,18 @@ function T.class_cvar_written_once(load)
   assert(b.world.cvars.ShowClassColorInNameplate == "1", "a setting we never wrote was switched off")
 end
 
+-- Owner 2026-12-22: stock and retail fills tied on ARTWORK, so either could draw on top.
+function T.stock_fill_stays_hidden_after_client_reset(load)
+  local a = boot(load)
+  local plate = styledPlate(a, 1)
+  local stock = plate.parts.health:GetStatusBarTexture()
+  stock:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-BarFill")
+  stock:SetAlpha(1)
+  a.ns.PlateStyle:Sync()
+  local layer, sub = stock:GetDrawLayer()
+  assert(layer == "BACKGROUND" and sub == -8, "stock fill can draw over the retail fill")
+  assert(stock:GetAlpha() == 0, "stock fill alpha not re-zeroed")
+  assert(stock:GetTexture(), "stock fill left without a texture (draws as solid colour)")
+end
+
 return T
