@@ -21,10 +21,11 @@ local BUTTON_BG = { 0.861328, 0.9375, 0.392578, 0.429688 }
 ns.Settings:RegisterMovable({
   key = "minimap", module = "MinimapUI", frame = "MinimapCluster", guardDefault = true,
   defaults = { point = { "TOPRIGHT", "UIParent", "TOPRIGHT", -10, -16 },
-    options = { clock = true, calendar = true, zoom = true, wheel = true, ping = true, collector = true,
+    options = { zoneText = true, clock = true, calendar = true, zoom = true, wheel = true, ping = true, collector = true,
       collectorAngle = 203, hide = false, hideInArena = false, unclamp = false, queueEye = true, buttonRing = true } },
 }, "screen", "Minimap")
 ns.Settings:Register("minimap", {
+  { key = "options.zoneText", kind = "check", label = "Show zone name", group = "visibility", scope = "look" },
   { key = "options.clock", kind = "check", label = "Show clock", group = "visibility", scope = "look" },
   { key = "options.calendar", kind = "check", label = "Show calendar", group = "visibility", scope = "look" },
   { key = "options.zoom", kind = "check", label = "Show zoom buttons", group = "visibility", scope = "look" },
@@ -281,6 +282,7 @@ end
 
 function MinimapUI:Refresh()
   if not self.border then return end
+  shown(_G["MinimapZoneTextButton"], opt("zoneText"))
   shown(_G["TimeManagerClockButton"], opt("clock"))
   shown(self.calendar, opt("calendar"))
   shown(_G["MinimapZoomIn"], opt("zoom"))

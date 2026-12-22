@@ -83,6 +83,8 @@ function T.minimap_options_toggle_pieces(load)
   assert(not a.G.MinimapZoomIn:IsShown(), "zoom shown with the option off")
   a.ns.UF:Set("minimap", "options.calendar", false, "look")
   assert(not a.ns.MinimapUI.calendar:IsShown(), "calendar shown with the option off")
+  a.ns.UF:Set("minimap", "options.zoneText", false, "look")
+  assert(not a.G.MinimapZoneTextButton:IsShown(), "zone name shown with the option off (BBF hide title)")
   assert(a.ns:SetProfile("B"))
   assert(a.G.TimeManagerClockButton:IsShown(), "new profile kept the clock hidden")
 end

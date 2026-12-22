@@ -92,4 +92,16 @@ function T.party_frames_show_level(load)
   assert(not text:IsShown(), "level left on")
 end
 
+-- BBF retail absorb.lua: the absorb number uses the frame's own font choice, outlined.
+function T.absorb_text_uses_the_frame_font(load)
+  local a = boot(load, function(a) a.G.UnitGetTotalAbsorbs = function() return 5000 end end)
+  local UF = a.ns.UF
+  UF:Set("player", "options.absorbIndicator", true, "look")
+  UF:Set("player", "options.font", "Morpheus", "look")
+  local text = UF.IndicatorParts(a.G.PlayerFrame).absorbText
+  local path, _, flags = text:GetFont()
+  assert(path == a.G.LibStub("LibSharedMedia-3.0"):Fetch("font", "Morpheus"), "absorb text ignores the frame font")
+  assert(flags == "OUTLINE", "absorb text not outlined")
+end
+
 return T
