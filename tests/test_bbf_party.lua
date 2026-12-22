@@ -79,4 +79,75 @@ function T.arena_hide_takes_the_containers_too(load)
   assert(a.G.ArenaEnemyFrames:GetAlpha() == 1 and a.G.ArenaEnemyFrame1:GetAlpha() == 1, "not given back")
 end
 
+-- UnitFrame_Update writes the unit's name the way UnitFrame.lua (build 18414) does.
+local function namesWorld(a)
+  local w, G = a.world, a.G
+  w.specs = { [1] = 72, [2] = 105 }
+  G.GetArenaOpponentSpec = function(i) return w.specs[i] end
+  G.GetSpecializationInfoByID = function(id)
+    if id == 72 then return 72, "Fury" elseif id == 105 then return 105, "Restoration" end
+  end
+  G.GetUnitName = function(unit) return "Real " .. unit end
+  w.same = {}
+  G.UnitIsUnit = function(u1, u2) return w.same[u1] == u2 end
+  G.UnitFrame_Update = function(self) self.name:SetText(G.GetUnitName(self.unit)) end
+  G.UnitFrame_OnEvent = function(self, event)
+    if event == "UNIT_NAME_UPDATE" then self.name:SetText(G.GetUnitName(self.unit)) end
+  end
+  for _, n in ipairs({ "TargetFrame", "FocusFrame" }) do
+    local f = w:MakeFrame(n, true)
+    f.name, f.unit = w:MakeFontString(n .. "TextureFrameName"), n == "TargetFrame" and "target" or "focus"
+  end
+end
+
+local function nameOf(a, frame)
+  a.G.UnitFrame_Update(a.G[frame])
+  return a.G[frame].name:GetText()
+end
+
+function T.arena_names_are_blizzards_by_default_and_outside_arenas(load)
+  local a = boot(load, namesWorld)
+  assert(nameOf(a, "ArenaEnemyFrame1") == "Real arena1")
+  set(a, "arena", "options.specName", true, "look")
+  assert(nameOf(a, "ArenaEnemyFrame1") == "Real arena1", "renamed outside an arena")
+end
+
+function T.arena_names_show_spec_and_number(load)
+  local a = boot(load, namesWorld)
+  a.world.instance = "arena"
+  set(a, "arena", "options.specName", true, "look")
+  assert(nameOf(a, "ArenaEnemyFrame1") == "Fury")
+  set(a, "arena", "options.arenaId", true, "look")
+  assert(nameOf(a, "ArenaEnemyFrame1") == "Fury 1")
+  set(a, "arena", "options.shortSpec", true, "look")
+  assert(nameOf(a, "ArenaEnemyFrame2") == "Resto 2")
+  assert(nameOf(a, "ArenaEnemyFrame3") == "3", "unknown spec should leave the number")
+  set(a, "arena", "options.arenaId", false, "look")
+  assert(nameOf(a, "ArenaEnemyFrame3") == "Real arena3", "unknown spec and no number should keep the name")
+  a.G.UnitFrame_OnEvent(a.G.ArenaEnemyFrame2, "UNIT_NAME_UPDATE")
+  assert(a.G.ArenaEnemyFrame2.name:GetText() == "Resto", "name update undid the label")
+  set(a, "arena", "options.specName", false, "look")
+  assert(a.G.ArenaEnemyFrame2.name:GetText() == "Real arena2", "name not given back when the option went off")
+end
+
+function T.target_and_focus_names_follow_arena_units(load)
+  local a = boot(load, namesWorld)
+  a.world.instance = "arena"
+  a.world.same.target = "arena2"
+  set(a, "arena", "options.specName", true, "look")
+  assert(nameOf(a, "TargetFrame") == "Real target", "target renamed without its option")
+  set(a, "arena", "options.targetFocus", true, "look")
+  assert(nameOf(a, "TargetFrame") == "Restoration")
+  assert(nameOf(a, "FocusFrame") == "Real focus", "focus is no arena unit")
+end
+
+function T.party_number_in_arena(load)
+  local a = boot(load, namesWorld)
+  set(a, "party", "options.arenaId", true, "look")
+  assert(nameOf(a, "PartyMemberFrame3") == "Real party3", "renamed outside an arena")
+  a.world.instance = "arena"
+  a.world:Fire("ZONE_CHANGED_NEW_AREA")
+  assert(a.G.PartyMemberFrame3.name:GetText() == "3", "zone change did not relabel")
+end
+
 return T

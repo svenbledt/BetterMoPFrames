@@ -26,6 +26,7 @@ UnitFrames\Skins\BossArena.lua
 UnitFrames\Skins\ClassResources.lua
 UnitFrames\Skins\Castbars.lua
 UnitFrames\Skins\AuraRules.lua
+UnitFrames\Skins\ArenaNames.lua
 ActionBars\Module.lua
 ActionBars\Bars.lua
 ActionBars\MainBarArt.lua
