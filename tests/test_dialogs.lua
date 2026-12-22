@@ -227,6 +227,53 @@ local function mail(a)
   G.StaticPopup_Hide = function() end
 end
 
+-- MerchantFrame.xml / MerchantFrame.lua 18414 and the bag, repair and money C API, over a.bags and a.shop.
+local function merchant(a)
+  local G = a.G
+  local f = buttonFrame(a, "MerchantFrame", 336, 444)
+  f.selectedTab = 1
+  for _, name in ipairs({ "MerchantRepairAllButton", "MerchantRepairItemButton", "MerchantGuildBankRepairButton" }) do
+    G.CreateFrame("Button", name, f):SetSize(36, 36)
+  end
+  a.world:MakeFontString("MerchantRepairText")
+  local buyback = G.CreateFrame("Frame", "MerchantBuyBackItem", f)
+  G.CreateFrame("Button", "MerchantBuyBackItemItemButton", buyback)
+  a.bags, a.sold = { [0] = {} }, {}
+  a.shop = { repair = true, guild = false, cost = 0, money = 0, guildMoney = 0, allowance = 0, buyback = 0 }
+  G.GetContainerNumSlots = function(bag) return a.bags[bag] and 16 or 0 end
+  G.GetContainerItemLink = function(bag, slot) return a.bags[bag] and a.bags[bag][slot] and a.bags[bag][slot].link end
+  G.GetContainerItemInfo = function(bag, slot) return nil, a.bags[bag][slot].count or 1 end
+  G.GetItemInfo = function(link)
+    for _, bag in pairs(a.bags) do
+      for _, item in pairs(bag) do
+        if item.link == link then return "x", link, 0, 1, 1, "", "", 1, "", "", item.price end
+      end
+    end
+  end
+  G.UseContainerItem = function(bag, slot)
+    table.insert(a.sold, a.bags[bag][slot].link)
+    a.bags[bag][slot] = nil
+  end
+  G.GetMoneyString = function(c) return c .. "c" end
+  G.SetDesaturation = function(tex, on) tex.desaturated = on and true or false end
+  G.GetNumBuybackItems = function() return a.shop.buyback end
+  G.CanMerchantRepair = function() return a.shop.repair end
+  G.CanGuildBankRepair = function() return a.shop.guild end
+  G.GetRepairAllCost = function() return a.shop.cost, a.shop.cost > 0 end
+  G.GetMoney = function() return a.shop.money end
+  G.GetGuildBankMoney = function() return a.shop.guildMoney end
+  G.GetGuildBankWithdrawMoney = function() return a.shop.allowance end
+  G.RepairAllItems = function(guild)
+    a.repairedWith = guild and "guild" or "own"
+    a.shop.cost = 0
+  end
+  G.MerchantFrame_Update = function() end
+  G.MerchantFrame_UpdateRepairButtons = function() a.blizzardLayout = (a.blizzardLayout or 0) + 1 end
+end
+
+local GREY_LINK = "|cff9d9d9d|Hitem:1:0|h[Junk]|h|r"
+local WHITE_LINK = "|cffffffff|Hitem:2:0|h[Cloth]|h|r"
+
 local function boot(load, opts)
   opts = opts or {}
   local a = load()
@@ -241,6 +288,7 @@ local function boot(load, opts)
   dressUp(a)
   trade(a)
   mail(a)
+  merchant(a)
   if opts.fakes then opts.fakes(a) end
   a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
   if opts.before then opts.before(a) end
@@ -504,6 +552,90 @@ function T.mail_open_all_hidden_with_postal_or_check_off(load)
   a = boot(load)
   set(a, "mail", false)
   assert(not a.G.BetterMoPFramesOpenAllMailButton:IsShown(), "Open All shown with the check off")
+end
+
+local function shop(a)
+  a.G.MerchantFrame:Show()
+  a.G.MerchantFrame_Update()
+  a.world:Fire("MERCHANT_SHOW")
+end
+
+local function runTimer(a)
+  local timer = a.ns.DialogsUI.timer
+  for _ = 1, 100 do
+    if not timer:IsShown() then return end
+    timer.scripts.OnUpdate(timer, 0.3)
+  end
+end
+
+function T.merchant_sell_junk_button_sells_only_grey(load)
+  local a = boot(load)
+  local G = a.G
+  a.bags[0][1] = { link = GREY_LINK, price = 5, count = 3 }
+  a.bags[0][2] = { link = WHITE_LINK, price = 50 }
+  shop(a)
+  local b = G.BetterMoPFramesSellJunkButton
+  assert(b and b:IsShown(), "no sell-junk button on the merchant")
+  local _, rel = b:GetPoint(1)
+  assert(rel == G.MerchantRepairAllButton, "sell-junk button not beside the repair buttons")
+  assert(G.MerchantRepairAllButton:GetWidth() == 32, "repair buttons not shrunk to make room")
+  assert(b:IsEnabled() and not b.icon.desaturated, "button greyed with junk in the bags")
+  G.StaticPopupDialogs.BETTERMOPFRAMES_SELL_ALL_JUNK.OnAccept()
+  assert(#a.sold == 1 and a.sold[1] == GREY_LINK, "sold something other than the grey item")
+  assert(a.printed:find("Selling 3 junk item(s) for 15c.", 1, true), "no sale summary")
+  b.scripts.OnShow(b)
+  assert(not b:IsEnabled() and b.icon.desaturated, "button live with no junk left")
+end
+
+function T.merchant_buyback_undo_arrow(load)
+  local a = boot(load)
+  local slot = a.G.MerchantBuyBackItemItemButton
+  shop(a)
+  local holder = slot.children[1]
+  assert(holder and holder:IsShown() and holder.mouse == false, "undo arrow missing or eats clicks")
+  local arrow = holder.textures[1]
+  assert(tostring(arrow:GetTexture()):find("commonicons", 1, true) and arrow.desaturated, "arrow lit with no buyback")
+  a.shop.buyback = 1
+  a.G.MerchantFrame_Update()
+  assert(not arrow.desaturated, "arrow grey with an item to buy back")
+end
+
+function T.merchant_auto_sell_and_repair(load)
+  local a = boot(load)
+  a.bags[0][1] = { link = GREY_LINK, price = 5 }
+  a.shop.cost, a.shop.money = 100, 1000
+  shop(a)
+  assert(#a.sold == 0 and not a.repairedWith, "automation on by default")
+  a.ns.UF:Set("dialogs", "options.autoSellJunk", true, "look")
+  a.ns.UF:Set("dialogs", "options.autoRepair", true, "look")
+  shop(a)
+  runTimer(a)
+  assert(#a.sold == 1 and a.repairedWith == "own", "junk not sold or not repaired")
+  assert(a.printed:find("Repaired all items for 100c.", 1, true), "no repair summary")
+end
+
+function T.merchant_guild_repair_falls_back_to_own_gold(load)
+  local a = boot(load)
+  a.ns.UF:Set("dialogs", "options.autoRepair", true, "look")
+  a.ns.UF:Set("dialogs", "options.autoRepairGuild", true, "look")
+  a.shop.guild, a.shop.cost, a.shop.money, a.shop.guildMoney, a.shop.allowance = true, 100, 1000, 5000, -1
+  shop(a)
+  runTimer(a)
+  assert(a.repairedWith == "guild", "guild funds not used")
+  a.shop.cost, a.shop.allowance, a.repairedWith = 100, 50, nil
+  shop(a)
+  runTimer(a)
+  assert(a.repairedWith == "own", "guild allowance too small, own gold not used")
+end
+
+function T.merchant_check_off_restores_blizzard_layout(load)
+  local a = boot(load)
+  shop(a)
+  local before = a.blizzardLayout or 0
+  set(a, "merchant", false)
+  assert(not a.G.BetterMoPFramesSellJunkButton:IsShown(), "sell-junk button kept with the check off")
+  assert((a.blizzardLayout or 0) > before, "Blizzard's repair layout not re-run")
+  assert(not a.G.MerchantBuyBackItemItemButton.children[1]:IsShown(), "undo arrow kept with the check off")
 end
 
 function T.module_off_leaves_windows_stock(load)

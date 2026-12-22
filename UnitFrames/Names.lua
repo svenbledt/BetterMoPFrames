@@ -175,6 +175,9 @@ add({ "TradeFrame", "TradeFramePortrait", "TradeFramePlayerPortrait", "TradeFram
   "TradeRecipientPortraitFrame", "TradeRecipientBotLeftCorner", "TradeRecipientLeftBorder", "TradeRecipientBG",
   "TradeFramePlayerNameText", "TradeFrameTradeButton", "TradeFrameCancelButton" })
 add({ "InboxFrame", "OpenMailFrame" })
+add({ "MerchantFrame_Update", "MerchantFrame_UpdateRepairButtons", "MerchantGuildBankRepairButton",
+  "MerchantRepairAllButton", "MerchantRepairItemButton", "MerchantRepairText", "MerchantBuyBackItemItemButton",
+  "SetDesaturation", "GetMoneyString" })
 
 -- Tooltips Tooltip/Tooltip.lua restyles.
 add({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "GameTooltipStatusBar",
