@@ -1,0 +1,123 @@
+local T = {}
+
+local function boot(load, before)
+  local a = load()
+  local G = a.G
+  G.NUM_CHAT_WINDOWS = 2
+  for i = 1, 2 do
+    local frame = a.world:MakeFrame("ChatFrame" .. i)
+    frame.lines = {}
+    function frame:AddMessage(text) self.lines[#self.lines + 1] = text end
+    function frame:ScrollToTop() self.at = "top" end
+    function frame:ScrollToBottom() self.at = "bottom" end
+    frame:SetScript("OnHyperlinkClick", function(_, link) a.blizzardLink = link end)
+    frame:SetScript("OnMouseWheel", function() a.blizzardWheel = true end)
+    a.world:MakeFrame("ChatFrame" .. i .. "Tab")
+    local box = a.world:MakeFrame("ChatFrame" .. i .. "EditBox")
+    box:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", -5, -2)
+  end
+  a.filters, a.classColor, a.sent = {}, {}, {}
+  G.ChatFrame_AddMessageEventFilter = function(event, fn) a.filters[event] = fn end
+  G.ToggleChatColorNamesByClassGroup = function(on, group) a.classColor[group] = on end
+  G.CHAT_CONFIG_CHAT_LEFT = { { type = "SAY" }, { type = "GUILD" }, { type = "SYSTEM", noClassColor = 1 } }
+  G.SendChatMessage = function(msg, kind, _, target) a.sent[#a.sent + 1] = { msg, kind, target } end
+  G.UnitIsPlayer = function(unit) return unit == "target" and a.targetName ~= nil end
+  local unitName = G.UnitName
+  G.UnitName = function(unit)
+    if unit == "target" then return a.targetName, a.targetRealm end
+    return unitName(unit)
+  end
+  if before then before(a) end
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  return a
+end
+
+local function filtered(a, msg)
+  local blocked, out = a.filters.CHAT_MSG_SAY(nil, "CHAT_MSG_SAY", msg, "Someone")
+  assert(not blocked, "filter blocked a message")
+  return out
+end
+
+function T.class_colours_turned_on(load)
+  local a = boot(load)
+  assert(a.classColor.SAY and a.classColor.GUILD and a.classColor.CHANNEL1, "class colours not switched on")
+  assert(a.classColor.SYSTEM == nil, "a type without class colours was touched")
+end
+
+function T.url_filter_wraps_urls(load)
+  local a = boot(load)
+  local out = filtered(a, "see https://example.com/a?b=1 now")
+  assert(out and out:find("|Hurl:https://example.com/a?b=1|h", 1, true), "scheme url not linked: " .. tostring(out))
+  out = filtered(a, "go to www.wowhead.com.")
+  assert(out and out:find("|Hurl:www.wowhead.com|h", 1, true), "www url not linked or kept the dot: " .. tostring(out))
+end
+
+function T.url_filter_leaves_plain_text(load)
+  local a = boot(load)
+  for _, msg in ipairs({ "lol...ok", "3.5 dps", "|cffa335ee|Hitem:19019:0|h[Thunderfury.Blessed]|h|r", "" }) do
+    assert(filtered(a, msg) == nil, "changed a message without a url: " .. msg)
+  end
+  local out = filtered(a, "|cffa335ee|Hitem:1:0|h[Sword]|h|r on www.wowhead.com")
+  assert(out:find("|Hitem:1:0|h[Sword]|h", 1, true), "item link damaged")
+  a.ns.UF:Set("chat", "options.urls", false, "look")
+  assert(filtered(a, "www.wowhead.com") == nil, "url linked with the option off")
+end
+
+function T.url_click_opens_copy_box(load)
+  local a = boot(load)
+  local frame = a.G.ChatFrame1
+  frame:GetScript("OnHyperlinkClick")(frame, "url:www.wowhead.com", "[www.wowhead.com]", "LeftButton")
+  local box = a.ns.ChatUI.copy
+  assert(box and box:IsShown() and box.edit.text == "www.wowhead.com", "copy box not shown with the url")
+  assert(a.blizzardLink == nil, "Blizzard got the url link")
+  frame:GetScript("OnHyperlinkClick")(frame, "item:1:0", "[Sword]", "LeftButton")
+  assert(a.blizzardLink == "item:1:0", "Blizzard lost an item link")
+end
+
+function T.copy_window_collects_lines(load)
+  local a = boot(load)
+  local frame = a.G.ChatFrame1
+  frame:AddMessage("one")
+  frame:AddMessage("two")
+  a.G.ChatFrame1Tab:GetScript("OnDoubleClick")(a.G.ChatFrame1Tab)
+  local box = a.ns.ChatUI.copy
+  assert(box:IsShown() and box.edit.text == "one\ntwo", "copy window text wrong: " .. tostring(box.edit.text))
+end
+
+function T.shift_wheel_jumps(load)
+  local a = boot(load)
+  local frame = a.G.ChatFrame1
+  a.world.shift = true
+  frame:GetScript("OnMouseWheel")(frame, 1)
+  assert(frame.at == "top", "shift + wheel up did not jump to the top")
+  frame:GetScript("OnMouseWheel")(frame, -1)
+  assert(frame.at == "bottom", "shift + wheel down did not jump to the bottom")
+  assert(a.blizzardWheel, "Blizzard's scroll lost")
+end
+
+function T.edit_box_above(load)
+  local a = boot(load)
+  a.ns.UF:Set("chat", "options.editTop", true, "look")
+  local p, rel, rp = a.G.ChatFrame1EditBox:GetPoint(1)
+  assert(p == "BOTTOMLEFT" and rel == a.G.ChatFrame1 and rp == "TOPLEFT", "edit box not above the chat")
+  a.ns.UF:Set("chat", "options.editTop", false, "look")
+  p, rel, rp = a.G.ChatFrame1EditBox:GetPoint(1)
+  assert(p == "TOPLEFT" and rp == "BOTTOMLEFT", "edit box not back below the chat")
+end
+
+function T.tt_whispers_target(load)
+  local a = boot(load)
+  a.targetName, a.targetRealm = "Friend", "Other"
+  a.G.SlashCmdList.BETTERMOPFRAMESTT("hi there")
+  local s = a.sent[1]
+  assert(s and s[1] == "hi there" and s[2] == "WHISPER" and s[3] == "Friend-Other", "/tt did not whisper the target")
+end
+
+function T.chat_untouched_when_module_off(load)
+  local a = boot(load, function(a) a.G.IsAddOnLoaded = function(n) return n == "Prat-3.0" end end)
+  assert(next(a.filters) == nil, "filters added with Prat loaded")
+  assert(next(a.classColor) == nil, "class colours changed with Prat loaded")
+end
+
+return T

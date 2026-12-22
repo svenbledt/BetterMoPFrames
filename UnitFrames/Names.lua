@@ -115,6 +115,10 @@ add({ "MinimapCluster", "Minimap", "MinimapBorder", "MinimapBorderTop", "Minimap
   "MiniMapTrackingButtonBorder", "MiniMapMailFrame", "MiniMapMailBorder", "MiniMapMailIcon",
   "MiniMapInstanceDifficulty", "TimeManagerClockButton", "TimeManagerClockTicker" })
 
+-- Chat frames Chat/Chat.lua hooks (5.4.8 builds ChatFrame1-10 in XML).
+add({ { pattern = "ChatFrame%d", count = 10 }, { pattern = "ChatFrame%dTab", count = 10 },
+  { pattern = "ChatFrame%dEditBox", count = 10 } })
+
 -- Our own frames that skins place (created by this addon, so always present).
 add({ "BetterMoPFramesGCD" })
 
@@ -174,6 +178,7 @@ ns.Names = {
     "MultiActionBar_Update", "ReputationWatchBar_Update",
     "UnitHasVehicleUI", "C_PetBattles",
     "GetNumShapeshiftForms", "IsAddOnLoaded",
+    "ChatFrame_AddMessageEventFilter", "ToggleChatColorNamesByClassGroup", "CHAT_CONFIG_CHAT_LEFT", "NUM_CHAT_WINDOWS",
   },
   addons = { "Blizzard_ArenaUI", "Blizzard_TimeManager" },
 }

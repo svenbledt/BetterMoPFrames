@@ -6,6 +6,7 @@ local TESTS = {
   "test_core",
   "test_micro",
   "test_minimap",
+  "test_chat",
   "test_auras",
   "test_profiles",
   "test_probe",
