@@ -59,16 +59,15 @@ Each section's own list (more detail) is in the port's doc page under `docs/2026
     and plain drag onto a bar, in and out of combat. Pet: cast, right-click toggles autocast.
 27. Page arrows, mouse wheel and the General / Class / Pet tabs, in combat. Search "fire", hide passives / unlearned
     (`/bmf` Windows → Spellbook), one-page mode, scale: the book shrinks to the screen.
-28. "Professions" tab: Blizzard's book opens on its professions page; craft from it (no "action blocked"). From there
-    Blizzard's own Spellbook tab still shows off-spec tabs. Book option off: `P` opens Blizzard's book as before.
+28. Superseded by 40 (Professions is now the book's own page). Book option off: `P` opens Blizzard's book as before.
 30. Quest greeting: accept quests from an NPC with several; the "Current Quests" icons are the retail ones right away (no stock or oddly cropped icon until reopening).
 31. WIM with unread messages: the tinted disk and the count sit inside its gold ring (not spilling to the bottom-right). Details and other see-through icons have a dark disk behind them.
-32. Enemy nameplate channels (e.g. a caster mob channelling): the fill drains without its art squeezing, in the channel colour; shielded channels use the uninterruptible fill; normal casts unchanged.
+32. (confirmed 2026-12-23) Enemy nameplate channels (e.g. a caster mob channelling): the fill drains without its art squeezing, in the channel colour; shielded channels use the uninterruptible fill; normal casts unchanged.
 33. Nameplates: no full-health plate drawn empty: kill a mob, walk past fresh ones and through a city (reused plates), all bars match their health.
 34. Collections (Shift+P): Toy Box, Heirlooms and Appearances tabs wear the same retail tab art as Mounts and Pet Journal, in one strip 1 px apart; switching tabs keeps the selected look; turning "Retail tabs" off puts all five back to stock.
-35. Nameplate casts keep their art colour: normal casts gold, uninterruptible ones (shield shown, e.g. Crypt Crawler's Crypt Scarabs) grey-white, not green.
+35. (confirmed 2026-12-23) Nameplate casts keep their art colour: normal casts gold, uninterruptible ones (shield shown, e.g. Crypt Crawler's Crypt Scarabs) grey-white, not green.
 36. Uninterruptible enemy casts: the small shield sits where the spell icon is (icon hidden meanwhile), not under the bar.
-37. Enemy cast start: no single frame with the bar lower/wider and a big shield; the first frame already shows our layout.
-38. Guild window (J): retail frame like the other windows, guild emblem in the portrait ring (no square tabard around it), five retail tabs in one strip that stay laid out after reopening; "Retail frame on Guild" off restores the stock window and tab overlap.
+37. (confirmed 2026-12-23) Enemy cast start: no single frame with the bar lower/wider and a big shield; the first frame already shows our layout.
+38. (confirmed 2026-12-23) Guild window (J): retail frame like the other windows, guild emblem in the portrait ring (no square tabard around it), five retail tabs in one strip that stay laid out after reopening; "Retail frame on Guild" off restores the stock window and tab overlap.
 39. World map with the quest list hidden (narrow): the folded-crumb button between World and the zone shows its gold "<" in full and opens the hidden levels on click.
 40. **Spellbook Professions page.** New book: the Professions tab switches pages inside the book (no Blizzard book behind it); each profession is a section with its rank; clicking Tailoring/Smelting/Fishing opens or casts it, also in combat; the professions key opens and closes that page; Blizzard's Professions tab, opened any other way, turns into ours.
