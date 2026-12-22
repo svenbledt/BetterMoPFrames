@@ -27,9 +27,10 @@ local WINDOWS = {
   { frame = "EncounterJournal", label = "Dungeon journal", addon = "Blizzard_EncounterJournal" },
   { frame = "PetJournalParent", label = "Mounts and pets", addon = "Blizzard_PetJournal" },
   -- No reference styles 5.4.8's guild window (DragonUI has none, DFUI only retail's CommunitiesFrame): the same
-  -- chrome, the tabard emblem in the ring, and retail tabs re-laid after GuildFrame_OnShow re-anchors them.
+  -- chrome, the tabard emblem on a round guild-colour disc in the ring, and retail tabs re-laid after GuildFrame_OnShow re-anchors them.
   { frame = "GuildFrame", label = "Guild", addon = "Blizzard_GuildUI",
-    opts = { portrait = { "$parentTabardEmblem" }, hide = { "$parentTabardBackground", "$parentTabardBorder" } },
+    opts = { portrait = { "$parentTabardBackground", "$parentTabardEmblem" }, disc = { "$parentTabardBackground" },
+      hide = { "$parentTabardBorder" } },
     tabs = { prefix = "GuildFrameTab", count = 5, after = "GuildFrame_OnShow", first = { "BOTTOMLEFT", 11, -30 },
       overlap = -15 } },
   { frame = "TimeManagerFrame", label = "Clock", addon = "Blizzard_TimeManager",

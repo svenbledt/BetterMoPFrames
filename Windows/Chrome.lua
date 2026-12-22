@@ -242,6 +242,15 @@ local function fitPortrait(state, frame, region)
   region:SetPoint("TOPLEFT", frame, "TOPLEFT", PORTRAIT.x, PORTRAIT.y)
 end
 
+-- opts.disc: square art behind a portrait (the guild tabard's colour) recut round, as WIM's minimap disc does.
+local DISC = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
+local function makeDisc(state, region)
+  if not region or state.discs[region] then return end
+  state.discs[region] = { texture = region:GetTexture(), coords = { region:GetTexCoord() } }
+  region:SetTexture(DISC)
+  region:SetTexCoord(0, 1, 0, 1)
+end
+
 local function portraitsOf(frame, opts)
   if opts.portrait == false then return {} end
   return opts.portrait or { "$parentPortrait", "$parentIcon", frame.portrait }
@@ -269,13 +278,14 @@ function Chrome.Apply(frame, layoutName, opts)
     if Chrome.IsApplied(frame) then return end
     local state = states[frame] or { pieces = {} }
     states[frame] = state
-    state.applied, state.hidden, state.portraits = true, {}, {}
+    state.applied, state.hidden, state.portraits, state.discs = true, {}, {}, {}
     Chrome.ApplyLayout(frame, layoutName or "PortraitFrameTemplate", state.pieces)
     if opts.stock ~= false then
       for _, suffix in ipairs(Chrome.STOCK) do hide(state, resolve(frame, "$parent" .. suffix)) end
     end
     for _, ref in ipairs(opts.hide or {}) do hide(state, resolve(frame, ref)) end
     for _, ref in ipairs(portraitsOf(frame, opts)) do fitPortrait(state, frame, resolve(frame, ref)) end
+    for _, ref in ipairs(opts.disc or {}) do makeDisc(state, resolve(frame, ref)) end
     if opts.close ~= false then
       state.close = resolve(frame, opts.close or frame.CloseButton or "$parentCloseButton")
       Chrome.SkinCloseButton(state.close, frame, opts.closeX, opts.closeY)
@@ -295,7 +305,11 @@ function Chrome.Restore(frame)
       region:SetSize(saved.width, saved.height)
       loadPoints(region, saved.points)
     end
+    for region, saved in pairs(state.discs or {}) do
+      region:SetTexture(saved.texture)
+      region:SetTexCoord(unpack(saved.coords))
+    end
     Chrome.RestoreCloseButton(state.close)
-    state.hidden, state.portraits, state.close = {}, {}, nil
+    state.hidden, state.portraits, state.discs, state.close = {}, {}, {}, nil
   end)
 end

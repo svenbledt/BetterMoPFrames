@@ -139,6 +139,8 @@ local function openGuild(a)
   local G = a.G
   local f = window(a, "GuildFrame", true)
   for _, n in ipairs({ "TabardBackground", "TabardEmblem", "TabardBorder" }) do f:CreateTexture("GuildFrame" .. n, "ARTWORK") end
+  G.GuildFrameTabardBackground:SetTexture("Interface\\GuildFrame\\GuildFrame")
+  G.GuildFrameTabardBackground:SetTexCoord(0.63183594, 0.69238281, 0.61914063, 0.74023438)
   G.GuildFrameTabardEmblem:SetSize(64, 64)
   for i = 1, 5 do guildTab(a, i, f) end
   G.PanelTemplates_TabResize = function() end
@@ -157,8 +159,11 @@ function T.guild_window_gets_retail_frame_and_tabs(load)
   openGuild(a)
   assert(styled(a, "GuildFrame"), "guild window kept the stock frame")
   assert(G.GuildFrameTabardEmblem:GetWidth() == 56, "guild emblem not fitted into the ring")
-  assert(G.GuildFrameTabardBorder:GetAlpha() == 0 and G.GuildFrameTabardBackground:GetAlpha() == 0,
-    "square tabard art left around the ring")
+  -- Owner 2026-12-23: with the background hidden the guild-tinted emblem vanished on the dark ring.
+  local bg = G.GuildFrameTabardBackground
+  assert(G.GuildFrameTabardBorder:GetAlpha() == 0, "square tabard border left around the ring")
+  assert(bg:GetAlpha() == 1 and tostring(bg:GetTexture()):find("TempPortraitAlphaMask", 1, true), "no round guild-colour backing")
+  assert(bg:GetWidth() == 56 and bg:GetTexCoord() == 0, "backing not fitted into the ring")
   local function retailChain()
     for i = 2, 5 do
       local p, rel, rp, x = G["GuildFrameTab" .. i]:GetPoint(1)
@@ -173,6 +178,7 @@ function T.guild_window_gets_retail_frame_and_tabs(load)
   local p, rel, rp, x = G.GuildFrameTab2:GetPoint(1)
   assert(p == "LEFT" and rel == G.GuildFrameTab1 and rp == "RIGHT" and x == -15, "stock guild tab chain not restored")
   assert(G.GuildFrameTabardBorder:GetAlpha() == 1, "tabard border not restored")
+  assert(bg:GetTexture() == "Interface\\GuildFrame\\GuildFrame", "tabard background art not restored")
 end
 
 function T.load_on_demand_window_loaded_before_login(load)
