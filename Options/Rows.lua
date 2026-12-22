@@ -32,7 +32,7 @@ end
 
 local GROUP_TITLES = {
   position = "Position", text = "Text", color = "Colours", visibility = "Visibility", castbar = "Castbar",
-  keys = "Key presses", features = "Features",
+  keys = "Key presses", features = "Features", size = "Size",
 }
 
 -- groups: optional set ({ text = true, ... }); nil means every entry. With `headers`, each

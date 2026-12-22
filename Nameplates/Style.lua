@@ -11,6 +11,41 @@ local SEL_PAD, CAST_PAD = 4, 3
 local MOUSEOVER_ALPHA = 0.25
 local MARK = { elite = "Nameplates\\elite-icon", rare = "Nameplates\\rare-icon" }
 local MARK_SIZE, MARK_GAP = 16, 4
+local CAST_GAP = 3
+local FONT = "Fonts\\FRIZQT__.TTF"
+
+-- Settings-only skins (no frame): one page each in the options' Nameplates section.
+local SHARED = { size = { width = 150, height = 9 }, text = { name = 12 }, options = { level = false } }
+local function page(key, label, extra)
+  local defaults = { size = { width = SHARED.size.width, height = SHARED.size.height }, text = { name = SHARED.text.name },
+    options = { level = SHARED.options.level } }
+  for k, v in pairs(extra) do defaults.options[k] = v end
+  ns.UF:RegisterSkin({ key = key, module = "Nameplates", label = label, defaults = defaults })
+  ns.Settings:Register(key, {
+    { key = "size.width", kind = "slider", label = "Width", min = 60, max = 250, step = 1, group = "size", scope = "look" },
+    { key = "size.height", kind = "slider", label = "Height", min = 4, max = 24, step = 1, group = "size", scope = "look" },
+    { key = "text.name", kind = "slider", label = "Name size", min = 6, max = 20, step = 1, group = "text", scope = "look" },
+    { key = "options.level", kind = "check", label = "Show level", group = "visibility", scope = "look" },
+  })
+end
+page("plateEnemy", "Enemy", { threat = "auto" })
+page("plateFriendly", "Friendly", { nameOnly = false })
+ns.UF:RegisterSkin({ key = "plateCast", module = "Nameplates", label = "Cast bar",
+  defaults = { size = { height = 9 }, options = { show = true } } })
+ns.Settings:Register("plateEnemy", {
+  { key = "options.threat", kind = "select", label = "Threat colours", group = "color", scope = "look",
+    choices = { { value = "auto", label = "By spec" }, { value = "tank", label = "Tank" }, { value = "dps", label = "Damage or healer" },
+      { value = "off", label = "Off" } } },
+})
+ns.Settings:Register("plateFriendly", {
+  { key = "options.nameOnly", kind = "check", label = "Name only (no bar)", group = "visibility", scope = "look" },
+})
+ns.Settings:Register("plateCast", {
+  { key = "size.height", kind = "slider", label = "Height", min = 4, max = 24, step = 1, group = "size", scope = "look" },
+  { key = "options.show", kind = "check", label = "Show cast bars", group = "visibility", scope = "look" },
+})
+local PLATE_KEYS = { plateEnemy = true, plateFriendly = true, plateCast = true }
+local function get(key, path) return ns.UF:Get(key, path) end
 
 local function layoutFill(p)
   local health = p.health
@@ -49,13 +84,15 @@ local THREAT = {
 }
 
 local function isTank()
+  local mode = get("plateEnemy", "options.threat")
+  if mode ~= "auto" then return mode == "tank" end
   local spec = GetSpecialization()
   return spec ~= nil and GetSpecializationRole(spec) == "TANK"
 end
 
 local function threatColor(p)
   local kind = Style.Kind(p)
-  if kind ~= "hostile" and kind ~= "neutral" then return nil end
+  if kind ~= "hostile" and kind ~= "neutral" or get("plateEnemy", "options.threat") == "off" then return nil end
   local set = isTank() and THREAT.tank or THREAT.other
   local c = set[threatStatus(p.threat)]
   if c then return c[1], c[2], c[3] end
@@ -87,6 +124,43 @@ local function castState(p)
   end
 end
 
+local function friendly(p)
+  local kind = Style.Kind(p)
+  return kind == "friendly" or kind == "friendlyPlayer"
+end
+
+-- Sizes per plate kind; re-checked each pass, since a plate is reused for any unit and the client
+-- may re-anchor its bars.
+function Style.Size(plate, p)
+  local key = friendly(p) and "plateFriendly" or "plateEnemy"
+  local w, h = get(key, "size.width"), get(key, "size.height")
+  local castH = get("plateCast", "size.height")
+  local health, cast = p.health, p.cast
+  local resized = health:GetWidth() ~= w or health:GetHeight() ~= h or cast:GetHeight() ~= castH
+  if resized then
+    health:ClearAllPoints()
+    health:SetPoint("CENTER", plate, "CENTER", p.cx, p.cy)
+    health:SetSize(w, h)
+    cast:ClearAllPoints()
+    cast:SetPoint("TOP", health, "BOTTOM", 0, -CAST_GAP)
+    cast:SetSize(w, castH)
+  end
+  if p.sizeKey ~= key or resized then
+    p.sizeKey = key
+    p.name:SetFont(p.font or FONT, get(key, "text.name"), p.fontFlags)
+    local level = get(key, "options.level")
+    if p.level then
+      p.level:SetWidth(level and p.levelWidth or 0.001)
+      p.level:SetAlpha(level and 1 or 0)
+    end
+  end
+  local barAlpha = (key == "plateFriendly" and get(key, "options.nameOnly")) and 0 or 1
+  if health:GetAlpha() ~= barAlpha then health:SetAlpha(barAlpha) end
+  local castAlpha = get("plateCast", "options.show") and barAlpha or 0
+  if cast:GetAlpha() ~= castAlpha then cast:SetAlpha(castAlpha) end
+  return resized
+end
+
 function Style.Layout(p)
   local health, cast = p.health, p.cast
   local w, h = health:GetWidth(), health:GetHeight()
@@ -114,11 +188,15 @@ function Style.Apply(plate, p)
     A.Apply(p.shield, "castShield")
     p.shield:SetSize(10, 12)
   end
-  for _, region in ipairs({ p.level, p.skull, p.elite }) do
+  for _, region in ipairs({ p.skull, p.elite }) do
     if region then region:SetAlpha(0) end
   end
   -- The client resets the level's alpha; a near-zero width (TidyPlates' 5.4.8 trick) leaves nothing to draw.
-  if p.level then p.level:SetWidth(0.001) end
+  if p.level then p.levelWidth = p.level:GetWidth() end
+  p.font, _, p.fontFlags = p.name:GetFont()
+  local px, py = plate:GetCenter()
+  local hx, hy = p.health:GetCenter()
+  p.cx, p.cy = (px and hx) and hx - px or 0, (py and hy) and hy - py or 0
   p.mark = p.health:CreateTexture(nil, "OVERLAY")
   p.mark:SetSize(MARK_SIZE, MARK_SIZE)
   p.mark:SetPoint("RIGHT", p.health, "LEFT", -MARK_GAP, 0)
@@ -130,7 +208,11 @@ function Style.Apply(plate, p)
   p.mouse:Hide()
   p.health:HookScript("OnValueChanged", function() layoutFill(p) end)
   p.cast:HookScript("OnShow", function() castState(p) end)
-  plate:HookScript("OnShow", function() Style.Layout(p) end)
+  plate:HookScript("OnShow", function()
+    Style.Size(plate, p)
+    Style.Layout(p)
+  end)
+  Style.Size(plate, p)
   Style.Layout(p)
 end
 
@@ -154,6 +236,7 @@ function Style:Sync()
     if p.bg and plate:IsShown() then
       A.ShowSlice(p.selected, hasTarget and plate:GetAlpha() > 0.99)
       if p.highlight:IsShown() then p.mouse:Show() else p.mouse:Hide() end
+      if Style.Size(plate, p) then Style.Layout(p) end
       colorFill(p)
       Style.Mark(p)
     end
@@ -169,3 +252,17 @@ ticker:SetScript("OnUpdate", function(_, dt)
 end)
 
 ns.Nameplates:OnPlate(function(plate, p) Style.Apply(plate, p) end)
+
+function Style:Refresh()
+  ns.Nameplates:Each(function(plate, p)
+    if p.bg then
+      p.sizeKey, p.r = nil, nil
+      Style.Size(plate, p)
+      Style.Layout(p)
+    end
+  end)
+end
+hooksecurefunc(ns.UF, "Restyle", function(_, key)
+  if PLATE_KEYS[key] then Style:Refresh() end
+end)
+hooksecurefunc(ns.UF, "OnProfileChanged", function() Style:Refresh() end)

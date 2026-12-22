@@ -257,4 +257,64 @@ function T.stock_fill_stays_hidden_after_client_reset(load)
   assert(stock:GetTexture(), "stock fill left without a texture (draws as solid colour)")
 end
 
+function T.options_resize_plates(load)
+  local a = boot(load)
+  local enemy = styledPlate(a, 1)
+  local friend = styledPlate(a, 2)
+  enemy.parts.health:SetStatusBarColor(1, 0, 0)
+  friend.parts.health:SetStatusBarColor(0, 1, 0)
+  a.ns.UF:Set("plateEnemy", "size.width", 180, "look")
+  a.ns.UF:Set("plateEnemy", "size.height", 14, "look")
+  a.ns.UF:Set("plateEnemy", "text.name", 15, "look")
+  a.ns.UF:Set("plateFriendly", "size.width", 90, "look")
+  a.ns.UF:Set("plateCast", "size.height", 12, "look")
+  assert(enemy.parts.health:GetWidth() == 180 and enemy.parts.health:GetHeight() == 14, "enemy bar not resized")
+  assert(select(2, enemy.parts.name:GetFont()) == 15, "enemy name size not applied")
+  assert(friend.parts.health:GetWidth() == 90, "friendly bar not resized")
+  assert(enemy.parts.cast:GetWidth() == 180 and enemy.parts.cast:GetHeight() == 12, "cast bar does not follow")
+end
+
+function T.name_only_friendlies(load)
+  local a = boot(load)
+  local friend = styledPlate(a, 1)
+  friend.parts.health:SetStatusBarColor(0, 1, 0)
+  a.ns.UF:Set("plateFriendly", "options.nameOnly", true, "look")
+  assert(friend.parts.health:GetAlpha() == 0, "friendly bar shown with name only on")
+  friend.parts.health:SetStatusBarColor(1, 0, 0)
+  a.ns.PlateStyle:Sync()
+  assert(friend.parts.health:GetAlpha() == 1, "reused plate kept the name-only look on an enemy")
+end
+
+function T.show_level_option(load)
+  local a = boot(load)
+  local plate = styledPlate(a, 1)
+  plate.parts.health:SetStatusBarColor(1, 0, 0)
+  a.ns.UF:Set("plateEnemy", "options.level", true, "look")
+  local level = plate.parts.bars.textures[4]
+  assert(level:GetWidth() > 0.01, "level still squeezed with the option on")
+end
+
+function T.threat_mode_setting(load)
+  local a = boot(load)
+  local plate, p = styledPlate(a, 1)
+  plate.parts.health:SetStatusBarColor(1, 0, 0)
+  setThreat(plate, 1, 0, 0)
+  a.ns.UF:Set("plateEnemy", "options.threat", "tank", "look")
+  local r, g = fillColor(p)
+  assert(r == 0 and g == 1, "forced tank colours not used")
+  a.ns.UF:Set("plateEnemy", "options.threat", "off", "look")
+  r, g = fillColor(p)
+  assert(r == 1 and g == 0, "threat colour shown with threat off")
+end
+
+function T.profile_switch_restyles_plates(load)
+  local a = boot(load)
+  local plate = styledPlate(a, 1)
+  plate.parts.health:SetStatusBarColor(1, 0, 0)
+  a.ns.UF:Set("plateEnemy", "size.width", 200, "look")
+  assert(plate.parts.health:GetWidth() == 200)
+  assert(a.ns:SetProfile("B"))
+  assert(plate.parts.health:GetWidth() == a.ns.UF:Get("plateEnemy", "size.width"), "profile switch kept the old plate size")
+end
+
 return T
