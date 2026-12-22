@@ -16,13 +16,19 @@ ns.Settings:RegisterMovable({
   span = { "CharacterMicroButton", "HelpMicroButton" },
   placeHooks = { "MoveMicroButtons", "UpdateMicroButtons" },
   placeWhen = ownSpot,
-  defaults = { point = { "BOTTOMLEFT", "UIParent", "BOTTOMRIGHT", -361, 4 } },
+  defaults = { point = { "BOTTOMLEFT", "UIParent", "BOTTOMRIGHT", -361, 4 }, options = { hide = false } },
 }, "screen", "Micro menu")
+ns.Settings:Register("micromenu", {
+  { key = "options.hide", kind = "check", label = "Hide the micro menu", group = "visibility", scope = "look" },
+})
 
 ns.Settings:RegisterMovable({
   key = "bags",
   module = "ActionBars",
   frame = "MainMenuBarBackpackButton",
   span = { "CharacterBag3Slot", "MainMenuBarBackpackButton" },
-  defaults = { point = { "BOTTOMRIGHT", "UIParent", "BOTTOMRIGHT", -10, 48 }, options = { collapsed = false } },
+  defaults = { point = { "BOTTOMRIGHT", "UIParent", "BOTTOMRIGHT", -10, 48 }, options = { collapsed = false, hide = false } },
 }, "screen", "Bags")
+ns.Settings:Register("bags", {
+  { key = "options.hide", kind = "check", label = "Hide the bag bar", group = "visibility", scope = "look" },
+})

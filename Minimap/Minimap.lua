@@ -22,11 +22,13 @@ ns.Settings:RegisterMovable({
   key = "minimap", module = "MinimapUI", frame = "MinimapCluster", guardDefault = true,
   defaults = { point = { "TOPRIGHT", "UIParent", "TOPRIGHT", -10, -16 },
     options = { zoneText = true, clock = true, calendar = true, zoom = true, wheel = true, ping = true, collector = true,
-      collectorAngle = 203, hide = false, hideInArena = false, unclamp = false, queueEye = true, buttonRing = true } },
+      collectorAngle = 203, clockSize = 9, hide = false, hideInArena = false, unclamp = false, queueEye = true, buttonRing = true } },
 }, "screen", "Minimap")
 ns.Settings:Register("minimap", {
   { key = "options.zoneText", kind = "check", label = "Show zone name", group = "visibility", scope = "look" },
   { key = "options.clock", kind = "check", label = "Show clock", group = "visibility", scope = "look" },
+  { key = "options.clockSize", kind = "slider", label = "Clock text size", min = 7, max = 18, step = 1,
+    group = "visibility", scope = "look" },
   { key = "options.calendar", kind = "check", label = "Show calendar", group = "visibility", scope = "look" },
   { key = "options.zoom", kind = "check", label = "Show zoom buttons", group = "visibility", scope = "look" },
   { key = "options.wheel", kind = "check", label = "Zoom with the mouse wheel", group = "visibility", scope = "look" },
@@ -124,8 +126,16 @@ local function placeClock(bar)
   if ticker then
     ticker:ClearAllPoints()
     ticker:SetPoint("CENTER", clock, "CENTER", 0, 0)
-    smaller(ticker, 3)
   end
+end
+
+local function clockSize()
+  local clock, ticker = _G["TimeManagerClockButton"], _G["TimeManagerClockTicker"]
+  if not clock or not ticker then return end
+  local path, _, flags = ticker:GetFont()
+  local size = opt("clockSize") or 9
+  if path then ticker:SetFont(path, size, flags) end
+  clock:SetSize(math.max(40, size * 4), math.max(16, size + 4))
 end
 
 local function placeTracking(bar)
@@ -284,6 +294,7 @@ function MinimapUI:Refresh()
   if not self.border then return end
   shown(_G["MinimapZoneTextButton"], opt("zoneText"))
   shown(_G["TimeManagerClockButton"], opt("clock"))
+  clockSize()
   shown(self.calendar, opt("calendar"))
   shown(_G["MinimapZoomIn"], opt("zoom"))
   shown(_G["MinimapZoomOut"], opt("zoom"))

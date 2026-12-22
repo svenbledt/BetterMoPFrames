@@ -278,4 +278,51 @@ function T.vehicle_spot_keeps_blizzards_height(load)
   assert(y == 1, "pet battle menu not lowered past the empty top: y=" .. tostring(y))
 end
 
+-- Players 2026-12-22: a setting to hide the micro menu and the bag bar.
+function T.micro_menu_can_be_hidden(load)
+  local a = boot(load)
+  a.ns.UF:Set("micromenu", "options.hide", true, "look")
+  for _, name in ipairs(MICRO) do
+    assert(a.G[name]:GetAlpha() == 0 and not a.G[name]:IsMouseEnabled(), name .. " still drawn or clickable")
+  end
+  a.ns.UF:Set("micromenu", "options.hide", false, "look")
+  assert(a.G.SpellbookMicroButton:GetAlpha() == 1 and a.G.SpellbookMicroButton:IsMouseEnabled(), "menu not back")
+end
+
+function T.hidden_micro_menu_shows_in_vehicle(load)
+  local inVehicle = false
+  local a = boot(load, function(a) a.G.UnitHasVehicleUI = function() return inVehicle end end)
+  a.ns.UF:Set("micromenu", "options.hide", true, "look")
+  inVehicle = true
+  a.G.MoveMicroButtons()
+  assert(a.G.CharacterMicroButton:GetAlpha() == 1, "vehicle bar lost its micro menu")
+  inVehicle = false
+  a.G.MoveMicroButtons()
+  assert(a.G.CharacterMicroButton:GetAlpha() == 0, "menu back after the vehicle despite the setting")
+end
+
+-- The options window and the editor panel both build their rows from Settings:For.
+function T.hide_switches_listed(load)
+  local a = boot(load)
+  for _, key in ipairs({ "micromenu", "bags" }) do
+    local found = false
+    for _, e in ipairs(a.ns.Settings:For(key)) do
+      if e.key == "options.hide" and e.kind == "check" then found = true end
+    end
+    assert(found, key .. " has no hide switch in options or editor")
+    assert(not a.ns.Extras.Is(key, "options.hide"), key .. " hide switch filed under Extras")
+  end
+end
+
+function T.bag_bar_can_be_hidden(load)
+  local a = boot(load)
+  a.ns.UF:Set("bags", "options.hide", true, "look")
+  local pack = a.G.MainMenuBarBackpackButton
+  assert(pack:GetAlpha() == 0 and not pack:IsMouseEnabled(), "backpack still drawn or clickable")
+  assert(a.G.CharacterBag0Slot:GetAlpha() == 0 and not a.G.CharacterBag0Slot:IsMouseEnabled(), "bag slot left")
+  assert(not a.ns.MicroArt.bagToggle:IsMouseEnabled(), "bag arrow still clickable")
+  assert(a.ns:SetProfile("B"))
+  assert(pack:GetAlpha() == 1 and pack:IsMouseEnabled(), "new profile kept the bags hidden")
+end
+
 return T

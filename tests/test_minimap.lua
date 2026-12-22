@@ -112,6 +112,19 @@ function T.calendar_keeps_gap_to_screen_edge(load)
   assert(x + 2 <= -6, "calendar too close to the screen edge: x=" .. tostring(x))
 end
 
+-- Players 2026-12-22: the clock text was too small to read.
+function T.clock_size_setting(load)
+  local a = boot(load)
+  local _, size = a.G.TimeManagerClockTicker:GetFont()
+  assert(size == 9, "default clock size changed: " .. tostring(size))
+  a.ns.UF:Set("minimap", "options.clockSize", 14, "look")
+  local path, big = a.G.TimeManagerClockTicker:GetFont()
+  assert(big == 14 and path == "Fonts\\FRIZQT__.TTF", "clock size not applied: " .. tostring(big))
+  assert(a.G.TimeManagerClockButton:GetWidth() >= 14 * 3.5, "clock button too narrow for the bigger text")
+  a.ns.UF:Reset("minimap")
+  assert(select(2, a.G.TimeManagerClockTicker:GetFont()) == 9, "reset kept the big clock")
+end
+
 -- Owner 2026-12-22: clock text sat off the bar's vertical centre.
 function T.clock_text_centred_on_bar(load)
   local a = boot(load)

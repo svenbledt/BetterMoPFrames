@@ -166,6 +166,7 @@ function MicroArt:Chain()
     end
   end
   if character then styleCharacter(character) end
+  self:ApplyHidden()
 end
 
 -- Bags ------------------------------------------------------------------------------------
@@ -276,11 +277,29 @@ function MicroArt:ApplyCollapse()
   if collapsed then self.bagToggle.tex:SetTexCoord(l, r, t, b) else self.bagToggle.tex:SetTexCoord(r, l, t, b) end
 end
 
+-- Alpha and mouse, not Hide: Blizzard shows these itself and carries the menu onto vehicle and pet battle bars.
+local function vanish(frame, hide)
+  if not frame then return end
+  frame:SetAlpha(hide and 0 or 1)
+  frame:EnableMouse(not hide)
+end
+
+function MicroArt:ApplyHidden()
+  if not ns.ActionBars:Active() then return end
+  local menu = ns.UF:Get("micromenu", "options.hide") == true and ns.ActionBars.MicroOwnSpot()
+  for _, name in ipairs(ORDER) do vanish(_G[name], menu) end
+  local bags = ns.UF:Get("bags", "options.hide") == true
+  vanish(_G["MainMenuBarBackpackButton"], bags)
+  for _, name in ipairs(SLOTS) do vanish(_G[name], bags) end
+  if self.bagToggle then self.bagToggle:EnableMouse(not bags) end
+end
+
 function MicroArt:Apply()
   if not ns.ActionBars:Active() then return end
   self:StyleMicro()
   self:Chain()
   self:StyleBags()
+  self:ApplyHidden()
 end
 
 ns:RegisterEvent("PLAYER_LOGIN", function()
@@ -331,6 +350,9 @@ end
 ns:RegisterEvent("UNIT_EXITED_VEHICLE", function(_, unit) if unit == "player" then MicroArt:WaitForOwnSpot() end end)
 
 for _, method in ipairs({ "Set", "Reset" }) do
-  hooksecurefunc(ns.UF, method, function(_, key) if key == "bags" then MicroArt:ApplyCollapse() end end)
+  hooksecurefunc(ns.UF, method, function(_, key)
+    if key == "bags" then MicroArt:ApplyCollapse() end
+    if key == "bags" or key == "micromenu" then MicroArt:ApplyHidden() end
+  end)
 end
-hooksecurefunc(ns.UF, "OnProfileChanged", function() MicroArt:ApplyCollapse() end)
+hooksecurefunc(ns.UF, "OnProfileChanged", function() MicroArt:ApplyCollapse() MicroArt:ApplyHidden() end)
