@@ -198,6 +198,11 @@ add({ "WorldMapFrame", "WorldMapDetailFrame", "WorldMapPositioningGuide", "World
   "WorldMapFrameMiniBorderRight", "WorldMapFrameTitle", "WorldMapFrameCloseButton", "WorldMapFrameSizeUpButton",
   "WorldMapShowDropDown", "WorldMapTitleButton", "WorldMap_ToggleSizeUp", "WorldMap_ToggleSizeDown",
   "WorldMapFrame_SetOpacity", "WorldMapFrame_Update" })
+-- World map extras: player arrow, group pins, zoom layers and the quest list (WorldMapFrame.xml, build 18414).
+add({ "WorldMapPlayerLower", "WorldMapPlayerUpper", "WorldMapButton", "WorldMapParty1", "WorldMapRaid1", "WorldMapRaid40",
+  "WorldMapUnit_Update", "WorldMapUnit_OnEnter", "WorldMapTooltip", "WorldMapBlobFrame", "WorldMapPOIFrame",
+  "ScenarioPOIFrame", "WorldMapArchaeologyDigSites", "WorldMapFrameAreaFrame", "WorldMapBossButtonFrame",
+  "WorldMapQuestScrollFrame", "WorldMapFrame_SetQuestMapView", "WorldMapFrame_SetFullMapView" })
 
 -- The spellbook Spellbook/ restyles in place (FrameXML SpellBookFrame.xml/.lua, build 18414).
 add({ "SpellBookFrameInset", "SpellBookFrameTopTileStreaks", "SpellBookPage1", "SpellBookPage2", "SpellBookPageText",

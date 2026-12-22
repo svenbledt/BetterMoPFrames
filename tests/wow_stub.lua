@@ -89,6 +89,7 @@ function M.newWorld()
     function t:GetDrawLayer() return self.layer, self.sublevel end
     function t:SetVertexColor(r, g, b) self.vertex = { r, g, b } end
     function t:GetVertexColor() return unpack(self.vertex or { 1, 1, 1 }) end
+    function t:SetRotation(radians) self.rotation = radians end
     function t:SetDesaturated(on) self.desaturated = on and true or false end
     return t
   end

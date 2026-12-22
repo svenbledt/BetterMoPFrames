@@ -20,6 +20,7 @@ local function cursorPoint()
   if x < 0 or x > 1 or y < 0 or y > 1 then return end
   return x, y
 end
+UI.CursorMapPoint = cursorPoint
 
 local function coordsTick(_, elapsed)
   Coords.since = Coords.since + elapsed

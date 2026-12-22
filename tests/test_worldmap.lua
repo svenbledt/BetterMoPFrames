@@ -19,6 +19,7 @@ local function worldMap(a)
   G.WORLDMAP_WINDOWED_SIZE, G.WORLDMAP_QUESTLIST_SIZE, G.WORLDMAP_FULLMAP_SIZE = 0.573, 0.691, 1.0
   G.WORLDMAP_POI_FRAMELEVEL, G.WORLDMAP_WORLD_ID, G.WORLDMAP_COSMIC_ID = 100, 0, -1
   G.WORLDMAP_SETTINGS = { opacity = 0, locked = true, size = 0.691 }
+  G.WORLDMAP_FULLMAP_SIZE = 1.0
   G.WORLD_MAP = "World Map"
   local f = w:MakeFrame("WorldMapFrame")
   f:SetFrameLevel(87)
@@ -31,7 +32,51 @@ local function worldMap(a)
   local detail = w:MakeFrame("WorldMapDetailFrame")
   detail:SetSize(1002, 668)
   detail.rect = { 100, 300, 1002, 668 }
-  w:MakeFrame("WorldMapButton"):SetSize(1002, 668)
+  detail.parent = f
+  local mapButton = G.CreateFrame("Button", "WorldMapButton", f)
+  mapButton:SetSize(1002, 668)
+  mapButton:SetPoint("TOPLEFT", detail, "TOPLEFT", 0, 0)
+  -- The canvas layers WorldMapFrame.xml anchors to the detail frame, and the units on the map button.
+  for _, name in ipairs({ "WorldMapBlobFrame", "ScenarioPOIFrame", "WorldMapPOIFrame", "WorldMapArchaeologyDigSites",
+    "WorldMapBossButtonFrame", "WorldMapQuestScrollFrame" }) do
+    local layer = G.CreateFrame("Frame", name, f)
+    layer:SetPoint("TOPLEFT", detail, "TOPLEFT", 0, 0)
+  end
+  G.WorldMapQuestScrollFrame:SetSize(283, 670)
+  G.WorldMapQuestScrollFrame:Hide()
+  G.CreateFrame("Frame", "WorldMapFrameAreaFrame", mapButton):SetPoint("TOP", mapButton, "TOP", 0, -10)
+  local function unit(name)
+    local u = G.CreateFrame("Frame", name, mapButton)
+    u:SetSize(16, 16)
+    u.icon = u:CreateTexture(name .. "Icon", "ARTWORK")
+    u.icon:SetTexture("Interface\\Minimap\\PartyRaidBlips")
+    u:Hide()
+    return u
+  end
+  for _, name in ipairs({ "WorldMapPlayerLower", "WorldMapPlayerUpper" }) do
+    unit(name).icon:SetTexture("Interface\\WorldMap\\WorldMapArrow")
+    G[name].unit = "player"
+  end
+  G.MAX_PARTY_MEMBERS, G.MAX_RAID_MEMBERS = 4, 40
+  for i = 1, 4 do unit("WorldMapParty" .. i).unit = "party" .. i end
+  for i = 1, 40 do unit("WorldMapRaid" .. i) end
+  G.WorldMapUnit_Update = function(self)
+    if G.PlayerIsPVPInactive(self.unit or self.name) then self.icon:SetVertexColor(0.5, 0.2, 0.8)
+    else self.icon:SetVertexColor(1, 1, 1) end
+  end
+  G.WorldMapTooltip = G.CreateFrame("GameTooltip", "WorldMapTooltip")
+  local tipLine = w:MakeFontString("WorldMapTooltipTextLeft1")
+  G.WorldMapTooltipTextLeft1 = tipLine
+  G.WorldMapTooltip.SetText = function(_, text) tipLine:SetText(text) end
+  G.WorldMapUnit_OnEnter = function(self) G.WorldMapTooltip:SetText(G.UnitName(self.unit)) end
+  G.PlayerIsPVPInactive = function(who) return w.afk == who end
+  G.UnitInParty = function(u) return w.subgroup and w.subgroup[u] or false end
+  G.RAID_CLASS_COLORS = { MAGE = { r = 0.25, g = 0.78, b = 0.92 }, WARRIOR = { r = 0.78, g = 0.61, b = 0.43 } }
+  G.CLASS_ICON_TCOORDS = { MAGE = { 0.25, 0.5, 0, 0.25 }, WARRIOR = { 0, 0.25, 0, 0.25 } }
+  G.GetPlayerFacing = function() return w.facing or 0 end
+  G.GetCurrentMapAreaID = function() return w.map.area or 4 end
+  G.WorldMapFrame_SetQuestMapView = function() end
+  G.WorldMapFrame_SetFullMapView = function() end
   local close = button(a, "WorldMapFrameCloseButton", f, CLOSE_UP)
   close:SetPoint("TOPRIGHT", guide, "TOPRIGHT", 4, 4)
   local down = button(a, "WorldMapFrameSizeDownButton", f, "Interface\\Buttons\\UI-Panel-SmallerButton-Up")
@@ -49,8 +94,14 @@ local function worldMap(a)
     up:SetAlpha(alpha)
     close:SetAlpha(alpha)
   end
+  local function scaleCanvas(size)
+    for _, name in ipairs({ "WorldMapDetailFrame", "WorldMapButton", "WorldMapBlobFrame", "ScenarioPOIFrame",
+      "WorldMapFrameAreaFrame" }) do G[name]:SetScale(size) end
+  end
   G.WorldMap_ToggleSizeUp = function()
     G.WORLDMAP_SETTINGS.size = G.WORLDMAP_QUESTLIST_SIZE
+    scaleCanvas(G.WORLDMAP_QUESTLIST_SIZE)
+    G.WorldMapQuestScrollFrame:Show()
     down:Show()
     up:Hide()
     left:Hide()
@@ -63,6 +114,8 @@ local function worldMap(a)
   end
   G.WorldMap_ToggleSizeDown = function()
     G.WORLDMAP_SETTINGS.size = G.WORLDMAP_WINDOWED_SIZE
+    scaleCanvas(G.WORLDMAP_WINDOWED_SIZE)
+    G.WorldMapQuestScrollFrame:Hide()
     down:Hide()
     up:Show()
     left:Show()
@@ -136,7 +189,9 @@ function T.windowed_map_gets_retail_chrome(load)
   assert(ok, "no retail frame on the windowed map: " .. tostring(why))
   local border = a.ns.WorldMapUI.border
   local p, rel = border:GetPoint(1)
-  assert(p == "TOPLEFT" and rel == G.WorldMapDetailFrame, "chrome not hung off the map canvas")
+  local canvas = a.ns.WorldMapUI.canvas
+  local _, crel = canvas:GetPoint(1)
+  assert(p == "TOPLEFT" and rel == canvas and crel == G.WorldMapDetailFrame, "chrome not hung off the map canvas")
   assert(G.WorldMapFrameMiniBorderLeft:GetAlpha() == 0 and G.WorldMapFrameMiniBorderRight:GetAlpha() == 0,
     "stock windowed border still drawn")
   local close = G.WorldMapFrameCloseButton
@@ -271,6 +326,23 @@ function T.map_fades_while_moving(load)
   a.world.speed = 7
   fade.frame.scripts.OnUpdate(fade.frame, 1)
   assert(a.G.WorldMapFrame:GetAlpha() == 1, "faded with the option off")
+end
+
+function T.player_arrow_is_retail_and_turns(load)
+  local a = boot(load)
+  local G = a.G
+  local arrow = a.ns.WorldMapUI.arrow
+  assert(G.WorldMapPlayerLower.icon:GetAlpha() == 0 and G.WorldMapPlayerUpper.icon:GetAlpha() == 0,
+    "stock arrow still drawn")
+  local tex = arrow.textures[1]
+  assert(tex:GetTexture():find("WorldMap\\poi-player", 1, true), "arrow not the retail art")
+  assert(tex:IsShown() and tex:GetWidth() == 36, "arrow not shown at retail size")
+  a.world.facing = 1.25
+  arrow.driver.scripts.OnUpdate(arrow.driver, 0.01)
+  assert(tex.rotation == 1.25 and arrow.textures[2].rotation == 1.25, "arrow not turned to the facing")
+  a.ns.UF:Set("worldmap", "options.arrow", false, "look")
+  assert(G.WorldMapPlayerLower.icon:GetAlpha() == 1 and not tex:IsShown(), "stock arrow not back with the option off")
+  assert(not arrow.driver:IsShown(), "arrow driver still running with the option off")
 end
 
 return T
