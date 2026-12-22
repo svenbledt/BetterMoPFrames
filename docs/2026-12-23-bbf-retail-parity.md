@@ -52,3 +52,6 @@ centred and moved names (Settings).
   (5.4.8 gives NPCs no role). One power colour applies to flat bar textures (retail art carries its own colour).
 - Step 4 done: healer icon (group role, arena spec, own spec; others unknown on 5.4.8), Maelstrom Weapon pips
   (stock combo point art tinted blue, off by default, own UNIT_AURA frame only while on).
+- Step 5 (part): big debuffs (`UnitFrames/BigDebuffs.lua`): own list of 5.4.8 aura IDs, each checked against
+  the 5.4.8 spell data (Survival Instincts' real aura is 50322). No cooldown swipe (a Cooldown frame would draw
+  over the frame art) and no interrupt lockouts (would need the combat log on the bus).

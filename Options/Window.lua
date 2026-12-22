@@ -111,11 +111,11 @@ end
 
 -- Owner 2026-12-23: long frame pages split into sub-tabs; a group missing here gets a tab of its own.
 local SUBTABS = {
-  { key = "look", label = "Look", groups = { position = true, size = true, color = true, style = true } },
+  { key = "look", label = "Look", groups = { position = true, size = true, color = true, colors = true, style = true } },
   { key = "text", label = "Text", groups = { text = true } },
   { key = "features", label = "Indicators", groups = { features = true } },
   { key = "visibility", label = "Visibility", groups = { visibility = true } },
-  { key = "auras", label = "Auras", groups = { filter = true, sort = true, glow = true, lists = true } },
+  { key = "auras", label = "Auras", groups = { bigdebuffs = true, filter = true, sort = true, glow = true, lists = true } },
   { key = "keys", label = "Key presses", groups = { keys = true } },
 }
 local TAB_OF = {}

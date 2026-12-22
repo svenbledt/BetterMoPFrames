@@ -8,6 +8,7 @@ local TESTS = {
   "test_pixel_border",
   "test_smooth_bars",
   "test_bbf_phase2",
+  "test_bigdebuffs",
   "test_micro",
   "test_minimap",
   "test_chat",
