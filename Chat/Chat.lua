@@ -232,7 +232,7 @@ end
 
 local function tellTarget(msg)
   if not UnitIsPlayer("target") then
-    print("|cff3fa7ffBetterMoPFrames|r: /tt needs a player target.")
+    print("|cff3fa7ffBetterMoPFrames|r: /wtarget needs a player target.")
     return
   end
   local name, realm = UnitName("target")
@@ -247,7 +247,7 @@ function ChatUI:Build()
   if opt("skin") then self:ApplySkin() end
   local addFilter = _G["ChatFrame_AddMessageEventFilter"]
   for _, event in ipairs(URL_EVENTS) do addFilter(event, urlFilter) end
-  SLASH_BETTERMOPFRAMESTT1 = "/tt"
+  SLASH_BETTERMOPFRAMESTT1 = "/wtarget"
   SlashCmdList.BETTERMOPFRAMESTT = tellTarget
   self:Refresh()
 end

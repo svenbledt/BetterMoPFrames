@@ -120,6 +120,7 @@ end
 function T.tt_whispers_target(load)
   local a = boot(load)
   a.targetName, a.targetRealm = "Friend", "Other"
+  assert(a.G.SLASH_BETTERMOPFRAMESTT1 == "/wtarget", "command not /wtarget (Details' TinyThreat owns /tt)")
   a.G.SlashCmdList.BETTERMOPFRAMESTT("hi there")
   local s = a.sent[1]
   assert(s and s[1] == "hi there" and s[2] == "WHISPER" and s[3] == "Friend-Other", "/tt did not whisper the target")
