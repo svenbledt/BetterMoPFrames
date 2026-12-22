@@ -68,3 +68,4 @@ Each section's own list (more detail) is in the port's doc page under `docs/2026
 34. Collections (Shift+P): Toy Box, Heirlooms and Appearances tabs wear the same retail tab art as Mounts and Pet Journal, in one strip 1 px apart; switching tabs keeps the selected look; turning "Retail tabs" off puts all five back to stock.
 35. Nameplate casts keep their art colour: normal casts gold, uninterruptible ones (shield shown, e.g. Crypt Crawler's Crypt Scarabs) grey-white, not green.
 36. Uninterruptible enemy casts: the small shield sits where the spell icon is (icon hidden meanwhile), not under the bar.
+37. Enemy cast start: no single frame with the bar lower/wider and a big shield; the first frame already shows our layout.

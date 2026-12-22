@@ -178,6 +178,30 @@ function T.uninterruptible_shield_takes_the_icon_slot(load)
   assert(icon:GetAlpha() == 1, "icon stayed hidden on an interruptible cast")
 end
 
+-- Owner 2026-12-23: one frame of the client's own layout when a cast starts (bar lower and wider, big shield).
+-- The client re-lays its cast bar after OnShow; the next value tick must put ours back.
+function T.client_cast_layout_undone_on_the_next_tick(load)
+  local a = boot(load)
+  local plate = styledPlate(a, 1)
+  local cast, shield, icon, health = plate.parts.cast, plate.parts.shield, plate.parts.icon, plate.parts.health
+  cast:SetMinMaxValues(0, 2)
+  shield:Show()
+  cast:GetScript("OnShow")(cast)
+  local w, h = cast:GetWidth(), cast:GetHeight()
+  cast:ClearAllPoints()
+  cast:SetPoint("TOP", plate, "BOTTOM", 0, -20)
+  cast:SetSize(w + 40, h + 6)
+  shield:ClearAllPoints()
+  shield:SetPoint("LEFT", cast, "LEFT", -30, 0)
+  shield:SetSize(32, 32)
+  cast:SetValue(0.1)
+  local _, rel = cast:GetPoint(1)
+  assert(cast:GetNumPoints() == 1 and rel == health, "cast bar left where the client put it")
+  assert(cast:GetWidth() == w and cast:GetHeight() == h, "cast bar kept the client's size")
+  local _, srel = shield:GetPoint(1)
+  assert(srel == icon and math.abs(shield:GetHeight() - icon:GetHeight()) < 0.01, "shield kept the client's layout")
+end
+
 function T.cast_icon_and_name_under_bar(load)
   local a = boot(load)
   local plate = styledPlate(a, 1)

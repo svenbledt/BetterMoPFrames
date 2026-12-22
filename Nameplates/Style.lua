@@ -238,6 +238,27 @@ function Style.Layout(p)
   castState(p)
 end
 
+-- The client re-lays its cast bar (spot, size, shield) after OnShow, which showed for one frame: every
+-- value tick checks ours is still in place, and only re-lays what the client moved.
+local function castGuard(p)
+  local cast, health, icon, shield = p.cast, p.health, p.icon, p.shield
+  local _, rel = cast:GetPoint(1)
+  local castH = get("plateCast", "size.height")
+  if cast:GetNumPoints() ~= 1 or rel ~= health or off(cast:GetWidth(), health:GetWidth())
+    or off(cast:GetHeight(), castH) then
+    cast:ClearAllPoints()
+    cast:SetPoint("TOP", health, "BOTTOM", 0, -CAST_GAP)
+    cast:SetSize(health:GetWidth(), castH)
+    A.LayoutSlice(p.castFrame, "castFrame", cast, cast:GetWidth(), castH, CAST_PAD, CAST_PAD, CAST_PAD, CAST_PAD)
+    castIcon(p)
+    return
+  end
+  if not (icon and shield) then return end
+  local _, iconRel = icon:GetPoint(1)
+  local _, shieldRel = shield:GetPoint(1)
+  if iconRel ~= cast or shieldRel ~= icon or off(shield:GetHeight(), icon:GetHeight()) then castIcon(p) end
+end
+
 function Style.Apply(plate, p)
   for _, region in ipairs({ p.threat, p.border, p.highlight, p.castBorder }) do
     if region then region:SetTexture(nil) end
@@ -281,8 +302,12 @@ function Style.Apply(plate, p)
   p.cast:HookScript("OnShow", function()
     p.castLast, p.channeling = nil, nil
     castState(p)
+    castGuard(p)
   end)
-  p.cast:HookScript("OnValueChanged", function(_, value) castProgress(p, value) end)
+  p.cast:HookScript("OnValueChanged", function(_, value)
+    castGuard(p)
+    castProgress(p, value)
+  end)
   plate:HookScript("OnShow", function()
     Style.Size(plate, p)
     Style.Layout(p)
