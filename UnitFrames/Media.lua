@@ -40,13 +40,55 @@ function Media.Choices(kind, first)
 end
 
 ns.UF:RegisterSkin({ key = "media", module = "Media", label = "Fonts and textures",
-  defaults = { options = { font = "", barTexture = "" } } })
+  defaults = { options = { font = "", barTexture = "",
+    customReaction = false, reactionFriendly = { 0, 1, 0 }, reactionNeutral = { 1, 1, 0 }, reactionHostile = { 1, 0, 0 },
+    npcColors = false, npcBoss = { 1, 0.5, 0 }, npcRare = { 0.8, 0.4, 1 }, npcElite = { 1, 0.82, 0 },
+    npcMinus = { 0.6, 0.6, 0.6 }, oneClassColor = false, classColor = { 0.3, 0.6, 1 },
+    onePowerColor = false, powerColor = { 0, 0.5, 1 },
+    raidBackground = false, raidBackgroundColor = { 0.1, 0.1, 0.1 } } } })
 ns.Settings:Register("media", {
   { key = "options.font", kind = "select", label = "Font", choices = Media.Choices("font", "Default (each text's own)"),
     group = "text", scope = "look" },
   { key = "options.barTexture", kind = "select", label = "Bar texture (GCD, personal resource, tooltip)",
     choices = Media.Choices("statusbar", "Default"), group = "color", scope = "look" },
 })
+
+-- BBF healthbarColor.lua (from BetterBlizzFrames): own colours for bars set to Class or Reaction colour.
+local function check(key, label) return { key = "options." .. key, kind = "check", label = label, group = "colors", scope = "look" } end
+local function swatch(key, label) return { key = "options." .. key, kind = "color", label = label, group = "colors", scope = "look" } end
+ns.Settings:Register("media", {
+  check("customReaction", "Own reaction colours"), swatch("reactionFriendly", "Friendly"),
+  swatch("reactionNeutral", "Neutral"), swatch("reactionHostile", "Hostile"),
+  check("npcColors", "Colour NPCs by rank"), swatch("npcBoss", "Boss"), swatch("npcRare", "Rare elite"),
+  swatch("npcElite", "Elite"), swatch("npcMinus", "Minor"),
+  check("oneClassColor", "One colour for every class"), swatch("classColor", "Class colour"),
+  check("onePowerColor", "One colour for every power (flat textures)"), swatch("powerColor", "Power colour"),
+  check("raidBackground", "Raid-style frame background colour"), swatch("raidBackgroundColor", "Background"),
+})
+
+local function colorOpt(key)
+  local c = ns.UF:Get("media", "options." .. key)
+  return type(c) == "table" and { c[1], c[2], c[3] } or nil
+end
+local function colorsOn(key) return ns.UF.db ~= nil and ns.UF:Get("media", "options." .. key) == true end
+local RANK = { worldboss = "npcBoss", rareelite = "npcRare", elite = "npcElite", minus = "npcMinus" }
+
+ns.UF.CustomColors = {
+  class = function() if colorsOn("oneClassColor") then return colorOpt("classColor") end end,
+  reaction = function(unit)
+    if not unit then return nil end
+    if colorsOn("npcColors") and not UnitIsPlayer(unit) then
+      local rank = RANK[UnitClassification(unit) or ""]
+      if rank then return colorOpt(rank) end
+    end
+    if not colorsOn("customReaction") then return nil end
+    local reaction = UnitReaction(unit, "player")
+    if not reaction then return nil end
+    return colorOpt(reaction >= 5 and "reactionFriendly" or reaction == 4 and "reactionNeutral" or "reactionHostile")
+  end,
+  power = function() if colorsOn("onePowerColor") then return colorOpt("powerColor") end end,
+  raidBackground = function() if colorsOn("raidBackground") then return colorOpt("raidBackgroundColor") end end,
+}
 
 function Media.Font(fallback)
   return Media.Path("font", ns.UF:Get("media", "options.font")) or fallback

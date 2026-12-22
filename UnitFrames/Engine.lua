@@ -331,14 +331,23 @@ local function barTexture(skin, name, index, state)
   return UF:Get(skin.key, base .. "powerTextures.MANA")
 end
 
+local function custom(kind, unit)
+  local fn = UF.CustomColors and UF.CustomColors[kind]
+  return fn and fn(unit)
+end
+
 local function classColor(unit)
   if not unit or not UnitIsPlayer(unit) then return nil end
+  local own = custom("class", unit)
+  if own then return own end
   local _, class = UnitClass(unit)
   local c = class and RAID_CLASS_COLORS[class]
   return c and { c.r, c.g, c.b }
 end
 
 local function reactionColor(unit)
+  local own = custom("reaction", unit)
+  if own then return own end
   local reaction = unit and UnitReaction(unit, "player")
   local c = reaction and FACTION_BAR_COLORS[reaction]
   return c and { c.r, c.g, c.b }
@@ -351,6 +360,8 @@ local FLAT_HEALTH = { 0, 1, 0 }
 local function flatColor(skin, name, index)
   local unit = UF:Get(skin.key, "bars." .. name .. ".powerUnit")
   if not unit then return FLAT_HEALTH end
+  local own = custom("power")
+  if own then return own end
   local _, token = UnitPowerType(concrete(unit, index))
   local c = token and PowerBarColor and PowerBarColor[token]
   return c and { c.r, c.g, c.b } or { 0, 0, 1 }

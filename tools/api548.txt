@@ -133,3 +133,5 @@ DebuffTypeColor BuffFrame_Update
 CompactUnitFrame_UpdateSelectionHighlight DefaultCompactUnitFrameSetup
 # FrameXML-18414 ChatFrame.lua:3976-3996,4338,4609-4614 (send path, languages)
 GetNumLanguages GetLanguageByIndex ChatEdit_SetLastToldTarget SubstituteChatMessageBeforeSend
+# FrameXML-18414 UIParent.lua:103; driven the same way by AceGUI's ColorPicker widget running on this client
+ColorPickerFrame

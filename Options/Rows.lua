@@ -17,6 +17,8 @@ local function makeRow(parent, skinKey, entry)
     row = ns.W.Slider(parent, entry.label, entry.min, entry.max, entry.step, changed, { zeroLabel = entry.zeroLabel })
   elseif entry.kind == "check" then
     row = ns.W.Check(parent, entry.label, changed)
+  elseif entry.kind == "color" then
+    row = ns.W.Color(parent, entry.label, changed)
   elseif entry.kind == "list" then
     row = ns.W.List(parent, entry.label, entry.flags or {}, changed, entry.parse)
   else
@@ -33,7 +35,7 @@ local function makeRow(parent, skinKey, entry)
 end
 
 local GROUP_TITLES = {
-  position = "Position", text = "Text", color = "Colours", visibility = "Visibility", castbar = "Castbar",
+  position = "Position", text = "Text", color = "Colours", colors = "Bar colours", visibility = "Visibility", castbar = "Castbar",
   keys = "Key presses", features = "Features", style = "Frame style", size = "Size", filter = "Filters", sort = "Order", glow = "Glows",
   lists = "Aura lists",
 }

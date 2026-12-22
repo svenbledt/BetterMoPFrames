@@ -73,6 +73,49 @@ function W.Check(parent, text, onChange)
   return f
 end
 
+-- value = { r, g, b }; the swatch opens 5.4.8's ColorPickerFrame the way AceGUI's colour widget does here.
+function W.Color(parent, text, onChange)
+  local f = row(parent, text)
+  local current = { 1, 1, 1 }
+  local swatch = CreateFrame("Button", nil, f)
+  swatch:SetSize(20, 20)
+  swatch:SetPoint("LEFT", f, "LEFT", LABEL_W, 0)
+  local edge = swatch:CreateTexture(nil, "BACKGROUND")
+  edge:SetAllPoints(swatch)
+  edge:SetTexture(0, 0, 0, 1)
+  local fill = swatch:CreateTexture(nil, "ARTWORK")
+  fill:SetPoint("TOPLEFT", swatch, "TOPLEFT", 2, -2)
+  fill:SetPoint("BOTTOMRIGHT", swatch, "BOTTOMRIGHT", -2, 2)
+  fill:SetTexture(1, 1, 1, 1)
+  f.swatch, f.fill = swatch, fill
+  function f:SetValue(v)
+    if type(v) ~= "table" then return end
+    current = { v[1], v[2], v[3] }
+    fill:SetVertexColor(current[1], current[2], current[3])
+  end
+  function f:GetValue() return current end
+  swatch:SetScript("OnClick", function()
+    local picker = ColorPickerFrame
+    if not picker then return end
+    picker:Hide()
+    local before = { current[1], current[2], current[3] }
+    picker.hasOpacity, picker.opacityFunc = false, nil
+    picker.func = function()
+      local r, g, b = picker:GetColorRGB()
+      f:SetValue({ r, g, b })
+      onChange({ r, g, b })
+    end
+    picker.cancelFunc = function()
+      f:SetValue(before)
+      onChange(before)
+    end
+    picker:SetColorRGB(before[1], before[2], before[3])
+    picker:SetFrameStrata("FULLSCREEN_DIALOG")
+    picker:Show()
+  end)
+  return f
+end
+
 -- Rows are shared by every menu, so each open repaints all of them: previews on, the rest cleared.
 local paintPreviews
 function paintPreviews(previews)

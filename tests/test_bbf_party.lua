@@ -156,7 +156,7 @@ local function raidWorld(a)
   local w, G = a.world, a.G
   local unit = w:MakeFrame("CompactRaidFrame1", true)
   unit.name, unit.roleIcon, unit.aggroHighlight = w:MakeFontString(), w:MakeTexture(), w:MakeTexture()
-  unit.selectionHighlight = w:MakeTexture()
+  unit.selectionHighlight, unit.background = w:MakeTexture(), w:MakeTexture()
   unit.healthBar, unit.powerBar = w:MakeFrame(nil), w:MakeFrame(nil)
   w.unit = unit
   for _, fn in ipairs({ "CompactUnitFrame_UpdateName", "CompactUnitFrame_UpdateRoleIcon",
@@ -394,6 +394,19 @@ function T.raid_name_alignment_and_offset(load)
   assert(u.name.justify == "CENTER", "name not centred")
   local _, _, _, _, y = u.name:GetPoint(1)
   assert(y == -7, "name not moved down: " .. tostring(y))
+end
+
+-- BBF changePartyRaidFrameBackgroundColor: the compact frames' background tint.
+function T.raid_background_colour(load)
+  local a = boot(load, raidWorld)
+  local u = a.world.unit
+  set(a, "media", "options.raidBackground", true, "look")
+  set(a, "media", "options.raidBackgroundColor", { 0.2, 0, 0 }, "look")
+  a.G.DefaultCompactUnitFrameSetup(u)
+  assert(u.background.vertex[1] == 0.2, "raid background not tinted")
+  set(a, "media", "options.raidBackground", false, "look")
+  a.G.DefaultCompactUnitFrameSetup(u)
+  assert(u.background.vertex[1] == 1, "tint not given back")
 end
 
 return T

@@ -104,4 +104,36 @@ function T.absorb_text_uses_the_frame_font(load)
   assert(flags == "OUTLINE", "absorb text not outlined")
 end
 
+-- BBF healthbarColor.lua: own reaction colours, NPC rank colours, one class colour.
+function T.custom_health_colours(load)
+  local a = boot(load, function(a)
+    a.G.UnitReaction = function() return a.reaction or 2 end
+    a.G.UnitIsPlayer = function() return a.isPlayer == true end
+    a.G.UnitClass = function() return "Mage", "MAGE" end
+    a.G.RAID_CLASS_COLORS = { MAGE = { r = 0.4, g = 0.8, b = 0.9 } }
+    a.G.FACTION_BAR_COLORS = { [2] = { r = 1, g = 0, b = 0 }, [4] = { r = 1, g = 1, b = 0 }, [5] = { r = 0, g = 1, b = 0 } }
+  end)
+  local UF, G = a.ns.UF, a.G
+  local bar = G.TargetFrameHealthBar
+  local function color() return bar.statusBarColor[1], bar.statusBarColor[2], bar.statusBarColor[3] end
+  UF:Set("target", "bars.TargetFrameHealthBar.colorMode", "class", "look")
+  assert(color() == 1, "stock hostile red expected first")
+  UF:Set("media", "options.customReaction", true, "look")
+  UF:Set("media", "options.reactionHostile", { 0.5, 0, 0.5 }, "look")
+  UF:Set("target", "bars.TargetFrameHealthBar.colorMode", "reaction", "look")
+  local r, g, b = color()
+  assert(r == 0.5 and b == 0.5, "own hostile colour not used")
+  a.G.UnitClassification = function() return "worldboss" end
+  UF:Set("media", "options.npcColors", true, "look")
+  UF:Set("media", "options.npcBoss", { 1, 0.5, 0 }, "look")
+  r, g = color()
+  assert(r == 1 and g == 0.5, "boss colour not used")
+  a.isPlayer = true
+  UF:Set("target", "bars.TargetFrameHealthBar.colorMode", "class", "look")
+  UF:Set("media", "options.oneClassColor", true, "look")
+  UF:Set("media", "options.classColor", { 0.1, 0.2, 0.3 }, "look")
+  r, g, b = color()
+  assert(r == 0.1 and b == 0.3, "single class colour not used")
+end
+
 return T

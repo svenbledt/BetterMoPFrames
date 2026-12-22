@@ -116,6 +116,12 @@ function Raid.Setup(frame)
   if not isCompactName(frame) then return end
   units[frame] = true
   layoutBorder(frame)
+  local bg, c = frame.background, ns.UF.CustomColors and ns.UF.CustomColors.raidBackground()
+  if bg and (c or bg.bmfTinted) then
+    local t = c or { 1, 1, 1 }
+    bg:SetVertexColor(t[1], t[2], t[3])
+    bg.bmfTinted = c ~= nil or nil
+  end
   placeName(frame)
 end
 
@@ -219,6 +225,6 @@ ns:RegisterEvent("ADDON_LOADED", function(_, addon)
   if addon == "Blizzard_CompactRaidFrames" and ns.UF.enabled then Raid.Refresh() end
 end)
 for _, method in ipairs({ "Set", "Reset" }) do
-  hooksecurefunc(ns.UF, method, function(_, key) if key == "raid" then Raid.Refresh() end end)
+  hooksecurefunc(ns.UF, method, function(_, key) if key == "raid" or key == "media" then Raid.Refresh() end end)
 end
 hooksecurefunc(ns.UF, "OnProfileChanged", Raid.Refresh)

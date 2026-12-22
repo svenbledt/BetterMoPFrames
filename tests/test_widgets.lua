@@ -134,4 +134,23 @@ function T.window_closes_on_escape(load)
   assert(found, "window not in UISpecialFrames")
 end
 
+-- A colour row: a swatch that opens 5.4.8's ColorPickerFrame and reports {r, g, b}.
+function T.color_swatch_opens_the_picker(load)
+  local a, W = boot(load)
+  local picker = a.world:MakeFrame("ColorPickerFrame")
+  picker:Hide()
+  function picker:SetColorRGB(r, g, b) self.rgb = { r, g, b } end
+  function picker:GetColorRGB() return unpack(self.rgb) end
+  local got
+  local row = W.Color(a.G.UIParent, "Hostile", function(v) got = v end)
+  row:SetValue({ 1, 0, 0 })
+  row.swatch:Click()
+  assert(picker:IsShown() and picker.rgb[1] == 1, "picker not opened on the current colour")
+  picker.rgb = { 0, 0.5, 1 }
+  picker.func()
+  assert(got and got[2] == 0.5 and got[3] == 1, "picked colour not reported")
+  picker.cancelFunc()
+  assert(got[1] == 1 and got[2] == 0, "cancel did not give the old colour back")
+end
+
 return T

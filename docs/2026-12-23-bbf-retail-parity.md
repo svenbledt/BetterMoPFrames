@@ -47,3 +47,6 @@ centred and moved names (Settings).
   is one string, so there are no left/right texts to swap), raid target highlight (5.4.8's own aggro/target pieces
   and preset colours, no colour picker kind exists), raid pixel border, raid name alignment and height.
   Level text tweaks move to step 5 with icon tweaks (same BBF option set).
+- Step 4 (part): bar colours on the Fonts and textures page, with a new `color` setting kind (swatch → 5.4.8
+  ColorPickerFrame). They apply to bars whose Health colour is Class or Reaction; NPC melee/caster colours skipped
+  (5.4.8 gives NPCs no role). One power colour applies to flat bar textures (retail art carries its own colour).
