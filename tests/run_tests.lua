@@ -24,6 +24,7 @@ local TESTS = {
   "test_professions",
   "test_spellbook",
   "test_dialogs",
+  "test_darkmode",
   "test_nameplates",
   "test_auras",
   "test_profiles",
@@ -74,6 +75,7 @@ local UI_DIRS = {
   "Professions/",
   "Spellbook/",
   "Dialogs/",
+  "DarkMode/",
 }
 local function uiModule(path)
   for _, dir in ipairs(UI_DIRS) do

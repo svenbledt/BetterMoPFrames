@@ -90,6 +90,8 @@ Dialogs\Inspect.lua
 Dialogs\Trade.lua
 Dialogs\Mail.lua
 Dialogs\Merchant.lua
+DarkMode\DarkMode.lua
+DarkMode\Targets.lua
 
 Options\ForeverUI\Shim.lua
 Options\ForeverUI\menu.lua

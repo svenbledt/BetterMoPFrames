@@ -7,6 +7,8 @@ local _, ns = ...
 
 local Chrome = {}
 ns.Chrome = Chrome
+-- Every owner's nine-slice pieces, from Apply and ApplyLayout alike, for dark mode to tint.
+Chrome.layouts = setmetatable({}, { __mode = "k" })
 
 local function media(file) return ns.UF.Media("Windows\\" .. file) end
 local METAL, METAL_H, METAL_V = media("uiframemetal2x"), media("uiframemetalhorizontal2x"), media("uiframemetalvertical2x")
@@ -156,6 +158,7 @@ function Chrome.ApplyLayout(owner, layoutName, pieces)
     tex:SetPoint(near[1], pieces[near[2]], near[3], spec.x or 0, spec.y or 0)
     tex:SetPoint(far[1], pieces[far[2]], far[3], spec.x1 or 0, spec.y1 or 0)
   end
+  Chrome.layouts[owner] = pieces
   return pieces
 end
 
