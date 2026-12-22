@@ -412,4 +412,98 @@ function T.group_pin_tooltip_names_in_class_colour(load)
   assert(text == "|cff3fc6eaJaina|r |cffb3b3b325%|r", "tooltip " .. tostring(text))
 end
 
+-- Cursor at the canvas centre, wheel turned over the map button.
+local function wheel(a, delta)
+  a.world.cx, a.world.cy = 100 + 501, 300 + 334
+  local b = a.G.WorldMapButton
+  b.scripts.OnMouseWheel(b, delta)
+end
+
+function T.zoom_scales_canvas_inside_the_frozen_clip(load)
+  local a = boot(load)
+  local G, UI = a.G, a.ns.WorldMapUI
+  assert(G.WorldMapButton.wheel, "map does not take the mouse wheel")
+  wheel(a, 1)
+  local zoom, canvas = UI.zoom, UI.canvas
+  assert(zoom.zoom == 1.5, "wheel did not zoom")
+  local detail = G.WorldMapDetailFrame
+  assert(detail:GetParent() == zoom.content and canvas:GetScrollChild() == zoom.content, "canvas not in the clip")
+  assert(math.abs(detail:GetScale() - 0.573 * 1.5) < 1e-9, "canvas not scaled")
+  assert(G.WorldMapButton:GetParent() == zoom.content and G.WorldMapPOIFrame:GetScale() == 1.5, "POIs not zoomed")
+  local _, rel = canvas:GetPoint(1)
+  assert(rel == G.WorldMapFrame, "clip still hangs off the canvas it holds")
+  local _, drel, _, dx, dy = detail:GetPoint(1)
+  assert(drel == zoom.content and math.abs(dx + 1002 / 6) < 1e-6 and math.abs(dy - 668 / 6) < 1e-6,
+    "zoom not centred on the cursor: " .. tostring(dx) .. "," .. tostring(dy))
+  assert(G.WorldMapFrameAreaFrame:GetParent() == G.WorldMapFrame, "zone label scrolls with the map")
+  wheel(a, -1)
+  assert(zoom.zoom == 1 and detail:GetParent() == G.WorldMapFrame, "canvas not handed back")
+  assert(detail:GetScale() == 0.573 and G.WorldMapPOIFrame:GetScale() == 1, "scales not restored")
+  local _, back = canvas:GetPoint(1)
+  assert(back == detail, "clip not tracking the canvas again")
+  assert(G.WorldMapFrameAreaFrame:GetParent() == G.WorldMapButton, "zone label not back on the map button")
+end
+
+function T.zoom_only_on_windowed_zone_maps_out_of_combat(load)
+  local a = boot(load)
+  local G, zoom = a.G, a.ns.WorldMapUI.zoom
+  a.world.map.zone = 0
+  wheel(a, 1)
+  assert(zoom.zoom == 1, "continent map zoomed")
+  a.world.map.zone = 2
+  a.world.inCombat = true
+  wheel(a, 1)
+  assert(zoom.zoom == 1, "zoomed in combat")
+  a.world.inCombat = false
+  a.ns.UF:Set("worldmap", "options.zoom", false, "look")
+  wheel(a, 1)
+  assert(zoom.zoom == 1, "zoomed with the option off")
+  a.ns.UF:Set("worldmap", "options.zoom", true, "look")
+  local boss = G.CreateFrame("Button", "EJMapButton1", G.WorldMapBossButtonFrame)
+  wheel(a, 1)
+  assert(zoom.zoom == 1, "zoomed over encounter pins")
+  boss:Hide()
+  G.WorldMap_ToggleSizeUp()
+  wheel(a, 1)
+  assert(zoom.zoom == 1, "fullscreen map zoomed")
+end
+
+function T.zoom_resets_on_map_change_combat_and_close(load)
+  local a = boot(load)
+  local G, zoom = a.G, a.ns.WorldMapUI.zoom
+  wheel(a, 1)
+  a.world:Fire("WORLD_MAP_UPDATE")
+  assert(zoom.zoom == 1.5, "zoom dropped without a map change")
+  a.world.map.area = 9
+  a.world:Fire("WORLD_MAP_UPDATE")
+  assert(zoom.zoom == 1, "zoom kept across a map change")
+  wheel(a, 1)
+  a.world:Fire("PLAYER_REGEN_DISABLED")
+  assert(zoom.zoom == 1 and G.WorldMapDetailFrame:GetParent() == G.WorldMapFrame, "zoom kept into combat")
+  wheel(a, 1)
+  a.ns.WorldMapUI.canvas.scripts.OnHide(a.ns.WorldMapUI.canvas)
+  assert(zoom.zoom == 1, "zoom kept after the map closed")
+end
+
+function T.drag_pans_a_zoomed_map(load)
+  local a = boot(load)
+  local G, UI = a.G, a.ns.WorldMapUI
+  wheel(a, 1)
+  wheel(a, 1)
+  local zoom, b = UI.zoom, G.WorldMapButton
+  assert(zoom.zoom == 2, "second notch")
+  local x0 = zoom.viewX
+  b.scripts.OnMouseDown(b, "LeftButton")
+  G.IsMouseButtonDown = function() return true end
+  a.world.cx = a.world.cx + 100
+  UI.canvas.scripts.OnUpdate(UI.canvas, 0.01)
+  assert(math.abs(zoom.viewX - (x0 - 100 / 1002)) < 1e-9, "drag did not pan")
+  a.world.cx = a.world.cx + 5000
+  UI.canvas.scripts.OnUpdate(UI.canvas, 0.01)
+  assert(zoom.viewX == 0, "pan not clamped to the map edge")
+  G.IsMouseButtonDown = function() return false end
+  UI.canvas.scripts.OnUpdate(UI.canvas, 0.01)
+  assert(not zoom.panning, "pan outlived the button")
+end
+
 return T

@@ -168,6 +168,7 @@ function M.newWorld()
       f[m] = f[m] or function() end
     end
     function f:EnableMouse(on) self.mouse = on end
+    function f:IsMouseEnabled() return self.mouse and true or false end
     function f:StartMoving() self.moving = true end
     function f:StopMovingOrSizing() self.moving = false end
     function f:Enable() self.enabled = true end
