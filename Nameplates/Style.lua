@@ -68,6 +68,8 @@ function Style.Apply(plate, p)
   for _, region in ipairs({ p.level, p.skull, p.elite }) do
     if region then region:SetAlpha(0) end
   end
+  -- The client resets the level's alpha; a near-zero width (TidyPlates' 5.4.8 trick) leaves nothing to draw.
+  if p.level then p.level:SetWidth(0.001) end
   p.mark = p.health:CreateTexture(nil, "OVERLAY")
   p.mark:SetSize(MARK_SIZE, MARK_SIZE)
   p.mark:SetPoint("RIGHT", p.health, "LEFT", -MARK_GAP, 0)

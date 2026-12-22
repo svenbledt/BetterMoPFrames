@@ -12,6 +12,7 @@ local function makePlate(a, n)
   local function tex() return w:MakeTexture() end
   local level, name, spell = w:MakeFontString(), w:MakeFontString(), w:MakeFontString()
   level.kind, name.kind, spell.kind = "FontString", "FontString", "FontString"
+  level:SetWidth(30)
   bars.textures = { tex(), tex(), tex(), level, tex(), tex(), tex() }
   names.textures = { name }
   cast.textures = { tex(), tex(), tex(), tex(), spell, tex() }
@@ -165,6 +166,16 @@ function T.elite_mark_replaces_stock(load)
   elite:Hide()
   a.ns.PlateStyle:Sync()
   assert(not p.mark:IsShown(), "mark on a normal mob")
+end
+
+-- Owner screenshot 2026-12-22: friendly level numbers kept showing; the client resets the level's alpha.
+function T.level_stays_hidden_after_client_reset(load)
+  local a = boot(load)
+  local plate = styledPlate(a, 1)
+  local level = plate.parts.bars.textures[4]
+  level:SetAlpha(1)
+  a.ns.PlateStyle:Sync()
+  assert(level:GetWidth() < 0.01, "level text can still draw after the client resets its alpha")
 end
 
 return T
