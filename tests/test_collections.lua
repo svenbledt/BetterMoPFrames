@@ -34,12 +34,14 @@ local function journal(a)
     t:SetWidth(math.max(minWidth or 0, 40 + (padding or 0)) + 2 * G[t:GetName() .. "Left"]:GetWidth())
   end
   G.PanelTemplates_SelectTab = function(t)
+    t:Disable()
     for _, p in ipairs({ "Left", "Middle", "Right" }) do
       G[t:GetName() .. p]:Hide()
       G[t:GetName() .. p .. "Disabled"]:Show()
     end
   end
   G.PanelTemplates_DeselectTab = function(t)
+    t:Enable()
     for _, p in ipairs({ "Left", "Middle", "Right" }) do
       G[t:GetName() .. p]:Show()
       G[t:GetName() .. p .. "Disabled"]:Hide()
@@ -132,6 +134,12 @@ function T.server_tabs_join_the_retail_strip(load)
     assert(a.G[name]:GetNumPoints() == 1 and p == "TOPLEFT" and rel == prev and rp == "TOPRIGHT" and x == 1,
       name .. " not chained retail-style")
   end
+  -- numTabs stays 2: PanelTemplates_UpdateTabs never deselects them, so the template's selected art stays up.
+  local mid, sel = a.G.WMCollectionsTab4Middle, a.G.WMCollectionsTab4MiddleDisabled
+  assert(mid:IsShown() and not sel:IsShown(), "unselected server tab drawn as selected")
+  a.G.PanelTemplates_SelectTab(a.G.WMCollectionsTab5)
+  a.G.PetJournalParent:GetScript("OnShow")(a.G.PetJournalParent)
+  assert(a.G.WMCollectionsTab5MiddleDisabled:IsShown(), "a server tab the server selected lost its look")
   a.ns.UF:Set("collections", "options.tabs", false, "look")
   assert(not retail(a, "WMCollectionsTab4"), "server tab art not restored")
   local p, rel, rp, x = a.G.WMCollectionsTab4:GetPoint(1)

@@ -56,6 +56,10 @@ function CollectionsUI:Refresh()
   if #list < 2 then return end
   if self:Active() and ns.UF:Get("collections", "options.tabs") then
     for _, t in ipairs(list) do ns.RetailTabs.Skin(t) end
+    -- numTabs stays 2, so PanelTemplates_UpdateTabs never deselects the server's tabs; a selected one is disabled.
+    for i = 3, #list do
+      if list[i]:IsEnabled() then PanelTemplates_DeselectTab(list[i]) end
+    end
     ns.RetailTabs.Chain(list, _G[FRAME])
   elseif ns.RetailTabs.IsSkinned(list[1]) then
     for _, t in ipairs(list) do ns.RetailTabs.Restore(t) end
