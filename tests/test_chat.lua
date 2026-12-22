@@ -11,6 +11,13 @@ local function boot(load, before)
     function frame:ScrollToTop() self.at = "top" end
     function frame:ScrollToBottom() self.at = "bottom" end
     frame:SetScript("OnHyperlinkClick", function(_, link) a.blizzardLink = link end)
+    if i == 1 then
+      local ref = a.world:MakeFrame("ItemRefTooltip")
+      function ref:SetHyperlink(link)
+        if link:sub(1, 4) == "url:" then error("Unknown link type") end
+        self.hyperlink = link
+      end
+    end
     frame:SetScript("OnMouseWheel", function() a.blizzardWheel = true end)
     a.world:MakeFrame("ChatFrame" .. i .. "Tab")
     for _, part in ipairs({ "Background", "TopLeftTexture", "BottomTexture", "TabLeft", "TabMiddle",
@@ -65,6 +72,8 @@ end
 
 function T.url_filter_leaves_plain_text(load)
   local a = boot(load)
+  local coloured = filtered(a, "|cffff0000www.foo.com|r")
+  assert(coloured == "|cffff0000|cff3fa7ff|Hurl:www.foo.com|h[www.foo.com]|h|r|r", "colour code mangled: " .. tostring(coloured))
   for _, msg in ipairs({ "lol...ok", "3.5 dps", "|cffa335ee|Hitem:19019:0|h[Thunderfury.Blessed]|h|r", "" }) do
     assert(filtered(a, msg) == nil, "changed a message without a url: " .. msg)
   end
@@ -74,16 +83,26 @@ function T.url_filter_leaves_plain_text(load)
   assert(filtered(a, "www.wowhead.com") == nil, "url linked with the option off")
 end
 
+-- Review 2026-12-22: wrapping the chat frame's OnHyperlinkClick tainted player-name menus, so the
+-- url is caught at ItemRefTooltip:SetHyperlink, where the client would raise "Unknown link type".
 function T.url_click_opens_copy_box(load)
   local a = boot(load)
   local frame = a.G.ChatFrame1
-  frame:GetScript("OnHyperlinkClick")(frame, "url:www.wowhead.com", "[www.wowhead.com]", "LeftButton")
+  local blizzard = frame:GetScript("OnHyperlinkClick")
+  local G = a.G
+  G.SetItemRef = function(link)
+    if link:sub(1, 7) == "player:" then a.blizzardLink = link return end
+    G.ItemRefTooltip:Show()
+    G.ItemRefTooltip:SetHyperlink(link)
+  end
+  assert(frame:GetScript("OnHyperlinkClick") == blizzard, "chat frame link handler replaced")
+  G.SetItemRef("url:www.wowhead.com", "[www.wowhead.com]", "LeftButton")
   local box = a.ns.ChatUI.copy
   assert(box and box:IsShown() and box.edit.text == "www.wowhead.com", "copy box not shown with the url")
-  assert(a.blizzardLink == nil, "Blizzard got the url link")
   assert(box.Content, "copy box lacks the options window chrome")
-  frame:GetScript("OnHyperlinkClick")(frame, "item:1:0", "[Sword]", "LeftButton")
-  assert(a.blizzardLink == "item:1:0", "Blizzard lost an item link")
+  assert(not G.ItemRefTooltip:IsShown(), "empty item tooltip left open")
+  G.SetItemRef("item:1:0", "[Sword]", "LeftButton")
+  assert(G.ItemRefTooltip.hyperlink == "item:1:0", "item link lost")
 end
 
 function T.copy_window_collects_lines(load)

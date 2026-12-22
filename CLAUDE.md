@@ -79,9 +79,10 @@ Run all three before claiming work is done. Offline tests prove logic only. Anyt
 - **Minimap, chat and tooltip** (`Minimap/`, `Chat/`, `Tooltip/`) are modules `ns.MinimapUI`, `ns.ChatUI`, `ns.TooltipUI`,
   gated like `ns.ActionBars` (`Active()`: General-page switch, `Blocker()` for SexyMap/Prat/TipTac and others).
   Their skins (`minimap`, `chat`, `tooltip`) carry `module = "<Module>"`; the options window lists one section per
-  entry in `MODULES` (`Options/Window.lua`). Chat and tooltip art is drawn in code (no reference ships any).
-  - Chat `url:` links are taken in each chat frame's `OnHyperlinkClick` wrapper, because the client raises
-    "Unknown link type" on them. The copy window reads our own `AddMessage` history (300 lines since login).
+  entry in `MODULES` (`Options/Window.lua`). `guardDefault = true` (minimap) re-places the frame after a foreign
+  `SetPoint` even when the player never moved it. Chat and tooltip art is drawn in code (no reference ships any).
+  - Chat `url:` links are caught in `ItemRefTooltip.SetHyperlink`, where the client would raise "Unknown link type";
+    the chat frames' own link handler stays Blizzard's (wrapping it tainted player-name menus). The copy window reads our own `AddMessage` history (300 lines since login).
   - The tooltip's default spot is `BetterMoPFramesTooltipAnchor` (movable `tooltip`), set in a post-hook on
     `GameTooltip_SetDefaultAnchor`. Spell IDs are skipped when another addon already shows the number.
 - **Settings, options window and editor.**

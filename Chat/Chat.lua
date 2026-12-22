@@ -48,10 +48,11 @@ end
 function ChatUI.Linkify(msg)
   if type(msg) ~= "string" or not msg:find(".", 1, true) then return nil end
   local kept, changed = {}, false
-  local text = msg:gsub("|H.-|h.-|h", function(link)
-    kept[#kept + 1] = link
+  local function keep(code)
+    kept[#kept + 1] = code
     return "\001" .. #kept .. "\002"
-  end)
+  end
+  local text = msg:gsub("|H.-|h.-|h", keep):gsub("|c%x%x%x%x%x%x%x%x", keep):gsub("|r", keep)
   text = text:gsub("[^%s|\001\002]+", function(word)
     local url, tail = word:match("^(.-)([%.,!%?%)]*)$")
     if url == "" or not isUrl(url) then return nil end
@@ -60,6 +61,22 @@ function ChatUI.Linkify(msg)
   end)
   if not changed then return nil end
   return (text:gsub("\001(%d+)\002", function(i) return kept[tonumber(i)] end))
+end
+
+-- The client raises "Unknown link type" when SetItemRef hands a url: link to ItemRefTooltip, so the url is
+-- caught there; the chat frames' own link handler stays Blizzard's, keeping player menus untainted.
+local function catchUrls()
+  local ref = _G["ItemRefTooltip"]
+  if not ref then return end
+  local setHyperlink = ref.SetHyperlink
+  ref.SetHyperlink = function(self, link, ...)
+    if type(link) == "string" and link:sub(1, 4) == "url:" then
+      self:Hide()
+      ChatUI:ShowCopy(link:sub(5))
+      return
+    end
+    return setHyperlink(self, link, ...)
+  end
 end
 
 local function urlFilter(_, _, msg, ...)
@@ -98,15 +115,6 @@ local function setupFrame(i)
   hooksecurefunc(frame, "AddMessage", function(_, text)
     lines[#lines + 1] = tostring(text)
     if #lines > HISTORY then table.remove(lines, 1) end
-  end)
-  -- The client raises "Unknown link type" on url: links, so they are taken before Blizzard's handler.
-  local blizzard = frame:GetScript("OnHyperlinkClick")
-  frame:SetScript("OnHyperlinkClick", function(self, link, text, button)
-    if type(link) == "string" and link:sub(1, 4) == "url:" then
-      ChatUI:ShowCopy(link:sub(5))
-      return
-    end
-    if blizzard then return blizzard(self, link, text, button) end
   end)
   frame:HookScript("OnMouseWheel", function(self, delta)
     if not opt("wheel") or not IsShiftKeyDown() then return end
@@ -247,6 +255,7 @@ function ChatUI:Build()
   if opt("skin") then self:ApplySkin() end
   local addFilter = _G["ChatFrame_AddMessageEventFilter"]
   for _, event in ipairs(URL_EVENTS) do addFilter(event, urlFilter) end
+  catchUrls()
   SLASH_BETTERMOPFRAMESTT1 = "/wtarget"
   SlashCmdList.BETTERMOPFRAMESTT = tellTarget
   self:Refresh()

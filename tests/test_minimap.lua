@@ -119,4 +119,13 @@ function T.clock_text_centred_on_bar(load)
   assert(cp == "RIGHT" and crp == "RIGHT" and cy == 0, "clock not centred on the bar")
 end
 
+-- Review 2026-12-22: Blizzard re-anchoring MinimapCluster must not win in the default spot.
+function T.minimap_pieces_survive_updates(load)
+  local a = boot(load)
+  local cluster = a.G.MinimapCluster
+  cluster:SetPoint("TOPRIGHT", a.G.UIParent, "TOPRIGHT", 0, 0)
+  local _, _, _, x, y = cluster:GetPoint(1)
+  assert(cluster:GetNumPoints() == 1 and x == -10 and y == -16, "Blizzard's anchor won: " .. tostring(x) .. "," .. tostring(y))
+end
+
 return T

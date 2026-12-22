@@ -550,7 +550,7 @@ local function guardPoint(skin, frame, index)
     placing = false
   end
   hooksecurefunc(frame, "SetPoint", function()
-    if placing or not (UF.db and UF.db.overrides[skin.key .. "." .. key] ~= nil) then return end
+    if placing or not (UF.db and (skin.guardDefault or UF.db.overrides[skin.key .. "." .. key] ~= nil)) then return end
     if skin.placeWhen and not skin.placeWhen() then return end
     if frame:IsProtected() then ns.Secure:Run("guard:" .. skin.key .. tostring(index), restore) else restore() end
   end)

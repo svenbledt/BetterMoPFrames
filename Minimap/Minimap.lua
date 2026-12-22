@@ -19,7 +19,7 @@ local SHEET, MICRO = "Minimap\\uiminimap2x", "Micromenu\\uimicromenu2x"
 local BUTTON_BG = { 0.861328, 0.9375, 0.392578, 0.429688 }
 
 ns.Settings:RegisterMovable({
-  key = "minimap", module = "MinimapUI", frame = "MinimapCluster",
+  key = "minimap", module = "MinimapUI", frame = "MinimapCluster", guardDefault = true,
   defaults = { point = { "TOPRIGHT", "UIParent", "TOPRIGHT", -10, -16 },
     options = { clock = true, calendar = true, zoom = true, wheel = true } },
 }, "screen", "Minimap")
