@@ -136,4 +136,27 @@ function T.custom_health_colours(load)
   assert(r == 0.1 and b == 0.3, "single class colour not used")
 end
 
+-- BBF healer.lua: a healer cross on the portrait of a healer (group role, or arena spec in arenas).
+function T.healer_indicator_on_target(load)
+  local a = boot(load, function(a)
+    a.G.UnitIsPlayer = function() return true end
+    a.G.UnitGroupRolesAssigned = function() return a.role or "NONE" end
+    a.G.UnitIsUnit = function(x, y) return a.arenaUnit ~= nil and x == "target" and y == a.arenaUnit end
+    a.G.GetArenaOpponentSpec = function(i) return i == 2 and 105 or nil end
+    a.G.GetSpecializationInfoByID = function(id) if id == 105 then return 105, "Restoration", "", "", "", "HEALER" end end
+  end)
+  local UF, G = a.ns.UF, a.G
+  UF:Set("target", "options.healerIndicator", true, "look")
+  local icon = UF.IndicatorParts(G.TargetFrame).healer
+  assert(icon and not icon:IsShown(), "healer icon on a non-healer")
+  a.role = "HEALER"
+  a.world:Fire("UNIT_FLAGS", "target")
+  assert(icon:IsShown() and icon.texture:find("PORTRAITROLES", 1, true), "no healer icon for a healer in the group")
+  a.role, a.arenaUnit = nil, "arena2"
+  a.world:Fire("UNIT_FLAGS", "target")
+  assert(icon:IsShown(), "no healer icon for an arena healer")
+  UF:Set("target", "options.healerIndicator", false, "look")
+  assert(not icon:IsShown(), "icon left on")
+end
+
 return T

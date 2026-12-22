@@ -116,6 +116,37 @@ local function dispelGlow(skin, frame)
   tex:Show()
 end
 
+-- BBF healer.lua: a healer cross on the portrait's top corner. 5.4.8 knows the role of group members and
+-- the spec of arena opponents; anyone else stays unmarked.
+local ROLES = "Interface\\LFGFrame\\UI-LFG-ICON-PORTRAITROLES"
+local function isHealer(unit)
+  if UnitGroupRolesAssigned(unit) == "HEALER" then return true end
+  for i = 1, 5 do
+    if UnitIsUnit(unit, "arena" .. i) then
+      local spec = GetArenaOpponentSpec(i)
+      local role = spec and select(6, GetSpecializationInfoByID(spec))
+      return role == "HEALER"
+    end
+  end
+  if unit == "player" then
+    local spec = GetSpecialization()
+    return spec ~= nil and GetSpecializationRole(spec) == "HEALER"
+  end
+end
+
+local function healer(skin, frame, unit)
+  local tex = texture(frame, "healer", "OVERLAY", 16)
+  if not (on(skin, "healerIndicator") and UnitExists(unit) and UnitIsPlayer(unit) and isHealer(unit)) then
+    return tex:Hide()
+  end
+  tex:SetTexture(ROLES)
+  tex:SetTexCoord(20 / 64, 39 / 64, 1 / 64, 20 / 64)
+  local spec = FRAMES[skin.key]
+  tex:ClearAllPoints()
+  tex:SetPoint("CENTER", _G[spec.portrait], "TOP" .. spec.outer, spec.outer == "RIGHT" and -6 or 6, -6)
+  tex:Show()
+end
+
 local function classIcon(skin, frame, unit)
   local tex = texture(frame, "class", "OVERLAY", 20)
   if not (on(skin, "classIndicator") and UnitIsPlayer(unit)) then return tex:Hide() end
@@ -237,6 +268,7 @@ local function update(skin, frame)
   if not unit then return end
   combat(skin, frame, unit)
   combatSwords(skin, frame, unit)
+  healer(skin, frame, unit)
   dispelGlow(skin, frame)
   classIcon(skin, frame, unit)
   racial(skin, frame, unit)
@@ -276,7 +308,8 @@ end
 ns:RegisterEvent("PLAYER_LOGIN", function()
   if type(BuffFrame_Update) == "function" then hooksecurefunc("BuffFrame_Update", refreshDispel) end
 end)
-for _, event in ipairs({ "UPDATE_STEALTH", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED" }) do
+for _, event in ipairs({ "UPDATE_STEALTH", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "GROUP_ROSTER_UPDATE",
+  "PLAYER_ROLES_ASSIGNED", "ARENA_OPPONENT_UPDATE", "ARENA_PREP_OPPONENT_SPECIALIZATIONS" }) do
   ns:RegisterEvent(event, function() refreshUnit(nil, nil) end)
 end
 
@@ -308,6 +341,9 @@ for key in pairs(FRAMES) do
   d.options.healPrediction = "default"
   entries[#entries + 1] = { key = "options.healPrediction", kind = "select", label = "Heal prediction",
     choices = PREDICTION, group = "features", scope = "look" }
+  d.options.healerIndicator = false
+  entries[#entries + 1] = { key = "options.healerIndicator", kind = "check", label = "Healer icon on the portrait",
+    group = "features", scope = "look" }
   if LEVEL[key] then
     d.options.combatSwords = false
     entries[#entries + 1] = { key = "options.combatSwords", kind = "check", label = "Combat swords over the level",
