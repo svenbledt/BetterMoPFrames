@@ -45,6 +45,7 @@ Extras\PartyInvites.lua
 Extras\Camera.lua
 Extras\LowHealth.lua
 Extras\AltMoney.lua
+Extras\AuraTimers.lua
 ActionBars\Buttons.lua
 ActionBars\Cooldowns.lua
 ActionBars\GCD.lua

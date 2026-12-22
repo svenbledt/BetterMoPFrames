@@ -85,7 +85,7 @@ function T.extras_get_switches_and_pages(load)
   local a = boot(load)
   a.ns.Options:Toggle()
   local general = a.ns.Options.window.pages.general
-  for _, field in ipairs({ "partyInvites", "altMoney", "lowHealth", "camera" }) do
+  for _, field in ipairs({ "partyInvites", "auraTimers", "altMoney", "lowHealth", "camera" }) do
     assert(general[field], "no General-page switch for " .. field)
   end
   for _, key in ipairs({ "partyInvites", "altMoney", "lowHealth", "camera" }) do
@@ -231,6 +231,51 @@ function T.alt_money_follows_money_changes(load)
   assert(saved and saved.copper == 99 and saved.class == "WARRIOR", "money not saved")
   local lines = hoverGold(a)
   assert(has(lines, "No other characters recorded yet"), "no hint for a lone character")
+end
+
+-- DragonUI auracooldowns.lua: time left on target and focus aura icons. TargetFrame.lua 18414 times each
+-- aura button's "<frame>Buff<n>Cooldown" through CooldownFrame_SetTimer.
+local function auraWorld(a)
+  a.G.CooldownFrame_SetTimer = function(cd, start, duration, enable)
+    if enable and enable ~= 0 then cd:SetCooldown(start, duration) else cd:SetCooldown(0, 0) end
+  end
+  for _, unit in ipairs({ "Target", "Focus" }) do
+    local frame = a.world:MakeFrame(unit .. "Frame")
+    local button = a.G.CreateFrame("Button", unit .. "FrameBuff1", frame)
+    a.G.CreateFrame("Cooldown", unit .. "FrameBuff1Cooldown", button)
+  end
+  a.G.CreateFrame("Cooldown", "ActionButton1Cooldown", a.G.UIParent)
+  a.world.time = 100
+end
+
+local function timerText(a, name)
+  local driver = a.ns.AuraTimers.driver
+  driver:GetScript("OnUpdate")(driver, 1)
+  local text = a.G[name].bmfTimer
+  return text and text:IsShown() and text:GetText()
+end
+
+function T.aura_timers_off_by_default(load)
+  local a = boot(load, auraWorld)
+  a.G.CooldownFrame_SetTimer(a.G.TargetFrameBuff1Cooldown, 90, 30, 1)
+  assert(not a.G.TargetFrameBuff1Cooldown.bmfTimer, "timer text with the module off (DragonUI's default)")
+end
+
+function T.aura_timers_show_time_left(load)
+  local a = boot(load, auraWorld)
+  a.ns.AuraTimers.db.enabled = true
+  a.G.CooldownFrame_SetTimer(a.G.TargetFrameBuff1Cooldown, 90, 30, 1)
+  assert(timerText(a, "TargetFrameBuff1Cooldown") == "20", "20 s left not shown")
+  a.world.time = 117
+  assert(timerText(a, "TargetFrameBuff1Cooldown") == "3.0", "last seconds not in tenths")
+  a.G.CooldownFrame_SetTimer(a.G.FocusFrameBuff1Cooldown, 0, 600, 1)
+  assert(timerText(a, "FocusFrameBuff1Cooldown") == "9m", "minutes not shown")
+  a.G.CooldownFrame_SetTimer(a.G.ActionButton1Cooldown, 90, 30, 1)
+  assert(not a.G.ActionButton1Cooldown.bmfTimer, "an action button got an aura timer")
+  a.ns.UF:Set("auraTimers", "options.focus", false, "look")
+  assert(not timerText(a, "FocusFrameBuff1Cooldown"), "focus timer with focus off")
+  a.G.CooldownFrame_SetTimer(a.G.TargetFrameBuff1Cooldown, 0, 0, 0)
+  assert(not timerText(a, "TargetFrameBuff1Cooldown"), "timer kept on an aura with no duration")
 end
 
 return T

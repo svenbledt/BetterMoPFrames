@@ -197,7 +197,7 @@ ns.Names = {
     "ChatFrame_AddMessageEventFilter", "ToggleChatColorNamesByClassGroup", "CHAT_CONFIG_CHAT_LEFT", "NUM_CHAT_WINDOWS",
     "FCFTab_UpdateColors", "FCF_SetWindowColor", "GameTooltip_SetDefaultAnchor", "WorldFrame",
     -- Extras/ (DragonUI's small features)
-    "StaticPopup_FindVisible", "UNKNOWN", "NUM_CONTAINER_FRAMES",
+    "StaticPopup_FindVisible", "UNKNOWN", "NUM_CONTAINER_FRAMES", "CooldownFrame_SetTimer",
   },
   addons = { "Blizzard_ArenaUI", "Blizzard_TimeManager" },
 }
