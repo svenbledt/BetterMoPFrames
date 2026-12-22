@@ -549,4 +549,81 @@ function T.name_only_hides_retail_art(load)
   assert(p.art:IsShown(), "enemy on a reused plate lost its art")
 end
 
+-- Step 3 extras ------------------------------------------------------------------
+
+local function extrasWorld(a)
+  a.objectives = {}
+  a.G.GetNumQuestLogEntries = function() return 1 end
+  a.G.GetQuestLogTitle = function() return "Wolves", 5, nil, false end
+  a.G.GetNumQuestLeaderBoards = function() return #a.objectives end
+  a.G.GetQuestLogLeaderBoard = function(j) return unpack(a.objectives[j]) end
+  a.combo = 0
+  a.G.GetComboPoints = function() return a.combo end
+  a.G.GetSpellInfo = function(id)
+    if id == 3599 then return "Searing Totem", "", "Interface\\Icons\\Spell_Fire_SearingTotem" end
+    return "Totem" .. id, "", "icon" .. id
+  end
+end
+
+function T.quest_mark_on_objective_mob(load)
+  local a = boot(load, extrasWorld)
+  local wolf, wolfP = styledPlate(a, 1)
+  local deer, deerP = styledPlate(a, 2)
+  wolf.parts.name:SetText("Mangy Wolf")
+  deer.parts.name:SetText("Deer")
+  a.objectives = { { "Mangy Wolf slain: 3/10", "monster", false } }
+  a.world:Fire("QUEST_LOG_UPDATE")
+  a.ns.PlateStyle:Sync()
+  assert(wolfP.quest and wolfP.quest:IsShown(), "no quest mark on the objective mob")
+  assert(not (deerP.quest and deerP.quest:IsShown()), "quest mark on an unrelated mob")
+  a.objectives = { { "Mangy Wolf slain: 10/10", "monster", true } }
+  a.world:Fire("QUEST_LOG_UPDATE")
+  a.ns.PlateStyle:Sync()
+  assert(not wolfP.quest:IsShown(), "quest mark kept after the objective finished")
+end
+
+function T.combo_points_on_target_plate(load)
+  local a = boot(load, extrasWorld)
+  local target, tp = styledPlate(a, 1)
+  local other, op = styledPlate(a, 2)
+  target.parts.health:SetStatusBarColor(1, 0, 0)
+  other:SetAlpha(0.5)
+  a.G.UnitExists = function(u) return u == "target" or u == "player" end
+  a.combo = 3
+  a.ns.PlateStyle:Sync()
+  local lit = 0
+  for _, point in ipairs(tp.combo or {}) do
+    if point:IsShown() and point.lit:IsShown() then lit = lit + 1 end
+  end
+  assert(lit == 3, "expected 3 lit combo points, got " .. lit)
+  assert(not (op.comboFrame and op.comboFrame:IsShown()), "combo points on a non-target plate")
+  a.combo = 0
+  a.ns.PlateStyle:Sync()
+  assert(not tp.comboFrame:IsShown(), "combo points shown with none")
+end
+
+function T.totem_plate_shows_icon(load)
+  local a = boot(load, extrasWorld)
+  local plate, p = styledPlate(a, 1)
+  plate.parts.health:SetStatusBarColor(1, 0, 0)
+  plate.parts.name:SetText("Searing Totem")
+  a.ns.PlateStyle:Sync()
+  assert(p.totem and p.totem:IsShown() and p.totem:GetTexture():find("SearingTotem", 1, true), "no totem icon")
+  assert(not p.art:IsShown() and plate.parts.health:GetAlpha() == 0, "totem bar still drawn")
+  plate.parts.name:SetText("Mangy Wolf")
+  a.ns.PlateStyle:Sync()
+  assert(not p.totem:IsShown() and p.art:IsShown() and plate.parts.health:GetAlpha() == 1, "reused plate kept the totem look")
+end
+
+function T.click_area_enlarged(load)
+  local a = boot(load, extrasWorld)
+  local plate = makePlate(a, 1)
+  plate:SetSize(141, 39)
+  a.ns.Nameplates:Scan()
+  a.ns.PlateStyle:Sync()
+  assert(plate:GetWidth() == 160 and plate:GetHeight() == 45, "click area not enlarged")
+  a.ns.UF:Set("plateExtras", "options.click", false, "look")
+  assert(plate:GetWidth() == 141 and plate:GetHeight() == 39, "native click area not restored")
+end
+
 return T

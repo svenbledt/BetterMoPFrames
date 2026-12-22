@@ -276,6 +276,12 @@ function M.newWorld()
   G.UnitGUID = function() return nil end
   G.UnitAura = function() return nil end
   G.GetSpellTexture = function() return nil end
+  G.GetSpellInfo = function() return nil end
+  G.GetComboPoints = function() return 0 end
+  G.GetNumQuestLogEntries = function() return 0 end
+  G.GetQuestLogTitle = function() return nil end
+  G.GetNumQuestLeaderBoards = function() return 0 end
+  G.GetQuestLogLeaderBoard = function() return nil end
   G.GetMouseFocus = function() return nil end
   G.MouseIsOver = function() return false end
   G.SEARCH = "Search"

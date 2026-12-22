@@ -167,7 +167,8 @@ function Style.Size(plate, p)
       p.level:SetAlpha(level and 1 or 0)
     end
   end
-  local hideBar = key == "plateFriendly" and get(key, "options.nameOnly")
+  local totem = ns.PlateExtras and ns.PlateExtras:Totem(p)
+  local hideBar = (key == "plateFriendly" and get(key, "options.nameOnly")) or totem ~= nil
   p.barHidden = hide(health, hideBar, p.barHidden)
   if hideBar then p.art:Hide() else p.art:Show() end
   p.castHidden = hide(cast, hideBar or not get("plateCast", "options.show"), p.castHidden)

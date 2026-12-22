@@ -37,6 +37,7 @@ Nameplates\Plates.lua
 Nameplates\Atlas.lua
 Nameplates\Style.lua
 Nameplates\Auras.lua
+Nameplates\Extras.lua
 ActionBars\Buttons.lua
 ActionBars\Cooldowns.lua
 ActionBars\GCD.lua
