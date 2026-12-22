@@ -290,6 +290,7 @@ function M.newWorld()
   G.UnitClass = function() return "Warrior", "WARRIOR" end
   G.UnitFactionGroup = function() return "Alliance", "Alliance" end
   G.SetPortraitToTexture = function(texture, path) texture.portrait = path end
+  G.CalendarGetDate = function() return 1, 1, 1, 2026 end
   G.UnitExists = function(unit) return unit == "player" end
   G.UnitHasVehicleUI = function() return false end
   G.IsAddOnLoaded = function() return false end

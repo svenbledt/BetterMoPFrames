@@ -108,8 +108,28 @@ add({ "CharacterBag1SlotIconTexture", "CharacterBag1SlotNormalTexture" })
 add({ "CharacterBag2SlotIconTexture", "CharacterBag2SlotNormalTexture" })
 add({ "CharacterBag3SlotIconTexture", "CharacterBag3SlotNormalTexture" })
 
+-- Minimap pieces Minimap/Minimap.lua restyles (TimeManager ones load with Blizzard_TimeManager).
+add({ "MinimapCluster", "Minimap", "MinimapBorder", "MinimapBorderTop", "MinimapNorthTag", "MiniMapWorldMapButton",
+  "GameTimeFrame", "MinimapZoneTextButton", "MinimapZoneText", "MinimapZoomIn", "MinimapZoomOut",
+  "MiniMapTracking", "MiniMapTrackingButton", "MiniMapTrackingIcon", "MiniMapTrackingBackground",
+  "MiniMapTrackingButtonBorder", "MiniMapMailFrame", "MiniMapMailBorder", "MiniMapMailIcon",
+  "MiniMapInstanceDifficulty", "TimeManagerClockButton", "TimeManagerClockTicker" })
+
+-- Chat frames Chat/Chat.lua hooks (5.4.8 builds ChatFrame1-10 in XML).
+add({ { pattern = "ChatFrame%d", count = 10 }, { pattern = "ChatFrame%dTab", count = 10 },
+  { pattern = "ChatFrame%dEditBox", count = 10 } })
+add({ { pattern = "ChatFrame%dBackground", count = 10 }, { pattern = "ChatFrame%dTopLeftTexture", count = 10 },
+  { pattern = "ChatFrame%dButtonFrameBackground", count = 10 }, { pattern = "ChatFrame%dButtonFrameUpButton", count = 10 },
+  { pattern = "ChatFrame%dButtonFrameDownButton", count = 10 }, { pattern = "ChatFrame%dTabLeft", count = 10 },
+  { pattern = "ChatFrame%dTabSelectedMiddle", count = 10 }, { pattern = "ChatFrame%dTabHighlightMiddle", count = 10 },
+  { pattern = "ChatFrame%dEditBoxLeft", count = 10 }, { pattern = "ChatFrame%dEditBoxFocusMid", count = 10 } })
+
 -- Our own frames that skins place (created by this addon, so always present).
-add({ "BetterMoPFramesGCD" })
+add({ "BetterMoPFramesGCD", "BetterMoPFramesTooltipAnchor" })
+
+-- Tooltips Tooltip/Tooltip.lua restyles.
+add({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "GameTooltipStatusBar",
+  "GameTooltipTextLeft1" })
 
 -- Regions of every action button the button skin (ActionBars/Buttons.lua) restyles.
 for _, bar in ipairs({ { "ActionButton%d", 12 }, { "MultiBarBottomLeftButton%d", 12 },
@@ -136,7 +156,7 @@ ns.Names = {
     "TextStatusBar_UpdateTextStringWithValues", "HealthBar_OnValueChanged",
     "ActionButton_Update", "ActionButton_UpdateUsable", "ActionButton_UpdateHotkeys",
     "ReputationWatchBar_Update", "MoveMicroButtons", "UpdateMicroButtons",
-    "CharacterMicroButton_SetPushed", "CharacterMicroButton_SetNormal",
+    "CharacterMicroButton_SetPushed", "CharacterMicroButton_SetNormal", "GameTimeFrame_OnClick",
   },
   methods = {
     { object = "PlayerFrame", method = "SetUserPlaced" },
@@ -167,8 +187,10 @@ ns.Names = {
     "MultiActionBar_Update", "ReputationWatchBar_Update",
     "UnitHasVehicleUI", "C_PetBattles",
     "GetNumShapeshiftForms", "IsAddOnLoaded",
+    "ChatFrame_AddMessageEventFilter", "ToggleChatColorNamesByClassGroup", "CHAT_CONFIG_CHAT_LEFT", "NUM_CHAT_WINDOWS",
+    "FCFTab_UpdateColors", "FCF_SetWindowColor", "GameTooltip_SetDefaultAnchor",
   },
-  addons = { "Blizzard_ArenaUI" },
+  addons = { "Blizzard_ArenaUI", "Blizzard_TimeManager" },
 }
 
 function ns.Names:Expand()

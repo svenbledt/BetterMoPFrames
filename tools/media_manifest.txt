@@ -80,3 +80,4 @@ dragonui:DragonUI/Textures/Reputation/Rep.tga -> Reputation/Rep.tga   # Dragonfl
 dfui:Textures/Micromenu/uimicromenu2x.blp -> Micromenu/uimicromenu2x.blp   # DragonflightUI
 dfui:Textures/Micromenu/micropvp.blp -> Micromenu/micropvp.blp   # DragonflightUI
 dfui:Textures/bagslots2x.blp -> Bags/bagslots2x.blp   # DragonflightUI
+dfui:Textures/uiminimap2x.blp -> Minimap/uiminimap2x.blp   # DragonflightUI

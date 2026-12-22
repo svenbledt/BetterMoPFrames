@@ -76,6 +76,15 @@ Run all three before claiming work is done. Offline tests prove logic only. Anyt
     The bag arrow toggles `bags` `options.collapsed`. On Whitemane the "?" is `MainMenuMicroButton` (Help hidden); its latency bar is hidden.
   - "Cast on key down" (`buttons` `keys.down`, off by default) writes 5.4.8's own `ActionButtonUseKeyDown` CVar,
     queued out of combat. No proxy buttons or override bindings: Blizzard keeps vehicle and pet-battle routing.
+- **Minimap, chat and tooltip** (`Minimap/`, `Chat/`, `Tooltip/`) are modules `ns.MinimapUI`, `ns.ChatUI`, `ns.TooltipUI`,
+  gated like `ns.ActionBars` (`Active()`: General-page switch, `Blocker()` for SexyMap/Prat/TipTac and others).
+  Their skins (`minimap`, `chat`, `tooltip`) carry `module = "<Module>"`; the options window lists one section per
+  entry in `MODULES` (`Options/Window.lua`). `guardDefault = true` (minimap) re-places the frame after a foreign
+  `SetPoint` even when the player never moved it. Chat and tooltip art is drawn in code (no reference ships any).
+  - Chat `url:` links are caught in `ItemRefTooltip.SetHyperlink`, where the client would raise "Unknown link type";
+    the chat frames' own link handler stays Blizzard's (wrapping it tainted player-name menus). The copy window reads our own `AddMessage` history (300 lines since login).
+  - The tooltip's default spot is `BetterMoPFramesTooltipAnchor` (movable `tooltip`), set in a post-hook on
+    `GameTooltip_SetDefaultAnchor`. Spell IDs are skipped when another addon already shows the number.
 - **Settings, options window and editor.**
   - A new setting is declared in the skin's `defaults` and registered with `ns.Settings` (`UnitFrames/Settings.lua`: group, kind, label). `RegisterMovable(skin, kind, label)` with kind `screen`, `attached` or `group` makes a frame draggable.
   - `ns.W` (`Options/Widgets.lua`) is the only adapter over the vendored ForeverUI kit. `ns.Rows` builds a setting row per registered entry. `Options/Window.lua` is `/bmf`.

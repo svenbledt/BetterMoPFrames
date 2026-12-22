@@ -20,12 +20,20 @@ local function listedSkins(castbars, section)
   for _, key in ipairs(ns.Settings:Keys()) do
     local skin = ns.UF.byKey[key]
     if skin.label and (not skin.class or skin.class == class) and isCastbar(key) == castbars
-      and (skin.module == "ActionBars") == (section == "bars") then
+      and (skin.module or "unit") == (section or "unit") then
       out[#out + 1] = skin
     end
   end
   return out
 end
+
+-- Interface modules with an on/off switch on the General page; each lists its own section.
+local MODULES = {
+  { key = "ActionBars", label = "Action bars", field = "actionBars", section = "Action bars" },
+  { key = "MinimapUI", label = "Minimap", field = "minimap", section = "Minimap" },
+  { key = "ChatUI", label = "Chat", field = "chat", section = "Chat" },
+  { key = "TooltipUI", label = "Tooltip", field = "tooltip", section = "Tooltip" },
+}
 
 local function generalPage(page)
   local open = ns.W.Button(page, "Open editor mode", function()
@@ -38,24 +46,30 @@ local function generalPage(page)
   local help = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   help:SetPoint("TOPLEFT", version, "BOTTOMLEFT", 0, -8)
   help:SetText("/bmf opens this window, /bmf edit the editor mode.")
-  local bars = ns.W.Check(page, "Action bars (needs /reload)", function(on) ns.ActionBars.db.enabled = on end)
-  bars:SetPoint("TOPLEFT", help, "BOTTOMLEFT", 0, -16)
-  bars:SetPoint("RIGHT", page, "RIGHT", 0, 0)
-  bars:SetChecked(ns.ActionBars.db.enabled)
-  page.actionBars = bars
-  local blocker = ns.ActionBars:Blocker()
-  if blocker then
-    local why = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    why:SetPoint("TOPLEFT", bars, "BOTTOMLEFT", 0, -4)
-    why:SetTextColor(1, 0.3, 0.3)
-    why:SetText("Action bars are off while " .. blocker .. " is loaded.")
+  local above = help
+  for i, m in ipairs(MODULES) do
+    local mod = ns[m.key]
+    local check = ns.W.Check(page, m.label .. " (needs /reload)", function(on) mod.db.enabled = on end)
+    check:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, i == 1 and -16 or 0)
+    check:SetPoint("RIGHT", page, "RIGHT", 0, 0)
+    check:SetChecked(mod.db.enabled)
+    page[m.field] = check
+    above = check
+    local blocker = mod:Blocker()
+    if blocker then
+      local why = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+      why:SetPoint("TOPLEFT", check, "BOTTOMLEFT", 0, -4)
+      why:SetTextColor(1, 0.3, 0.3)
+      why:SetText(m.label .. " is off while " .. blocker .. " is loaded.")
+      above = why
+    end
   end
 end
 
 -- One page per frame: its rows under section headers, scrolling when they run long.
 local function framePage(page, skin, castbars)
   local child = ns.W.ScrollPage(page)
-  local groups = not castbars and { position = true, text = true, color = true, visibility = true, keys = true } or nil
+  local groups = not castbars and { position = true, text = true, color = true, visibility = true, keys = true, features = true } or nil
   local rows, height = ns.Rows.Build(child, skin.key, groups, true)
   child:SetHeight(math.max(height, 1))
   page.rows = rows
@@ -122,12 +136,14 @@ function Options:Build()
     add(skin.key, skin.label, function(page) framePage(page, skin, false) end)
   end
   list:Gap()
-  if ns.ActionBars:Active() then
-    list:AddHeader("Action bars")
-    for _, skin in ipairs(listedSkins(false, "bars")) do
-      add(skin.key, skin.label, function(page) framePage(page, skin, false) end)
+  for _, m in ipairs(MODULES) do
+    if ns[m.key]:Active() then
+      list:AddHeader(m.section)
+      for _, skin in ipairs(listedSkins(false, m.key)) do
+        add(skin.key, skin.label, function(page) framePage(page, skin, false) end)
+      end
+      list:Gap()
     end
-    list:Gap()
   end
   list:AddHeader("Castbars")
   for _, skin in ipairs(listedSkins(true)) do
