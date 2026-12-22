@@ -212,7 +212,17 @@ function Collector:Toggle()
   end
 end
 
+local refreshing = false
 function Collector:Refresh()
+  if refreshing then return end
+  refreshing = true
+  local ok, err = pcall(self.Rebuild, self)
+  refreshing = false
+  if not ok then geterrorhandler()(err) end
+end
+
+-- Restoring a button shows it, and its OnShow hook would refresh again (guarded above).
+function Collector:Rebuild()
   if not _G["Minimap"] or not ns.MinimapUI.border then return end
   if not on() then
     for button in pairs(self.managed) do restore(button) end
