@@ -45,6 +45,14 @@ local MODULES = {
     tab = "ui" },
   { key = "Bags", label = "Bags", field = "bags", section = "Bags", tab = "windows" },
   { key = "LootUI", label = "Loot window and rolls", field = "loot", section = "Loot", tab = "windows" },
+  { key = "PartyInvites", label = "Party invites", field = "partyInvites", section = "Extras", tab = "ui" },
+  { key = "Camera", label = "Camera", field = "camera", section = "Extras", tab = "ui" },
+  { key = "LowHealth", label = "Low health alert", field = "lowHealth", section = "Extras", tab = "ui" },
+  { key = "AltMoney", label = "Alt gold", field = "altMoney", section = "Extras", tab = "ui" },
+  { key = "AuraTimers", label = "Aura timers", field = "auraTimers", section = "Extras", tab = "ui" },
+  { key = "PersonalResource", label = "Personal resource", field = "personalResource", section = "Extras", tab = "ui" },
+  { key = "SwingTimer", label = "Swing timer", field = "swingTimer", section = "Extras", tab = "ui" },
+  { key = "KeyBind", label = "Keybinding mode (/bmf kb)", field = "keyBind", section = "Extras", tab = "ui" },
 }
 
 -- Owner 2026-12-22: one list grew too long; a module's `tab` picks where its section goes.
@@ -62,25 +70,32 @@ local function generalPage(page)
   version:SetText("BetterMoPFrames " .. tostring(GetAddOnMetadata("BetterMoPFrames", "Version")))
   local help = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   help:SetPoint("TOPLEFT", version, "BOTTOMLEFT", 0, -8)
-  help:SetText("/bmf opens this window, /bmf edit the editor mode.")
-  local above = help
-  for i, m in ipairs(MODULES) do
+  help:SetText("/bmf opens this window, /bmf edit the editor mode, /bmf kb the keybinding mode.")
+  -- The switches scroll: with the extras there are more than the page holds.
+  local area = CreateFrame("Frame", nil, page)
+  area:SetPoint("TOPLEFT", help, "BOTTOMLEFT", 0, -16)
+  area:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", 0, 0)
+  area:SetSize(page:GetWidth(), page:GetHeight() - 90)
+  local child = ns.W.ScrollPage(area)
+  local y = 0
+  for _, m in ipairs(MODULES) do
     local mod = ns[m.key]
-    local check = ns.W.Check(page, m.label .. " (needs /reload)", function(on) mod.db.enabled = on end)
-    check:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, i == 1 and -16 or 0)
-    check:SetPoint("RIGHT", page, "RIGHT", 0, 0)
+    local check = ns.W.Check(child, m.label .. " (needs /reload)", function(on) mod.db.enabled = on end)
+    check:SetPoint("TOPLEFT", child, "TOPLEFT", 0, -y)
+    check:SetPoint("RIGHT", child, "RIGHT", 0, 0)
     check:SetChecked(mod.db.enabled)
     page[m.field] = check
-    above = check
+    y = y + check:GetHeight()
     local blocker = mod:Blocker()
     if blocker then
-      local why = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-      why:SetPoint("TOPLEFT", check, "BOTTOMLEFT", 0, -4)
+      local why = child:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+      why:SetPoint("TOPLEFT", child, "TOPLEFT", 0, -y - 4)
       why:SetTextColor(1, 0.3, 0.3)
       why:SetText(m.label .. " is off while " .. blocker .. " is loaded.")
-      above = why
+      y = y + 22
     end
   end
+  child:SetHeight(math.max(y, 1))
 end
 
 -- One page per frame: its rows under section headers, scrolling when they run long.
@@ -186,15 +201,20 @@ function Options:Build()
   for _, skin in ipairs(listedSkins(true)) do
     add("unit", skin.key, skin.label, function(page) framePage(page, skin, true) end)
   end
+  local lastSection = {}
   for _, m in ipairs(MODULES) do
     local skins = listedSkins(false, m.key)
     if ns[m.key]:Active() and skins[1] then
       local list = byKey[m.tab].list
-      list:AddHeader(m.section)
+      -- Modules sharing a section (the extras) list under one header.
+      if lastSection[m.tab] ~= m.section then
+        if lastSection[m.tab] then list:Gap() end
+        list:AddHeader(m.section)
+        lastSection[m.tab] = m.section
+      end
       for _, skin in ipairs(skins) do
         add(m.tab, skin.key, skin.label, function(page) framePage(page, skin, false) end)
       end
-      list:Gap()
     end
   end
   for _, tab in ipairs(win.tabs) do
@@ -370,8 +390,10 @@ SlashCmdList.BETTERMOPFRAMES = function(msg)
     Options:Toggle()
   elseif msg == "edit" then
     if ns.Editor and ns.Editor.Toggle then ns.Editor:Toggle() end
+  elseif msg == "kb" then
+    ns.KeyBind:Toggle()
   else
-    print("BetterMoPFrames: /bmf opens the options, /bmf edit the editor mode.")
+    print("BetterMoPFrames: /bmf opens the options, /bmf edit the editor mode, /bmf kb the keybinding mode.")
   end
 end
 

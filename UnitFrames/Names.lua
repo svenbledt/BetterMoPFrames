@@ -117,7 +117,7 @@ add({ "MinimapCluster", "Minimap", "MinimapBorder", "MinimapBorderTop", "Minimap
   "GameTimeFrame", "MinimapZoneTextButton", "MinimapZoneText", "MinimapZoomIn", "MinimapZoomOut",
   "MiniMapTracking", "MiniMapTrackingButton", "MiniMapTrackingIcon", "MiniMapTrackingBackground",
   "MiniMapTrackingButtonBorder", "MiniMapMailFrame", "MiniMapMailBorder", "MiniMapMailIcon",
-  "MiniMapInstanceDifficulty", "TimeManagerClockButton", "TimeManagerClockTicker" })
+  "MiniMapInstanceDifficulty", "TimeManagerClockButton", "TimeManagerClockTicker", "MinimapBackdrop" })
 
 -- Chat frames Chat/Chat.lua hooks (5.4.8 builds ChatFrame1-10 in XML).
 add({ { pattern = "ChatFrame%d", count = 10 }, { pattern = "ChatFrame%dTab", count = 10 },
@@ -149,6 +149,12 @@ for _, w in ipairs({ { "FriendsFrame", true }, { "PVEFrame" }, { "MailFrame", tr
 end
 add({ "FriendsFrameIcon", "TimeManagerGlobe" })
 add({ "LootFrame", "GroupLootContainer", each("LootButton%d", 4), each("LootButton%dNameFrame", 4) })
+add({ "BetterMoPFramesLowHealthFlash",
+  "BetterMoPFramesPersonalResource", "BetterMoPFramesSwingMainHand", "BetterMoPFramesSwingOffHand",
+  "BetterMoPFramesSwingRanged", "BetterMoPFramesKeyBinder" })
+-- Blizzard frames the extras (Extras/) hook.
+add({ "InterfaceOptionsCameraPanelMaxDistanceSlider", each("ContainerFrame%dMoneyFrameGoldButton", 13),
+  each("ContainerFrame%dMoneyFrameSilverButton", 13), each("ContainerFrame%dMoneyFrameCopperButton", 13) })
 
 -- Tooltips Tooltip/Tooltip.lua restyles.
 add({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "GameTooltipStatusBar",
@@ -223,6 +229,9 @@ ns.Names = {
     "GetNumShapeshiftForms", "IsAddOnLoaded",
     "ChatFrame_AddMessageEventFilter", "ToggleChatColorNamesByClassGroup", "CHAT_CONFIG_CHAT_LEFT", "NUM_CHAT_WINDOWS",
     "FCFTab_UpdateColors", "FCF_SetWindowColor", "GameTooltip_SetDefaultAnchor", "WorldFrame",
+    -- Extras/ (DragonUI's small features)
+    "StaticPopup_FindVisible", "UNKNOWN", "NUM_CONTAINER_FRAMES", "CooldownFrame_SetTimer", "PowerBarColor", "SPELL_POWER_MANA",
+    "INVTYPE_WEAPONMAINHAND", "INVTYPE_WEAPONOFFHAND", "INVTYPE_RANGED",
   },
   addons = { "Blizzard_ArenaUI", "Blizzard_TimeManager" },
 }
