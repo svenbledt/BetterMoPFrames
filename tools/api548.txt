@@ -131,3 +131,5 @@ MAP_OPTIONS_TEXT
 DebuffTypeColor BuffFrame_Update
 # FrameXML-18414 CompactUnitFrame.lua:389,1082 (raid target highlight, frame setup)
 CompactUnitFrame_UpdateSelectionHighlight DefaultCompactUnitFrameSetup
+# FrameXML-18414 ChatFrame.lua:3976-3996,4338,4609-4614 (send path, languages)
+GetNumLanguages GetLanguageByIndex ChatEdit_SetLastToldTarget SubstituteChatMessageBeforeSend

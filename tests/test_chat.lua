@@ -257,4 +257,30 @@ function T.chat_buttons_hide_and_show_on_hover(load)
   assert(a.G.FriendsMicroButton:GetAlpha() == 1, "friends button not back")
 end
 
+-- BBF easyDarnassian.lua: /d speaks in Darnassian (language 2) on the edit box's channel.
+function T.slash_d_speaks_darnassian(load)
+  local a = boot(load, function(a)
+    a.sent = {}
+    a.G.SendChatMessage = function(...) a.sent[#a.sent + 1] = { ... } end
+    a.G.GetNumLanguages = function() return 2 end
+    a.G.GetLanguageByIndex = function(i) if i == 1 then return "Common", 7 end return "Darnassian", 2 end
+    a.G.SubstituteChatMessageBeforeSend = function(m) return m end
+    a.G.ChatEdit_SetLastToldTarget = function() end
+  end)
+  local box = a.world:MakeFrame(nil)
+  box:SetAttribute("chatType", "WHISPER")
+  box:SetAttribute("tellTarget", "Elune")
+  local handler = a.G.SlashCmdList.BETTERMOPFRAMESDARNASSIAN
+  assert(a.G.SLASH_BETTERMOPFRAMESDARNASSIAN1 == "/d" and handler, "no /d command")
+  handler("Ishnu-alah", box)
+  assert(#a.sent == 0, "spoke with the option off")
+  a.ns.UF:Set("chat", "options.darnassian", true, "look")
+  handler("Ishnu-alah", box)
+  local m = a.sent[1]
+  assert(m and m[1] == "Ishnu-alah" and m[2] == "WHISPER" and m[3] == 2 and m[4] == "Elune", "not a Darnassian whisper")
+  a.G.GetNumLanguages = function() return 1 end
+  handler("Ishnu-alah", box)
+  assert(#a.sent == 1, "spoke a language the character does not know")
+end
+
 return T

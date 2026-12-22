@@ -17,12 +17,13 @@ end
 ns.UF:RegisterSkin({
   key = "chat", module = "ChatUI", label = "Chat",
   defaults = { options = { skin = true, classColors = true, urls = true, copy = true, wheel = true, editTop = false,
-    hideButtons = false },
+    hideButtons = false, darnassian = false },
     filters = { talent = false, system = false, emote = false, gladius = false, arenaNpc = false, durability = false } },
 })
 ns.Settings:Register("chat", {
   { key = "options.skin", kind = "check", label = "Retail look (needs /reload)", group = "features", scope = "look" },
   { key = "options.classColors", kind = "check", label = "Class-coloured names", group = "features", scope = "look" },
+  { key = "options.darnassian", kind = "check", label = "/d speaks Darnassian", group = "features", scope = "look" },
   { key = "options.urls", kind = "check", label = "Clickable links to copy", group = "features", scope = "look" },
   { key = "options.copy", kind = "check", label = "Double-click a tab to copy it", group = "features", scope = "look" },
   { key = "options.wheel", kind = "check", label = "Shift + wheel jumps to top or bottom", group = "features",
@@ -378,3 +379,32 @@ for _, method in ipairs({ "Set", "Reset" }) do
   hooksecurefunc(ns.UF, method, function(_, key) if key == "chat" then ChatUI:Refresh() end end)
 end
 hooksecurefunc(ns.UF, "OnProfileChanged", function() ChatUI:Refresh() end)
+
+-- BBF easyDarnassian.lua (from BetterBlizzFrames): /d says the line in Darnassian on the edit box's channel,
+-- sent the way ChatEdit_SendText (ChatFrame.lua 18414) sends it. Battle.net has no languages.
+local DARNASSIAN = 2
+local function knowsDarnassian()
+  for i = 1, GetNumLanguages() do
+    local _, id = GetLanguageByIndex(i)
+    if id == DARNASSIAN then return true end
+  end
+end
+
+SLASH_BETTERMOPFRAMESDARNASSIAN1 = "/d"
+SlashCmdList.BETTERMOPFRAMESDARNASSIAN = function(msg, editBox)
+  if msg == "" or ns.UF:Get("chat", "options.darnassian") ~= true then return end
+  if not knowsDarnassian() then return print("BetterMoPFrames: this character does not speak Darnassian.") end
+  local chatType = editBox and editBox:GetAttribute("chatType") or "SAY"
+  msg = SubstituteChatMessageBeforeSend(msg)
+  if chatType == "WHISPER" then
+    local target = editBox:GetAttribute("tellTarget")
+    ChatEdit_SetLastToldTarget(target, chatType)
+    SendChatMessage(msg, chatType, DARNASSIAN, target)
+  elseif chatType == "CHANNEL" then
+    SendChatMessage(msg, chatType, DARNASSIAN, editBox:GetAttribute("channelTarget"))
+  elseif chatType:find("^BN_") then
+    SendChatMessage(msg, "SAY", DARNASSIAN)
+  else
+    SendChatMessage(msg, chatType, DARNASSIAN)
+  end
+end
