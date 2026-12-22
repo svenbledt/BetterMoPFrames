@@ -231,4 +231,16 @@ function T.sections_sit_under_tabs(load)
   assert(win.tabs[2].holder:IsShown() and not win.tabs[4].holder:IsShown(), "tab did not follow the page")
 end
 
+-- A module without settings (gear comparison) keeps its General-page switch but gets no empty header.
+function T.no_header_for_modules_without_pages(load)
+  local a = bootFull(load)
+  a.ns.Options:Toggle()
+  for _, tab in ipairs(a.G.BetterMoPFramesOptions.tabs) do
+    for _, h in ipairs(tab.list.headerFrames) do
+      local text = h.Label:GetText()
+      assert(text ~= "Gear comparison" and text ~= "Item counts", "empty section header: " .. tostring(text))
+    end
+  end
+end
+
 return T

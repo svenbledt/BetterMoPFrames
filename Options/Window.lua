@@ -187,10 +187,11 @@ function Options:Build()
     add("unit", skin.key, skin.label, function(page) framePage(page, skin, true) end)
   end
   for _, m in ipairs(MODULES) do
-    if ns[m.key]:Active() then
+    local skins = listedSkins(false, m.key)
+    if ns[m.key]:Active() and skins[1] then
       local list = byKey[m.tab].list
       list:AddHeader(m.section)
-      for _, skin in ipairs(listedSkins(false, m.key)) do
+      for _, skin in ipairs(skins) do
         add(m.tab, skin.key, skin.label, function(page) framePage(page, skin, false) end)
       end
       list:Gap()
