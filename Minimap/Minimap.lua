@@ -21,13 +21,17 @@ local BUTTON_BG = { 0.861328, 0.9375, 0.392578, 0.429688 }
 ns.Settings:RegisterMovable({
   key = "minimap", module = "MinimapUI", frame = "MinimapCluster", guardDefault = true,
   defaults = { point = { "TOPRIGHT", "UIParent", "TOPRIGHT", -10, -16 },
-    options = { clock = true, calendar = true, zoom = true, wheel = true } },
+    options = { clock = true, calendar = true, zoom = true, wheel = true, ping = true, collector = true,
+      collectorAngle = 203 } },
 }, "screen", "Minimap")
 ns.Settings:Register("minimap", {
   { key = "options.clock", kind = "check", label = "Show clock", group = "visibility", scope = "look" },
   { key = "options.calendar", kind = "check", label = "Show calendar", group = "visibility", scope = "look" },
   { key = "options.zoom", kind = "check", label = "Show zoom buttons", group = "visibility", scope = "look" },
   { key = "options.wheel", kind = "check", label = "Zoom with the mouse wheel", group = "visibility", scope = "look" },
+  { key = "options.ping", kind = "check", label = "Name of whoever pings the minimap", group = "features", scope = "look" },
+  { key = "options.collector", kind = "check", label = "Collect addon buttons behind one button", group = "features",
+    scope = "look" },
 })
 
 local function opt(key) return ns.UF:Get("minimap", "options." .. key) end

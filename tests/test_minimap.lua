@@ -128,4 +128,47 @@ function T.minimap_pieces_survive_updates(load)
   assert(cluster:GetNumPoints() == 1 and x == -10 and y == -16, "Blizzard's anchor won: " .. tostring(x) .. "," .. tostring(y))
 end
 
+-- DragonUI minimap_ping.lua: the pinger's name in class colour; 5.4.8 sends MINIMAP_PING unit, x, y.
+local function pingWorld(a)
+  a.G.RAID_CLASS_COLORS = { MAGE = { r = 0.41, g = 0.8, b = 0.94 } }
+  a.G.UnitIsUnit = function(u1, u2) return u1 == u2 end
+  a.G.UnitName = function(unit) return unit == "party1" and "Jaina" or "Tester" end
+  a.G.UnitClass = function(unit) if unit == "party1" then return "Mage", "MAGE" end return "Warrior", "WARRIOR" end
+  a.G.Minimap:SetSize(140, 140)
+end
+
+function T.ping_shows_pinger_name_in_class_colour(load)
+  local a = boot(load, pingWorld)
+  a.world:Fire("MINIMAP_PING", "party1", 0.5, -0.25)
+  local label = a.ns.MinimapPing.label
+  assert(label and label:IsShown() and label:GetText() == "Jaina", "no pinger name")
+  local r, g, b = label:GetTextColor()
+  assert(r == 0.41 and g == 0.8 and b == 0.94, "name not class coloured")
+  local p, rel, rp, x, y = label:GetPoint(1)
+  assert(p == "TOP" and rel == a.G.Minimap and rp == "CENTER" and x == 70 and y == -35 - 12, "label not at the ping")
+end
+
+function T.ping_by_self_or_option_off_shows_nothing(load)
+  local a = boot(load, pingWorld)
+  a.world:Fire("MINIMAP_PING", "party1", 0, 0)
+  a.world:Fire("MINIMAP_PING", "player", 0, 0)
+  assert(not a.ns.MinimapPing.label:IsShown(), "own ping kept the old name")
+  a.ns.UF:Set("minimap", "options.ping", false, "look")
+  a.world:Fire("MINIMAP_PING", "party1", 0, 0)
+  assert(not a.ns.MinimapPing.label:IsShown(), "name shown with the option off")
+end
+
+function T.ping_name_fades_after_the_ping(load)
+  local a = boot(load, pingWorld)
+  a.world.time = 10
+  a.world:Fire("MINIMAP_PING", "party1", 0, 0)
+  local timer = a.ns.MinimapPing.timer
+  a.world.time = 14
+  timer:GetScript("OnUpdate")(timer, 4)
+  assert(a.ns.MinimapPing.label:IsShown(), "name gone before the ping")
+  a.world.time = 16
+  timer:GetScript("OnUpdate")(timer, 2)
+  assert(not a.ns.MinimapPing.label:IsShown(), "name outlived the ping")
+end
+
 return T
