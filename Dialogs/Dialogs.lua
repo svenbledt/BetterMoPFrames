@@ -8,6 +8,8 @@ local _, ns = ...
 local DialogsUI = ns:NewModule("DialogsUI", { enabled = true })
 ns.DialogsUI = DialogsUI
 DialogsUI.handlers = {}
+-- refreshers[key](frame): re-reads a styled window's options after a settings change.
+DialogsUI.refreshers = {}
 
 local BLOCKERS = { "ElvUI", "Tukui", "Aurora" }
 function DialogsUI:Blocker()
@@ -135,6 +137,8 @@ function DialogsUI:Refresh(w)
     elseif not want and ledger then
       self.ledgers[w.key] = nil
       ledger:Run()
+    elseif want and self.refreshers[w.key] then
+      self.refreshers[w.key](frame)
     end
   end)
 end

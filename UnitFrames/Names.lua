@@ -168,6 +168,9 @@ add({ "QuestLogFrame", "QuestLogFramePortrait", "QuestLogFramePageBg", "QuestLog
   "QuestLogDetailFramePortrait", "QuestLogDetailFramePageBg", "QuestLogDetailScrollFrame", "QuestLogDetailScrollFrameTop",
   "QuestLogFrameAbandonButton", "QuestLogFrameTrackButton", "QuestLogFramePushQuestButton", "QuestLogFrameCancelButton" })
 add({ "TaxiFrame", "TaxiRouteMap", "DrawOneHopLines", "TaxiNodeOnButtonEnter" })
+add({ "DressUpFrame", "DressUpFramePortrait", "DressUpFrameCloseButton", "DressUpFrameTitleText", "DressUpFrameResetButton",
+  "DressUpFrameCancelButton", "DressUpBackgroundTopLeft", "DressUpBackgroundTopRight", "DressUpBackgroundBotLeft",
+  "DressUpBackgroundBotRight" })
 
 -- Tooltips Tooltip/Tooltip.lua restyles.
 add({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "GameTooltipStatusBar",

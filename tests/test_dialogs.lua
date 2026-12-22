@@ -148,6 +148,29 @@ local function taxi(a)
   G.TaxiNodeOnButtonEnter = function() end
 end
 
+-- DressUpFrames.xml: the vanilla 384x512 window, unnamed art, race backdrop quarters.
+local DRESS_QUARTERS = { "DressUpBackgroundTopLeft", "DressUpBackgroundTopRight", "DressUpBackgroundBotLeft",
+  "DressUpBackgroundBotRight" }
+local function dressUp(a)
+  local G = a.G
+  local f = a.world:MakeFrame("DressUpFrame")
+  f:SetSize(384, 512)
+  f:SetFrameLevel(5)
+  local portrait = f:CreateTexture("DressUpFramePortrait", "BACKGROUND")
+  portrait:SetSize(60, 60)
+  portrait:SetPoint("TOPLEFT", f, "TOPLEFT", 7, -6)
+  for _, file in ipairs({ "UI-Character-General-TopLeft", "UI-Character-General-TopRight", "SkillFrame-BotLeft",
+    "SkillFrame-BotRight" }) do
+    f:CreateTexture(nil, "ARTWORK"):SetTexture("Interface\\PaperDollInfoFrame\\" .. file)
+  end
+  a.world:MakeFontString("DressUpFrameTitleText"):SetPoint("TOP", f, "TOP", 0, -16)
+  for _, name in ipairs(DRESS_QUARTERS) do f:CreateTexture(name, "BACKGROUND") end
+  local close = G.CreateFrame("Button", "DressUpFrameCloseButton", f)
+  close:SetNormalTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Up")
+  panelButton(a, "DressUpFrameCancelButton", f)
+  panelButton(a, "DressUpFrameResetButton", f)
+end
+
 local function boot(load, opts)
   opts = opts or {}
   local a = load()
@@ -159,6 +182,7 @@ local function boot(load, opts)
   questFrames(a)
   questLog(a)
   taxi(a)
+  dressUp(a)
   if opts.fakes then opts.fakes(a) end
   a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
   if opts.before then opts.before(a) end
@@ -290,6 +314,46 @@ function T.taxi_retail_chrome_and_soft_routes(load)
   assert(G.TaxiRoute1:GetAlpha() == 1, "route lines still soft")
   local p, _, _, x = f.TitleText:GetPoint(1)
   assert(p == "TOP" and x == -6, "title not put back")
+end
+
+function T.dressing_room_retail_chrome(load)
+  local a = boot(load)
+  local G, f = a.G, a.G.DressUpFrame
+  for _, t in ipairs(f.textures) do
+    if tostring(t:GetTexture()):find("PaperDollInfoFrame", 1, true) then assert(t:GetAlpha() == 0, "vanilla art kept") end
+  end
+  local holder
+  for _, c in ipairs(f.children) do
+    if a.ns.Chrome.IsApplied(c) then holder = c end
+  end
+  assert(holder and holder:IsShown(), "no retail chrome inside the dressing room")
+  assert(holder:GetFrameLevel() < f:GetFrameLevel(), "chrome drawn over the model and race art")
+  assert(G.DressUpFramePortrait:GetWidth() == 56, "portrait not in the ring")
+  assert(a.ns.DialogsUI.IsRed(G.DressUpFrameResetButton), "reset not red")
+  assert(G.DressUpBackgroundTopLeft:GetAlpha() == 1, "race art hidden by default")
+  set(a, "dressUp", false)
+  assert(not a.ns.Chrome.IsApplied(holder) and not holder:IsShown(), "chrome kept with the check off")
+  assert(G.DressUpFramePortrait:GetWidth() == 60, "portrait not put back")
+end
+
+function T.dressing_room_class_backdrop(load)
+  local a = boot(load)
+  local G = a.G
+  a.ns.UF:Set("dialogs", "options.dressUpBackdrop", "class", "look")
+  for _, name in ipairs(DRESS_QUARTERS) do assert(G[name]:GetAlpha() == 0, name .. " race art over the class art") end
+  local art
+  for _, t in ipairs(G.DressUpFrame.textures) do
+    if tostring(t:GetTexture()):find("DressingRoom\\dressingroomwarrior", 1, true) then art = t end
+  end
+  assert(art and art:IsShown(), "no warrior class art")
+  a.ns.UF:Set("dialogs", "options.dressUpBackdrop", "race", "look")
+  assert(G.DressUpBackgroundTopLeft:GetAlpha() == 1 and not art:IsShown(), "race art not back")
+end
+
+function T.dressing_room_monk_keeps_race_art(load)
+  local a = boot(load, { fakes = function(a) a.G.UnitClass = function() return "Monk", "MONK" end end })
+  a.ns.UF:Set("dialogs", "options.dressUpBackdrop", "class", "look")
+  assert(a.G.DressUpBackgroundTopLeft:GetAlpha() == 1, "monk lost its backdrop: no retail monk art")
 end
 
 function T.module_off_leaves_windows_stock(load)
