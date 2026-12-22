@@ -181,6 +181,21 @@ function T.target_border_follows_target(load)
   a.ns.PlateStyle:Sync()
 end
 
+-- Owner 2026-12-23: full-health plates drawn empty. The client can change a reused plate's range and value
+-- without OnValueChanged reaching us; the sync pass must catch it.
+function T.fill_follows_silent_client_changes(load)
+  local a = boot(load)
+  local plate, p = styledPlate(a, 1)
+  local health = plate.parts.health
+  health:SetValue(0)
+  local function width() return p.fill[4]:GetWidth() + p.fill[5]:GetWidth() + p.fill[6]:GetWidth() end
+  assert(not p.fill[5]:IsShown(), "fixture: fill shown at 0")
+  health.min, health.max, health.value = 0, 17200, 17200
+  a.ns.PlateStyle:Sync()
+  assert(p.fill[5]:IsShown(), "full health drawn empty")
+  assert(math.abs(width() - health:GetWidth()) < 0.01, "full health drawn as " .. width())
+end
+
 function T.recycled_plate_restyled(load)
   local a = boot(load)
   local plate, p = styledPlate(a, 1)

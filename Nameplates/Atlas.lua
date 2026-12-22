@@ -52,6 +52,8 @@ function A.LayoutSlice(slice, key, anchor, w, h, padL, padT, padR, padB)
   local k = A.KEYS[key]
   local rectW, rectH = w + padL + padR, h + padT + padB
   if rectW <= 0 or rectH <= 0 then
+    -- Emptied: the width-only fast path would resize hidden pieces and never show them again.
+    slice.fastAnchor = nil
     for i = 1, 9 do slice.empty[i] = true end
     A.ShowSlice(slice, slice.on)
     return

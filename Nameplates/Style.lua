@@ -47,12 +47,16 @@ ns.Settings:Register("plateCast", {
 local PLATE_KEYS = { plateEnemy = true, plateFriendly = true, plateCast = true }
 local function get(key, path) return ns.UF:Get(key, path) end
 
+-- The sync pass calls this too: the client may change a reused plate's range or value without
+-- OnValueChanged, which drew full health as empty. Unchanged input returns at once.
 local function layoutFill(p)
   local health = p.health
   local lo, hi = health:GetMinMaxValues()
   local value = health:GetValue() or 0
-  local fraction = (hi and lo and hi > lo) and (value - lo) / (hi - lo) or 1
   local w, h = health:GetWidth(), health:GetHeight()
+  if p.fillValue == value and p.fillLo == lo and p.fillHi == hi and p.fillW == w and p.fillH == h then return end
+  p.fillValue, p.fillLo, p.fillHi, p.fillW, p.fillH = value, lo, hi, w, h
+  local fraction = (hi and lo and hi > lo) and (value - lo) / (hi - lo) or 1
   local fw = w * math.max(0, math.min(1, fraction))
   if not A.ResizeSlice(p.fill, "barFill", health, fw, h, 0, 0, 0, 0) then
     A.LayoutSlice(p.fill, "barFill", health, fw, h, 0, 0, 0, 0)
@@ -312,6 +316,7 @@ function Style:Sync()
       A.ShowSlice(p.selected, plate == target)
       if p.highlight:IsShown() then p.mouse:Show() else p.mouse:Hide() end
       if Style.Size(plate, p) then Style.Layout(p) end
+      layoutFill(p)
       colorFill(p)
       Style.Mark(p)
     end
