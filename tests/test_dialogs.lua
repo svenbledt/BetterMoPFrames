@@ -301,9 +301,8 @@ local function set(a, key, value) a.ns.UF:Set("dialogs", "windows." .. key, valu
 function T.game_menu_dialog_chrome_and_red_buttons(load)
   local a = boot(load)
   local menu, D = a.G.GameMenuFrame, a.ns.DialogsUI
-  assert(a.ns.Chrome.IsApplied(menu), "no retail dialog border on the game menu")
-  assert(a.G.GameMenuFrameHeader:GetAlpha() == 0, "stock header art kept")
-  assert(menu.backdrop == nil, "stock dialog border still drawn under the retail one")
+  assert(not a.ns.Chrome.IsApplied(menu), "retail frame drawn round the stock border (DragonUI keeps the stock one)")
+  assert(a.G.GameMenuFrameHeader:GetAlpha() == 1 and menu.backdrop, "stock header or border hidden")
   for _, name in ipairs(MENU_BUTTONS) do
     assert(D.IsRed(a.G[name]), name .. " not red")
     assert(a.G[name].Left:GetAlpha() == 0, name .. " stock art drawn under the red")
@@ -328,13 +327,10 @@ function T.game_menu_check_off_restores_stock(load)
   local a = boot(load)
   local menu, D = a.G.GameMenuFrame, a.ns.DialogsUI
   set(a, "gameMenu", false)
-  assert(not a.ns.Chrome.IsApplied(menu), "dialog border kept")
-  assert(a.G.GameMenuFrameHeader:GetAlpha() == 1, "header not back")
-  assert(menu.backdrop and menu.backdrop.edgeFile:find("UI-DialogBox-Border", 1, true), "stock border not back")
   assert(not D.IsRed(a.G.GameMenuButtonQuit) and a.G.GameMenuButtonQuit.Left:GetAlpha() == 1, "quit button still red")
   assert(a.G.BetterMoPFramesGameMenuButton, "our button gone with the look")
   set(a, "gameMenu", true)
-  assert(D.IsRed(a.G.GameMenuButtonQuit) and a.ns.Chrome.IsApplied(menu), "look not back with the check on")
+  assert(D.IsRed(a.G.GameMenuButtonQuit), "look not back with the check on")
 end
 
 function T.quest_and_gossip_retail_page_and_buttons(load)
