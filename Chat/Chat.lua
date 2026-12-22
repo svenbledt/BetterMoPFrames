@@ -67,28 +67,14 @@ local function urlFilter(_, _, msg, ...)
   if out then return false, out, ... end
 end
 
+-- Same window chrome as /bmf (ns.W loads after this file; the box is built on first use).
 function ChatUI:CopyBox()
   if self.copy then return self.copy end
-  local box = CreateFrame("Frame", "BetterMoPFramesChatCopy", UIParent)
-  box:SetSize(520, 360)
-  box:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
-  box:SetFrameStrata("DIALOG")
-  box:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
-    edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border", tile = true, tileSize = 16, edgeSize = 16,
-    insets = { left = 4, right = 4, top = 4, bottom = 4 } })
-  local scroll = CreateFrame("ScrollFrame", "BetterMoPFramesChatCopyScroll", box, "UIPanelScrollFrameTemplate")
-  scroll:SetPoint("TOPLEFT", box, "TOPLEFT", 12, -28)
-  scroll:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", -32, 12)
-  local edit = CreateFrame("EditBox", nil, scroll)
-  edit:SetMultiLine(true)
-  edit:SetAutoFocus(false)
-  edit:SetFontObject(_G["ChatFontNormal"])
-  edit:SetWidth(470)
+  local box = ns.W.Window("BetterMoPFramesChatCopy", "Copy text (Ctrl+C)", 560, 380)
+  local edit = ns.W.TextArea(box.Content, 520, 300)
+  edit.holder:SetPoint("TOPLEFT", box.Content, "TOPLEFT", 0, 0)
+  edit.holder:SetPoint("BOTTOMRIGHT", box.Content, "BOTTOMRIGHT", 0, 0)
   edit:SetScript("OnEscapePressed", function() box:Hide() end)
-  scroll:SetScrollChild(edit)
-  local close = CreateFrame("Button", nil, box, "UIPanelCloseButton")
-  close:SetPoint("TOPRIGHT", box, "TOPRIGHT", 0, 0)
-  table.insert(_G["UISpecialFrames"], "BetterMoPFramesChatCopy")
   box.edit = edit
   box:Hide()
   self.copy = box

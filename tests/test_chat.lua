@@ -71,6 +71,7 @@ function T.url_click_opens_copy_box(load)
   local box = a.ns.ChatUI.copy
   assert(box and box:IsShown() and box.edit.text == "www.wowhead.com", "copy box not shown with the url")
   assert(a.blizzardLink == nil, "Blizzard got the url link")
+  assert(box.Content, "copy box lacks the options window chrome")
   frame:GetScript("OnHyperlinkClick")(frame, "item:1:0", "[Sword]", "LeftButton")
   assert(a.blizzardLink == "item:1:0", "Blizzard lost an item link")
 end
