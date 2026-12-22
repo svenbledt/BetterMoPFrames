@@ -85,10 +85,10 @@ function T.extras_get_switches_and_pages(load)
   local a = boot(load)
   a.ns.Options:Toggle()
   local general = a.ns.Options.window.pages.general
-  for _, field in ipairs({ "partyInvites", "lowHealth", "camera" }) do
+  for _, field in ipairs({ "partyInvites", "altMoney", "lowHealth", "camera" }) do
     assert(general[field], "no General-page switch for " .. field)
   end
-  for _, key in ipairs({ "partyInvites", "lowHealth", "camera" }) do
+  for _, key in ipairs({ "partyInvites", "altMoney", "lowHealth", "camera" }) do
     assert(listed(a, key), "no options page for " .. key)
   end
   local headers = a.ns.Options.window.list.headers
@@ -177,6 +177,60 @@ function T.low_health_sound_repeats_every_three_seconds(load)
   assert(a.sounds == 1, "sound repeated too soon")
   flash:GetScript("OnUpdate")(flash, 1)
   assert(a.sounds == 2, "sound not repeated after 3 s")
+end
+
+-- DragonUI altmoney.lua: the gold of every character, account-wide, on the bag money tooltip.
+local function moneyWorld(a)
+  a.money = 123456
+  a.G.GetMoney = function() return a.money end
+  a.G.GetCoinTextureString = function(c) return "coins" .. c end
+  for _, part in ipairs({ "Gold", "Silver", "Copper" }) do
+    a.world:MakeFrame("ContainerFrame1MoneyFrame" .. part .. "Button")
+  end
+  local tt = a.G.GameTooltip
+  tt.lines = {}
+  function tt:SetOwner(owner) self.owner, self.lines = owner, {} end
+  function tt:AddLine(text) self.lines[#self.lines + 1] = text end
+  function tt:AddDoubleLine(l, r) self.lines[#self.lines + 1] = l .. "=" .. r end
+  function tt:IsOwned(f) return self.owner == f end
+end
+
+local function hoverGold(a)
+  local button = a.G.ContainerFrame1MoneyFrameGoldButton
+  button:GetScript("OnEnter")(button)
+  return a.G.GameTooltip.lines
+end
+
+local function has(lines, text)
+  for _, l in ipairs(lines) do if l == text then return true end end
+  return false
+end
+
+function T.alt_money_lists_every_character(load)
+  local a = boot(load, function(a)
+    moneyWorld(a)
+    a.G.BetterMoPFramesDB = { characterMoney = { ["Whitemane|Alt"] = { copper = 500, class = "MAGE" },
+      ["Other|Far"] = { copper = 7, class = "MAGE" } } }
+  end)
+  a.world:Fire("PLAYER_ENTERING_WORLD")
+  local lines = hoverGold(a)
+  assert(has(lines, "Tester |cff808080(current)|r=coins123456"), "current character missing")
+  assert(has(lines, "Alt=coins500"), "alt on the realm missing")
+  assert(has(lines, "Far=coins7") and has(lines, "Other"), "other realm missing with all realms on")
+  assert(has(lines, "Total=coins" .. (123456 + 500 + 7)), "no total")
+  a.ns.UF:Set("altMoney", "options.allRealms", false, "look")
+  lines = hoverGold(a)
+  assert(not has(lines, "Far=coins7"), "other realm listed with all realms off")
+end
+
+function T.alt_money_follows_money_changes(load)
+  local a = boot(load, moneyWorld)
+  a.money = 99
+  a.world:Fire("PLAYER_MONEY")
+  local saved = a.ns.db.characterMoney["Whitemane|Tester"]
+  assert(saved and saved.copper == 99 and saved.class == "WARRIOR", "money not saved")
+  local lines = hoverGold(a)
+  assert(has(lines, "No other characters recorded yet"), "no hint for a lone character")
 end
 
 return T
