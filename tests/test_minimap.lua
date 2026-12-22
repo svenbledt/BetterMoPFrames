@@ -243,4 +243,37 @@ function T.collector_skips_hidden_buttons_until_shown(load)
   assert(off:GetParent() == c.box and not off:IsShown(), "shown button not collected")
 end
 
+-- BetterBlizzFrames minimap options (package E) --------------------------------------------------
+
+local function enterArena(a, on)
+  a.G.IsInInstance = function() return on and 1 or nil, on and "arena" or "none" end
+  a.world:Fire("PLAYER_ENTERING_WORLD")
+end
+
+function T.minimap_hides_always_or_in_arena(load)
+  local a = boot(load)
+  local cluster = a.G.MinimapCluster
+  a.ns.UF:Set("minimap", "options.hideInArena", true, "look")
+  assert(cluster:IsShown(), "hidden outside arena")
+  enterArena(a, true)
+  assert(not cluster:IsShown(), "shown in arena")
+  enterArena(a, false)
+  assert(cluster:IsShown(), "not back after arena")
+  a.ns.UF:Set("minimap", "options.hide", true, "look")
+  assert(not cluster:IsShown(), "shown with hide on")
+  a.ns.UF:Set("minimap", "options.hide", false, "look")
+  assert(cluster:IsShown(), "not back with hide off")
+end
+
+function T.minimap_unclamp(load)
+  local a = boot(load, function(a)
+    a.G.MinimapCluster:SetClampedToScreen(true)
+    a.G.Minimap:SetClampedToScreen(true)
+  end)
+  a.ns.UF:Set("minimap", "options.unclamp", true, "look")
+  assert(not a.G.MinimapCluster:IsClampedToScreen() and not a.G.Minimap:IsClampedToScreen(), "still clamped")
+  a.ns.UF:Set("minimap", "options.unclamp", false, "look")
+  assert(a.G.MinimapCluster:IsClampedToScreen(), "clamp not handed back")
+end
+
 return T

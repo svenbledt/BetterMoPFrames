@@ -77,4 +77,20 @@ function T.tracker_untouched_with_elvui(load)
   assert(line(a, "Prowler slain: 3/8").text:GetText() == "Prowler slain: 3/8", "lines changed with ElvUI")
 end
 
+-- BetterBlizzFrames: hide the objective tracker in arena (package E).
+function T.tracker_hidden_in_arena(load)
+  local a = boot(load)
+  local watch = a.G.WatchFrame
+  watch:Show()
+  a.ns.UF:Set("tracker", "options.hideInArena", true, "look")
+  a.G.IsInInstance = function() return 1, "arena" end
+  a.world:Fire("PLAYER_ENTERING_WORLD")
+  assert(not watch:IsShown(), "tracker shown in arena")
+  watch:Show()
+  assert(not watch:IsShown(), "Blizzard showed it again in arena")
+  a.G.IsInInstance = function() return nil, "none" end
+  a.world:Fire("PLAYER_ENTERING_WORLD")
+  assert(watch:IsShown(), "tracker not back after arena")
+end
+
 return T

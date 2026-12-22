@@ -530,4 +530,31 @@ function T.keybind_mode_not_in_combat(load)
   assert(not catcher:IsShown(), "hover caught keys with the mode off")
 end
 
+-- BetterBlizzFrames: hide the red UI error text, keeping the few that matter (package E).
+local function errorsWorld(a)
+  local f = a.world:MakeFrame("UIErrorsFrame")
+  f:RegisterEvent("UI_ERROR_MESSAGE")
+  f:RegisterEvent("UI_INFO_MESSAGE")
+  f.lines = {}
+  function f:AddMessage(text) self.lines[#self.lines + 1] = text end
+  a.G.ERR_INV_FULL = "Inventory is full."
+  a.G.ERR_QUEST_LOG_FULL = "Your quest log is full."
+end
+
+function T.ui_errors_hidden_but_bag_full_kept(load)
+  local a = boot(load, errorsWorld)
+  local frame = a.G.UIErrorsFrame
+  assert(frame:IsEventRegistered("UI_ERROR_MESSAGE"), "touched while off")
+  a.ns.HideErrors.db.enabled = true
+  a.ns.HideErrors:Apply()
+  assert(not frame:IsEventRegistered("UI_ERROR_MESSAGE"), "red errors still shown")
+  assert(frame:IsEventRegistered("UI_INFO_MESSAGE"), "yellow info text dropped")
+  a.world:Fire("UI_ERROR_MESSAGE", "Not enough mana")
+  a.world:Fire("UI_ERROR_MESSAGE", "Inventory is full.")
+  assert(#frame.lines == 1 and frame.lines[1] == "Inventory is full.", "kept list wrong")
+  a.ns.HideErrors.db.enabled = false
+  a.ns.HideErrors:Apply()
+  assert(frame:IsEventRegistered("UI_ERROR_MESSAGE"), "errors not handed back")
+end
+
 return T

@@ -337,6 +337,8 @@ ns.Names = {
     "IsActiveBattlefieldArena",
     -- tooltip tweaks (UIParent.lua, GlobalStrings.lua, 18414)
     "GetQuestDifficultyColor", "LEVEL", "PVP", "FACTION_ALLIANCE", "FACTION_HORDE", "GetGuildInfo",
+    -- minimap and error frame (Minimap.xml, UIErrorsFrame.lua, GlobalStrings.lua, 18414)
+    "MinimapCluster", "Minimap", "UIErrorsFrame", "ERR_INV_FULL", "ERR_QUEST_LOG_FULL",
   },
   addons = { "Blizzard_ArenaUI", "Blizzard_TimeManager" },
 }

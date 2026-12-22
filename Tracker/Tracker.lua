@@ -18,10 +18,11 @@ end
 ns.Settings:RegisterMovable({
   key = "tracker", module = "TrackerUI", frame = "WatchFrame", guardDefault = true,
   defaults = { point = { "TOPRIGHT", "UIParent", "TOPRIGHT", 0, -310 },
-    options = { header = true, reverse = true, autoHeight = true, height = 400 } },
+    options = { header = true, reverse = true, autoHeight = true, height = 400, hideInArena = false } },
 }, "screen", "Quest tracker")
 ns.Settings:Register("tracker", {
   { key = "options.header", kind = "check", label = "Header art", group = "visibility", scope = "look" },
+  { key = "options.hideInArena", kind = "check", label = "Hide in arena", group = "visibility", scope = "look" },
   { key = "options.reverse", kind = "check", label = "Counts first (3/8 Wolf)", group = "features", scope = "look" },
   { key = "options.autoHeight", kind = "check", label = "Fill down to the bags", group = "size", scope = "look" },
   { key = "options.height", kind = "slider", label = "Height (when not filling)", min = 200, max = 1000, step = 10,
@@ -108,6 +109,27 @@ end
 ns:RegisterEvent("PLAYER_LOGIN", function()
   if TrackerUI:Active() and _G.WatchFrameCollapseExpandButton then TrackerUI:Install() end
 end)
+
+-- BetterBlizzFrames' hide in arena. Quest item buttons make the tracker protected, so it waits out combat.
+local function arenaHidden()
+  return TrackerUI.installed and opt("hideInArena") and select(2, IsInInstance()) == "arena"
+end
+function TrackerUI:ArenaVisibility()
+  ns.Secure:Run("tracker:arena", function()
+    if arenaHidden() then
+      WatchFrame:Hide()
+      self.arenaHidden = true
+    elseif self.arenaHidden then
+      self.arenaHidden = nil
+      WatchFrame:Show()
+    end
+  end)
+  if not self.showHooked and self.installed then
+    self.showHooked = true
+    hooksecurefunc(WatchFrame, "Show", function() if arenaHidden() then TrackerUI:ArenaVisibility() end end)
+  end
+end
+ns:RegisterEvent("PLAYER_ENTERING_WORLD", function() TrackerUI:ArenaVisibility() end)
 ns:RegisterEvent("DISPLAY_SIZE_CHANGED", function() TrackerUI:Size() end)
 
 hooksecurefunc(ns.UF, "Place", function(_, key)
@@ -115,6 +137,7 @@ hooksecurefunc(ns.UF, "Place", function(_, key)
 end)
 hooksecurefunc(ns.UF, "Restyle", function(_, key)
   if key ~= "tracker" or not TrackerUI.installed then return end
+  TrackerUI:ArenaVisibility()
   TrackerUI:Header()
   TrackerUI:Size()
   if WatchFrame_Update then WatchFrame_Update() end

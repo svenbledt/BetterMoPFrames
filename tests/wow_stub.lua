@@ -161,11 +161,13 @@ function M.newWorld()
     end
     -- Widget methods the options UI calls; only state the tests read is kept.
     for _, m in ipairs({ "SetFrameStrata", "SetFrameLevel", "RegisterForDrag", "RegisterForClicks",
-      "SetClampedToScreen", "SetHitRectInsets", "SetAutoFocus", "SetMultiLine", "SetFontObject",
+      "SetHitRectInsets", "SetAutoFocus", "SetMultiLine", "SetFontObject",
       "SetTextInsets", "SetMaxLetters", "HighlightText", "SetFocus", "ClearFocus", "SetOrientation",
       "SetJustifyH", "EnableKeyboard", "SetPropagateKeyboardInput", "SetToplevel" }) do
       f[m] = f[m] or function() end
     end
+    function f:SetClampedToScreen(on) self.clamped = on and true or false end
+    function f:IsClampedToScreen() return self.clamped == true end
     function f:EnableMouse(on) self.mouse = on end
     function f:StartMoving() self.moving = true end
     function f:StopMovingOrSizing() self.moving = false end
