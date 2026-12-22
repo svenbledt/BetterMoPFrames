@@ -73,9 +73,27 @@ local SCALE_MIN, SCALE_MAX = 0.25, 4
 -- Right type, bad value: SetScale(0), an unknown anchor or a frame anchored to itself errors.
 local RANGES = { scale = { SCALE_MIN, SCALE_MAX }, ["layout.columns"] = { 1, 12 }, ["layout.spacing"] = { 0, 10 },
   ["text.hotkeySize"] = { 8, 20 }, ["text.countSize"] = { 8, 20 },
-  ["cooldown.min"] = { 0, 10 }, ["cooldown.size"] = { 10, 24 } }
+  ["cooldown.min"] = { 0, 10 }, ["cooldown.size"] = { 10, 24 },
+  ["options.nameX"] = { -40, 40 }, ["options.nameY"] = { -20, 20 } }
+
+-- Font faces and flat bar textures the client ships (FrameXML-18414 Fonts.xml, PlayerFrame.xml, PaperDollFrame.xml).
+UF.FONTS = {
+  { value = "", label = "Default" }, { value = "Fonts\\FRIZQT__.TTF", label = "Friz Quadrata" },
+  { value = "Fonts\\ARIALN.TTF", label = "Arial Narrow" }, { value = "Fonts\\MORPHEUS.ttf", label = "Morpheus" },
+  { value = "Fonts\\skurri.ttf", label = "Skurri" },
+}
+UF.BAR_TEXTURES = {
+  { value = "", label = "Frame art" }, { value = "Interface\\TargetingFrame\\UI-StatusBar", label = "Blizzard" },
+  { value = "Interface\\PaperDollInfoFrame\\UI-Character-Skills-Bar", label = "Skill bar" },
+}
+local CHOICES = { ["options.font"] = UF.FONTS, ["options.barTexture"] = UF.BAR_TEXTURES }
 
 local function saneValue(skin, path, value)
+  local choices = CHOICES[path]
+  if choices then
+    for _, c in ipairs(choices) do if c.value == value then return true end end
+    return false
+  end
   local range = RANGES[path]
   if range then return value >= range[1] and value <= range[2] end
   if (path == "point" or path == "groupPoint") and type(value) == "table" then
@@ -339,15 +357,34 @@ local function reactionColor(unit)
   return c and { c.r, c.g, c.b }
 end
 
--- colorMode "class" (NPCs fall back to reaction) or "reaction"; else the fixed colour.
-local function barColor(skin, name, bar, frame)
+local TINTED = { class = true, reaction = true, owner = true }
+local FLAT_HEALTH = { 0, 1, 0 }
+
+-- A flat texture has no colour of its own: health goes green, power takes its type's colour.
+local function flatColor(skin, name, index)
+  local unit = UF:Get(skin.key, "bars." .. name .. ".powerUnit")
+  if not unit then return FLAT_HEALTH end
+  local _, token = UnitPowerType(concrete(unit, index))
+  local c = token and PowerBarColor and PowerBarColor[token]
+  return c and { c.r, c.g, c.b } or { 0, 0, 1 }
+end
+
+local function flatTexture(skin)
+  local flat = UF:Get(skin.key, "options.barTexture")
+  return flat ~= nil and flat ~= "" and flat or nil
+end
+
+-- colorMode "class" (NPCs fall back to reaction), "reaction" or "owner" (the player's class, for pets).
+local function barColor(skin, name, bar, frame, index)
   local base = "bars." .. name .. "."
   local mode, fixed = UF:Get(skin.key, base .. "colorMode"), UF:Get(skin.key, base .. "color")
   local unit = bar.unit or frame.unit
   local color
   if mode == "class" then color = classColor(unit) or reactionColor(unit) end
   if mode == "reaction" then color = reactionColor(unit) end
-  return color or fixed, (mode == "class" or mode == "reaction")
+  if mode == "owner" then color = classColor("player") end
+  if not color and flatTexture(skin) then color = flatColor(skin, name, index) end
+  return color or fixed, TINTED[mode] == true
 end
 
 local originalTextColors = setmetatable({}, { __mode = "k" })
@@ -378,16 +415,13 @@ end
 
 local originalFonts = setmetatable({}, { __mode = "k" })
 
--- options.fontSize 0 keeps each text's own size; anything else overrides it.
-local function applyFontSize(text, size)
+-- options.fontSize 0 keeps each text's own size and options.font "" its own face.
+local function applyFont(text, face, size)
   if not originalFonts[text] and text:GetFont() then originalFonts[text] = { text:GetFont() } end
   local orig = originalFonts[text]
   if not orig then return end
-  if size and size > 0 then
-    text:SetFont(orig[1], size, orig[3])
-  else
-    text:SetFont(orig[1], orig[2], orig[3])
-  end
+  local path = face and face ~= "" and face or orig[1]
+  text:SetFont(path, size and size > 0 and size or orig[2], orig[3])
 end
 
 -- `skin.names` (Settings:RegisterNames): the name layout moves the name, and the level when mirrored.
@@ -459,13 +493,18 @@ local function applyRegions(skin, frame, index, state)
   for name in pairs(skin.defaults.bars or {}) do
     local bar = _G[concrete(name, index)]
     if bar then
-      local color, tinted = barColor(skin, name, bar, frame)
+      local color, tinted = barColor(skin, name, bar, frame, index)
       local texture = tinted and UF:Get(skin.key, "bars." .. name .. ".colorTexture")
         or barTexture(skin, name, index, state)
-      if texture then bar:SetStatusBarTexture(UF.Media(texture)) end
+      local flat = flatTexture(skin)
+      if flat then
+        bar:SetStatusBarTexture(flat)
+      elseif texture then
+        bar:SetStatusBarTexture(UF.Media(texture))
+      end
       if color then bar:SetStatusBarColor(color[1], color[2], color[3]) end
-      if tinted then
-        coloredBars[bar] = function() return (barColor(skin, name, bar, frame)) end
+      if tinted or flat then
+        coloredBars[bar] = function() return (barColor(skin, name, bar, frame, index)) end
       else
         coloredBars[bar] = color and function() return color end
       end
@@ -479,8 +518,8 @@ local function applyRegions(skin, frame, index, state)
     if text then
       local font = UF:Get(skin.key, "texts." .. name .. ".font")
       if font then text:SetFont(font[1], font[2], font[3]) end
-      local size = UF:Get(skin.key, "options.fontSize")
-      if size then applyFontSize(text, size) end
+      local size, face = UF:Get(skin.key, "options.fontSize"), UF:Get(skin.key, "options.font")
+      if size or face then applyFont(text, face, size) end
       local hidden = UF:Get(skin.key, "texts." .. name .. ".hidden")
       if atMaxLevel(skin, name, frame) then hidden = true end
       if hidden ~= nil then text:SetAlpha(hidden and 0 or 1) end

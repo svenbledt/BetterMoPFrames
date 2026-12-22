@@ -181,4 +181,70 @@ function T.hide_target_of_target_frame_and_debuffs(load)
   assert(a.G.TargetFrameToT:GetAlpha() == 1 and a.G.TargetFrameToT.mouse == true, "tot not back")
 end
 
+function T.current_only_formats(load)
+  local a = load()
+  local UF = a.ns.UF
+  assert(UF.StatusText(5300, 9000, "current") == "5.3k", "short current: " .. tostring(UF.StatusText(5300, 9000, "current")))
+  assert(UF.StatusText(5300, 9000, "currentfull") == "5300", "full current")
+  local seen = {}
+  for _, f in ipairs(UF.TEXT_FORMATS) do seen[f[1]] = true end
+  assert(seen.current and seen.currentfull, "formats not offered")
+end
+
+function T.pet_colour_after_player_class(load)
+  local a = boot(load, function(a)
+    unitFrame(a, "PetFrame", "pet")
+    local bar = a.world:MakeFrame("PetFrameHealthBar")
+    bar.unit = "pet"
+    a.G.UnitClass = function(unit) if unit == "player" then return "Mage", "MAGE" end return "Beast", nil end
+    a.G.RAID_CLASS_COLORS = { MAGE = { r = 0.25, g = 0.78, b = 0.92 } }
+  end)
+  a.ns.UF:Set("pet", "bars.PetFrameHealthBar.colorMode", "owner", "look")
+  local c = a.G.PetFrameHealthBar.statusBarColor
+  assert(c[1] == 0.25 and c[3] == 0.92, "pet not in the player's class colour")
+  local offered
+  for _, e in ipairs(a.ns.Settings:For("pet")) do
+    if e.key == "bars.PetFrameHealthBar.colorMode" then
+      for _, ch in ipairs(e.choices) do if ch.value == "owner" then offered = true end end
+    end
+  end
+  assert(offered, "owner colour not offered on the pet page")
+end
+
+function T.font_face_applies_and_restores(load)
+  local a = boot(load)
+  a.G.PlayerName:SetFont("Fonts\\FRIZQT__.TTF", 10, "")
+  local UF = a.ns.UF
+  UF:Set("player", "options.font", "Fonts\\ARIALN.TTF", "look")
+  local path, size = a.G.PlayerName:GetFont()
+  assert(path == "Fonts\\ARIALN.TTF" and size == 10, "face not applied: " .. tostring(path))
+  UF:Set("player", "options.fontSize", 14, "look")
+  path, size = a.G.PlayerName:GetFont()
+  assert(path == "Fonts\\ARIALN.TTF" and size == 14, "size reset the face")
+  UF:Set("player", "options.font", "", "look")
+  UF:Set("player", "options.fontSize", 0, "look")
+  path, size = a.G.PlayerName:GetFont()
+  assert(path == "Fonts\\FRIZQT__.TTF" and size == 10, "original font not restored")
+  UF.db.overrides["player.options.font"] = "Interface\\Evil.ttf"
+  assert(UF:Get("player", "options.font") == "", "unknown font accepted")
+end
+
+function T.flat_bar_texture_colours_the_bars(load)
+  local a = boot(load, function(a)
+    a.G.PowerBarColor = { MANA = { r = 0, g = 0, b = 1 } }
+  end)
+  local UF = a.ns.UF
+  UF:Set("player", "options.barTexture", "Interface\\TargetingFrame\\UI-StatusBar", "look")
+  local hp, mp = a.G.PlayerFrameHealthBar, a.G.PlayerFrameManaBar
+  assert(hp.statusBarTexture == "Interface\\TargetingFrame\\UI-StatusBar", "health texture not flat")
+  assert(mp.statusBarTexture == "Interface\\TargetingFrame\\UI-StatusBar", "power texture not flat")
+  assert(hp.statusBarColor[2] == 1 and hp.statusBarColor[1] == 0, "flat health not green")
+  assert(mp.statusBarColor[3] == 1 and mp.statusBarColor[1] == 0, "flat mana not blue")
+  UF:Set("player", "options.barTexture", "", "look")
+  assert(hp.statusBarTexture:find("PortraitOn%-Bar%-Health"), "skin art not back")
+  assert(hp.statusBarColor[1] == 1, "white tint not back")
+  UF.db.overrides["player.options.barTexture"] = "Interface\\Evil"
+  assert(UF:Get("player", "options.barTexture") == "", "unknown texture accepted")
+end
+
 return T

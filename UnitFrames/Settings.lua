@@ -76,6 +76,7 @@ function Settings:RegisterText(skinKey, texts)
   local d = ns.UF.byKey[skinKey].defaults
   d.texts, d.options = d.texts or {}, d.options or {}
   if d.options.fontSize == nil then d.options.fontSize = 0 end
+  if d.options.font == nil then d.options.font = "" end
   local choices = {}
   for i, f in ipairs(ns.UF.TEXT_FORMATS) do choices[i] = { value = f[1], label = f[2] } end
   local entries = {}
@@ -99,6 +100,8 @@ function Settings:RegisterText(skinKey, texts)
   end
   entries[#entries + 1] = { key = "options.fontSize", kind = "slider", label = "Text size", min = 0, max = 18,
     step = 1, zeroLabel = "Default", group = "text", scope = "look" }
+  entries[#entries + 1] = { key = "options.font", kind = "select", label = "Font", choices = ns.UF.FONTS,
+    group = "text", scope = "look" }
   self:Register(skinKey, entries)
 end
 
@@ -152,14 +155,27 @@ local COLOR_MODES = {
   { value = "reaction", label = "Reaction" },
 }
 
-function Settings:RegisterColor(skinKey, healthBar, nameText)
+local OWNER_MODE = { value = "owner", label = "Player's class" }
+
+-- owner: also offer the player's class colour (pet frames).
+function Settings:RegisterColor(skinKey, healthBar, nameText, owner)
   local d = ns.UF.byKey[skinKey].defaults
   local entries = {}
   if healthBar then
     local bar = ensure(ensure(d, "bars"), healthBar)
     bar.colorMode = bar.colorMode or "fixed"
+    local choices = COLOR_MODES
+    if owner then
+      choices = {}
+      for i, c in ipairs(COLOR_MODES) do choices[i] = c end
+      choices[#choices + 1] = OWNER_MODE
+    end
     entries[#entries + 1] = { key = "bars." .. healthBar .. ".colorMode", kind = "select", label = "Health colour",
-      choices = COLOR_MODES, group = "color", scope = "look" }
+      choices = choices, group = "color", scope = "look" }
+    d.options = d.options or {}
+    if d.options.barTexture == nil then d.options.barTexture = "" end
+    entries[#entries + 1] = { key = "options.barTexture", kind = "select", label = "Bar texture",
+      choices = ns.UF.BAR_TEXTURES, group = "color", scope = "look" }
   end
   if nameText then
     local t = ensure(ensure(d, "texts"), nameText)
