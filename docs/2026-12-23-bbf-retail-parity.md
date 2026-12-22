@@ -32,3 +32,11 @@ new skull icon (5.4.8 already has it), pet happiness (gone since 4.1).
 Absorb text (Indicators), legacy combo points and empty-point visibility (ClassResources), personal resource
 (Extras/PersonalResource), minimap scale/position/calendar (Minimap + editor), retail textures (our skins),
 centred and moved names (Settings).
+
+## Progress and rulings
+
+- Step 1 done: pixel border on player, target, focus, target-of-target, focus-target, pet, party (`UnitFrames/PixelBorder.lua`).
+- Step 2: smooth bars done (`UnitFrames/SmoothBars.lua`; 5.4.8 has no StatusBar interpolation, so our own
+  fill texture glides). Ruling: "bigger health bars" is covered by the pixel style's health height. BBF's
+  version swaps in a classic-client art sheet that has no retail equivalent. Ruling: "mini focus frame" is not
+  a BBF option; it was a slip in the phase-1 list. The focus page's Scale slider covers it.
