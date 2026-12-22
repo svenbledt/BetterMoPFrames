@@ -124,7 +124,11 @@ function M.newWorld()
       end
     end
     function f:SetID(id) self.id = id end
-    function f:SetAttribute(k, v) self.attributes = self.attributes or {} self.attributes[k] = v end
+    function f:SetAttribute(k, v)
+      blockedInCombat(self, "SetAttribute")
+      self.attributes = self.attributes or {}
+      self.attributes[k] = v
+    end
     function f:GetAttribute(k) return self.attributes and self.attributes[k] end
     function f:GetID() return self.id or 0 end
     function f:RegisterEvent(event) self.events[event] = true end
@@ -256,9 +260,42 @@ function M.newWorld()
   G.CreateFrame = function(kind, name, parent, template)
     local f = newFrame(kind, name)
     f.parent, f.template = parent, template
+    -- SecureFrameTemplate is protected="true" (SecureTemplates.xml, build 18414); every Secure* template inherits it.
+    if type(template) == "string" and template:find("Secure") then f.protected = true end
     if parent and parent.children then parent.children[#parent.children + 1] = f end
     return f
   end
+  -- SecureHandlers.lua (build 18414): refs, wraps and state drivers are recorded; tests run the snippets.
+  G.SecureHandlerSetFrameRef = function(frame, label, ref)
+    frame.frameRefs = frame.frameRefs or {}
+    frame.frameRefs[label] = ref
+  end
+  G.SecureHandlerExecute = function() end
+  G.SecureHandlerWrapScript = function(frame, script, header, pre, post)
+    frame.wraps = frame.wraps or {}
+    frame.wraps[script] = { header = header, pre = pre, post = post }
+  end
+  G.RegisterStateDriver = function(frame, state, values)
+    frame.stateDrivers = frame.stateDrivers or {}
+    frame.stateDrivers[state] = values
+  end
+  G.SecureCmdOptionParse = function(text) return (text:match(";%s*(%S+)%s*$")) end
+  world.bindings, world.overrides = {}, {}
+  G.GetBindingKey = function(action) return unpack(world.bindings[action] or {}) end
+  G.SetOverrideBindingClick = function(owner, _, key, name, button)
+    if world.inCombat then error("ADDON_ACTION_BLOCKED SetOverrideBindingClick", 2) end
+    world.overrides[key] = { owner = owner, name = name, button = button }
+  end
+  G.ClearOverrideBindings = function(owner)
+    if world.inCombat then error("ADDON_ACTION_BLOCKED ClearOverrideBindings", 2) end
+    for key, o in pairs(world.overrides) do
+      if o.owner == owner then world.overrides[key] = nil end
+    end
+  end
+  G.GetNumSpellTabs = function() return 0 end
+  G.HasPetSpells = function() return nil end
+  G.CloseAllWindows = function() end
+  G.UpdateMicroButtons = function() end
   G.UISpecialFrames = {}
   local function newFont(name)
     local font = { name = name }
@@ -298,6 +335,7 @@ function M.newWorld()
   G.GetMouseFocus = function() return nil end
   G.MouseIsOver = function() return false end
   G.SEARCH = "Search"
+  G.SLASH_CLICK1 = "/click"
   G.FOREIGN_SERVER_LABEL = " (*)"
   G.TOOLTIP_DEFAULT_COLOR = { r = 1, g = 1, b = 1 }
   G.TOOLTIP_DEFAULT_BACKGROUND_COLOR = { r = 0, g = 0, b = 0 }
