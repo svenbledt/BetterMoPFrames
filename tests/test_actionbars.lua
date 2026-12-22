@@ -352,6 +352,22 @@ function T.quest_xp_bar(load)
   assert(not tex:IsShown(), "overlay left with the option off")
 end
 
+-- 5.4.8 fires QUEST_LOG_UPDATE inside SelectQuestLogEntry: our own pass must not schedule another.
+function T.quest_xp_pass_does_not_rearm_itself(load)
+  local a = bootBars(load, questWorld)
+  a.G.SelectQuestLogEntry = function(i)
+    a.selected = i
+    a.world:Fire("QUEST_LOG_UPDATE")
+  end
+  a.ns.UF:Set("xpbar", "options.questXP", true, "look")
+  a.world.time = 100
+  a.world:Fire("PLAYER_XP_UPDATE")
+  local pending = a.ns.QuestXP.pending
+  assert(pending:IsShown(), "no pass scheduled after an XP change")
+  pending:GetScript("OnUpdate")(pending, 1)
+  assert(not pending:IsShown(), "the pass re-armed itself from its own quest-log selections")
+end
+
 function T.xp_bar_texture_choice(load)
   local a = bootBars(load)
   assert(a.G.MainMenuExpBar.statusBarTexture == nil, "texture changed by default")

@@ -242,11 +242,13 @@ end
 
 -- Quest log updates come in bursts; the sum runs once they settle.
 local pending = CreateFrame("Frame")
+QuestXP.pending = pending
 pending:Hide()
 pending:SetScript("OnUpdate", function(self, dt)
   self.wait = (self.wait or 0) - dt
   if self.wait > 0 then return end
   self:Hide()
+  self.ran = GetTime()
   QuestXP:Update()
   self.ran = GetTime()
 end)
