@@ -64,4 +64,15 @@ function T.ownership_total_when_split(load)
   assert(rows[1].text == "Total: 18 (Bags: 8, Bank: 10)", "bad total text: " .. tostring(rows[1].text))
 end
 
+function T.ownership_ignores_other_units_gear(load)
+  local a = boot(load)
+  local queued = 0
+  local schedule = a.ns.ItemOwnership.Schedule
+  a.ns.ItemOwnership.Schedule = function(self, ...) queued = queued + 1 return schedule(self, ...) end
+  a.world:Fire("UNIT_INVENTORY_CHANGED", "party1")
+  assert(queued == 0, "a party member's gear change rescanned our bags")
+  a.world:Fire("UNIT_INVENTORY_CHANGED", "player")
+  assert(queued > 0, "our own gear change ignored")
+end
+
 return T

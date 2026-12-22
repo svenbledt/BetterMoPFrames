@@ -134,7 +134,11 @@ function Ownership:Build()
     end
   end
   for _, event in ipairs({ "BAG_UPDATE", "UNIT_INVENTORY_CHANGED", "PLAYER_EQUIPMENT_CHANGED" }) do
-    ns:RegisterEvent(event, function() Ownership:Schedule("bags") Ownership:Schedule("equipment") end)
+    ns:RegisterEvent(event, function(_, unit)
+      if event == "UNIT_INVENTORY_CHANGED" and unit ~= "player" then return end
+      Ownership:Schedule("bags")
+      Ownership:Schedule("equipment")
+    end)
   end
   ns:RegisterEvent("BANKFRAME_OPENED", function() Ownership.bankOpen = true Ownership:Schedule("bank") end)
   ns:RegisterEvent("BANKFRAME_CLOSED", function() Ownership.bankOpen = false end)
