@@ -131,4 +131,15 @@ function T.tooltip_untouched_when_module_off(load)
   assert(a.tip.backdrop == nil, "restyled with TipTac loaded")
 end
 
+-- Owner screenshot 2026-12-22: another ID addon's "SpellID: 117666" line plus ours showed the ID twice.
+function T.tooltip_spell_id_not_doubled(load)
+  local a = boot(load)
+  a.units = {}
+  a.tip.lines = { { "SpellID:" } }
+  a.G.GameTooltipTextLeft1:SetText("SpellID:")
+  a.world:MakeFontString("GameTooltipTextRight1"):SetText("1459")
+  a.tip:SetUnitBuff("player", 1)
+  assert(not hasLine(a.tip, "Spell ID:"), "spell id added a second time")
+end
+
 return T

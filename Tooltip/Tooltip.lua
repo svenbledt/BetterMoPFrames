@@ -74,8 +74,20 @@ local function onUnit(tt)
   end
 end
 
+-- Other ID addons may have put the number on the tooltip already.
+local function alreadyShown(tt, id)
+  local name, needle = tt:GetName(), tostring(id)
+  for i = 1, tt:NumLines() do
+    for _, side in ipairs({ "TextLeft", "TextRight" }) do
+      local line = _G[name .. side .. i]
+      local text = line and line:GetText()
+      if text and (" " .. text .. " "):find("%D" .. needle .. "%D") then return true end
+    end
+  end
+end
+
 local function addId(tt, id)
-  if opt("ids") and id then
+  if opt("ids") and id and not alreadyShown(tt, id) then
     tt:AddLine("Spell ID: |cffffffff" .. id .. "|r", 0.7, 0.7, 0.7)
     tt:Show()
   end
