@@ -108,6 +108,26 @@ local function questFrames(a)
   end
 end
 
+-- QuestLogFrame.xml: both windows draw an unnamed BookIcon where the portrait would be.
+local function questLog(a)
+  local G = a.G
+  for _, name in ipairs({ "QuestLogFrame", "QuestLogDetailFrame" }) do
+    local f = buttonFrame(a, name, name == "QuestLogFrame" and 667 or 338, 496)
+    local book = f:CreateTexture(nil, "BACKGROUND")
+    book:SetTexture("Interface\\QuestFrame\\UI-QuestLog-BookIcon")
+    book:SetSize(64, 64)
+    book:SetPoint("TOPLEFT", f, "TOPLEFT", -9, 9)
+    f.book = book
+    f:CreateTexture(name .. "PageBg", "BACKGROUND")
+  end
+  a.world:MakeFontString("QuestLogTitleText"):SetPoint("TOP", G.QuestLogFrame, "TOP", 0, -3)
+  scrollFrame(a, "QuestLogDetailScrollFrame", G.QuestLogDetailFrame)
+  for _, name in ipairs({ "QuestLogFrameAbandonButton", "QuestLogFrameTrackButton", "QuestLogFramePushQuestButton",
+    "QuestLogFrameCancelButton" }) do
+    panelButton(a, name, G.QuestLogFrame)
+  end
+end
+
 local function boot(load, opts)
   opts = opts or {}
   local a = load()
@@ -117,6 +137,7 @@ local function boot(load, opts)
   a.G.DEFAULT_CHAT_FRAME = { AddMessage = function(_, text) a.printed = (a.printed or "") .. text .. "\n" end }
   gameMenu(a)
   questFrames(a)
+  questLog(a)
   if opts.fakes then opts.fakes(a) end
   a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
   if opts.before then opts.before(a) end
@@ -216,6 +237,22 @@ function T.quest_check_off_restores_stock(load)
   G.GossipTitleButton1GossipIcon:SetTexture("Interface\\GossipFrame\\IncompleteQuestIcon")
   G.GossipFrameUpdate()
   assert(G.GossipTitleButton1GossipIcon:GetTexture():find("GossipFrame", 1, true), "icons restyled with the check off")
+end
+
+function T.quest_log_retail_chrome_book_and_page(load)
+  local a = boot(load)
+  local G, D = a.G, a.ns.DialogsUI
+  for _, f in ipairs({ G.QuestLogFrame, G.QuestLogDetailFrame }) do
+    assert(a.ns.Chrome.IsApplied(f), f:GetName() .. ": no retail chrome")
+    assert(f.book:GetWidth() == 56, f:GetName() .. ": book icon not fitted into the ring")
+    assert(G[f:GetName() .. "PageBg"]:GetAlpha() == 0, f:GetName() .. ": stock page kept")
+  end
+  local p, _, _, x, y = G.QuestLogTitleText:GetPoint(1)
+  assert(p == "TOP" and y == -5 and G.QuestLogTitleText:GetNumPoints() == 3, "title not centred under the bar")
+  assert(D.IsRed(G.QuestLogFrameAbandonButton) and D.IsRed(G.QuestLogFrameCancelButton), "buttons not red")
+  set(a, "questLog", false)
+  assert(not a.ns.Chrome.IsApplied(G.QuestLogFrame) and G.QuestLogFrame.book:GetWidth() == 64, "quest log not restored")
+  assert(G.QuestLogFramePageBg:GetAlpha() == 1 and G.QuestLogTitleText:GetNumPoints() == 1, "page or title not back")
 end
 
 function T.module_off_leaves_windows_stock(load)

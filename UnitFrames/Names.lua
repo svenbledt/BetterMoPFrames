@@ -164,6 +164,9 @@ add({ "QuestFrame", "QuestFramePortrait", "QuestNpcNameFrame", "QuestFrameNpcNam
   "QuestFrameGreetingGoodbyeButton", each("QuestTitleButton%dQuestIcon", 32), "GossipFrame", "GossipFramePortrait",
   "GossipNpcNameFrame", "GossipFrameNpcNameText", "GossipFrameBg", "GossipFrameGreetingGoodbyeButton",
   each("GossipTitleButton%dGossipIcon", 32), "GossipFrameUpdate" })
+add({ "QuestLogFrame", "QuestLogFramePortrait", "QuestLogFramePageBg", "QuestLogTitleText", "QuestLogDetailFrame",
+  "QuestLogDetailFramePortrait", "QuestLogDetailFramePageBg", "QuestLogDetailScrollFrame", "QuestLogDetailScrollFrameTop",
+  "QuestLogFrameAbandonButton", "QuestLogFrameTrackButton", "QuestLogFramePushQuestButton", "QuestLogFrameCancelButton" })
 
 -- Tooltips Tooltip/Tooltip.lua restyles.
 add({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "GameTooltipStatusBar",

@@ -42,24 +42,26 @@ local function fileName(texture)
   return (path:lower():match("([^\\/]+)$") or ""):gsub("%.%a+$", "")
 end
 
-local function page(owner, anchor)
+local function page(owner, x, y)
   local tex = owner:CreateTexture(nil, "BACKGROUND")
   tex:SetDrawLayer("BACKGROUND", 1)
   tex:SetTexture(ns.UF.Media(PARCHMENT))
   tex:SetTexCoord(unpack(PAGE_COORDS))
   tex:SetSize(PAGE_W, PAGE_H)
-  tex:SetPoint("TOPLEFT", anchor, "TOPLEFT", PAGE_X, PAGE_Y)
+  tex:SetPoint("TOPLEFT", owner, "TOPLEFT", x, y)
   return tex
 end
 
+-- The retail parchment over a stock QuestBG page (hidden by alpha), shown until `ledger` runs.
 local pages = {}
-local function ownPage(ledger, owner, anchor)
-  pages[owner] = pages[owner] or page(owner, anchor)
+function DialogsUI.Parchment(ledger, owner, stockPage, x, y)
+  ledger:Alpha(stockPage, 0)
+  pages[owner] = pages[owner] or page(owner, x or PAGE_X, y or PAGE_Y)
   ledger:Own(pages[owner])
 end
 
 -- UIPanelScrollFrameTemplate's stone trim beside the bar; the retail page has none.
-local function hideTrim(ledger, scroll)
+function DialogsUI.HideScrollTrim(ledger, scroll)
   local name = scroll and scroll:GetName()
   if not name then return end
   for _, part in ipairs({ "Top", "Middle", "Bottom" }) do ledger:Alpha(_G[name .. part], 0) end
@@ -77,7 +79,7 @@ local function dressTitle(ledger, window, holder, label)
   ledger:AddPoint(label, "TOPRIGHT", holder, "TOPRIGHT", 0, 0)
 end
 
-local function dressButton(ledger, window, name, corner)
+function DialogsUI.CornerButton(ledger, window, name, corner)
   local button = _G[name]
   if not button then return end
   ledger:Point(button, corner, window, corner, corner == "BOTTOMLEFT" and 6 or -6, 4)
@@ -148,12 +150,11 @@ local function dressQuest(ledger, window)
   for _, entry in ipairs(QUEST_PANELS) do
     local panel = _G[entry[1]]
     if panel then
-      ledger:Alpha(_G[entry[1] .. "Bg"], 0)
-      ownPage(ledger, panel, panel)
-      hideTrim(ledger, _G[entry[2]])
+      DialogsUI.Parchment(ledger, panel, _G[entry[1] .. "Bg"])
+      DialogsUI.HideScrollTrim(ledger, _G[entry[2]])
     end
   end
-  for _, entry in ipairs(QUEST_BUTTONS) do dressButton(ledger, window, entry[1], entry[2]) end
+  for _, entry in ipairs(QUEST_BUTTONS) do DialogsUI.CornerButton(ledger, window, entry[1], entry[2]) end
 end
 
 local function dressGossip(ledger)
@@ -162,10 +163,9 @@ local function dressGossip(ledger)
   ns.Chrome.Apply(window, "PortraitFrameTemplate")
   ledger:Undo(function() ns.Chrome.Restore(window) end)
   dressTitle(ledger, window, GossipNpcNameFrame, GossipFrameNpcNameText)
-  ledger:Alpha(GossipFrameBg, 0)
-  ownPage(ledger, window, window)
-  hideTrim(ledger, GossipGreetingScrollFrame)
-  dressButton(ledger, window, "GossipFrameGreetingGoodbyeButton", "BOTTOMRIGHT")
+  DialogsUI.Parchment(ledger, window, GossipFrameBg)
+  DialogsUI.HideScrollTrim(ledger, GossipGreetingScrollFrame)
+  DialogsUI.CornerButton(ledger, window, "GossipFrameGreetingGoodbyeButton", "BOTTOMRIGHT")
 end
 
 DialogsUI.handlers.quest = function(ledger, window)
