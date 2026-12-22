@@ -9,7 +9,7 @@ local PROPOSAL_SECONDS = 40
 ns.UF:RegisterSkin({ key = "queueTimer", module = "QueueTimer", label = "Queue timer",
   defaults = { options = { sound = true, warning = false, warnAt = 6 } } })
 ns.Settings:Register("queueTimer", {
-  { key = "options.sound", kind = "check", label = "Alarm when a queue pops (heard with game sounds off)",
+  { key = "options.sound", kind = "check", label = "Alarm when a queue pops",
     group = "features", scope = "look" },
   { key = "options.warning", kind = "check", label = "Warning sound when time runs low", group = "features",
     scope = "look" },
