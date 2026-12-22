@@ -104,12 +104,20 @@ local function restyleIcons(prefix, suffix, count)
   end
 end
 
--- Questie swaps only the file, after our restyle; a whole-file icon must not keep our sheet crop.
+-- Any later stamp is restyled at once: a stock file swaps to ours (Blizzard re-stamps after accepting quests),
+-- a foreign one (Questie) drops our sheet crop.
+local stamping = false
 local function dropSheetCrop(icon)
-  if not QUEST_ICONS[fileName(icon)] then
+  if stamping then return end
+  local ledger = DialogsUI.ledgers.quest
+  stamping = true
+  if ledger and DialogsUI:Active() then
+    restyleIcon(ledger, icon)
+  elseif not QUEST_ICONS[fileName(icon)] then
     icon:SetTexCoord(0, 1, 0, 1)
     icon:SetSize(ICON_SIZE, ICON_SIZE)
   end
+  stamping = false
 end
 
 local hooked

@@ -375,6 +375,21 @@ function T.quest_icons_retail(load)
   assert(qicon:GetTexture():find("Dialogs\\availablequesticon", 1, true), "greeting icon not retail")
 end
 
+-- Owner 2026-12-23: after accepting quests the greeting's icons looked off until the window was reopened.
+function T.stock_icon_stamped_later_is_restyled(load)
+  local a = boot(load)
+  local G = a.G
+  local qicon = G.QuestTitleButton1QuestIcon
+  G.QuestTitleButton1:Show()
+  G.QuestFrameGreetingPanel:Hide()
+  G.QuestFrameGreetingPanel:Show()
+  qicon:SetTexture("Interface\\GossipFrame\\IncompleteQuestIcon")
+  assert(qicon:GetTexture():find("Dialogs\\inprogressquesticons", 1, true), "stock icon stamped after OnShow kept")
+  assert(qicon:GetWidth() == 14 and select(1, qicon:GetTexCoord()) == 0.578125, "in-progress crop not applied")
+  G.GossipTitleButton1GossipIcon:SetTexture("Interface\\GossipFrame\\ActiveQuestIcon")
+  assert(G.GossipTitleButton1GossipIcon:GetTexture():find("Dialogs\\activequesticon", 1, true), "gossip stamp kept")
+end
+
 function T.quest_check_off_restores_stock(load)
   local a = boot(load)
   local G, D = a.G, a.ns.DialogsUI
