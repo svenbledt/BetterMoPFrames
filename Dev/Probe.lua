@@ -139,3 +139,36 @@ ns:RegisterEvent("PLAYER_LOGIN", function()
     lateProbe()
   end)
 end)
+
+-- Owner 2026-12-23: Whitemane adds its own tabs (appearances, toys...) to the journal. Records every button
+-- hung on PetJournalParent or its tabs, the first time the window opens.
+local function describe(f)
+  local p, rel, rp, x, y = f:GetPoint(1)
+  local text = f.GetText and f:GetText()
+  return string.format("%s [%s] text=%s shown=%s parent=%s at %s %s %s %s %s", tostring(f:GetName()),
+    f:GetObjectType(), tostring(text), tostring(f:IsShown()), tostring(f:GetParent() and f:GetParent():GetName()),
+    tostring(p), tostring(rel and rel.GetName and rel:GetName()), tostring(rp), tostring(x), tostring(y))
+end
+
+local function probeJournal()
+  local journal = _G["PetJournalParent"]
+  if not (journal and ns.db and ns.db.probe) then return end
+  local out = { numTabs = journal.numTabs, children = {}, tabs = {} }
+  for _, c in ipairs({ journal:GetChildren() }) do out.children[#out.children + 1] = describe(c) end
+  for name, f in pairs(_G) do
+    if type(name) == "string" and name:find("Tab%d*$") and type(f) == "table" and f.GetPoint and f.GetObjectType then
+      local _, rel = f:GetPoint(1)
+      local relName = rel and rel.GetName and rel:GetName() or ""
+      local parent = f:GetParent()
+      if relName:find("PetJournal") or (parent and parent == journal) or name:find("Collection") then
+        out.tabs[#out.tabs + 1] = describe(f)
+      end
+    end
+  end
+  ns.db.probe.journal = out
+end
+
+ns:RegisterEvent("ADDON_LOADED", function(_, addon)
+  if addon ~= "Blizzard_PetJournal" or not _G["PetJournalParent"] then return end
+  _G["PetJournalParent"]:HookScript("OnShow", probeJournal)
+end)
