@@ -506,4 +506,37 @@ function T.drag_pans_a_zoomed_map(load)
   assert(not zoom.panning, "pan outlived the button")
 end
 
+function T.quest_list_beside_the_windowed_map(load)
+  local a = boot(load)
+  local G, UI = a.G, a.ns.WorldMapUI
+  local list, qp = G.WorldMapQuestScrollFrame, UI.questPanel
+  assert(list:IsShown(), "quest list hidden on the windowed map")
+  local _, rel = list:GetPoint(1)
+  assert(rel == qp.panel and qp.panel:IsShown(), "quest list not in the side panel")
+  assert(UI.panelWidth == qp.WIDTH and qp.WIDTH > 283, "window not widened for the panel")
+  assert(qp.tome:GetTexture():find("WorldMap\\questlog-background", 1, true), "no retail quest log ground")
+  qp.toggle:Click()
+  assert(UI.Opt("questLog") == false and not list:IsShown() and UI.panelWidth == 0, "toggle did not close the panel")
+  assert(qp.toggle:GetNormalTexture():GetTexture():find("questcollapse", 1, true), "toggle not retail art")
+  qp.toggle:Click()
+  assert(list:IsShown() and UI.panelWidth == qp.WIDTH, "toggle did not reopen the panel")
+end
+
+function T.quest_list_handed_back_fullscreen(load)
+  local a = boot(load)
+  local G, UI = a.G, a.ns.WorldMapUI
+  local list = G.WorldMapQuestScrollFrame
+  G.WorldMap_ToggleSizeUp()
+  local p, rel, rp, x, y = list:GetPoint(1)
+  assert(list:GetNumPoints() == 1 and p == "TOPLEFT" and rel == G.WorldMapDetailFrame and rp == "TOPRIGHT" and x == 6
+    and y == 0, "quest list not at FrameXML's fullscreen spot")
+  assert(list:GetHeight() == 670 and list:IsShown(), "fullscreen quest list size or visibility")
+  assert(not UI.questPanel.panel:IsShown() and not UI.questPanel.toggle:IsShown(), "side panel over the fullscreen map")
+  G.WorldMap_ToggleSizeDown()
+  local _, back = list:GetPoint(1)
+  assert(list:IsShown() and back == UI.questPanel.panel, "quest list not back in the panel")
+  a.ns.UF:Set("worldmap", "options.questLog", false, "look")
+  assert(not list:IsShown() and not UI.questPanel.panel:IsShown(), "panel shown with the option off")
+end
+
 return T
