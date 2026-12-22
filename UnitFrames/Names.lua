@@ -284,6 +284,7 @@ ns.Names = {
     "ContainerFrame_Update", "BankFrameItemButton_Update", "PaperDollItemSlotButton_Update",
     "MerchantFrame_UpdateMerchantInfo", "MerchantFrame_UpdateBuybackInfo", "GameTooltip_ShowCompareItem",
     "ContainerFrame_GenerateFrame", "ContainerFrame_UpdateCooldown", "LootFrame_UpdateButton",
+    "UnitCanAssist", "UnitIsFriend", "GetNumCompanions", "GetCompanionInfo",
   },
   methods = {
     { object = "PlayerFrame", method = "SetUserPlaced" },
