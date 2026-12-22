@@ -105,6 +105,11 @@ end
 
 ns.Settings:RegisterText("target", ns.UF.TargetTexts("TargetFrame"))
 ns.Settings:RegisterText("focus", ns.UF.TargetTexts("FocusFrame"))
+for key, f in pairs({ target = "TargetFrame", focus = "FocusFrame" }) do
+  ns.Settings:RegisterNames(key, {
+    name = f .. "TextureFrameName", level = f .. "TextureFrameLevelText", bar = f .. "HealthBar", outer = "LEFT",
+  })
+end
 ns.Settings:RegisterColor("target", "TargetFrameHealthBar", "TargetFrameTextureFrameName")
 ns.Settings:RegisterColor("focus", "FocusFrameHealthBar", "FocusFrameTextureFrameName")
 ns.Settings:RegisterVisibility("target", { pvp = { "TargetFrameTextureFramePVPIcon" } })

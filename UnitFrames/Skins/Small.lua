@@ -89,6 +89,8 @@ ns.Settings:RegisterMovable(smallSkin("pet", "PetFrame", {
 ns.Settings:RegisterText("targettarget", { name = "TargetFrameToTTextureFrameName" })
 ns.Settings:RegisterText("focustarget", { name = "FocusFrameToTTextureFrameName" })
 ns.Settings:RegisterText("pet", { health = "PetFrameHealthBarText", power = "PetFrameManaBarText", name = "PetName" })
+ns.Settings:RegisterNames("targettarget", { name = "TargetFrameToTTextureFrameName" })
+ns.Settings:RegisterNames("focustarget", { name = "FocusFrameToTTextureFrameName" })
 ns.Settings:RegisterColor("targettarget", "TargetFrameToTHealthBar", "TargetFrameToTTextureFrameName")
 ns.Settings:RegisterColor("focustarget", "FocusFrameToTHealthBar", "FocusFrameToTTextureFrameName")
 ns.Settings:RegisterColor("pet", "PetFrameHealthBar", "PetName")

@@ -293,6 +293,7 @@ function M.newWorld()
   G.GetMouseFocus = function() return nil end
   G.MouseIsOver = function() return false end
   G.SEARCH = "Search"
+  G.FOREIGN_SERVER_LABEL = " (*)"
   G.TOOLTIP_DEFAULT_COLOR = { r = 1, g = 1, b = 1 }
   G.TOOLTIP_DEFAULT_BACKGROUND_COLOR = { r = 0, g = 0, b = 0 }
   G.SlashCmdList = {}

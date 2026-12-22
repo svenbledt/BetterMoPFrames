@@ -34,6 +34,7 @@ local TESTS = {
   "test_actionbars",
   "test_buttons",
   "test_skins",
+  "test_bbf_unitframes",
   "test_text",
   "test_settings",
   "test_widgets",

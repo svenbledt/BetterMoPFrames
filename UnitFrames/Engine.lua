@@ -390,6 +390,63 @@ local function applyFontSize(text, size)
   end
 end
 
+-- `skin.names` (Settings:RegisterNames): the name layout moves the name, and the level when mirrored.
+local justified = setmetatable({}, { __mode = "k" })
+
+local function textPlacement(skin, name, text, frame, index)
+  local point = UF:Get(skin.key, "texts." .. name .. ".point")
+  local spec = skin.names
+  local layout = spec and spec.layouts and spec.layouts[UF:Get(skin.key, "options.nameLayout")]
+  local alt = layout and layout[name]
+  if alt then point = alt.point end
+  if spec and spec.layouts and name == spec.name and type(point) == "table" then
+    point = { point[1], point[2], point[3], point[4] + UF:Get(skin.key, "options.nameX"),
+      point[5] + UF:Get(skin.key, "options.nameY") }
+    local justify = alt and alt.justify
+    -- GameFontNormalSmall names are centre-justified in XML; put that back once we changed it.
+    if justify or justified[text] then
+      text:SetJustifyH(justify or "CENTER")
+      justified[text] = justify and true or nil
+    end
+  end
+  setPoint(text, point, frame, index)
+end
+
+local function atMaxLevel(skin, name, frame)
+  local spec = skin.names
+  if not (spec and spec.level == name and UF:Get(skin.key, "options.hideMaxLevel")) then return false end
+  local level = frame.unit and UnitLevel(frame.unit)
+  return level ~= nil and level >= GetMaxPlayerLevel()
+end
+
+local realmHooked = setmetatable({}, { __mode = "k" })
+local stripping = false
+
+local function stripRealm(text, owner)
+  local skin, frame = owner[1], owner[2]
+  if stripping or not UF:Get(skin.key, "options.hideRealm") then return end
+  local s = text:GetText()
+  if type(s) ~= "string" then return end
+  local label = FOREIGN_SERVER_LABEL
+  local short = s
+  if label and short:sub(-#label) == label then short = short:sub(1, -#label - 1) end
+  if frame.unit and UnitIsPlayer(frame.unit) then short = short:gsub("%-.*$", "") end
+  if short ~= s then
+    stripping = true
+    text:SetText(short)
+    stripping = false
+  end
+end
+
+-- Blizzard sets names from GetUnitName on several paths (UNIT_NAME_UPDATE has no function to hook).
+local function hideRealm(skin, text, frame)
+  if not realmHooked[text] then
+    realmHooked[text] = { skin, frame }
+    hooksecurefunc(text, "SetText", function(self) stripRealm(self, realmHooked[self]) end)
+  end
+  stripRealm(text, realmHooked[text])
+end
+
 local function applyRegions(skin, frame, index, state)
   for _, name in ipairs(skin.hide or {}) do
     local region = _G[concrete(name, index)]
@@ -425,10 +482,12 @@ local function applyRegions(skin, frame, index, state)
       local size = UF:Get(skin.key, "options.fontSize")
       if size then applyFontSize(text, size) end
       local hidden = UF:Get(skin.key, "texts." .. name .. ".hidden")
+      if atMaxLevel(skin, name, frame) then hidden = true end
       if hidden ~= nil then text:SetAlpha(hidden and 0 or 1) end
       local classed = UF:Get(skin.key, "texts." .. name .. ".classColor")
       if classed ~= nil then applyNameColor(text, classed, frame.unit) end
-      setPoint(text, UF:Get(skin.key, "texts." .. name .. ".point"), frame, index)
+      textPlacement(skin, name, text, frame, index)
+      if skin.names and skin.names.name == name then hideRealm(skin, text, frame) end
       formattedTexts[text] = UF:Get(skin.key, "texts." .. name .. ".format")
     end
   end

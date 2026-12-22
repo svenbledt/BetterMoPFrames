@@ -53,6 +53,7 @@ ns.Settings:RegisterMovable({
   },
 }, "group", "Party")
 ns.Settings:RegisterText("party", { health = F .. "HealthBarText", power = F .. "ManaBarText", name = F .. "Name" })
+ns.Settings:RegisterNames("party", { name = F .. "Name" })
 ns.Settings:RegisterColor("party", F .. "HealthBar", F .. "Name")
 ns.Settings:RegisterVisibility("party", { pvp = { F .. "PVPIcon" }, hideInRaid = true })
 
