@@ -93,4 +93,13 @@ function T.minimap_untouched_when_module_off(load)
   assert(not a.ns.MinimapUI.border, "border built with the module off")
 end
 
+-- Owner screenshot 2026-12-22: the bar sat above the screen. Stock Minimap top is 22 below the cluster
+-- top; the bar's top is 14 + 18 above the Minimap, so the cluster must sit at least 10 + margin down.
+function T.minimap_bar_on_screen_by_default(load)
+  local a = boot(load)
+  local _, _, rp, _, y = a.G.MinimapCluster:GetPoint(1)
+  assert(rp == "TOPRIGHT", "minimap not placed from the top right")
+  assert(y - 22 + 14 + 18 <= -4, "info bar above the screen top: y=" .. tostring(y))
+end
+
 return T

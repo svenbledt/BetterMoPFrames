@@ -20,7 +20,7 @@ local BUTTON_BG = { 0.861328, 0.9375, 0.392578, 0.429688 }
 
 ns.Settings:RegisterMovable({
   key = "minimap", module = "MinimapUI", frame = "MinimapCluster",
-  defaults = { point = { "TOPRIGHT", "UIParent", "TOPRIGHT", 0, -4 },
+  defaults = { point = { "TOPRIGHT", "UIParent", "TOPRIGHT", 0, -16 },
     options = { clock = true, calendar = true, zoom = true, wheel = true } },
 }, "screen", "Minimap")
 ns.Settings:Register("minimap", {
