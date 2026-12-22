@@ -51,6 +51,27 @@ end
 
 ns:RegisterEvent("PLAYER_LOGIN", probe)
 
+-- First nameplate seen: object types of its children and regions, to check the TidyPlates layout.
+local function types(...)
+  local out = {}
+  for i = 1, select("#", ...) do
+    local o = select(i, ...)
+    out[i] = o and o.GetObjectType and o:GetObjectType() or "?"
+  end
+  return out
+end
+
+function ns.ProbePlate(plate)
+  if not ns.db or not ns.db.probe or ns.db.probe.plates then return end
+  local bars, names = plate:GetChildren()
+  local rec = { name = plate:GetName(), children = plate:GetNumChildren(), plateRegions = types(plate:GetRegions()) }
+  if bars then rec.bars = { children = types(bars:GetChildren()), regions = types(bars:GetRegions()) } end
+  if names then rec.names = { regions = types(names:GetRegions()) } end
+  local _, cast = bars and bars:GetChildren()
+  if cast then rec.cast = { regions = types(cast:GetRegions()) } end
+  ns.db.probe.plates = rec
+end
+
 -- Five seconds after login, once every layout pass is done: the game menu button as drawn.
 local function lateProbe()
   local b = _G["MainMenuMicroButton"]

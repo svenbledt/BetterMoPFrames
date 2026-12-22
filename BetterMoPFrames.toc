@@ -33,6 +33,9 @@ ActionBars\MicroArt.lua
 Minimap\Minimap.lua
 Chat\Chat.lua
 Tooltip\Tooltip.lua
+Nameplates\Plates.lua
+Nameplates\Atlas.lua
+Nameplates\Style.lua
 ActionBars\Buttons.lua
 ActionBars\Cooldowns.lua
 ActionBars\GCD.lua

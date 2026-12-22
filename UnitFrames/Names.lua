@@ -188,7 +188,7 @@ ns.Names = {
     "UnitHasVehicleUI", "C_PetBattles",
     "GetNumShapeshiftForms", "IsAddOnLoaded",
     "ChatFrame_AddMessageEventFilter", "ToggleChatColorNamesByClassGroup", "CHAT_CONFIG_CHAT_LEFT", "NUM_CHAT_WINDOWS",
-    "FCFTab_UpdateColors", "FCF_SetWindowColor", "GameTooltip_SetDefaultAnchor",
+    "FCFTab_UpdateColors", "FCF_SetWindowColor", "GameTooltip_SetDefaultAnchor", "WorldFrame",
   },
   addons = { "Blizzard_ArenaUI", "Blizzard_TimeManager" },
 }
