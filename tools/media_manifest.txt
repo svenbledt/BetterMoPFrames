@@ -103,3 +103,9 @@ dragonui:DragonUI/Textures/UI/uiframe-diamondmetal-edges.blp -> Windows/uiframe-
 dragonui:DragonUI/Textures/UI/uiframeinner.blp -> Windows/uiframeinner.blp   # DragonUI (DragonflightUI's cut)
 dragonui:DragonUI/Textures/UI/uiframe-inner.blp -> Windows/uiframe-inner.blp   # DragonUI (DragonflightUI's cut)
 dragonui:DragonUI/Textures/UI/uiframe-inner-vertical.blp -> Windows/uiframe-inner-vertical.blp   # DragonUI (DragonflightUI's cut)
+dragonui:DragonUI/Textures/Spellbook/spellbook-background.blp -> Spellbook/spellbook-background.blp   # DragonUI (retail spellbook art, PentSec's cut)
+dragonui:DragonUI/Textures/Spellbook/spellbook-background_r.blp -> Spellbook/spellbook-background_r.blp   # DragonUI (retail spellbook art, PentSec's cut)
+dragonui:DragonUI/Textures/Spellbook/spellbook-ribbon.tga -> Spellbook/spellbook-ribbon.tga   # DragonUI (retail spellbook art, PentSec's cut)
+dragonui:DragonUI/Textures/Spellbook/spellbookelements.blp -> Spellbook/spellbookelements.blp   # DragonUI (retail spellbook art, PentSec's cut)
+dfui:Textures/UI/spellbook-skilllinetab.blp -> Spellbook/spellbook-skilllinetab.blp   # DragonflightUI
+dfui:Textures/UI/uiframetabs.blp -> Windows/uiframetabs.blp   # DragonflightUI
