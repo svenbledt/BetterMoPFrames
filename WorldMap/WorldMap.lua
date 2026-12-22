@@ -17,7 +17,8 @@ function WorldMapUI:Active()
 end
 
 ns.UF:RegisterSkin({ key = "worldmap", module = "WorldMapUI", label = "World map",
-  defaults = { options = { windowed = true, navbar = true, coords = true, fade = true, fadeAlpha = 0.5 } } })
+  defaults = { options = { windowed = true, navbar = true, coords = true, fade = true, fadeAlpha = 0.5,
+    questLog = true, zoom = true, arrow = true, groupPins = "color" } } })
 ns.Settings:Register("worldmap", {
   { key = "options.windowed", kind = "check", label = "Open as a window (needs /reload)", group = "features", scope = "look" },
   { key = "options.navbar", kind = "check", label = "Breadcrumb bar", group = "features", scope = "look" },
@@ -25,6 +26,12 @@ ns.Settings:Register("worldmap", {
   { key = "options.fade", kind = "check", label = "Fade while moving", group = "features", scope = "look" },
   { key = "options.fadeAlpha", kind = "slider", label = "Opacity while moving", min = 0.1, max = 1, step = 0.05,
     group = "features", scope = "look" },
+  { key = "options.questLog", kind = "check", label = "Quest list beside the map", group = "features", scope = "look" },
+  { key = "options.zoom", kind = "check", label = "Mouse-wheel zoom on zone maps", group = "features", scope = "look" },
+  { key = "options.arrow", kind = "check", label = "Retail player arrow", group = "features", scope = "look" },
+  { key = "options.groupPins", kind = "select", label = "Group member pins", group = "features", scope = "look",
+    choices = { { value = "color", label = "Class colours" }, { value = "icon", label = "Class icons" },
+      { value = "blizzard", label = "Blizzard's" } } },
 })
 
 function WorldMapUI.Opt(key) return ns.UF:Get("worldmap", "options." .. key) end
@@ -89,8 +96,13 @@ local function build()
   local border = CreateFrame("Frame", "BetterMoPFramesWorldMapBorder", f)
   border:SetFrameLevel(WORLDMAP_POI_FRAMELEVEL + 20)
   border:EnableMouse(false)
-  border:SetPoint("TOPLEFT", detail, "TOPLEFT", -INSET_L, BAND_H)
-  border:SetPoint("BOTTOMRIGHT", detail, "BOTTOMRIGHT", INSET_R, -INSET_B)
+  -- Zoom pins this to the screen while the canvas scrolls inside it; the chrome hangs off it, not the canvas.
+  local canvas = CreateFrame("ScrollFrame", "BetterMoPFramesWorldMapCanvas", f)
+  canvas:SetFrameLevel(f:GetFrameLevel())
+  canvas:SetPoint("TOPLEFT", detail, "TOPLEFT", 0, 0)
+  canvas:SetPoint("BOTTOMRIGHT", detail, "BOTTOMRIGHT", 0, 0)
+  WorldMapUI.canvas = canvas
+  border:SetPoint("TOPLEFT", canvas, "TOPLEFT", -INSET_L, BAND_H)
   ground:SetPoint("TOPLEFT", border, "TOPLEFT", 2, -21)
   ground:SetPoint("BOTTOMRIGHT", border, "BOTTOMRIGHT", -2, 2)
   local rock = ground:CreateTexture(nil, "BACKGROUND")
@@ -114,6 +126,13 @@ local function build()
   title:SetText(WORLD_MAP)
 
   WorldMapUI.border, WorldMapUI.ground, WorldMapUI.title = border, ground, title
+  WorldMapUI:SetPanelWidth(0)
+end
+
+-- The quest list panel widens the window to the canvas's right.
+function WorldMapUI:SetPanelWidth(width)
+  self.panelWidth = width
+  self.border:SetPoint("BOTTOMRIGHT", self.canvas, "BOTTOMRIGHT", INSET_R + width, -INSET_B)
 end
 
 -- Every Blizzard widget below is re-anchored, never replaced; the size toggles re-anchor some, so this reruns.
@@ -181,12 +200,15 @@ function WorldMapUI:Install()
   hooksecurefunc("WorldMap_ToggleSizeDown", function() WorldMapUI:OnModeChanged() end)
   hooksecurefunc("WorldMap_ToggleSizeUp", function() WorldMapUI:OnModeChanged() end)
   hooksecurefunc("WorldMapFrame_SetOpacity", function(opacity) WorldMapUI:OnOpacity(opacity) end)
+  -- The fullscreen map's quest and plain views rescale the canvas without a size toggle.
+  hooksecurefunc("WorldMapFrame_SetQuestMapView", function() WorldMapUI:OnLayout() end)
+  hooksecurefunc("WorldMapFrame_SetFullMapView", function() WorldMapUI:OnLayout() end)
   for _, part in ipairs(self.parts) do part.Build(self) end
   self:OnModeChanged()
   self:Restyle()
 end
 
--- Extras (breadcrumb, coordinates, fade) register here: { Build(ui), Restyle(ui), Layout(ui) }.
+-- Extras (breadcrumb, coordinates, fade, arrow, pins, zoom, quest list) register here: { Build(ui), Restyle(ui), Layout(ui) }.
 WorldMapUI.parts = {}
 function WorldMapUI:AddPart(part) self.parts[#self.parts + 1] = part end
 

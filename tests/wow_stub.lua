@@ -89,6 +89,7 @@ function M.newWorld()
     function t:GetDrawLayer() return self.layer, self.sublevel end
     function t:SetVertexColor(r, g, b) self.vertex = { r, g, b } end
     function t:GetVertexColor() return unpack(self.vertex or { 1, 1, 1 }) end
+    function t:SetRotation(radians) self.rotation = radians end
     function t:SetDesaturated(on) self.desaturated = on and true or false end
     return t
   end
@@ -167,6 +168,7 @@ function M.newWorld()
       f[m] = f[m] or function() end
     end
     function f:EnableMouse(on) self.mouse = on end
+    function f:IsMouseEnabled() return self.mouse and true or false end
     function f:StartMoving() self.moving = true end
     function f:StopMovingOrSizing() self.moving = false end
     function f:Enable() self.enabled = true end

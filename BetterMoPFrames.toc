@@ -76,6 +76,10 @@ Character\Lists.lua
 WorldMap\WorldMap.lua
 WorldMap\NavBar.lua
 WorldMap\Extras.lua
+WorldMap\Arrow.lua
+WorldMap\GroupPins.lua
+WorldMap\Zoom.lua
+WorldMap\QuestPanel.lua
 Collections\Tabs.lua
 Collections\Collections.lua
 Professions\Professions.lua

@@ -139,3 +139,8 @@ dragonui:DragonUI/Textures/CharacterPanel/DressingRoom/dressingroomrogue.blp -> 
 dragonui:DragonUI/Textures/CharacterPanel/DressingRoom/dressingroomshaman.blp -> Dialogs/DressingRoom/dressingroomshaman.blp   # DragonUI (DragonUI_NewEra)
 dragonui:DragonUI/Textures/CharacterPanel/DressingRoom/dressingroomwarlock.blp -> Dialogs/DressingRoom/dressingroomwarlock.blp   # DragonUI (DragonUI_NewEra)
 dragonui:DragonUI/Textures/CharacterPanel/DressingRoom/dressingroomwarrior.blp -> Dialogs/DressingRoom/dressingroomwarrior.blp   # DragonUI (DragonUI_NewEra)
+dragonui:DragonUI/Textures/Minimap/poi-player.tga -> WorldMap/poi-player.tga   # DragonUI (retail minimap arrow, via pretty_minimap)
+dragonui:DragonUI/Textures/WorldMap/whitecircle-raidblips.tga -> WorldMap/whitecircle-raidblips.tga   # DragonUI (cut from retail map sheets)
+dragonui:DragonUI/Textures/WorldMap/whitedotcircle-raidblips.tga -> WorldMap/whitedotcircle-raidblips.tga   # DragonUI (cut from retail map sheets)
+dragonui:DragonUI/Textures/WorldMap/questlog-background.blp -> WorldMap/questlog-background.blp   # DragonUI (cut from retail map sheets)
+dragonui:DragonUI/Textures/WorldMap/questcollapse.blp -> WorldMap/questcollapse.blp   # DragonUI (cut from retail map sheets)
