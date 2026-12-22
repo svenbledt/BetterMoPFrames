@@ -18,10 +18,18 @@ function UF:Skins()
   return self.skins
 end
 
+-- Split once per path: nameplates read settings many times a pass, and gmatch allocates each call.
+local PARTS = {}
 local function lookup(tbl, path)
-  for part in path:gmatch("[^%.]+") do
+  local parts = PARTS[path]
+  if not parts then
+    parts = {}
+    for part in path:gmatch("[^%.]+") do parts[#parts + 1] = part end
+    PARTS[path] = parts
+  end
+  for i = 1, #parts do
     if type(tbl) ~= "table" then return nil end
-    tbl = tbl[part]
+    tbl = tbl[parts[i]]
   end
   return tbl
 end

@@ -101,6 +101,10 @@ add({
 })
 
 -- Micro menu and bag regions ActionBars/MicroArt.lua restyles.
+add({ "CharacterMicroButtonFlash", "SpellbookMicroButtonFlash", "TalentMicroButtonFlash",
+  "AchievementMicroButtonFlash", "QuestLogMicroButtonFlash", "GuildMicroButtonFlash", "PVPMicroButtonFlash",
+  "LFDMicroButtonFlash", "CompanionsMicroButtonFlash", "EJMicroButtonFlash", "StoreMicroButtonFlash",
+  "MainMenuMicroButtonFlash" })
 add({ "MicroButtonPortrait", "GuildMicroButtonTabard", "PVPMicroButtonTexture", "MainMenuBarPerformanceBar",
   "MainMenuBarBackpackButtonIconTexture", "MainMenuBarBackpackButtonNormalTexture" })
 add({ "CharacterBag0SlotIconTexture", "CharacterBag0SlotNormalTexture" })
@@ -188,7 +192,7 @@ ns.Names = {
     "UnitHasVehicleUI", "C_PetBattles",
     "GetNumShapeshiftForms", "IsAddOnLoaded",
     "ChatFrame_AddMessageEventFilter", "ToggleChatColorNamesByClassGroup", "CHAT_CONFIG_CHAT_LEFT", "NUM_CHAT_WINDOWS",
-    "FCFTab_UpdateColors", "FCF_SetWindowColor", "GameTooltip_SetDefaultAnchor",
+    "FCFTab_UpdateColors", "FCF_SetWindowColor", "GameTooltip_SetDefaultAnchor", "WorldFrame",
   },
   addons = { "Blizzard_ArenaUI", "Blizzard_TimeManager" },
 }

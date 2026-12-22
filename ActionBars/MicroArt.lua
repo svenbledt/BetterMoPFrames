@@ -107,11 +107,25 @@ local function stylePVP(button)
   if _G["PVPMicroButtonTexture"] then _G["PVPMicroButtonTexture"]:SetAlpha(0) end
 end
 
+-- Blizzard's alert flash is a 64px glow offset for 58px buttons; it becomes the highlight cell over ours.
+local function flash(button, name)
+  local glow = _G[name .. "Flash"]
+  if not glow then return end
+  glow:ClearAllPoints()
+  glow:SetPoint("TOPLEFT", button, "TOPLEFT", 0, 0)
+  glow:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", 0, 0)
+  local cells = MicroArt.CELLS[name]
+  glow:SetTexture(ns.UF.Media(SHEET))
+  glow:SetTexCoord(unpack(cells and cells[3] or BG_UP))
+  glow:SetBlendMode("ADD")
+end
+
 function MicroArt:StyleMicro()
   for _, name in ipairs(ORDER) do
     local button = _G[name]
     if button then
       retailSize(button)
+      flash(button, name)
       background(button)
       if name == "CharacterMicroButton" then
         styleCharacter(button)

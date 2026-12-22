@@ -141,6 +141,7 @@ function M.newWorld()
       return self.fill
     end
     function f:SetStatusBarColor(r, g, b) self.statusBarColor = { r, g, b } end
+    function f:GetStatusBarColor() return unpack(self.statusBarColor or { 1, 1, 1 }) end
     function f:CreateTexture(texName, layer, _, sublevel)
       local t = newTexture(texName)
       t.parent = self
@@ -272,6 +273,15 @@ function M.newWorld()
   G.IsShiftKeyDown = function() return world.shift end
   G.GetScreenHeight = function() return 1080 end
   G.GetTime = function() return world.time or 0 end
+  G.UnitGUID = function() return nil end
+  G.UnitAura = function() return nil end
+  G.GetSpellTexture = function() return nil end
+  G.GetSpellInfo = function() return nil end
+  G.GetComboPoints = function() return 0 end
+  G.GetNumQuestLogEntries = function() return 0 end
+  G.GetQuestLogTitle = function() return nil end
+  G.GetNumQuestLeaderBoards = function() return 0 end
+  G.GetQuestLogLeaderBoard = function() return nil end
   G.GetMouseFocus = function() return nil end
   G.MouseIsOver = function() return false end
   G.SEARCH = "Search"
