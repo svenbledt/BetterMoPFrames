@@ -258,4 +258,24 @@ function T.menu_returns_after_pet_battle(load)
   assert(not watcher:GetScript("OnUpdate"), "watcher kept running")
 end
 
+-- Owner screenshot 2026-12-22: on a vehicle the menu sat too low. OverrideActionBar.xml anchors Character by its
+-- BOTTOMLEFT (544, 41), so only the pet battle's TOPLEFT anchor has the stock button's empty top to take off.
+function T.vehicle_spot_keeps_blizzards_height(load)
+  local inVehicle = false
+  local a = boot(load, function(a)
+    a.G.UnitHasVehicleUI = function() return inVehicle end
+    a.G.MoveMicroButtons = function(anchor, to, rel, x, y)
+      a.G.CharacterMicroButton:ClearAllPoints()
+      a.G.CharacterMicroButton:SetPoint(anchor, to, rel, x, y)
+    end
+  end)
+  inVehicle = true
+  a.G.MoveMicroButtons("BOTTOMLEFT", a.G.UIParent, "BOTTOMLEFT", 544, 41, true)
+  local _, _, _, _, y = a.G.CharacterMicroButton:GetPoint(1)
+  assert(y == 41, "vehicle menu moved down: y=" .. tostring(y))
+  a.G.MoveMicroButtons("TOPLEFT", a.G.UIParent, "TOPLEFT", -10, 27, true)
+  _, _, _, _, y = a.G.CharacterMicroButton:GetPoint(1)
+  assert(y == 1, "pet battle menu not lowered past the empty top: y=" .. tostring(y))
+end
+
 return T

@@ -294,7 +294,8 @@ ns:RegisterEvent("PLAYER_LOGIN", function()
       local character = _G["CharacterMicroButton"]
       if not ns.ActionBars.MicroOwnSpot() and character then
         local point, rel, relPoint, x, y = character:GetPoint(1)
-        if point then
+        -- The empty top only matters for a top anchor (pet battle); the vehicle bar anchors the bottom.
+        if point and point:find("^TOP") then
           character:ClearAllPoints()
           character:SetPoint(point, rel, relPoint, x, (y or 0) - STOCK_TOP)
         end
