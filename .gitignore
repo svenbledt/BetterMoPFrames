@@ -8,3 +8,6 @@
 *.orig
 *.log
 .claude/worktrees/
+
+# Local-only notes (licensing, hosting)
+CLAUDE.local.md
