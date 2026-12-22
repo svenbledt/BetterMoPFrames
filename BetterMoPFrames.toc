@@ -67,6 +67,7 @@ Items\Ownership.lua
 Bags\Bags.lua
 Bags\Items.lua
 Bags\Sort.lua
+Bags\Bagster.lua
 Loot\Loot.lua
 Character\Character.lua
 Character\Tabs.lua

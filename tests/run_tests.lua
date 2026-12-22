@@ -16,6 +16,7 @@ local TESTS = {
   "test_loot",
   "test_bagsort",
   "test_bags",
+  "test_bagster",
   "test_ownership",
   "test_compare",
   "test_extras",

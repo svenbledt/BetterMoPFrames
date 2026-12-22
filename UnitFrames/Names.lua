@@ -130,12 +130,16 @@ add({ { pattern = "ChatFrame%dBackground", count = 10 }, { pattern = "ChatFrame%
 
 -- Our own frames that skins place (created by this addon, so always present).
 add({ "BetterMoPFramesGCD", "BetterMoPFramesTooltipAnchor", "BetterMoPFramesBuffAnchor", "BetterMoPFramesEnchantAnchor",
-  "BetterMoPFramesLootRollAnchor" })
+  "BetterMoPFramesLootRollAnchor", "BetterMoPFramesBagster" })
 -- Party castbars (UnitFrames/Skins/Castbars.lua), made from SmallCastingBarFrameTemplate at ADDON_LOADED.
 add({ each("BetterMoPFramesPartyCastbar%d", 4), each("BetterMoPFramesPartyCastbar%dBorder", 4),
   each("BetterMoPFramesPartyCastbar%dIcon", 4), each("BetterMoPFramesPartyCastbar%dText", 4),
   each("BetterMoPFramesPartyCastbar%dFlash", 4), each("BetterMoPFramesPartyCastbar%dBorderShield", 4),
   each("BetterMoPFramesPartyCastbar%dSpark", 4), "CastingBarFrame_OnLoad" })
+-- Combined bag window (Bags/Bagster.lua); FrameXML 18414 names it calls or hooks.
+add({ "UpdateContainerFrameAnchors", "IsBagOpen", "CloseAllBags", "CloseBankFrame", "ContainerFrame_UpdateCooldown",
+  "SetItemButtonTexture", "SetItemButtonCount", "SetItemButtonDesaturated", "SetItemButtonTextureVertexColor",
+  "BANK_BAG", "BANK_BAG_PURCHASE", "BANKSLOTPURCHASE", "BankFrame" })
 
 -- Player auras (Buffs/Buffs.lua) and the quest tracker (Tracker/Tracker.lua); BuffButton%d are made on demand.
 add({ "BuffFrame", "ConsolidatedBuffs", "TemporaryEnchantFrame", each("TempEnchant%d", 3), each("TempEnchant%dBorder", 3),

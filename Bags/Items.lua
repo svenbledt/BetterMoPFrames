@@ -70,22 +70,24 @@ local function onEnter(button)
   C_NewItems.RemoveNewItem(button:GetParent():GetID(), button:GetID())
 end
 
+function BagItems.PaintNew(button, bag)
+  local new = ns.Bags.opt("newItems") and C_NewItems.IsNewItem(bag, button:GetID())
+  if new then
+    if not hovered[button] then
+      hovered[button] = true
+      button:HookScript("OnEnter", onEnter)
+    end
+    glow(button):Show()
+  elseif glows[button] then
+    glows[button]:Hide()
+  end
+end
+
 local function paintNew(frame)
   local bag, name = frame:GetID(), frame:GetName()
   for i = 1, frame.size or 0 do
     local button = _G[name .. "Item" .. i]
-    if button then
-      local new = ns.Bags.opt("newItems") and C_NewItems.IsNewItem(bag, button:GetID())
-      if new then
-        if not hovered[button] then
-          hovered[button] = true
-          button:HookScript("OnEnter", onEnter)
-        end
-        glow(button):Show()
-      elseif glows[button] then
-        glows[button]:Hide()
-      end
-    end
+    if button then BagItems.PaintNew(button, bag) end
   end
 end
 
