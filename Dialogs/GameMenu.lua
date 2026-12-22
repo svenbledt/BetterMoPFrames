@@ -12,6 +12,10 @@ local BUTTONS = { "GameMenuButtonHelp", "GameMenuButtonStore", "GameMenuButtonOp
   "GameMenuButtonLogout", "GameMenuButtonQuit", "GameMenuButtonContinue" }
 
 local button, dragons
+-- GameMenuFrame.xml (18414); a zero-alpha border colour still let the stock edge show under the retail one.
+local STOCK_BACKDROP = { bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
+  edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border", tile = true, tileSize = 32, edgeSize = 32,
+  insets = { left = 11, right = 12, top = 12, bottom = 11 } }
 
 -- GameMenuFrame_UpdateVisibleButtons sets the height on every show; ours goes under Return to Game.
 local function grow(menu)
@@ -50,15 +54,8 @@ DialogsUI.handlers.gameMenu = function(ledger, menu)
   if not button then create(menu) end
   ns.Chrome.Apply(menu, "Dialog", { stock = false, hide = { "GameMenuFrameHeader" }, portrait = false, close = false })
   ledger:Undo(function() ns.Chrome.Restore(menu) end)
-  -- The stock backdrop sits 11 px inside the edge; the retail border needs the fill out to it.
-  local r, g, b, a = menu:GetBackdropBorderColor()
-  local br, bgc, bb, ba = menu:GetBackdropColor()
-  menu:SetBackdropBorderColor(r, g, b, 0)
-  menu:SetBackdropColor(br, bgc, bb, 0)
-  ledger:Undo(function()
-    menu:SetBackdropBorderColor(r, g, b, a)
-    menu:SetBackdropColor(br, bgc, bb, ba)
-  end)
+  menu:SetBackdrop(nil)
+  ledger:Undo(function() menu:SetBackdrop(STOCK_BACKDROP) end)
   bg = bg or background(menu)
   ledger:Own(bg)
   for _, name in ipairs(BUTTONS) do DialogsUI.RedButton(_G[name], ledger) end
