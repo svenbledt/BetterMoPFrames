@@ -470,4 +470,20 @@ function T.cards_draw_the_open_page(load)
   assert(not B.cards[6]:IsShown(), "empty card shown")
 end
 
+-- Player report 2026-12-23: spell tooltips showed only the name. SetSpellBookItem's result only says
+-- whether to keep refreshing (SpellButton_OnEnter, build 18414); the tooltip is filled either way.
+function T.card_tooltip_keeps_the_spell_text(load)
+  local a = boot(load)
+  local B, tip = a.Book, a.G.GameTooltip
+  local filled, replaced = nil, false
+  tip.SetOwner = function() end
+  tip.SetSpellBookItem = function(_, index, book) filled = { index, book } return nil end
+  tip.SetText = function() replaced = true end
+  click(a, B.toggle)
+  B.CardEnter(B.cards[1])
+  assert(filled and filled[1] == 3 and filled[2] == "spell", "spell tooltip not asked for")
+  assert(not replaced, "spell tooltip overwritten with the bare name")
+  assert(B.cards[1].UpdateTooltip == nil, "refresh kept without a cooldown")
+end
+
 return T

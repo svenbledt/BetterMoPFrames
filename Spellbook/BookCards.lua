@@ -320,9 +320,9 @@ function Book.CardEnter(card)
   if not entry then return end
   Book.SetCardPointer(card, true, card.pressed)
   GameTooltip:SetOwner(card, "ANCHOR_RIGHT")
-  if holds(entry) and GameTooltip:SetSpellBookItem(entry.index, entry.book) then
-    -- GameTooltip_OnUpdate calls this back so cooldowns stay current, as SpellButton_OnEnter does.
-    card.UpdateTooltip = Book.CardEnter
+  if holds(entry) then
+    -- The result only asks for refreshes (cooldowns), as in SpellButton_OnEnter; the tooltip is filled either way.
+    card.UpdateTooltip = GameTooltip:SetSpellBookItem(entry.index, entry.book) and Book.CardEnter or nil
   else
     GameTooltip:SetText(entry.name)
     card.UpdateTooltip = nil
