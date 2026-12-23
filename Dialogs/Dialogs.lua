@@ -50,7 +50,7 @@ for _, o in ipairs({ { "autoSellJunk", "Sell junk at merchants" }, { "autoRepair
   entries[#entries + 1] = { key = "options." .. o[1], kind = "check", label = o[2], group = "features", scope = "look" }
 end
 ns.UF:RegisterSkin({ key = "dialogs", module = "DialogsUI", label = "Dialogs", defaults = { windows = defaults,
-  options = { dressUpBackdrop = "race", autoSellJunk = false, autoRepair = false, autoRepairGuild = false,
+  options = { dressUpBackdrop = "race", autoSellJunk = true, autoRepair = true, autoRepairGuild = false,
     skipGossip = false } } })
 ns.Settings:Register("dialogs", entries)
 

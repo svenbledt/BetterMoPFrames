@@ -659,8 +659,10 @@ function T.merchant_auto_sell_and_repair(load)
   local a = boot(load)
   a.bags[0][1] = { link = GREY_LINK, price = 5 }
   a.shop.cost, a.shop.money = 100, 1000
+  a.ns.UF:Set("dialogs", "options.autoSellJunk", false, "look")
+  a.ns.UF:Set("dialogs", "options.autoRepair", false, "look")
   shop(a)
-  assert(#a.sold == 0 and not a.repairedWith, "automation on by default")
+  assert(#a.sold == 0 and not a.repairedWith, "automation ran with the options off")
   a.ns.UF:Set("dialogs", "options.autoSellJunk", true, "look")
   a.ns.UF:Set("dialogs", "options.autoRepair", true, "look")
   shop(a)
@@ -748,6 +750,39 @@ function T.gossip_skip_keeps_choices_quests_and_shift(load)
   assert(a.selected == nil, "skipped an NPC the client forces to talk")
   gossip(a, { options = { { "Show me your wares.", "vendor" } } })
   assert(a.selected == nil, "took Blizzard's own skip a second time")
+end
+
+-- Owner 2026-12-23: repair and junk selling on for new players; schema 2 keeps them off for existing ones.
+local function opt(a, key) return a.ns.UF:Get("dialogs", "options." .. key) end
+
+function T.new_players_repair_and_sell_junk(load)
+  local a = boot(load)
+  assert(opt(a, "autoRepair") == true and opt(a, "autoSellJunk") == true, "not on for a new player")
+  assert(opt(a, "autoRepairGuild") == false, "guild funds used without asking")
+  assert(a.G.BetterMoPFramesDB.schemaVersion == 2, "new account not on schema 2")
+end
+
+function T.existing_players_keep_repair_and_junk_off(load)
+  local a = boot(load, { fakes = function(a)
+    a.G.BetterMoPFramesDB = { schemaVersion = 1, profiles = { Default = { modules = {} },
+      Tank = { modules = { UnitFrames = { overrides = { ["dialogs.options.autoRepair"] = true } } } } } }
+  end })
+  assert(opt(a, "autoRepair") == false and opt(a, "autoSellJunk") == false, "turned on for an existing player")
+  local tank = a.G.BetterMoPFramesDB.profiles.Tank.modules.UnitFrames.overrides
+  assert(tank["dialogs.options.autoRepair"] == true and tank["dialogs.options.autoSellJunk"] == false,
+    "a player's own choice was overwritten")
+  assert(a.G.BetterMoPFramesDB.schemaVersion == 2, "schema not bumped")
+end
+
+function T.old_export_keeps_repair_and_junk_off(load)
+  local a = boot(load)
+  local LibSerialize, LibDeflate = a.G.LibStub("LibSerialize"), a.G.LibStub("LibDeflate")
+  local payload = { schemaVersion = 1, modules = {} }
+  local text = "!BMF1!" .. LibDeflate:EncodeForPrint(LibDeflate:CompressDeflate(LibSerialize:Serialize(payload)))
+  assert(a.ns:ImportProfile(text, "Old"))
+  local o = a.G.BetterMoPFramesDB.profiles.Old.modules.UnitFrames.overrides
+  assert(o["dialogs.options.autoRepair"] == false and o["dialogs.options.autoSellJunk"] == false,
+    "an old string turned repair and junk selling on")
 end
 
 return T

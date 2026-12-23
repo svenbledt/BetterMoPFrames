@@ -3,7 +3,7 @@ local _, ns = ...
 local LibSerialize = LibStub("LibSerialize")
 local LibDeflate = LibStub("LibDeflate")
 
-local SCHEMA_VERSION = 1
+local SCHEMA_VERSION = 2
 local DEFAULT_PROFILE = "Default"
 local EXPORT_PREFIX = "!BMF1!"
 local MAX_IMPORT_DEPTH = 16
@@ -19,6 +19,19 @@ local function applyDefaults(target, defaults)
   end
 end
 ns.applyDefaults = applyDefaults
+
+-- Schema 2 (owner, 2026-12-23) turned merchant repair and junk selling on; data from before keeps them off.
+local V2_KEPT_OFF = { "dialogs.options.autoRepair", "dialogs.options.autoSellJunk" }
+
+local function migrate(modules, from)
+  if from >= 2 then return end
+  if type(modules.UnitFrames) ~= "table" then modules.UnitFrames = {} end
+  local uf = modules.UnitFrames
+  if type(uf.overrides) ~= "table" then uf.overrides = {} end
+  for _, key in ipairs(V2_KEPT_OFF) do
+    if uf.overrides[key] == nil then uf.overrides[key] = false end
+  end
+end
 
 local function deepCopy(value)
   if type(value) ~= "table" then return value end
@@ -91,8 +104,15 @@ end
 function ns:LoadDB()
   BetterMoPFramesDB = BetterMoPFramesDB or {}
   local db = BetterMoPFramesDB
-  db.schemaVersion = db.schemaVersion or SCHEMA_VERSION
   db.profiles = db.profiles or {}
+  local from = db.schemaVersion or SCHEMA_VERSION
+  for _, profile in pairs(db.profiles) do
+    if type(profile) == "table" then
+      if type(profile.modules) ~= "table" then profile.modules = {} end
+      migrate(profile.modules, from)
+    end
+  end
+  db.schemaVersion = SCHEMA_VERSION
   db.characters = db.characters or {}
   self.db = db
   switchTo(resolveProfile(), false)
@@ -251,7 +271,9 @@ function ns:DecodeProfile(text)
   if type(payload.schemaVersion) ~= "number" or payload.schemaVersion > SCHEMA_VERSION then
     return nil, "profile is from a newer BetterMoPFrames"
   end
-  return { modules = sanitize(payload.modules, 1) }
+  local modules = sanitize(payload.modules, 1)
+  migrate(modules, payload.schemaVersion)
+  return { modules = modules }
 end
 
 function ns:ImportProfile(text, name)
