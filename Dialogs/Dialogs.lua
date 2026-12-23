@@ -45,11 +45,13 @@ entries[#entries + 1] = { key = "options.dressUpBackdrop", kind = "select", labe
   group = "features", scope = "look",
   choices = { { value = "race", label = "By race (5.4.8)" }, { value = "class", label = "By class (retail)" } } }
 for _, o in ipairs({ { "autoSellJunk", "Sell junk at merchants" }, { "autoRepair", "Repair at merchants" },
-  { "autoRepairGuild", "Repair with guild funds first" } }) do
+  { "autoRepairGuild", "Repair with guild funds first" },
+  { "skipGossip", "Skip gossip when there is only one option (hold Shift to stop)" } }) do
   entries[#entries + 1] = { key = "options." .. o[1], kind = "check", label = o[2], group = "features", scope = "look" }
 end
 ns.UF:RegisterSkin({ key = "dialogs", module = "DialogsUI", label = "Dialogs", defaults = { windows = defaults,
-  options = { dressUpBackdrop = "race", autoSellJunk = false, autoRepair = false, autoRepairGuild = false } } })
+  options = { dressUpBackdrop = "race", autoSellJunk = false, autoRepair = false, autoRepairGuild = false,
+    skipGossip = false } } })
 ns.Settings:Register("dialogs", entries)
 
 function DialogsUI:Option(key) return ns.UF:Get("dialogs", "options." .. key) end
@@ -187,6 +189,13 @@ ns:RegisterEvent("ADDON_LOADED", function(_, addon)
   for _, w in ipairs(WINDOWS) do
     if w.addon == addon then DialogsUI:Refresh(w) end
   end
+end)
+
+-- GossipFrame_OnEvent (build 18414) already takes a lone non-talk option; this adds the lone talk option.
+ns:RegisterEvent("GOSSIP_SHOW", function()
+  if not (DialogsUI:Active() and DialogsUI:Option("skipGossip")) or IsShiftKeyDown() or ForceGossip() then return end
+  if GetNumGossipAvailableQuests() > 0 or GetNumGossipActiveQuests() > 0 or GetNumGossipOptions() ~= 1 then return end
+  if select(2, GetGossipOptions()) == "gossip" then SelectGossipOption(1) end
 end)
 
 hooksecurefunc(ns.UF, "Restyle", function(_, key)

@@ -137,3 +137,5 @@ GetNumLanguages GetLanguageByIndex ChatEdit_SetLastToldTarget SubstituteChatMess
 ColorPickerFrame
 # FrameXML-18414 CompactUnitFrame.lua:635 (group role)
 UnitGroupRolesAssigned
+# FrameXML-18414 GossipFrame.lua (GossipFrame_OnEvent), gossip skip
+GetNumGossipOptions GetNumGossipAvailableQuests GetNumGossipActiveQuests GetGossipOptions SelectGossipOption ForceGossip

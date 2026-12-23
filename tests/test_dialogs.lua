@@ -704,4 +704,50 @@ function T.elvui_leaves_windows_stock(load)
   assert(not a.ns.Chrome.IsApplied(a.G.GameMenuFrame), "game menu styled with ElvUI loaded")
 end
 
+-- Player request 2026-12-23: skip gossip. Blizzard already skips a lone vendor/taxi option (GossipFrame_OnEvent,
+-- build 18414); ours also takes a lone talk option. Quests, several options or Shift keep the window.
+local function gossip(a, opts)
+  a.selected, a.shift, a.forced = nil, opts.shift, opts.forced
+  a.G.GetNumGossipAvailableQuests = function() return opts.available or 0 end
+  a.G.GetNumGossipActiveQuests = function() return opts.active or 0 end
+  a.G.GetNumGossipOptions = function() return #opts.options end
+  a.G.GetGossipOptions = function()
+    local out = {}
+    for _, o in ipairs(opts.options) do out[#out + 1] = o[1] out[#out + 1] = o[2] end
+    return unpack(out)
+  end
+  a.G.SelectGossipOption = function(i) a.selected = i end
+  a.G.IsShiftKeyDown = function() return a.shift end
+  a.G.ForceGossip = function() return a.forced end
+  a.world:Fire("GOSSIP_SHOW")
+end
+
+local TALK = { "Tell me about the Maizers.", "gossip" }
+
+function T.gossip_skip_takes_a_lone_talk_option(load)
+  local a = boot(load)
+  gossip(a, { options = { TALK } })
+  assert(a.selected == nil, "gossip skipped with the option off")
+  a.ns.UF:Set("dialogs", "options.skipGossip", true, "look")
+  gossip(a, { options = { TALK } })
+  assert(a.selected == 1, "lone talk option not taken")
+end
+
+function T.gossip_skip_keeps_choices_quests_and_shift(load)
+  local a = boot(load)
+  a.ns.UF:Set("dialogs", "options.skipGossip", true, "look")
+  gossip(a, { options = { TALK, { "Train me.", "trainer" } } })
+  assert(a.selected == nil, "picked one of several options")
+  gossip(a, { options = { TALK }, available = 1 })
+  assert(a.selected == nil, "skipped past a quest")
+  gossip(a, { options = { TALK }, active = 1 })
+  assert(a.selected == nil, "skipped past a quest to turn in")
+  gossip(a, { options = { TALK }, shift = true })
+  assert(a.selected == nil, "Shift did not keep the window")
+  gossip(a, { options = { TALK }, forced = true })
+  assert(a.selected == nil, "skipped an NPC the client forces to talk")
+  gossip(a, { options = { { "Show me your wares.", "vendor" } } })
+  assert(a.selected == nil, "took Blizzard's own skip a second time")
+end
+
 return T
