@@ -70,6 +70,10 @@ ns.Settings:RegisterMovable(smallSkin("targettarget", "TargetFrameToT", totNames
 ns.Settings:RegisterMovable(smallSkin("focustarget", "FocusFrameToT", totNames("FocusFrameToT", "focustarget"),
   { "BOTTOMRIGHT", "FocusFrame", "BOTTOMRIGHT", -8, -15 }, totHooks, { "FocusFrame_SetSmallSize" }), "screen", "Focus target")
 
+-- Runes hang where the pet frame sits, so a death knight's pet goes lower, as in stock PetFrame_OnLoad.
+local _, class = UnitClass("player")
+local petY = class == "DEATHKNIGHT" and -92 or -70
+
 ns.Settings:RegisterMovable(smallSkin("pet", "PetFrame", {
   unit = "pet", portrait = "PetPortrait", name = "PetName", hide = { "PetFrameTexture" },
   texts = {
@@ -82,7 +86,7 @@ ns.Settings:RegisterMovable(smallSkin("pet", "PetFrame", {
       point = { "CENTER", "$parent", "CENTER", 0, 0 },
     },
   },
-}, { "TOPLEFT", "PlayerFrame", "TOPLEFT", 100, -70 },
+}, { "TOPLEFT", "PlayerFrame", "TOPLEFT", 100, petY },
   { "PetFrame_Update", "UnitFrameManaBar_UpdateType" },
   { "PlayerFrame_ToVehicleArt", "PlayerFrame_ToPlayerArt" }), "screen", "Pet")
 

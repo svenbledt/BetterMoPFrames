@@ -99,10 +99,11 @@ local function uiModule(path)
   return false
 end
 
--- Loads every TOC Lua file into a clean stub world, the way the client does.
--- load({ skins = false }) leaves out UnitFrames/Skins and the UI modules for tests of the engine itself.
+-- Loads every TOC Lua file into a clean stub world, as the client does. Options: skins = false leaves out
+-- UnitFrames/Skins and the UI modules (engine tests); class sets the player's class before any file runs.
 local function loadAddon(opts)
   local world = stub.newWorld()
+  if opts and opts.class then world.G.UnitClass = function() return opts.class, opts.class end end
   local ns = {}
   for _, path in ipairs(tocFiles()) do
     if not (opts and opts.skins == false and uiModule(path)) then

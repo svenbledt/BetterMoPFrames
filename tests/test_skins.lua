@@ -183,6 +183,28 @@ function T.party_pet_debuffs_follow_the_art(load)
     "pet debuffs left on the owner's bars: " .. tostring(x) .. "," .. tostring(y))
 end
 
+local function petTop(load, class)
+  local a = load({ class = class })
+  local player = a.world:MakeFrame("PlayerFrame", true)
+  local pet = a.world:MakeFrame("PetFrame", true)
+  a.world:Fire("ADDON_LOADED", "BetterMoPFrames")
+  a.world:Fire("PLAYER_LOGIN")
+  local p, rel, rp, x, y = pet:GetPoint()
+  assert(p == "TOPLEFT" and rel == player and rp == "TOPLEFT" and x == 100, "pet not under the player frame")
+  return y, a
+end
+
+-- Runes are 18 high, hung by their top from the player's bottom edge (100 below its top).
+function T.death_knight_pet_sits_below_the_runes(load)
+  local y, a = petTop(load, "DEATHKNIGHT")
+  local runesBottom = -100 + a.ns.UF:Default("classres_RuneFrame", "point")[5] - 18
+  assert(y <= runesBottom, "ghoul at " .. y .. " overlaps runes ending at " .. runesBottom)
+end
+
+function T.other_classes_keep_the_pet_spot(load)
+  assert(petTop(load, "HUNTER") == -70, "hunter pet moved")
+end
+
 local function bootPlayer(load)
   local a = load()
   a.world:MakeFrame("PlayerFrame", true)
