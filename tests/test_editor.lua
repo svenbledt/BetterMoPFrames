@@ -355,6 +355,19 @@ function T.previews_show_without_group(load)
   assert(bar:GetValue() == max, "health bar not full")
 end
 
+-- Blizzard_ArenaUI loads on demand, so outside an arena its frames do not exist until the editor asks.
+function T.previews_load_the_arena_ui(load)
+  local a = bootPreviews(load)
+  for i = 1, 3 do a.G["ArenaEnemyFrame" .. i] = nil end
+  a.G.LoadAddOn = function(name)
+    if name == "Blizzard_ArenaUI" then
+      for i = 1, 3 do a.world:MakeFrame("ArenaEnemyFrame" .. i):Hide() end
+    end
+  end
+  a.ns.Editor:Open()
+  assert(a.G.ArenaEnemyFrame1 and a.G.ArenaEnemyFrame1:IsShown(), "no arena preview without Blizzard_ArenaUI")
+end
+
 function T.previews_hidden_on_close(load)
   local a = bootPreviews(load)
   a.ns.Editor:Open()

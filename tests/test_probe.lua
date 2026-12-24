@@ -52,6 +52,7 @@ function T.records_missing(load)
   assert(probe.present == #a.ns.Names:Expand() + #a.ns.Names.api - 1)
   assert(type(probe.at) == "number")
   assert(contains(loaded, "Blizzard_ArenaUI"), "arena addon not loaded before probing")
+  assert(a.ns.ProbePlate, "nameplate probe missing")
 end
 
 function T.probe_checks_api_list(load)

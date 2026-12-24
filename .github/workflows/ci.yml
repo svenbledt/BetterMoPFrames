@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Lua 5.1
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lua5.1
+
+      - name: Tests
+        run: ls tests/test_*.lua | xargs -n1 basename -s .lua | xargs -P4 -n4 lua5.1 tests/run_tests.lua
+
+      - name: 5.4.8 API lint
+        env:
+          LUAC: luac5.1
+        run: lua5.1 tools/apilint.lua
+
+      - name: Comment budget
+        run: node tools/comment_budget.mjs
+
+      - name: Package
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: python3 tools/package.py ${TAG:+--tag "$TAG"}
+
+      # test_probe needs Dev/ and test_skins needs tools/, which the package leaves out.
+      - name: Tests against the packaged addon
+        working-directory: dist/BetterMoPFrames
+        env:
+          LUA_PATH: ../../tests/?.lua
+        run: >
+          ls ../../tests/test_*.lua | xargs -n1 basename -s .lua | grep -vxE 'test_(probe|skins)'
+          | xargs -P4 -n4 lua5.1 ../../tests/run_tests.lua
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: dist/*.zip
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" BetterMoPFrames-*.zip --verify-tag --title "BetterMoPFrames $TAG" --notes \
+          "For the 5.4.8 client (build 18414). Unzip into \`Interface/AddOns\` so the folder is \`Interface/AddOns/BetterMoPFrames\`, then restart the client. In game, \`/bmf\` opens the options and \`/bmf edit\` moves frames."

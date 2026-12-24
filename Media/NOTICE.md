@@ -1,6 +1,6 @@
 # Media notice
 
-The textures in this folder are World of Warcraft user-interface artwork, © Blizzard Entertainment, Inc. They are not covered by any licence of this addon. They are included only so that BetterMoPFrames can display them inside World of Warcraft. The addon is for personal use and for friends, and is not published.
+The textures in this folder are World of Warcraft user-interface artwork, © Blizzard Entertainment, Inc. They are not covered by any licence of this addon. They are included only so that BetterMoPFrames can display them inside World of Warcraft.
 
 A file that was cropped, repacked or re-encoded on the way here is still Blizzard's artwork.
 

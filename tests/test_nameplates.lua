@@ -84,6 +84,7 @@ end
 
 function T.probe_records_plate(load)
   local a = boot(load)
+  if not a.ns.ProbePlate then return end -- the release leaves Dev/ out; test_probe checks the source has it
   makePlate(a, 1)
   a.ns.Nameplates:Scan()
   local rec = a.ns.db.probe and a.ns.db.probe.plates

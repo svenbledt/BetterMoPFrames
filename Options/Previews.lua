@@ -72,6 +72,8 @@ end
 function Previews:Show()
   if self.active or InCombatLockdown() then return end
   self.active, self.parents = true, {}
+  -- Blizzard loads its arena frames only inside an arena.
+  LoadAddOn("Blizzard_ArenaUI")
   for _, slot in ipairs(SLOTS) do
     local f = _G[slot.frame]
     if f and free(slot) and not f:IsShown() then

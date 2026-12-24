@@ -5,6 +5,9 @@
 # Reference sources are read from outside the repo, never vendored in
 /reference/
 
+# Built by tools/package.py
+/dist/
+
 *.orig
 *.log
 .claude/worktrees/

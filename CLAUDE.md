@@ -42,10 +42,15 @@ All run from the addon root. Lua 5.1 (`lua`, `luac`) and Node are on PATH.
 | 5.4.8 API lint, whole addon | `lua tools\apilint.lua` |
 | API lint, one file | `lua tools\apilint.lua Core\Init.lua` |
 | Comment budget sweep | `node tools\comment_budget.mjs` |
+| Release zip into `dist/` | `python tools\package.py` |
 | In game: options window | `/bmf` |
 | In game: editor mode (drag frames, previews) | `/bmf edit` |
 
 Run all three before claiming work is done. Offline tests prove logic only. Anything touching frames, layout, taint or events also needs an in-game `/reload` check, so say whether one was done.
+
+**Releases.** `tools/package.py` packs the TOC's files, `Media/` and the licences, and drops `Dev/` from the packed TOC, so
+nothing outside `Dev/` may depend on it. `.github/workflows/ci.yml` checks every push, runs the tests against the packed
+copy too, and on a tag such as `0.0.1` publishes the zip as a GitHub release. The tag must equal the TOC's `## Version`.
 
 ## Architecture
 
