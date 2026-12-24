@@ -68,32 +68,6 @@ local function glowStep(elapsed)
   return any
 end
 
--- Action bars ----------------------------------------------------------------------------------------------------
-
-local bound
-
--- Action slots 1-120 by spell name, as DragonUI's ScanActionBars; macros count by the spell they show.
-function Book.ScanActionBars()
-  bound = {}
-  for slot = 1, 120 do
-    local kind, id = GetActionInfo(slot)
-    local name
-    if kind == "spell" and id then
-      name = GetSpellInfo(id)
-    elseif kind == "macro" and id then
-      name = GetMacroSpell(id)
-    end
-    if name then bound[name:lower()] = true end
-  end
-end
-
-function Book.IsBound(name)
-  if not bound then Book.ScanActionBars() end
-  return bound[name:lower()] == true
-end
-
-function Book.ForgetBars() bound = nil end
-
 -- Cards ----------------------------------------------------------------------------------------------------------
 
 local function buildCard(slot)
@@ -205,7 +179,7 @@ local function paintStates(card, jobs)
   end
   if jobs.glow then
     local lonely = Book.Option("highlightUnbound") and entry.book == BOOKTYPE_SPELL and entry.action == "spell"
-      and not Book.IsBound(entry.name)
+      and not SpellbookUI.IsOnBar(entry.name, entry.id)
     SpellbookUI.Show(card.glow, lonely and true or false)
     if lonely then Book.Animate("glow", glowStep) end
   end
@@ -237,7 +211,7 @@ function Book.PaintCard(card, entry)
 end
 
 function Book.RefreshVisible(jobs)
-  if jobs.glow then Book.ForgetBars() end
+  if jobs.glow then SpellbookUI.ForgetBars() end
   for _, card in ipairs(cards) do
     if card:IsShown() and card.entry then paintStates(card, jobs) end
   end

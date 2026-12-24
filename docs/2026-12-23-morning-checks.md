@@ -94,3 +94,9 @@ Each section's own list (more detail) is in the port's doc page under `docs/2026
 61. **Retail options look (needs a client restart: new files and art).** `/bmf`, `/bmf edit` and the chat copy box use retail's Settings panel: metal frame, dark inner frame with the category column, gold selected row, minimal check boxes and sliders, retail dropdowns and thin scroll bars, red buttons. Check: nothing draws green (missing art), dropdown lists open and scroll with the wheel, sliders drag and step, tabs sit on the inner frame's top edge, the category banners fit the column.
 62. **Gossip window ground (`/reload`).** Talking to an NPC: the window is solid everywhere (title strip, strip above the page, right of the page beside the scroll bar, bottom), only the parchment page in the middle. The old brown QuestBG page must not show either.
 63. **Minimap addon-button ring (needs a client restart: new art).** The buttons in the minimap collector wear DragonUI's thin ring (23 px) instead of the thick gold tracking border; the toggle on the minimap rim keeps its gold ring. Nothing green.
+
+## Spellbook glow (2026-12-24)
+
+- **Spells on no bar glow.** Open the book: learned spells on no action bar pulse; passives, unlearned spells and everything
+  on the stance bar (death knight presences, druid forms, warrior stances) do not. Drag one onto a bar: its glow stops.
+  Spells named anywhere in a macro on a bar do not glow. Off: `/bmf` → Windows → Spellbook.

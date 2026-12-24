@@ -180,6 +180,10 @@ local function fakeBook(a)
     if f.bookType == "pet" then return b:GetID() end
     return b:GetID(), entry.kind, entry.id
   end)
+  G.GetSpellBookItemInfo = function(slot)
+    local e = a.book[slot]
+    if e then return e.kind, e.id end
+  end
   G.IsPassiveSpell = function(slot) local e = a.book[slot] return e and e.passive end
   blizzard(a, "SpellButton_UpdateButton", function(b) updateButton(a, b) end)
   blizzard(a, "SpellButton_OnEnter", function() end)
@@ -202,7 +206,8 @@ end
 local function boot(load, opts)
   opts = opts or {}
   local a = load()
-  a.calls, a.guarded, a.book = {}, {}, opts.book or {}
+  a.calls, a.guarded, a.book = {}, {}, {}
+  for slot, entry in pairs(opts.book or {}) do a.book[slot] = entry end
   local loaded = opts.loaded or {}
   a.G.IsAddOnLoaded = function(n) return loaded[n] == true end
   fakeBook(a)
@@ -341,14 +346,15 @@ function T.in_combat_updates_paint_and_scale_waits(load)
   assert(G.SpellBookFrame:GetScale() == 0.8, "scale not applied after combat")
 end
 
-function T.unbound_spells_glow_when_asked(load)
+function T.unbound_spells_glow(load)
   local a = boot(load, { book = BOOK })
   local G = a.G
   a.actions[1] = { "spell", 100 }
   update(a)
-  assert(not buttonArt(a, 2, GLOW), "glow on by default")
+  assert(buttonArt(a, 2, GLOW), "unbound Frostbolt not glowing by default")
+  a.ns.UF:Set("spellbook", "options.highlightUnbound", false, "look")
+  assert(not buttonArt(a, 2, GLOW), "glow kept with the option off")
   a.ns.UF:Set("spellbook", "options.highlightUnbound", true, "look")
-  assert(buttonArt(a, 2, GLOW), "unbound Frostbolt not glowing")
   assert(not buttonArt(a, 1, GLOW), "bound Fireball glowing")
   assert(not buttonArt(a, 3, GLOW), "passive glowing")
   assert(not buttonArt(a, 4, GLOW), "unlearned spell glowing")
@@ -360,6 +366,43 @@ function T.unbound_spells_glow_when_asked(load)
   G.SpellBookFrame.bookType = "pet"
   update(a)
   assert(not buttonArt(a, 2, GLOW), "pet spells glow")
+end
+
+-- GetShapeshiftFormInfo (StanceBar.lua, build 18414) -> texture, name, isActive, isCastable.
+function T.stance_bar_forms_never_glow(load)
+  local a = boot(load, { book = BOOK })
+  update(a)
+  assert(buttonArt(a, 1, GLOW) and buttonArt(a, 2, GLOW), "unbound spells not glowing")
+  a.G.GetNumShapeshiftForms = function() return 1 end
+  a.G.GetShapeshiftFormInfo = function() return "Interface\\Icons\\Form", "Frostbolt", nil, 1 end
+  a.world:Fire("UPDATE_SHAPESHIFT_FORMS")
+  assert(not buttonArt(a, 2, GLOW), "a stance bar form glows")
+  assert(buttonArt(a, 1, GLOW), "glow lost on a spell that is no form")
+end
+
+function T.every_spell_in_a_macro_counts_as_on_a_bar(load)
+  local a = boot(load)
+  local onBar = a.ns.SpellbookUI.IsOnBar
+  a.G.SLASH_CAST1, a.G.SLASH_USE1, a.G.SLASH_CASTSEQUENCE1 = "/cast", "/use", "/castsequence"
+  a.G.GetMacroSpell = function() return "Shown Spell" end
+  a.G.GetMacroInfo = function()
+    return "m", "icon", "#showtooltip\n/cast [mod:shift,@focus] Frost Nova; [combat] !Ice Block\n"
+      .. "/castsequence reset=5/target Scorch, Fire Blast\n/CAST Faerie Fire(Feral)\n/say Blizzard"
+  end
+  a.actions[1] = { "macro", 1 }
+  a.world:Fire("ACTIONBAR_SLOT_CHANGED", 1)
+  for _, name in ipairs({ "Shown Spell", "Frost Nova", "Ice Block", "Scorch", "Fire Blast", "Faerie Fire" }) do
+    assert(onBar(name), name .. " in a macro on a bar not counted")
+  end
+  assert(not onBar("Blizzard"), "chat text counted as a spell")
+end
+
+function T.replaced_spells_match_by_id(load)
+  local a = boot(load)
+  a.actions[1] = { "spell", 100 }
+  a.world:Fire("ACTIONBAR_SLOT_CHANGED", 1)
+  assert(a.ns.SpellbookUI.IsOnBar("Talented Fireball", 100), "same spell id under another name not counted")
+  assert(not a.ns.SpellbookUI.IsOnBar("Talented Fireball", 101), "other spell id counted")
 end
 
 function T.off_spec_names_stay_readable(load)

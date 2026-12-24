@@ -90,20 +90,72 @@ local function offSpec(button)
   return SpellBookFrame.bookType == BOOKTYPE_SPELL and (button.offSpecID or 0) ~= 0
 end
 
--- Action slots 1-120 by spell name, as DragonUI's ScanActionBars; macros count by the spell they show.
+-- Spells on a bar, for both books: DragonUI's ScanActionBars (book_bars.lua) without ranks -----------------------
+
+local FAMILIES = { "CAST", "USE", "CASTRANDOM", "USERANDOM", "CASTSEQUENCE" }
+local LISTED = { CASTRANDOM = true, USERANDOM = true, CASTSEQUENCE = true }
+
+local function castVerbs()
+  local verbs = {}
+  for _, family in ipairs(FAMILIES) do
+    local n = 1
+    while _G["SLASH_" .. family .. n] do
+      verbs[_G["SLASH_" .. family .. n]:lower()] = family
+      n = n + 1
+    end
+  end
+  return verbs
+end
+
+local function noteTyped(text)
+  local name = text:match("^[%s!]*(.-)%s*%(.-%)%s*$") or text:match("^[%s!]*(.-)%s*$")
+  if name ~= "" then bound[name:lower()] = true end
+end
+
+-- Every spell a macro can cast, not only the one its conditions pick right now.
+local function noteMacro(id, verbs)
+  local shown = GetMacroSpell(id)
+  if shown then bound[shown:lower()] = true end
+  local _, _, body = GetMacroInfo(id)
+  for line in (body or ""):gmatch("[^\r\n]+") do
+    local word, rest = line:match("^%s*(%S+)%s*(.*)$")
+    word = word and word:lower() or ""
+    local family = word:sub(1, 5) == "#show" and "CAST" or verbs[word]
+    if family then
+      rest = rest:gsub("%b[]", "")
+      if family == "CASTSEQUENCE" then rest = rest:gsub("reset=%S+", "") end
+      for piece in rest:gmatch(LISTED[family] and "[^;,]+" or "[^;]+") do noteTyped(piece) end
+    end
+  end
+end
+
+-- Forms, presences and stances count as placed: the stance bar always shows them (owner, 2026-12-24).
 local function scanBars()
   bound = {}
+  local verbs = castVerbs()
   for slot = 1, 120 do
     local kind, id = GetActionInfo(slot)
-    local name
     if kind == "spell" and id then
-      name = GetSpellInfo(id)
+      bound[id] = true
+      local name = GetSpellInfo(id)
+      if name then bound[name:lower()] = true end
     elseif kind == "macro" and id then
-      name = GetMacroSpell(id)
+      noteMacro(id, verbs)
     end
+  end
+  for form = 1, GetNumShapeshiftForms() do
+    local _, name = GetShapeshiftFormInfo(form)
     if name then bound[name:lower()] = true end
   end
 end
+
+-- By id as well as name: a talent can rename the book's spell while the bar still holds the same id.
+function SpellbookUI.IsOnBar(name, id)
+  if not bound then scanBars() end
+  return bound[name:lower()] == true or (id ~= nil and bound[id] == true)
+end
+
+function SpellbookUI.ForgetBars() bound = nil end
 
 local function wantsGlow(card)
   local button = card.button
@@ -113,8 +165,8 @@ local function wantsGlow(card)
   if not slot or slotType ~= "SPELL" or IsPassiveSpell(slot, BOOKTYPE_SPELL) then return false end
   local name = button.SpellName:GetText()
   if not name then return false end
-  if not bound then scanBars() end
-  return not bound[name:lower()]
+  local _, id = GetSpellBookItemInfo(slot, BOOKTYPE_SPELL)
+  return not SpellbookUI.IsOnBar(name, id)
 end
 
 -- DragonUI's glowStep: alpha eases 1 -> 0.5 -> 1 once a second.
@@ -187,7 +239,7 @@ function Cards.PaintAll()
 end
 
 local function barsChanged()
-  bound = nil
+  SpellbookUI.ForgetBars()
   -- Stance and vehicle swaps fire this for every slot; a closed book repaints when Blizzard next updates it.
   if not (SpellbookUI.applied and SpellBookFrame:IsShown() and SpellbookUI.Option("highlightUnbound")) then return end
   for _, card in pairs(cards) do
@@ -229,4 +281,5 @@ function Cards.Install()
   end)
   ns:RegisterEvent("ACTIONBAR_SLOT_CHANGED", barsChanged)
   ns:RegisterEvent("UPDATE_MACROS", barsChanged)
+  ns:RegisterEvent("UPDATE_SHAPESHIFT_FORMS", barsChanged)
 end

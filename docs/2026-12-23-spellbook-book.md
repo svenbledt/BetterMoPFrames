@@ -18,6 +18,9 @@ NeticSoul; `book_core`, `book_catalog`, `book_layout`, `book_frame`, `book_slots
   moment) or at `PLAYER_REGEN_ENABLED`.
 - Options (`/bmf` → Windows → Spellbook, profile stores only changed values, no migration): "Use the DragonUI book"
   (default on), book scale (0.8), one page, hide passives, hide unlearned, and the shared unbound-spell glow.
+- The glow is on by default (owner, 2026-12-24; DragonUI has it off). `SpellbookUI.IsOnBar` (`Spellbook/Cards.lua`)
+  serves both books: action slots 1-120 by spell id and name, every spell a macro there can cast, and everything
+  `GetShapeshiftFormInfo` lists (presences, forms, stances), since the stance bar always shows those.
 
 ## 5.4.8 forms used (all proven in 18414 FrameXML or the client binary)
 

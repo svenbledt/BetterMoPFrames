@@ -470,6 +470,25 @@ function T.cards_draw_the_open_page(load)
   assert(not B.cards[6]:IsShown(), "empty card shown")
 end
 
+-- Owner, 2026-12-24: death knight presences and the like live on the stance bar, so they never glow.
+function T.cards_glow_unless_on_a_bar_or_the_stance_bar(load)
+  local a = boot(load)
+  local B = a.Book
+  a.G.GetSpellInfo = function(id) return id == 11366 and "Pyroblast" or nil end
+  click(a, B.toggle)
+  assert(B.cards[1].glow:IsShown() and B.cards[2].glow:IsShown(), "spells on no bar not glowing by default")
+  for i = 3, 5 do assert(not B.cards[i].glow:IsShown(), "passive, flyout or unlearned card " .. i .. " glows") end
+  a.G.GetActionInfo = function(slot) if slot == 1 then return "spell", 11366 end end
+  a.world:Fire("ACTIONBAR_SLOT_CHANGED", 1)
+  tick(a)
+  assert(not B.cards[2].glow:IsShown(), "Pyroblast glows on a bar")
+  a.G.GetNumShapeshiftForms = function() return 1 end
+  a.G.GetShapeshiftFormInfo = function() return "Interface\\Icons\\Form", "Fireball", nil, 1 end
+  a.world:Fire("UPDATE_SHAPESHIFT_FORMS")
+  tick(a)
+  assert(not B.cards[1].glow:IsShown(), "a stance bar form glows")
+end
+
 -- Player report 2026-12-23: spell tooltips showed only the name. SetSpellBookItem's result only says
 -- whether to keep refreshing (SpellButton_OnEnter, build 18414); the tooltip is filled either way.
 function T.card_tooltip_keeps_the_spell_text(load)

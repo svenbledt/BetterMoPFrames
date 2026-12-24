@@ -354,7 +354,7 @@ ns.Names = {
     "GameTooltip", "SEARCH", "TOOLTIP_DEFAULT_COLOR", "TOOLTIP_DEFAULT_BACKGROUND_COLOR",
     "MultiActionBar_Update", "ReputationWatchBar_Update",
     "UnitHasVehicleUI", "C_PetBattles",
-    "GetNumShapeshiftForms", "IsAddOnLoaded",
+    "GetNumShapeshiftForms", "GetShapeshiftFormInfo", "GetMacroInfo", "IsAddOnLoaded",
     "ChatFrame_AddMessageEventFilter", "ToggleChatColorNamesByClassGroup", "CHAT_CONFIG_CHAT_LEFT", "NUM_CHAT_WINDOWS",
     "FCFTab_UpdateColors", "FCF_SetWindowColor", "GameTooltip_SetDefaultAnchor", "WorldFrame",
     -- Extras/ (DragonUI's small features)

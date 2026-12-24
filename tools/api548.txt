@@ -139,3 +139,5 @@ ColorPickerFrame
 UnitGroupRolesAssigned
 # FrameXML-18414 GossipFrame.lua (GossipFrame_OnEvent), gossip skip
 GetNumGossipOptions GetNumGossipAvailableQuests GetNumGossipActiveQuests GetGossipOptions SelectGossipOption ForceGossip
+# FrameXML build 18414 (wow-ui-source 86e516d0): StanceBar.lua, Blizzard_MacroUI.lua; spellbook glow, probed via Names.lua
+GetShapeshiftFormInfo GetMacroInfo

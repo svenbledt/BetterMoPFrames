@@ -205,7 +205,7 @@ function Book.Rebuild()
   end
   if not Book.models[root:GetAttribute("cat")] then root:SetAttribute("cat", Book.CLASS) end
   if not Book.models[root:GetAttribute("cat-book")] then root:SetAttribute("cat-book", Book.CLASS) end
-  Book.ForgetBars()
+  SpellbookUI.ForgetBars()
   Book.LayoutTabs()
   Book.ApplySecure()
 end
@@ -486,7 +486,7 @@ local function windowShown()
     Book.ApplyScale()
     if next(Book.dirty) then Book.Rebuild() end
   end
-  Book.ForgetBars()
+  SpellbookUI.ForgetBars()
   Book.Sync(false)
   PlaySound(Book.root:GetAttribute("cat") == Book.PET and "igAbilityOpen" or "igSpellBookOpen")
   UpdateMicroButtons()
@@ -584,6 +584,7 @@ on("UPDATE_SHAPESHIFT_FORM", queue("icons"))
 on("CURRENT_SPELL_CAST_CHANGED", queue("selection"))
 on("ACTIONBAR_SLOT_CHANGED", queue("glow"))
 on("UPDATE_MACROS", queue("glow"))
+on("UPDATE_SHAPESHIFT_FORMS", queue("glow"))
 on("UPDATE_BINDINGS", Book.QueueBindings)
 on("UI_SCALE_CHANGED", rescale)
 on("DISPLAY_SIZE_CHANGED", rescale)

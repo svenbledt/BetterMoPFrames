@@ -363,6 +363,8 @@ function M.newWorld()
   G.IsAddOnLoaded = function() return false end
   G.GetAddOnInfo = function(name) return name, nil, nil, nil, nil, "MISSING" end
   G.GetNumShapeshiftForms = function() return 0 end
+  G.GetShapeshiftFormInfo = function() return nil end
+  G.GetMacroInfo = function() return nil end
   G.IsUsableAction = function() return true, false end
   G.HasAction = function() return true end
   G.IsActionInRange = function() return 1 end

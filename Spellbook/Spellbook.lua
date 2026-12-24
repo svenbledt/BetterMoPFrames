@@ -18,7 +18,7 @@ end
 -- DragonUI's spellbook settings (database.lua) that have a 5.4.8 meaning; the rest are rulings in the doc.
 -- book* and the filters belong to DragonUI's own book (Book*.lua, docs/2026-12-23-spellbook-book.md).
 ns.UF:RegisterSkin({ key = "spellbook", module = "SpellbookUI", label = "Spellbook",
-  defaults = { options = { scale = 1, highlightUnbound = false, book = true, bookScale = 0.8, onePage = false,
+  defaults = { options = { scale = 1, highlightUnbound = true, book = true, bookScale = 0.8, onePage = false,
     hidePassives = false, hideUnlearned = false } } })
 ns.Settings:Register("spellbook", {
   { key = "options.book", kind = "check", label = "Use the DragonUI book (search, filters, two pages)",
