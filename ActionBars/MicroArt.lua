@@ -218,7 +218,7 @@ function MicroArt:StyleBags()
     icon:SetTexture(ns.UF.Media(BAGS))
     icon:SetTexCoord(unpack(px(1, 97, 1, 97)))
   end
-  for _, kind in ipairs({ "Highlight", "Checked" }) do
+  for _, kind in ipairs({ "Pushed", "Highlight", "Checked" }) do
     local t = stateArt(pack, kind, BAGS, px(99, 195, 1, 97))
     if t then t:SetBlendMode("ADD") end
   end
@@ -233,7 +233,7 @@ function MicroArt:StyleBags()
       if slotIcon then roundIcon(slotIcon) end
       overlay(slot, "bmfBG", "BACKGROUND", SLOT_BG)
       overlay(slot, "bmfRing", "OVERLAY", RING, 34, 34)
-      for _, kind in ipairs({ "Highlight", "Checked" }) do
+      for _, kind in ipairs({ "Pushed", "Highlight", "Checked" }) do
         local t = stateArt(slot, kind, BAGS, SLOT_HL)
         if t then t:SetBlendMode("ADD") end
       end

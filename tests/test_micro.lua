@@ -124,6 +124,18 @@ function T.bags_get_retail_art(load)
   assert(rel == a.G.CharacterBag0Slot, "bag slots not chained")
 end
 
+-- ItemButtonTemplate's pushed art is a square frame, drawn over the round bags while the mouse is down.
+function T.bags_press_without_stock_square(load)
+  local names = { "MainMenuBarBackpackButton", unpack(BAGS) }
+  local a = boot(load, function(a)
+    for _, name in ipairs(names) do a.G[name]:SetPushedTexture("Interface\\Buttons\\UI-Quickslot-Depress") end
+  end)
+  for _, name in ipairs(names) do
+    local path = a.G[name]:GetPushedTexture():GetTexture()
+    assert(path:find("bagslots2x", 1, true), name .. " pushed art is " .. path)
+  end
+end
+
 function T.bag_collapse_hides_slots(load)
   local a = boot(load)
   local toggle = a.ns.MicroArt.bagToggle
