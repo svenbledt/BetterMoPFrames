@@ -33,7 +33,7 @@ def select(toc_lines, files):
     missing = [f for f in listed if f not in files]
     if missing:
         sys.exit("in the TOC but not tracked by git (check upper/lower case): " + ", ".join(missing))
-    extra = [f for f in files if f.startswith(("Media/", "Licenses/")) or re.fullmatch(r"Libs/.+/LICENSE", f)]
+    extra = [f for f in files if f == "LICENSE" or f.startswith(("Media/", "Licenses/")) or re.fullmatch(r"Libs/.+/LICENSE", f)]
     return sorted(set(listed) | set(extra))
 
 
