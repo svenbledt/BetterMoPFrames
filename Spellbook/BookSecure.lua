@@ -540,8 +540,9 @@ function Book.Refresh()
   ns.Secure:Run("spellbook:book-micro", Book.PlaceMicroCatcher)
 end
 
+-- Handlers get the event's own arguments; the bus puts the event name first.
 local function on(event, fn)
-  ns:RegisterEvent(event, function(...)
+  ns:RegisterEvent(event, function(_, ...)
     if Book.built then fn(...) end
   end)
 end

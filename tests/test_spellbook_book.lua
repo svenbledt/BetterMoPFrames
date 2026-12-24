@@ -213,6 +213,30 @@ function T.no_pet_book_without_pet_spells(load)
   assert(a.Book.root:GetAttribute("has-3") == nil, "has-pet published without a pet")
 end
 
+-- The event bus passes the event name before the unit; both handlers once read it as the unit and never ran.
+function T.pet_and_vehicle_events_reach_the_book(load)
+  local a = boot(load)
+  local B = a.Book
+  a.pet = PET
+  a.world:Fire("UNIT_PET", "party1")
+  tick(a)
+  assert(B.root:GetAttribute("has-3") == nil, "another player's pet rebuilt the book")
+  a.world:Fire("UNIT_PET", "player")
+  tick(a)
+  assert(B.root:GetAttribute("has-3"), "pet page missing after summoning a pet")
+  a.pet = nil
+  a.world:Fire("UNIT_PET", "player")
+  tick(a)
+  assert(not B.root:GetAttribute("has-3"), "pet page kept after the pet left")
+  local placed, place = 0, B.PlaceMicroCatcher
+  B.PlaceMicroCatcher = function() placed = placed + 1 return place() end
+  a.world:Fire("UNIT_ENTERED_VEHICLE", "party1")
+  assert(placed == 0, "another player's vehicle moved the micro catcher")
+  a.world:Fire("UNIT_ENTERED_VEHICLE", "player")
+  a.world:Fire("UNIT_EXITED_VEHICLE", "player")
+  assert(placed == 2, "micro catcher not placed on entering and leaving a vehicle: " .. placed)
+end
+
 function T.search_and_filters(load)
   local a = boot(load)
   local B = a.Book
