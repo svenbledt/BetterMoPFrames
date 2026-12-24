@@ -99,6 +99,17 @@ function T.pvp_uses_faction_cell(load)
   assert(a.G.PVPMicroButtonTexture:GetAlpha() == 0, "stock faction icon still drawn")
 end
 
+-- PVPMicroButton_SetPushed / _SetNormal (18414) set the old icon to 0.5 and 1 on every click.
+function T.clicking_never_brings_the_stock_icons_back(load)
+  local a = boot(load)
+  for _, name in ipairs({ "PVPMicroButtonTexture", "GuildMicroButtonTabard", "MainMenuBarPerformanceBar" }) do
+    for _, alpha in ipairs({ 0.5, 1 }) do
+      a.G[name]:SetAlpha(alpha)
+      assert(a.G[name]:GetAlpha() == 0, name .. " drawn again at " .. alpha)
+    end
+  end
+end
+
 function T.character_shows_portrait_only(load)
   local a = boot(load)
   local w, h = a.G.MicroButtonPortrait:GetSize()

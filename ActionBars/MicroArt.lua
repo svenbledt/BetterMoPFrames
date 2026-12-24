@@ -96,6 +96,16 @@ local function styleCharacter(button)
   end
 end
 
+-- Blizzard sets these icons' alpha again on every press and release (PVPMicroButton_SetPushed / _SetNormal).
+local function keepInvisible(name)
+  local icon = _G[name]
+  if not icon then return end
+  icon:SetAlpha(0)
+  if icon.bmfInvisible then return end
+  icon.bmfInvisible = true
+  hooksecurefunc(icon, "SetAlpha", function(self, alpha) if alpha ~= 0 then self:SetAlpha(0) end end)
+end
+
 local function stylePVP(button)
   local horde = UnitFactionGroup("player") == "Horde"
   local coords = horde and { 118 / 256, 236 / 256, 0, 151 / 256 } or { 0, 118 / 256, 0, 151 / 256 }
@@ -104,7 +114,7 @@ local function stylePVP(button)
     if t and kind == "Disabled" and t.SetDesaturated then t:SetDesaturated(true) end
     if t and kind == "Highlight" then t:SetBlendMode("ADD") end
   end
-  if _G["PVPMicroButtonTexture"] then _G["PVPMicroButtonTexture"]:SetAlpha(0) end
+  keepInvisible("PVPMicroButtonTexture")
 end
 
 -- Blizzard's alert flash is a 64px glow offset for 58px buttons; it becomes the highlight cell over ours.
@@ -136,9 +146,9 @@ function MicroArt:StyleMicro()
       end
     end
   end
-  if _G["GuildMicroButtonTabard"] then _G["GuildMicroButtonTabard"]:SetAlpha(0) end
+  keepInvisible("GuildMicroButtonTabard")
   -- The latency bar covers the whole game menu button; retail has none.
-  if _G["MainMenuBarPerformanceBar"] then _G["MainMenuBarPerformanceBar"]:SetAlpha(0) end
+  keepInvisible("MainMenuBarPerformanceBar")
 end
 
 -- Character is placed by the `micromenu` skin (or Blizzard in vehicles and pet battles); the rest
