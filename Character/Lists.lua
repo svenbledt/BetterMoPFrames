@@ -1,4 +1,4 @@
--- Reputation and currency tabs in DragonUI's list look (characterpanel/listpane.lua, reputationpane.lua,
+-- Reputation and currency tabs, titles and equipment sets in DragonUI's list look (characterpanel/listpane.lua, reputationpane.lua,
 -- currencypane.lua, reputationdetail.lua; MIT, (c) NeticSoul): retail collapsible header bars and dialog popups.
 -- DragonUI replaces both lists; Blizzard's 5.4.8 rows are restyled instead (why: docs/2026-12-22-character.md).
 local _, ns = ...
@@ -118,5 +118,89 @@ CharacterUI.AddPart({
     hooksecurefunc("TokenFrame_Update", paintTokens)
     TokenFrameContainerScrollBar:HookScript("OnValueChanged", paintTokens)
     dialog(TokenFramePopup, "TokenFramePopupCorner", TokenFramePopupCloseButton)
+  end,
+})
+
+-- Titles and equipment sets: the other two sidebars, in the stats pane's look (titlespane.lua, equipmentpane.lua).
+-- Blizzard's rows and buttons stay. Scrolling runs the update a pane saved at load, so its bar repaints rows too.
+local CARD = { "BgTop", "BgMiddle", "BgBottom" }
+local TITLE_GLOW = "Interface\\QuestFrame\\UI-QuestTitleHighlight"
+local GAP, STRIP_H = 2, 26
+local styled = setmetatable({}, { __mode = "k" })
+
+local function yellowCheck(check)
+  check:SetTexture(ns.UF.Media("Dialogs\\commonicons"))
+  check:SetTexCoord(2 / 256, 66 / 256, 138 / 256, 202 / 256)
+end
+
+local function styleTitle(row)
+  yellowCheck(row.Check)
+  row.Check:ClearAllPoints()
+  row.Check:SetPoint("RIGHT", row, "RIGHT", -8, 0)
+  row:SetNormalFontObject(GameFontHighlightSmall)
+  row.text:ClearAllPoints()
+  row.text:SetPoint("LEFT", row, "LEFT", 10, 0)
+  row.text:SetPoint("RIGHT", row, "RIGHT", -28, 0)
+  row.text:SetJustifyH("LEFT")
+  local glow = row:GetHighlightTexture()
+  glow:SetTexture(TITLE_GLOW)
+  glow:SetAlpha(0.4)
+end
+
+local function styleSet(row)
+  yellowCheck(row.Check)
+  row.HighlightBar:SetTexture(TITLE_GLOW)
+  row.HighlightBar:SetTexCoord(0, 1, 0, 1)
+end
+
+-- Rows are made as the pane grows, and Blizzard recolours the stripes on every update.
+local function paintRows(pane, style)
+  for _, row in ipairs(pane.buttons or {}) do
+    if not styled[row] then
+      styled[row] = true
+      for _, part in ipairs(CARD) do row[part]:SetAlpha(0) end
+      row:SetWidth(CharacterUI.SIDEBAR_W - 3)
+      style(row)
+    end
+    CharacterUI.RowBand(row.Stripe)
+  end
+end
+
+local function sidebarList(pane, update, style)
+  local bar = CharacterUI.SidebarPane(pane, pane.scrollBar)
+  local function paint()
+    paintRows(pane, style)
+    bar.Update()
+  end
+  hooksecurefunc(update, paint)
+  pane.scrollBar:HookScript("OnValueChanged", paint)
+  paint()
+  return bar
+end
+
+-- The strip behind the buttons hides rows scrolling under them, so it takes the crest's own top edge.
+local function setButtons(pane)
+  local ledger = ns.DialogsUI.NewLedger()
+  local w = (CharacterUI.SIDEBAR_W - 3 * GAP) / 2
+  for _, button in ipairs({ pane.EquipSet, pane.SaveSet }) do
+    button:SetSize(w, 22)
+    ns.DialogsUI.RedButton(button, ledger)
+  end
+  pane.EquipSet:ClearAllPoints()
+  pane.EquipSet:SetPoint("TOPLEFT", pane, "TOPLEFT", GAP, -GAP)
+  pane.SaveSet:ClearAllPoints()
+  pane.SaveSet:SetPoint("LEFT", pane.EquipSet, "RIGHT", GAP, 0)
+  local strip = pane.EquipSet.ButtonBackground
+  strip:ClearAllPoints()
+  strip:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, 0)
+  strip:SetPoint("BOTTOMRIGHT", pane, "TOPRIGHT", 0, -STRIP_H)
+  CharacterUI.CrestStrip(strip, STRIP_H)
+end
+
+CharacterUI.AddPart({
+  install = function()
+    CharacterUI.titlesBar = sidebarList(PaperDollTitlesPane, "PaperDollTitlesPane_Update", styleTitle)
+    CharacterUI.setsBar = sidebarList(PaperDollEquipmentManagerPane, "PaperDollEquipmentManagerPane_Update", styleSet)
+    setButtons(PaperDollEquipmentManagerPane)
   end,
 })

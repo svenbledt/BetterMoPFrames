@@ -35,6 +35,11 @@ the proportions of DragonUI's `sidebar.lua`:
 - The highest of strength, agility and intellect gets a class-coloured row, in place of DragonUI's spec table.
 - `Kit.CreateScrollBar` mirrors Blizzard's bar, which stays the scroll frame's own at alpha 0.
 
+- The thumb of `Kit.CreateScrollBar` is an unseen texture with the art inside. Art as the thumb drew at its native
+  1024 px on the first open, because a bar shown that frame has no height yet; it is sized again on the next frame.
+- Titles and equipment sets (`Lists.lua`) share the crest, gutter, row band and bar. Their panes are hybrid scroll
+  frames, so the thin bar drives Blizzard's hidden slider rather than the scroll frame.
+
 Blizzard's categories are kept, so collapsing, drag-sorting and rows other addons add still work. Its heights
 (22 + 13 a row, 18 collapsed) are corrected in post-hooks on the five `PaperDoll*` layout functions.
 

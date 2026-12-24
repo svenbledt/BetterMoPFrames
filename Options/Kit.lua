@@ -500,7 +500,7 @@ end
 
 -- Scroll bar: MinimalScrollBar (thin track, small thumb, arrows) beside a ScrollFrame ------------------------
 
-local WHEEL_STEP = 40
+local WHEEL_STEP, MIN_THUMB = 40, 24
 
 local function paintThumb(bar, over)
   set(bar.thumbTop, over and "ThumbTopOver" or "ThumbTop")
@@ -509,7 +509,7 @@ local function paintThumb(bar, over)
 end
 
 -- opts: scrollFrame, x (offset of the bar from parent's right edge), inset (track to parent's ends, 16), arrows
--- (false: none). The bar hides when nothing scrolls. A frame with a wheel script and ScrollBar of its own keeps them.
+-- (false: none), slider (a HybridScrollFrame's own bar, which then keeps the value; call bar.Update after a refill).
 function Kit.CreateScrollBar(parent, opts)
   local scroll = opts.scrollFrame
   local bar = CreateFrame("Slider", nil, parent)
@@ -524,15 +524,21 @@ function Kit.CreateScrollBar(parent, opts)
   local mid = set(bar:CreateTexture(nil, "BACKGROUND"), "TrackTop", false, { 0, 8, 7, 8 })
   mid:SetPoint("TOPLEFT", top, "BOTTOMLEFT", 0, 0)
   mid:SetPoint("BOTTOMRIGHT", bottom, "TOPRIGHT", 0, 0)
-  bar.thumbMid = bar:CreateTexture(nil, "ARTWORK")
-  bar.thumbMid:SetWidth(8)
-  bar:SetThumbTexture(bar.thumbMid)
+  -- The slider moves an unseen thumb with the art inside it: art as the thumb itself drew at its native 1024 px
+  -- until first sized, and its caps stuck out of the track.
+  bar.thumb = bar:CreateTexture(nil, "ARTWORK")
+  bar.thumb:SetTexture(0, 0, 0, 0)
+  bar.thumb:SetSize(8, MIN_THUMB)
+  bar:SetThumbTexture(bar.thumb)
   bar.thumbTop = bar:CreateTexture(nil, "ARTWORK")
   bar.thumbTop:SetSize(8, 8)
-  bar.thumbTop:SetPoint("BOTTOM", bar.thumbMid, "TOP", 0, 0)
+  bar.thumbTop:SetPoint("TOP", bar.thumb, "TOP", 0, 0)
   bar.thumbBottom = bar:CreateTexture(nil, "ARTWORK")
   bar.thumbBottom:SetSize(8, 8)
-  bar.thumbBottom:SetPoint("TOP", bar.thumbMid, "BOTTOM", 0, 0)
+  bar.thumbBottom:SetPoint("BOTTOM", bar.thumb, "BOTTOM", 0, 0)
+  bar.thumbMid = bar:CreateTexture(nil, "ARTWORK")
+  bar.thumbMid:SetPoint("TOPLEFT", bar.thumbTop, "BOTTOMLEFT", 0, 0)
+  bar.thumbMid:SetPoint("BOTTOMRIGHT", bar.thumbBottom, "TOPRIGHT", 0, 0)
   paintThumb(bar, false)
   bar:SetScript("OnEnter", function() paintThumb(bar, true) end)
   bar:SetScript("OnLeave", function() paintThumb(bar, false) end)
@@ -552,27 +558,32 @@ function Kit.CreateScrollBar(parent, opts)
     bar.down:Hide()
   end
   local shownParts = opts.arrows == false and { bar } or { bar, bar.up, bar.down }
+  local slider = opts.slider
+  local function rangeOf() return (slider and scroll.range or not slider and scroll:GetVerticalScrollRange()) or 0 end
+  local function valueOf() return (slider and slider:GetValue() or not slider and scroll:GetVerticalScroll()) or 0 end
+  local function scrollTo(v)
+    if slider then slider:SetValue(v) else scroll:SetVerticalScroll(v) end
+  end
   local syncing = false
   local function update()
-    local range = scroll:GetVerticalScrollRange() or 0
+    local range = rangeOf()
     local shown = range > 0
     for _, region in ipairs(shownParts) do region:SetShown(shown) end
     syncing = true
     bar:SetMinMaxValues(0, math.max(range, 0))
-    bar:SetValue(scroll:GetVerticalScroll() or 0)
+    bar:SetValue(valueOf())
     syncing = false
     local view = scroll:GetHeight() or 0
     local track = (bar:GetHeight() or 0)
     if shown and view > 0 and track > 0 then
-      bar.thumbMid:SetHeight(math.max(8, track * view / (view + range) - 16))
+      bar.thumb:SetHeight(math.max(MIN_THUMB, track * view / (view + range)))
     end
   end
   bar:SetScript("OnValueChanged", function(_, v)
-    if not syncing then scroll:SetVerticalScroll(v) end
+    if not syncing then scrollTo(v) end
   end)
   local function nudge(by)
-    local range = scroll:GetVerticalScrollRange() or 0
-    scroll:SetVerticalScroll(math.max(0, math.min(range, (scroll:GetVerticalScroll() or 0) + by)))
+    scrollTo(math.max(0, math.min(rangeOf(), valueOf() + by)))
     update()
   end
   bar.up:SetScript("OnClick", function() nudge(-WHEEL_STEP) end)
@@ -581,11 +592,23 @@ function Kit.CreateScrollBar(parent, opts)
     scroll:EnableMouseWheel(true)
     scroll:SetScript("OnMouseWheel", function(_, delta) nudge(-delta * WHEEL_STEP) end)
   end
+  -- A bar shown this frame has no height until the client lays it out, so the thumb is sized on the next.
+  bar:HookScript("OnShow", function(self)
+    self:SetScript("OnUpdate", function()
+      self:SetScript("OnUpdate", nil)
+      update()
+    end)
+  end)
   scroll:HookScript("OnShow", update)
-  scroll:HookScript("OnScrollRangeChanged", update)
-  scroll:HookScript("OnVerticalScroll", update)
+  if slider then
+    slider:HookScript("OnValueChanged", update)
+  else
+    scroll:HookScript("OnScrollRangeChanged", update)
+    scroll:HookScript("OnVerticalScroll", update)
+    scroll.ScrollBar = scroll.ScrollBar or bar
+  end
   scroll:HookScript("OnSizeChanged", update)
-  scroll.ScrollBar = scroll.ScrollBar or bar
+  bar.Update = update
   update()
   return bar
 end

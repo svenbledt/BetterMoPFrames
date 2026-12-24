@@ -30,6 +30,14 @@ local function cell(tex, c)
   tex:SetTexCoord(c[2], c[3], c[4], c[5])
 end
 
+local LINE_ALPHA = 0.3
+
+-- Retail's bronze row band, on a stripe Blizzard made; also for the titles and equipment set rows (Lists.lua).
+function CharacterUI.RowBand(tex)
+  cell(tex, LINE)
+  tex:SetAlpha(LINE_ALPHA)
+end
+
 local SLOTS = { "Head", "Neck", "Shoulder", "Back", "Chest", "Shirt", "Tabard", "Wrist", "Hands", "Waist", "Legs",
   "Feet", "Finger0", "Finger1", "Trinket0", "Trinket1", "MainHand", "SecondaryHand" }
 
@@ -147,9 +155,9 @@ end
 local STAT_ART = { "BgTop", "BgBottom", "BgMiddle", "BgMinimized", "CollapsedIcon", "ExpandedIcon" }
 local HEADER_H, ROW_H, PAD, HEADER_HL_ALPHA = 40, 15, 4, 0.35
 -- InsetRight is 203 px wide: 3 px trim a side, and an 11 px gutter for the scroll bar.
-local PANE_W, GUTTER = 186, 11
+local PANE_W, GUTTER, CREST_W, CREST_H = 186, 11, 197, 355
 local HEADLINE_H = HEADER_H + 24 + PAD
-local LINE_ALPHA, PRIMARY_ALPHA = 0.3, 0.22
+local PRIMARY_ALPHA = 0.22
 local ARROW_TINT = { 0.82, 0.85, 0.90 }
 local headers = setmetatable({}, { __mode = "k" })
 local glows = setmetatable({}, { __mode = "k" })
@@ -214,10 +222,7 @@ local function fitCategory(category)
         row:SetHeight(ROW_H)
         height = height + ROW_H
       end
-      if row.Bg then
-        cell(row.Bg, LINE)
-        row.Bg:SetAlpha(LINE_ALPHA)
-      end
+      if row.Bg then CharacterUI.RowBand(row.Bg) end
       paintGlow(row, i == primary)
       i = i + 1
       row = _G[category:GetName() .. "Stat" .. i]
@@ -306,28 +311,39 @@ local function skinCategory(category)
   end
 end
 
--- Blizzard's bar stays the scroll frame's own (wheel, range) but unseen; the thin one mirrors it.
-local function scrollBar()
-  for _, s in ipairs({ "Top", "Bottom", "ScrollBar" }) do _G["CharacterStatsPane" .. s]:SetAlpha(0) end
-  for _, s in ipairs({ "", "ScrollUpButton", "ScrollDownButton" }) do
-    _G["CharacterStatsPaneScrollBar" .. s]:EnableMouse(false)
-  end
-  CharacterUI.statBar = ns.Kit.CreateScrollBar(CharacterStatsPane, { scrollFrame = CharacterStatsPane,
-    x = GUTTER + 4, inset = 7, arrows = false })
-end
-
-local function statsPane()
-  local pane, right = CharacterStatsPane, CharacterFrameInsetRight
+-- One place and one thin bar for all three sidebars. Blizzard's bar stays the pane's own (wheel, range) but unseen.
+function CharacterUI.SidebarPane(pane, slider)
+  local right = CharacterFrameInsetRight
   pane:ClearAllPoints()
   pane:SetPoint("TOPLEFT", right, "TOPLEFT", 3, -3)
   pane:SetPoint("BOTTOMRIGHT", right, "BOTTOMRIGHT", -3 - GUTTER, 2)
+  local stock = pane:GetName() .. "ScrollBar"
+  _G[stock]:SetAlpha(0)
+  for _, s in ipairs({ "", "ScrollUpButton", "ScrollDownButton" }) do _G[stock .. s]:EnableMouse(false) end
+  return ns.Kit.CreateScrollBar(pane, { scrollFrame = pane, slider = slider, x = GUTTER + 4, inset = 7,
+    arrows = false })
+end
+CharacterUI.SIDEBAR_W = PANE_W
+
+-- The slice of the crest behind `height` pixels at a sidebar's top, for a strip that has to cover rows.
+function CharacterUI.CrestStrip(tex, height)
+  local _, class = UnitClass("player")
+  local c = CREST[class]
+  if not c then return end
+  tex:SetTexture(c[1])
+  tex:SetTexCoord(c[2], c[2] + (c[3] - c[2]) * PANE_W / CREST_W, c[4], c[4] + (c[5] - c[4]) * height / CREST_H)
+end
+
+local function statsPane()
+  local right = CharacterFrameInsetRight
+  for _, s in ipairs({ "Top", "Bottom" }) do _G["CharacterStatsPane" .. s]:SetAlpha(0) end
+  CharacterUI.statBar = CharacterUI.SidebarPane(CharacterStatsPane)
   CharacterStatsPaneScrollChild:SetWidth(PANE_W)
   eachCategory(skinCategory)
   buildHeadline()
-  scrollBar()
   local _, class = UnitClass("player")
   if CREST[class] then
-    local crest = pane:CreateTexture(nil, "BACKGROUND", nil, -3)
+    local crest = right:CreateTexture(nil, "BACKGROUND", nil, -3)
     cell(crest, CREST[class])
     crest:SetPoint("TOPLEFT", right, "TOPLEFT", 3, -3)
     crest:SetPoint("BOTTOMRIGHT", right, "BOTTOMRIGHT", -3, 2)

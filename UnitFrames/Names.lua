@@ -228,7 +228,11 @@ add({ "PaperDollFrame", "CharacterModelFrame", "CharacterStatsPane", "Reputation
   "CharacterStatsPaneScrollBarScrollUpButton", "CharacterStatsPaneScrollBarScrollDownButton",
   "PAPERDOLL_STATCATEGORIES", "PaperDollFrame_SetItemLevel", "PaperDollStatTooltip", "PaperDollFrame_UpdateStats",
   "PaperDollFrame_UpdateStatCategory", "PaperDollFrame_CollapseStatCategory", "PaperDoll_UpdateCategoryPositions",
-  "PaperDollFrame_UpdateStatScrollChildHeight" })
+  "PaperDollFrame_UpdateStatScrollChildHeight", "PaperDollTitlesPane_Update",
+  "PaperDollEquipmentManagerPane_Update" })
+for _, s in ipairs({ "", "ScrollBar", "ScrollBarScrollUpButton", "ScrollBarScrollDownButton" }) do
+  add({ "PaperDollTitlesPane" .. s, "PaperDollEquipmentManagerPane" .. s })
+end
 
 -- World map (WorldMap/): the windowed map's stock widgets the retail chrome re-anchors.
 add({ "WorldMapFrame", "WorldMapDetailFrame", "WorldMapPositioningGuide", "WorldMapFrameMiniBorderLeft",

@@ -94,6 +94,35 @@ local function characterFrame(a)
     G.CreateFrame("Frame", name .. "Stat1", cat):SetSize(104, 13)
   end
 
+  for _, spec in ipairs({ { "PaperDollTitlesPane", 22 }, { "PaperDollEquipmentManagerPane", 44 } }) do
+    local name, height = spec[1], spec[2]
+    local list = G.CreateFrame("ScrollFrame", name, pd)
+    list:SetSize(172, 354)
+    list.scrollBar = G.CreateFrame("Slider", name .. "ScrollBar", list)
+    list.scrollBar:SetMinMaxValues(0, 0)
+    list.scrollBar:SetValue(0)
+    for _, s in ipairs({ "Up", "Down" }) do
+      G.CreateFrame("Button", name .. "ScrollBarScroll" .. s .. "Button", list.scrollBar)
+    end
+    list.buttons = {}
+    for i = 1, 3 do
+      local row = G.CreateFrame("Button", name .. "Button" .. i, list)
+      row:SetSize(169, height)
+      for _, p in ipairs({ "BgTop", "BgMiddle", "BgBottom", "Stripe", "Check", "HighlightBar" }) do
+        row[p] = row:CreateTexture(nil, "BACKGROUND")
+      end
+      row.text = row:CreateFontString(nil)
+      row:SetHighlightTexture("Interface\\FriendsFrame\\UI-FriendsFrame-HighlightBar-Blue")
+      list.buttons[i] = row
+    end
+  end
+  local sets = G.PaperDollEquipmentManagerPane
+  for _, s in ipairs({ "EquipSet", "SaveSet" }) do
+    sets[s] = G.CreateFrame("Button", "PaperDollEquipmentManagerPane" .. s, sets)
+    sets[s]:SetSize(87, 22)
+  end
+  sets.EquipSet.ButtonBackground = sets.EquipSet:CreateTexture(nil, "BACKGROUND")
+
   local rep = G.CreateFrame("Frame", "ReputationFrame", cf)
   rep:Hide()
   for _, s in ipairs({ "FactionLabel", "StandingLabel" }) do rep:CreateFontString("ReputationFrame" .. s) end
@@ -177,6 +206,21 @@ local function statFunctions(G)
   end
 end
 
+-- PaperDollFrame.lua: both updates refill the list and recolour the stripes.
+local function listFunctions(G)
+  for _, name in ipairs({ "PaperDollTitlesPane", "PaperDollEquipmentManagerPane" }) do
+    G[name .. "_Update"] = function()
+      local list = G[name]
+      list.range = 200
+      list.scrollBar:SetMinMaxValues(0, 200)
+      for _, row in ipairs(list.buttons) do
+        row.Stripe:SetTexture(0.9, 0.9, 1)
+        row.Stripe:SetAlpha(0.1)
+      end
+    end
+  end
+end
+
 local function openStats(G)
   for i, key in ipairs({ "GENERAL", "ATTRIBUTES" }) do
     G["CharacterStatsPaneCategory" .. i].Category = key
@@ -190,6 +234,7 @@ local function blizzardFunctions(a)
   local G, world = a.G, a.world
   panelTemplates(G)
   statFunctions(G)
+  listFunctions(G)
   world.portraitUpdates = 0
   G.CharacterFrame_UpdatePortrait = function()
     world.portraitUpdates = world.portraitUpdates + 1
@@ -408,6 +453,44 @@ function T.stats_scroll_bar_is_the_thin_one(load)
   assert(G.CharacterStatsPane.ScrollBar == G.CharacterStatsPaneScrollBar, "Blizzard lost its own scroll bar")
   local bar = a.ns.CharacterUI.statBar
   assert(bar and not bar.up:IsShown() and not bar.down:IsShown(), "steppers drawn over the title bars")
+end
+
+function T.scroll_bar_thumb_is_never_its_native_height(load)
+  local a = boot(load)
+  local scroll = a.G.CreateFrame("ScrollFrame", nil, a.G.UIParent)
+  scroll:SetHeight(300)
+  local range = 0
+  scroll.GetVerticalScrollRange = function() return range end
+  local bar = a.ns.Kit.CreateScrollBar(scroll, { scrollFrame = scroll })
+  assert(bar.thumb:GetHeight() == 24, "thumb unsized before its layout")
+  -- As on the first open in game: the range arrives while the bar has no height yet.
+  range = 300
+  scroll.scripts.OnScrollRangeChanged(scroll)
+  assert(bar:IsShown() and bar.thumb:GetHeight() == 24, "thumb sized from a bar without a height")
+  bar:SetHeight(200)
+  bar.scripts.OnUpdate(bar, 0.01)
+  assert(bar.thumb:GetHeight() == 100, "thumb not sized on the next frame: " .. bar.thumb:GetHeight())
+  assert(bar.scripts.OnUpdate == nil, "layout check left running")
+end
+
+function T.titles_and_sets_share_the_stats_look(load)
+  local a = boot(load)
+  local G, CUI = a.G, a.ns.CharacterUI
+  for name, bar in pairs({ PaperDollTitlesPane = CUI.titlesBar, PaperDollEquipmentManagerPane = CUI.setsBar }) do
+    local list = G[name]
+    G[name .. "_Update"]()
+    local row = list.buttons[2]
+    assert(row.BgMiddle:GetAlpha() == 0 and has(row.Stripe, "Character\\characterinfoclasses-a"), name .. " stock row art")
+    assert(has(row.Check, "Dialogs\\commonicons"), name .. " stock check mark")
+    assert(list.scrollBar:GetAlpha() == 0 and bar:IsShown(), name .. " stock scroll bar")
+    bar:SetValue(50)
+    assert(list.scrollBar:GetValue() == 50, name .. ": dragging the thin bar does not scroll")
+    row.Stripe:SetTexture(0.9, 0.9, 1)
+    list.scrollBar:SetValue(80)
+    assert(bar:GetValue() == 80, name .. ": wheel does not move the thin bar")
+    assert(has(row.Stripe, "Character\\characterinfoclasses-a"), name .. " stripe stock after scrolling")
+  end
+  assert(a.ns.DialogsUI.IsRed(G.PaperDollEquipmentManagerPane.EquipSet), "equip button not red")
 end
 
 function T.reputation_headers_get_retail_bars(load)
