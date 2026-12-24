@@ -191,7 +191,7 @@ local function petTop(load, class)
   a.world:Fire("PLAYER_LOGIN")
   local p, rel, rp, x, y = pet:GetPoint()
   assert(p == "TOPLEFT" and rel == player and rp == "TOPLEFT" and x == 100, "pet not under the player frame")
-  return y, a
+  return y, a, pet, player
 end
 
 -- Runes are 18 high, hung by their top from the player's bottom edge (100 below its top).
@@ -199,6 +199,21 @@ function T.death_knight_pet_sits_below_the_runes(load)
   local y, a = petTop(load, "DEATHKNIGHT")
   local runesBottom = -100 + a.ns.UF:Default("classres_RuneFrame", "point")[5] - 18
   assert(y <= runesBottom, "ghoul at " .. y .. " overlaps runes ending at " .. runesBottom)
+end
+
+-- ShardBar.xml 18414: shards are the tallest art hung from the top of WarlockPowerFrame, 29 high.
+function T.warlock_pet_sits_below_the_shards(load)
+  local y, a = petTop(load, "WARLOCK")
+  local shardsBottom = -100 + a.ns.UF:Default("classres_WarlockPowerFrame", "point")[5] - 29
+  assert(y <= shardsBottom, "pet at " .. y .. " overlaps shards ending at " .. shardsBottom)
+end
+
+-- TotemFrame_AdjustPetFrame re-anchors a warlock's pet to 60, -90 on every totem update.
+function T.warlock_pet_returns_after_a_totem_update(load)
+  local y, _, pet, player = petTop(load, "WARLOCK")
+  pet:SetPoint("TOPLEFT", player, "TOPLEFT", 60, -90)
+  local _, _, _, x, now = pet:GetPoint()
+  assert(pet:GetNumPoints() == 1 and x == 100 and now == y, "Blizzard's anchor kept: " .. x .. "," .. now)
 end
 
 function T.other_classes_keep_the_pet_spot(load)

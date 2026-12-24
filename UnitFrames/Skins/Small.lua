@@ -12,6 +12,7 @@ local function smallSkin(key, f, n, point, hooks, placeHooks)
     frame = f,
     hooks = hooks,
     placeHooks = placeHooks,
+    guardDefault = n.guardDefault,
     hide = n.hide,
     defaults = {
       scale = 1,
@@ -70,12 +71,13 @@ ns.Settings:RegisterMovable(smallSkin("targettarget", "TargetFrameToT", totNames
 ns.Settings:RegisterMovable(smallSkin("focustarget", "FocusFrameToT", totNames("FocusFrameToT", "focustarget"),
   { "BOTTOMRIGHT", "FocusFrame", "BOTTOMRIGHT", -8, -15 }, totHooks, { "FocusFrame_SetSmallSize" }), "screen", "Focus target")
 
--- Runes hang where the pet frame sits, so a death knight's pet goes lower, as in stock PetFrame_OnLoad.
+-- Runes and the warlock bars hang where the pet frame sits, so those pets go lower, as in stock
+-- PetFrame_OnLoad. guardDefault: TotemFrame_AdjustPetFrame re-anchors a warlock's pet on totem updates.
 local _, class = UnitClass("player")
-local petY = class == "DEATHKNIGHT" and -92 or -70
+local petY = ({ DEATHKNIGHT = -92, WARLOCK = -102 })[class] or -70
 
 ns.Settings:RegisterMovable(smallSkin("pet", "PetFrame", {
-  unit = "pet", portrait = "PetPortrait", name = "PetName", hide = { "PetFrameTexture" },
+  guardDefault = true, unit = "pet", portrait = "PetPortrait", name = "PetName", hide = { "PetFrameTexture" },
   texts = {
     PetFrameHealthBarText = { format = "short", point = { "CENTER", "PetFrameHealthBar", "CENTER", 0, 0 } },
     PetFrameManaBarText = { format = "short", point = { "CENTER", "PetFrameManaBar", "CENTER", 2, 0 } },
