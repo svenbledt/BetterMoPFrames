@@ -141,3 +141,5 @@ UnitGroupRolesAssigned
 GetNumGossipOptions GetNumGossipAvailableQuests GetNumGossipActiveQuests GetGossipOptions SelectGossipOption ForceGossip
 # FrameXML build 18414 (wow-ui-source 86e516d0): StanceBar.lua, Blizzard_MacroUI.lua; spellbook glow, probed via Names.lua
 GetShapeshiftFormInfo GetMacroInfo
+# FrameXML build 18414 (wow-ui-source 86e516d0): CharacterFrame.xml, PaperDollFrame.lua (stats pane)
+CharacterFrameInsetRight CharacterStatsPaneScrollChild PAPERDOLL_STATCATEGORIES PaperDollFrame_SetItemLevel PaperDollStatTooltip PaperDollFrame_UpdateStats PaperDollFrame_UpdateStatCategory PaperDollFrame_UpdateStatScrollChildHeight PaperDoll_UpdateCategoryPositions GetAverageItemLevel UnitStat STAT_AVERAGE_ITEM_LEVEL

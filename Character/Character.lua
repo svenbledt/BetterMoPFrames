@@ -19,7 +19,7 @@ end
 
 ns.UF:RegisterSkin({ key = "character", module = "CharacterUI", label = "Character window",
   defaults = { options = { portrait = "spec", dark = false, greyModel = true, modelControls = "show", quality = true,
-    minQuality = 2 } } })
+    minQuality = 2, itemLevel = true } } })
 ns.Settings:Register("character", {
   { key = "options.portrait", kind = "select", label = "Portrait", group = "features", scope = "look",
     choices = { { value = "spec", label = "Specialization icon" }, { value = "class", label = "Class icon" },
@@ -30,6 +30,8 @@ ns.Settings:Register("character", {
   { key = "options.modelControls", kind = "select", label = "Model controls", group = "visibility", scope = "look",
     choices = { { value = "show", label = "All" }, { value = "reset", label = "Reset only" },
       { value = "hide", label = "None" } } },
+  { key = "options.itemLevel", kind = "check", label = "Item level above the stats", group = "features",
+    scope = "look" },
   { key = "options.quality", kind = "check", label = "Item quality borders on slots", group = "features",
     scope = "look" },
   { key = "options.minQuality", kind = "slider", label = "Lowest quality bordered (0 grey, 2 green, 4 epic)", min = 0,

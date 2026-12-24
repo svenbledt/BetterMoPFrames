@@ -508,14 +508,15 @@ local function paintThumb(bar, over)
   set(bar.thumbBottom, over and "ThumbBottomOver" or "ThumbBottom")
 end
 
--- opts: scrollFrame, x (offset of the bar from parent's right edge). The bar hides when nothing scrolls.
+-- opts: scrollFrame, x (offset of the bar from parent's right edge), inset (track to parent's ends, 16), arrows
+-- (false: none). The bar hides when nothing scrolls. A frame with a wheel script and ScrollBar of its own keeps them.
 function Kit.CreateScrollBar(parent, opts)
   local scroll = opts.scrollFrame
   local bar = CreateFrame("Slider", nil, parent)
   bar:SetOrientation("VERTICAL")
   bar:SetWidth(8)
-  bar:SetPoint("TOPRIGHT", parent, "TOPRIGHT", (opts.x or 0) - 6, -16)
-  bar:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", (opts.x or 0) - 6, 16)
+  bar:SetPoint("TOPRIGHT", parent, "TOPRIGHT", (opts.x or 0) - 6, -(opts.inset or 16))
+  bar:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", (opts.x or 0) - 6, opts.inset or 16)
   local top = set(bar:CreateTexture(nil, "BACKGROUND"), "TrackTop", true)
   top:SetPoint("TOP", bar, "TOP", 0, 0)
   local bottom = set(bar:CreateTexture(nil, "BACKGROUND"), "TrackBottom", true)
@@ -546,11 +547,16 @@ function Kit.CreateScrollBar(parent, opts)
   end
   bar.up = arrow("ArrowUp", "BOTTOM", "TOP", 3)
   bar.down = arrow("ArrowDown", "TOP", "BOTTOM", -3)
+  if opts.arrows == false then
+    bar.up:Hide()
+    bar.down:Hide()
+  end
+  local shownParts = opts.arrows == false and { bar } or { bar, bar.up, bar.down }
   local syncing = false
   local function update()
     local range = scroll:GetVerticalScrollRange() or 0
     local shown = range > 0
-    for _, region in ipairs({ bar, bar.up, bar.down }) do region:SetShown(shown) end
+    for _, region in ipairs(shownParts) do region:SetShown(shown) end
     syncing = true
     bar:SetMinMaxValues(0, math.max(range, 0))
     bar:SetValue(scroll:GetVerticalScroll() or 0)
@@ -571,12 +577,15 @@ function Kit.CreateScrollBar(parent, opts)
   end
   bar.up:SetScript("OnClick", function() nudge(-WHEEL_STEP) end)
   bar.down:SetScript("OnClick", function() nudge(WHEEL_STEP) end)
-  scroll:EnableMouseWheel(true)
-  scroll:SetScript("OnMouseWheel", function(_, delta) nudge(-delta * WHEEL_STEP) end)
+  if not scroll:GetScript("OnMouseWheel") then
+    scroll:EnableMouseWheel(true)
+    scroll:SetScript("OnMouseWheel", function(_, delta) nudge(-delta * WHEEL_STEP) end)
+  end
+  scroll:HookScript("OnShow", update)
   scroll:HookScript("OnScrollRangeChanged", update)
   scroll:HookScript("OnVerticalScroll", update)
   scroll:HookScript("OnSizeChanged", update)
-  scroll.ScrollBar = bar
+  scroll.ScrollBar = scroll.ScrollBar or bar
   update()
   return bar
 end

@@ -75,12 +75,23 @@ local function characterFrame(a)
   end
 
   local pane = G.CreateFrame("ScrollFrame", "CharacterStatsPane", right)
+  local child = G.CreateFrame("Frame", "CharacterStatsPaneScrollChild", pane)
+  pane.ScrollBar = G.CreateFrame("Slider", "CharacterStatsPaneScrollBar", pane)
+  for _, s in ipairs({ "Up", "Down" }) do
+    G.CreateFrame("Button", "CharacterStatsPaneScrollBarScroll" .. s .. "Button", pane.ScrollBar)
+  end
+  for _, s in ipairs({ "Top", "Bottom" }) do pane:CreateTexture("CharacterStatsPane" .. s, "ARTWORK") end
   for i = 1, 7 do
     local name = "CharacterStatsPaneCategory" .. i
-    local cat = G.CreateFrame("Frame", name, pane)
+    local cat = G.CreateFrame("Frame", name, child)
     for _, p in ipairs(STAT_PARTS) do cat:CreateTexture(name .. p, "BACKGROUND") end
     cat:CreateFontString(name .. "NameText"):SetPoint("TOPLEFT", cat, "TOPLEFT", 15, -3)
-    G.CreateFrame("Button", name .. "Toolbar", cat)
+    local toolbar = G.CreateFrame("Button", name .. "Toolbar", cat)
+    for _, s in ipairs({ "Up", "Down" }) do
+      local arrow = name .. "ToolbarSort" .. s .. "Arrow"
+      G.CreateFrame("Button", arrow, toolbar):CreateTexture(arrow .. "Arrow", "BACKGROUND")
+    end
+    G.CreateFrame("Frame", name .. "Stat1", cat):SetSize(104, 13)
   end
 
   local rep = G.CreateFrame("Frame", "ReputationFrame", cf)
@@ -113,9 +124,72 @@ local FACTIONS = {
   { "Shado-Pan Assault", true, true, false, true },
 }
 
+-- PaperDollFrame.lua (build 18414), stats pane: same heights, anchors and call order, five rows a category.
+local function statFunctions(G)
+  local function categories(fn)
+    for i = 1, 7 do fn(G["CharacterStatsPaneCategory" .. i], i) end
+  end
+  G.PAPERDOLL_STATCATEGORIES = { ATTRIBUTES = { stats = { "STRENGTH", "AGILITY", "STAMINA", "INTELLECT", "SPIRIT" } } }
+  G.RAID_CLASS_COLORS = G.RAID_CLASS_COLORS or { WARRIOR = { r = 0.78, g = 0.61, b = 0.43 } }
+  G.STAT_AVERAGE_ITEM_LEVEL = "Item Level"
+  G.UnitStat = function(_, i) local v = ({ 98, 408, 11231, 7300, 2670 })[i] return v, v, 0, 0 end
+  G.GetAverageItemLevel = function() return 450.9, 444.4 end
+  G.PaperDollStatTooltip = function() end
+  G.PaperDollFrame_SetItemLevel = function(frame)
+    G[frame:GetName() .. "Label"]:SetText("Item Level:")
+    G[frame:GetName() .. "StatText"]:SetText("444 / 450")
+    frame.tooltip = "Item Level 450"
+  end
+  G.PaperDollFrame_UpdateStatScrollChildHeight = function()
+    local total = 0
+    categories(function(c) if c:IsShown() then total = total + c:GetHeight() + 4 end end)
+    G.CharacterStatsPaneScrollChild:SetHeight(total + 10)
+  end
+  G.PaperDollFrame_UpdateStatCategory = function(c)
+    if not c.Category then c:Hide() return end
+    if c.collapsed then return end
+    for i = 1, 5 do
+      local name = c:GetName() .. "Stat" .. i
+      local row = G[name] or G.CreateFrame("Frame", name, c)
+      row:Show()
+      if i % 2 == 0 and not row.Bg then row.Bg = row:CreateTexture(name .. "Bg", "BACKGROUND") end
+    end
+    c:SetHeight(22 + 5 * 13)
+  end
+  G.PaperDollFrame_UpdateStats = function()
+    categories(function(c) G.PaperDollFrame_UpdateStatCategory(c) end)
+    G.PaperDollFrame_UpdateStatScrollChildHeight()
+  end
+  G.PaperDollFrame_CollapseStatCategory = function(c)
+    c.collapsed = true
+    c:SetHeight(18)
+    G.PaperDollFrame_UpdateStatScrollChildHeight()
+  end
+  G.PaperDoll_UpdateCategoryPositions = function()
+    local prev
+    categories(function(c)
+      if not c.Category then return end
+      c:ClearAllPoints()
+      if prev then c:SetPoint("TOPLEFT", prev, "BOTTOMLEFT", 0, -4)
+      else c:SetPoint("TOPLEFT", G.CharacterStatsPaneScrollChild, "TOPLEFT", 1, -4) end
+      prev = c
+    end)
+  end
+end
+
+local function openStats(G)
+  for i, key in ipairs({ "GENERAL", "ATTRIBUTES" }) do
+    G["CharacterStatsPaneCategory" .. i].Category = key
+    G["CharacterStatsPaneCategory" .. i]:Show()
+  end
+  G.PaperDoll_UpdateCategoryPositions()
+  G.PaperDollFrame_UpdateStats()
+end
+
 local function blizzardFunctions(a)
   local G, world = a.G, a.world
   panelTemplates(G)
+  statFunctions(G)
   world.portraitUpdates = 0
   G.CharacterFrame_UpdatePortrait = function()
     world.portraitUpdates = world.portraitUpdates + 1
@@ -295,7 +369,45 @@ function T.paperdoll_ground_trim_and_stat_headers(load)
     assert(G[name .. "BgTop"]:GetAlpha() == 0 and G[name .. "ExpandedIcon"]:GetAlpha() == 0, name .. " stock art kept")
     assert(has(CUI.StatHeader(G[name]), "Character\\characterinfoclasses-a"), name .. " no retail title bar")
   end
-  assert(has(CUI.classPlate, "Character\\characterinfoclasses-a") and CUI.classPlate:GetAlpha() == 0.55, "no class crest")
+  assert(has(CUI.classPlate, "Character\\characterinfoclasses-a") and CUI.classPlate:GetAlpha() == 1, "no class crest")
+end
+
+function T.stats_pane_has_full_headers_and_fitted_rows(load)
+  local a = boot(load)
+  local G, CUI = a.G, a.ns.CharacterUI
+  openStats(G)
+  local general, attributes = G.CharacterStatsPaneCategory1, G.CharacterStatsPaneCategory2
+  assert(CUI.StatHeader(general):GetHeight() == 40, "title bar squashed")
+  assert(general:GetHeight() == 40 + 5 * 15, "category height " .. general:GetHeight())
+  assert(has(G.CharacterStatsPaneCategory1Stat2.Bg, "Character\\characterinfoclasses-a"), "stock row stripe kept")
+  local glow = CUI.PrimaryGlow(G.CharacterStatsPaneCategory2Stat4)
+  assert(glow and glow:IsShown(), "main stat not marked")
+  assert(not CUI.PrimaryGlow(G.CharacterStatsPaneCategory2Stat3), "stamina marked as the main stat")
+  assert(not CUI.PrimaryGlow(G.CharacterStatsPaneCategory1Stat4), "row marked outside the attributes")
+  G.PaperDollFrame_CollapseStatCategory(attributes)
+  assert(attributes:GetHeight() == 40, "collapsed category does not keep its whole title bar")
+  assert(G.CharacterStatsPaneScrollChild:GetHeight() == (115 + 4) + (40 + 4) + 10 + 68, "scroll height wrong")
+end
+
+function T.item_level_headline_leads_and_can_be_switched_off(load)
+  local a = boot(load)
+  local G, CUI = a.G, a.ns.CharacterUI
+  openStats(G)
+  local first, second = G.CharacterStatsPaneCategory1, G.CharacterStatsPaneCategory2
+  assert(CUI.headline:IsShown() and CUI.headline.Value:GetText() == "444 / 450", "headline text")
+  assert(select(5, first:GetPoint(1)) == -72, "first category not under the headline")
+  assert(select(2, second:GetPoint(1)) == first, "second category left Blizzard's chain")
+  set(a, "itemLevel", false)
+  assert(not CUI.headline:IsShown() and select(5, first:GetPoint(1)) == -4, "gap kept without the headline")
+end
+
+function T.stats_scroll_bar_is_the_thin_one(load)
+  local a = boot(load)
+  local G = a.G
+  assert(G.CharacterStatsPaneScrollBar:GetAlpha() == 0 and G.CharacterStatsPaneTop:GetAlpha() == 0, "stock bar drawn")
+  assert(G.CharacterStatsPane.ScrollBar == G.CharacterStatsPaneScrollBar, "Blizzard lost its own scroll bar")
+  local bar = a.ns.CharacterUI.statBar
+  assert(bar and not bar.up:IsShown() and not bar.down:IsShown(), "steppers drawn over the title bars")
 end
 
 function T.reputation_headers_get_retail_bars(load)

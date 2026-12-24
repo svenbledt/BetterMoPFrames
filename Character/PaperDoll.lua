@@ -1,5 +1,5 @@
 -- The paperdoll tab in DragonUI's look (characterpanel/insets, innerborder, sidebar, model, modelcontrols; MIT,
--- (c) NeticSoul): retail ground and model trim, retail stat headers over a class crest, quality-coloured slots.
+-- (c) NeticSoul): retail ground and model trim, the stats pane over a class crest, quality-coloured slots.
 -- 5.4.8's slot metal is already retail's Char-Paperdoll-Parts art, so the slots themselves stay stock.
 local _, ns = ...
 
@@ -23,8 +23,7 @@ local CREST = {
   DRUID = { SHEET_B, 0.389648, 0.582031, 0.001953, 0.695312 },
   HUNTER = { SHEET_B, 0.583984, 0.776367, 0.001953, 0.695312 },
 }
-local CREST_H, CREST_ALPHA = 355, 0.55
-local TITLE_H, TITLE_TOP, HEADER_HL_ALPHA = 26, 3, 0.35
+local LINE = { SHEET_A, 0.000977, 0.154297, 0.769531, 0.788086 }
 
 local function cell(tex, c)
   tex:SetTexture(c[1])
@@ -143,47 +142,211 @@ local function modelTrim()
   CharacterUI.modelTrim = trim
 end
 
--- Retail stat headers (sidebar.lua): one title bar per category, its label centred, Blizzard's +/- and frame hidden.
--- The bar spans the 20 px toolbar Blizzard clicks to collapse, so collapsing and drag-sorting stay stock.
+-- The stats pane at DragonUI's sidebar.lua proportions: the crest fills the pane, full-height title bars, an item
+-- level headline, 15 px rows and a thin scroll bar. Blizzard's categories stay, so collapse and sorting are stock.
 local STAT_ART = { "BgTop", "BgBottom", "BgMiddle", "BgMinimized", "CollapsedIcon", "ExpandedIcon" }
+local HEADER_H, ROW_H, PAD, HEADER_HL_ALPHA = 40, 15, 4, 0.35
+-- InsetRight is 203 px wide: 3 px trim a side, and an 11 px gutter for the scroll bar.
+local PANE_W, GUTTER = 186, 11
+local HEADLINE_H = HEADER_H + 24 + PAD
+local LINE_ALPHA, PRIMARY_ALPHA = 0.3, 0.22
+local ARROW_TINT = { 0.82, 0.85, 0.90 }
 local headers = setmetatable({}, { __mode = "k" })
+local glows = setmetatable({}, { __mode = "k" })
+local headline
 
 function CharacterUI.StatHeader(category) return headers[category] end
+function CharacterUI.PrimaryGlow(row) return glows[row] end
 
-local function titleBar(owner, category, layer)
+local function titleBar(owner, anchor, layer)
   local tex = owner:CreateTexture(nil, layer)
   cell(tex, TITLE)
-  tex:SetPoint("TOPLEFT", category, "TOPLEFT", 0, TITLE_TOP)
-  tex:SetPoint("TOPRIGHT", category, "TOPRIGHT", 0, TITLE_TOP)
-  tex:SetHeight(TITLE_H)
+  tex:SetPoint("TOPLEFT", anchor, "TOPLEFT", 0, 0)
+  tex:SetPoint("TOPRIGHT", anchor, "TOPRIGHT", 0, 0)
+  tex:SetHeight(HEADER_H)
   return tex
 end
 
-local function statHeaders()
+local function eachCategory(fn)
   local i = 1
   while _G["CharacterStatsPaneCategory" .. i] do
-    local category = _G["CharacterStatsPaneCategory" .. i]
-    local name = category:GetName()
-    for _, s in ipairs(STAT_ART) do _G[name .. s]:SetAlpha(0) end
-    headers[category] = titleBar(category, category, "BACKGROUND")
-    local glow = titleBar(_G[name .. "Toolbar"], category, "HIGHLIGHT")
-    glow:SetBlendMode("ADD")
-    glow:SetAlpha(HEADER_HL_ALPHA)
-    local label = _G[name .. "NameText"]
-    label:ClearAllPoints()
-    label:SetPoint("CENTER", category, "TOP", 0, TITLE_TOP - TITLE_H / 2)
+    fn(_G["CharacterStatsPaneCategory" .. i])
     i = i + 1
   end
+end
+
+-- The highest of strength, agility and intellect is the spec's main stat on any gear worn for it.
+local MAIN_STATS = { STRENGTH = 1, AGILITY = 2, INTELLECT = 4 }
+
+local function primaryRow()
+  local best, row = 0, nil
+  for i, stat in ipairs(PAPERDOLL_STATCATEGORIES.ATTRIBUTES.stats) do
+    local _, value = UnitStat("player", MAIN_STATS[stat] or 3)
+    if MAIN_STATS[stat] and value > best then best, row = value, i end
+  end
+  return row
+end
+
+local function paintGlow(row, on)
+  local tex = glows[row]
+  if on and not tex then
+    local _, class = UnitClass("player")
+    local c = RAID_CLASS_COLORS[class]
+    tex = row:CreateTexture(nil, "BACKGROUND", nil, -1)
+    tex:SetTexture(c.r, c.g, c.b, PRIMARY_ALPHA)
+    tex:SetPoint("TOPLEFT", row, "TOPLEFT", -11, 0)
+    tex:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", 8, 0)
+    glows[row] = tex
+  end
+  if tex then tex:SetShown(on) end
+end
+
+-- After Blizzard filled a category: our row height, retail's row band, and the height that follows from them.
+local function fitCategory(category)
+  if not headers[category] or not category.Category then return end
+  local height = HEADER_H
+  if not category.collapsed then
+    local primary = category.Category == "ATTRIBUTES" and primaryRow() or nil
+    local i = 1
+    local row = _G[category:GetName() .. "Stat1"]
+    while row do
+      if row:IsShown() then
+        row:SetHeight(ROW_H)
+        height = height + ROW_H
+      end
+      if row.Bg then
+        cell(row.Bg, LINE)
+        row.Bg:SetAlpha(LINE_ALPHA)
+      end
+      paintGlow(row, i == primary)
+      i = i + 1
+      row = _G[category:GetName() .. "Stat" .. i]
+    end
+  end
+  category:SetHeight(height)
+end
+
+local function headlineHeight() return Opt("itemLevel") and HEADLINE_H or 0 end
+
+-- Blizzard anchors only the first category to the scroll child; the rest hang off the one above.
+local function placeCategories()
+  eachCategory(function(category)
+    local point, rel, _, x = category:GetPoint(1)
+    if point and not headers[rel] then
+      category:ClearAllPoints()
+      category:SetPoint("TOPLEFT", CharacterStatsPaneScrollChild, "TOPLEFT", x, -PAD - headlineHeight())
+    end
+  end)
+end
+
+local function growScrollChild()
+  CharacterStatsPaneScrollChild:SetHeight(CharacterStatsPaneScrollChild:GetHeight() + headlineHeight())
+end
+
+-- Coloured by the mean quality of what is worn, shirt and tabard aside.
+local function wornQuality()
+  local sum, n = 0, 0
+  for slot = 1, 17 do
+    local quality = slot ~= 4 and GetInventoryItemQuality("player", slot)
+    if quality then sum, n = sum + quality, n + 1 end
+  end
+  return n > 0 and math.floor(sum / n + 0.5) or 1
+end
+
+local function updateHeadline()
+  headline:SetShown(Opt("itemLevel"))
+  if not Opt("itemLevel") then return end
+  PaperDollFrame_SetItemLevel(headline, "player")
+  local average, equipped = GetAverageItemLevel()
+  average, equipped = math.floor(average), math.floor(equipped)
+  headline.Value:SetText(average == equipped and tostring(equipped) or equipped .. " / " .. average)
+  local r, g, b = GetItemQualityColor(wornQuality())
+  headline.Value:SetTextColor(r, g, b)
+end
+
+-- PaperDollFrame_SetItemLevel writes to <name>Label and <name>StatText and fills Blizzard's own tooltip.
+local function buildHeadline()
+  local name = "BetterMoPFramesStatItemLevel"
+  headline = CreateFrame("Frame", name, CharacterStatsPaneScrollChild)
+  headline:SetPoint("TOPLEFT", CharacterStatsPaneScrollChild, "TOPLEFT", 1, -PAD)
+  headline:SetSize(PANE_W - 1, HEADLINE_H - PAD)
+  headline.Bar = titleBar(headline, headline, "BACKGROUND")
+  headline:CreateFontString(name .. "Label", "ARTWORK", "GameFontNormalSmall"):Hide()
+  local title = headline:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  title:SetPoint("CENTER", headline, "TOP", 0, 1 - HEADER_H / 2)
+  title:SetText(STAT_AVERAGE_ITEM_LEVEL)
+  headline.Value = headline:CreateFontString(name .. "StatText", "ARTWORK", "GameFontNormalLarge")
+  headline.Value:SetPoint("CENTER", headline, "TOP", 0, -HEADER_H - 11)
+  headline:EnableMouse(true)
+  headline:SetScript("OnEnter", function(self) PaperDollStatTooltip(self) end)
+  headline:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  CharacterUI.headline = headline
+end
+
+local function skinCategory(category)
+  local name = category:GetName()
+  local toolbar, label, first = _G[name .. "Toolbar"], _G[name .. "NameText"], _G[name .. "Stat1"]
+  for _, s in ipairs(STAT_ART) do _G[name .. s]:SetAlpha(0) end
+  category:SetWidth(PANE_W - 1)
+  headers[category] = titleBar(category, category, "BACKGROUND")
+  local glow = titleBar(toolbar, category, "HIGHLIGHT")
+  glow:SetBlendMode("ADD")
+  glow:SetAlpha(HEADER_HL_ALPHA)
+  toolbar:SetPoint("BOTTOMRIGHT", category, "TOPRIGHT", 0, -HEADER_H)
+  label:ClearAllPoints()
+  label:SetPoint("CENTER", category, "TOP", 0, 1 - HEADER_H / 2)
+  first:ClearAllPoints()
+  first:SetPoint("TOPLEFT", category, "TOPLEFT", 11, -HEADER_H)
+  first:SetPoint("TOPRIGHT", category, "TOPRIGHT", -8, -HEADER_H)
+  _G[name .. "ToolbarSortUpArrow"]:SetPoint("TOPRIGHT", toolbar, "TOPRIGHT", -22, -12)
+  for _, s in ipairs({ "Up", "Down" }) do
+    local arrow = _G[name .. "ToolbarSort" .. s .. "ArrowArrow"]
+    arrow:SetDesaturated(true)
+    arrow:SetVertexColor(unpack(ARROW_TINT))
+  end
+end
+
+-- Blizzard's bar stays the scroll frame's own (wheel, range) but unseen; the thin one mirrors it.
+local function scrollBar()
+  for _, s in ipairs({ "Top", "Bottom", "ScrollBar" }) do _G["CharacterStatsPane" .. s]:SetAlpha(0) end
+  for _, s in ipairs({ "", "ScrollUpButton", "ScrollDownButton" }) do
+    _G["CharacterStatsPaneScrollBar" .. s]:EnableMouse(false)
+  end
+  CharacterUI.statBar = ns.Kit.CreateScrollBar(CharacterStatsPane, { scrollFrame = CharacterStatsPane,
+    x = GUTTER + 4, inset = 7, arrows = false })
+end
+
+local function statsPane()
+  local pane, right = CharacterStatsPane, CharacterFrameInsetRight
+  pane:ClearAllPoints()
+  pane:SetPoint("TOPLEFT", right, "TOPLEFT", 3, -3)
+  pane:SetPoint("BOTTOMRIGHT", right, "BOTTOMRIGHT", -3 - GUTTER, 2)
+  CharacterStatsPaneScrollChild:SetWidth(PANE_W)
+  eachCategory(skinCategory)
+  buildHeadline()
+  scrollBar()
   local _, class = UnitClass("player")
   if CREST[class] then
-    local crest = CharacterStatsPane:CreateTexture(nil, "BACKGROUND", nil, -3)
+    local crest = pane:CreateTexture(nil, "BACKGROUND", nil, -3)
     cell(crest, CREST[class])
-    crest:SetPoint("TOPLEFT", CharacterStatsPane, "TOPLEFT", 0, 0)
-    crest:SetPoint("TOPRIGHT", CharacterStatsPane, "TOPRIGHT", 0, 0)
-    crest:SetHeight(CREST_H)
-    crest:SetAlpha(CREST_ALPHA)
+    crest:SetPoint("TOPLEFT", right, "TOPLEFT", 3, -3)
+    crest:SetPoint("BOTTOMRIGHT", right, "BOTTOMRIGHT", -3, 2)
     CharacterUI.classPlate = crest
   end
+  hooksecurefunc("PaperDollFrame_UpdateStatCategory", fitCategory)
+  hooksecurefunc("PaperDollFrame_UpdateStatScrollChildHeight", growScrollChild)
+  hooksecurefunc("PaperDoll_UpdateCategoryPositions", placeCategories)
+  hooksecurefunc("PaperDollFrame_UpdateStats", updateHeadline)
+  hooksecurefunc("PaperDollFrame_CollapseStatCategory", function(category)
+    fitCategory(category)
+    PaperDollFrame_UpdateStatScrollChildHeight()
+  end)
+end
+
+local function refreshStats()
+  updateHeadline()
+  placeCategories()
+  if CharacterStatsPane:IsVisible() then PaperDollFrame_UpdateStats() end
 end
 
 CharacterUI.AddPart({
@@ -193,11 +356,12 @@ CharacterUI.AddPart({
     CharacterModelFrameControlFrame:HookScript("OnShow", controlsShown)
     ground()
     modelTrim()
-    statHeaders()
+    statsPane()
   end,
   refresh = function()
     paintSlots()
     modelBackdrop()
     modelControls()
+    refreshStats()
   end,
 })

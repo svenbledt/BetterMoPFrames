@@ -214,7 +214,7 @@ for _, s in ipairs({ "TopLeft", "TopRight", "BottomLeft", "BottomRight", "Left",
   add({ "PaperDollInnerBorder" .. s })
 end
 for _, s in ipairs({ "", "BgTop", "BgBottom", "BgMiddle", "BgMinimized", "CollapsedIcon", "ExpandedIcon", "NameText",
-  "Toolbar" }) do
+  "Toolbar", "ToolbarSortUpArrow", "ToolbarSortUpArrowArrow", "ToolbarSortDownArrowArrow", "Stat1" }) do
   add({ each("CharacterStatsPaneCategory%d" .. s, 7) })
 end
 for _, s in ipairs({ "", "FactionName", "ExpandOrCollapseButton" }) do add({ each("ReputationBar%d" .. s, 15) }) end
@@ -223,7 +223,12 @@ add({ "PaperDollFrame", "CharacterModelFrame", "CharacterStatsPane", "Reputation
   "ReputationDetailCloseButton", "CharacterFrame_UpdatePortrait", "PanelTemplates_TabResize",
   "PanelTemplates_SelectTab", "PanelTemplates_DeselectTab", "PaperDollItemSlotButton_Update", "PaperDollBgDesaturate",
   "SetPaperDollBackground", "ReputationFrame_Update", "FauxScrollFrame_GetOffset", "HybridScrollFrame_GetOffset",
-  "CLASS_ICON_TCOORDS", "NUM_FACTIONS_DISPLAYED" })
+  "CLASS_ICON_TCOORDS", "NUM_FACTIONS_DISPLAYED", "CharacterFrameInsetRight", "CharacterStatsPaneScrollChild",
+  "CharacterStatsPaneTop", "CharacterStatsPaneBottom", "CharacterStatsPaneScrollBar",
+  "CharacterStatsPaneScrollBarScrollUpButton", "CharacterStatsPaneScrollBarScrollDownButton",
+  "PAPERDOLL_STATCATEGORIES", "PaperDollFrame_SetItemLevel", "PaperDollStatTooltip", "PaperDollFrame_UpdateStats",
+  "PaperDollFrame_UpdateStatCategory", "PaperDollFrame_CollapseStatCategory", "PaperDoll_UpdateCategoryPositions",
+  "PaperDollFrame_UpdateStatScrollChildHeight" })
 
 -- World map (WorldMap/): the windowed map's stock widgets the retail chrome re-anchors.
 add({ "WorldMapFrame", "WorldMapDetailFrame", "WorldMapPositioningGuide", "WorldMapFrameMiniBorderLeft",
