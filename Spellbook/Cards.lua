@@ -19,7 +19,8 @@ local SQUARE = SHAPES.learned
 local OFF_SPEC = { 0.38, 0.34, 0.3 }
 local PLATE_REST, PLATE_HOVER = 0.25, 1
 
-local cards, bound = {}, nil
+local cards, bound, placed = {}, nil, nil
+local ACTION_SLOTS = 120
 local driver, glowClock = nil, 0
 
 local function onWell(tex, button, shape)
@@ -129,11 +130,17 @@ local function noteMacro(id, verbs)
   end
 end
 
+local function slotKey(slot)
+  local kind, id = GetActionInfo(slot)
+  return kind and kind .. ":" .. tostring(id) or nil
+end
+
 -- Forms, presences and stances count as placed: the stance bar always shows them (owner, 2026-12-24).
 local function scanBars()
-  bound = {}
+  bound, placed = {}, {}
   local verbs = castVerbs()
-  for slot = 1, 120 do
+  for slot = 1, ACTION_SLOTS do
+    placed[slot] = slotKey(slot)
     local kind, id = GetActionInfo(slot)
     if kind == "spell" and id then
       bound[id] = true
@@ -238,13 +245,32 @@ function Cards.PaintAll()
   end
 end
 
-local function barsChanged()
-  SpellbookUI.ForgetBars()
-  -- Stance and vehicle swaps fire this for every slot; a closed book repaints when Blizzard next updates it.
-  if not (SpellbookUI.applied and SpellBookFrame:IsShown() and SpellbookUI.Option("highlightUnbound")) then return end
+local function repaint(self)
+  self:Hide()
+  if not SpellbookUI.applied then return end
   for _, card in pairs(cards) do
     if card.state then paintGlow(card) end
   end
+end
+
+-- One repaint a frame however many slots changed; a closed book only forgets and scans when next opened.
+local function barsChanged()
+  SpellbookUI.ForgetBars()
+  if not SpellbookUI.Option("highlightUnbound") then return end
+  if ns.SpellbookBook then ns.SpellbookBook.Queue("glow") end
+  if SpellbookUI.applied and SpellBookFrame:IsShown() then Cards.ticker:Show() end
+end
+
+-- A macro's modifier fires the event on every key press, a stance swap for every slot: same content, no work.
+local function slotChanged(_, slot)
+  if bound then
+    local first, last = 1, ACTION_SLOTS
+    if slot and slot > 0 then first, last = slot, math.min(slot, ACTION_SLOTS) end
+    local moved = false
+    for i = first, last do moved = moved or placed[i] ~= slotKey(i) end
+    if not moved then return end
+  end
+  barsChanged()
 end
 
 local function enter(button)
@@ -279,7 +305,10 @@ function Cards.Install()
   hooksecurefunc("SpellButton_UpdateButton", function(button)
     if mine[button] then Cards.Paint(button) end
   end)
-  ns:RegisterEvent("ACTIONBAR_SLOT_CHANGED", barsChanged)
+  Cards.ticker = CreateFrame("Frame")
+  Cards.ticker:Hide()
+  Cards.ticker:SetScript("OnUpdate", repaint)
+  ns:RegisterEvent("ACTIONBAR_SLOT_CHANGED", slotChanged)
   ns:RegisterEvent("UPDATE_MACROS", barsChanged)
   ns:RegisterEvent("UPDATE_SHAPESHIFT_FORMS", barsChanged)
 end

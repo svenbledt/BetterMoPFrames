@@ -21,6 +21,8 @@ NeticSoul; `book_core`, `book_catalog`, `book_layout`, `book_frame`, `book_slots
 - The glow is on by default (owner, 2026-12-24; DragonUI has it off). `SpellbookUI.IsOnBar` (`Spellbook/Cards.lua`)
   serves both books: action slots 1-120 by spell id and name, every spell a macro there can cast, and everything
   `GetShapeshiftFormInfo` lists (presences, forms, stances), since the stance bar always shows those.
+  A slot event whose slot still holds the same action is dropped (macro modifiers fire one per key press); real
+  changes repaint once a frame, and only while a book is open.
 
 ## 5.4.8 forms used (all proven in 18414 FrameXML or the client binary)
 

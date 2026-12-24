@@ -211,7 +211,6 @@ function Book.PaintCard(card, entry)
 end
 
 function Book.RefreshVisible(jobs)
-  if jobs.glow then SpellbookUI.ForgetBars() end
   for _, card in ipairs(cards) do
     if card:IsShown() and card.entry then paintStates(card, jobs) end
   end

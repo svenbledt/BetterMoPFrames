@@ -251,6 +251,13 @@ local BOOK = {
   [5] = { name = "Blink", kind = "FUTURESPELL", id = 104, trainer = true },
 }
 
+-- Bar changes repaint once, on the next frame.
+local function barsFire(a, event, slot)
+  a.world:Fire(event, slot)
+  local ticker = a.ns.SpellbookUI.Cards.ticker
+  if ticker:IsShown() then ticker.scripts.OnUpdate(ticker, 0.02) end
+end
+
 local function update(a)
   a.G.SpellBookFrame_Update()
 end
@@ -359,10 +366,10 @@ function T.unbound_spells_glow(load)
   assert(not buttonArt(a, 3, GLOW), "passive glowing")
   assert(not buttonArt(a, 4, GLOW), "unlearned spell glowing")
   a.actions[2] = { "spell", 101 }
-  a.world:Fire("ACTIONBAR_SLOT_CHANGED", 2)
+  barsFire(a, "ACTIONBAR_SLOT_CHANGED", 2)
   assert(not buttonArt(a, 2, GLOW), "glow kept after Frostbolt went on a bar")
   a.actions[2] = nil
-  a.world:Fire("ACTIONBAR_SLOT_CHANGED", 2)
+  barsFire(a, "ACTIONBAR_SLOT_CHANGED", 2)
   G.SpellBookFrame.bookType = "pet"
   update(a)
   assert(not buttonArt(a, 2, GLOW), "pet spells glow")
@@ -375,7 +382,7 @@ function T.stance_bar_forms_never_glow(load)
   assert(buttonArt(a, 1, GLOW) and buttonArt(a, 2, GLOW), "unbound spells not glowing")
   a.G.GetNumShapeshiftForms = function() return 1 end
   a.G.GetShapeshiftFormInfo = function() return "Interface\\Icons\\Form", "Frostbolt", nil, 1 end
-  a.world:Fire("UPDATE_SHAPESHIFT_FORMS")
+  barsFire(a, "UPDATE_SHAPESHIFT_FORMS")
   assert(not buttonArt(a, 2, GLOW), "a stance bar form glows")
   assert(buttonArt(a, 1, GLOW), "glow lost on a spell that is no form")
 end
@@ -395,6 +402,32 @@ function T.every_spell_in_a_macro_counts_as_on_a_bar(load)
     assert(onBar(name), name .. " in a macro on a bar not counted")
   end
   assert(not onBar("Blizzard"), "chat text counted as a spell")
+end
+
+-- Owner, 2026-12-24: a macro with a modifier fires the slot event on every key press.
+function T.slot_events_without_a_change_do_no_work(load)
+  local a = boot(load, { book = BOOK })
+  local ticker, bodies = a.ns.SpellbookUI.Cards.ticker, 0
+  a.actions[1] = { "macro", 7 }
+  a.G.GetMacroInfo = function() bodies = bodies + 1 return "m", "icon", "" end
+  barsFire(a, "UPDATE_MACROS")
+  update(a)
+  local before = bodies
+  assert(before > 0, "macro never read")
+  for _ = 1, 50 do a.world:Fire("ACTIONBAR_SLOT_CHANGED", 1) end
+  a.world:Fire("ACTIONBAR_SLOT_CHANGED", 0)
+  assert(not ticker:IsShown() and bodies == before, "modifier flips repaint or rescan")
+  for slot = 1, 60 do
+    a.actions[slot] = { "macro", 7 + slot }
+    a.world:Fire("ACTIONBAR_SLOT_CHANGED", slot)
+  end
+  assert(bodies == before, "rescanned once per event, not once per frame")
+  ticker.scripts.OnUpdate(ticker, 0.02)
+  assert(bodies == before + 60, "changed bars not read exactly once: " .. bodies - before)
+  a.G.SpellBookFrame:Hide()
+  a.actions[1] = nil
+  a.world:Fire("ACTIONBAR_SLOT_CHANGED", 1)
+  assert(not ticker:IsShown(), "closed book repaints")
 end
 
 function T.replaced_spells_match_by_id(load)
