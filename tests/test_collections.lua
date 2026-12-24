@@ -2,6 +2,7 @@ local T = {}
 
 local INACTIVE = "Interface\\PaperDollInfoFrame\\UI-Character-InActiveTab"
 local ACTIVE = "Interface\\PaperDollInfoFrame\\UI-Character-ActiveTab"
+local STOCK_GLOW = "Interface\\PaperDollInfoFrame\\UI-Character-Tab-RealHighlight"
 
 -- CharacterFrameTabButtonTemplate (CharacterFrameTemplates.xml, build 18414).
 local function tab(a, name, parent)
@@ -19,6 +20,7 @@ local function tab(a, name, parent)
   G[name .. "Left"]:SetPoint("TOPLEFT", t, "TOPLEFT", 0, -1)
   local text = t:CreateFontString(name .. "Text")
   text:SetText(name)
+  t:SetHighlightTexture(STOCK_GLOW)
   return t
 end
 
@@ -82,6 +84,41 @@ function T.journal_tabs_get_retail_art(load)
   local p, rel, rp, x = a.G.PetJournalParentTab2:GetPoint(1)
   assert(a.G.PetJournalParentTab2:GetNumPoints() == 1 and p == "TOPLEFT" and rel == a.G.PetJournalParentTab1
     and rp == "TOPRIGHT" and x == 1, "tabs not chained retail-style")
+end
+
+-- Our glow pieces: the tab's own HIGHLIGHT-layer textures cut from the retail sheet.
+local function glow(t)
+  local out = {}
+  for _, r in ipairs({ t:GetRegions() }) do
+    if r.GetDrawLayer and r:GetDrawLayer() == "HIGHLIGHT" and tostring(r:GetTexture()):find("uiframetabs", 1, true) then
+      out[#out + 1] = r
+    end
+  end
+  return out
+end
+
+function T.hover_lights_the_tab_shape_not_the_stock_rectangle(load)
+  local a = boot(load)
+  openJournal(a)
+  local t = a.G.PetJournalParentTab1
+  local function check(alpha, why)
+    local pieces = glow(t)
+    assert(#pieces == 3, "expected 3 glow pieces, got " .. #pieces)
+    for _, r in ipairs(pieces) do assert(r:IsShown() and r:GetAlpha() == alpha, why) end
+  end
+  assert(t:GetHighlightTexture():GetAlpha() == 0, "stock tab highlight kept")
+  a.G.PanelTemplates_DeselectTab(t)
+  check(0.4, "tab shape not lit on hover")
+  a.G.PanelTemplates_SelectTab(t)
+  check(0, "selected tab still lights on hover")
+  a.G.PanelTemplates_DeselectTab(t)
+  check(0.4, "deselected tab lost its glow")
+  a.ns.UF:Set("collections", "options.tabs", false, "look")
+  assert(t:GetHighlightTexture():GetAlpha() == 1, "stock highlight not restored")
+  for _, r in ipairs(glow(t)) do assert(not r:IsShown(), "retail glow left on a stock tab") end
+  a.ns.UF:Set("collections", "options.tabs", true, "look")
+  assert(t:GetHighlightTexture():GetAlpha() == 0, "stock highlight back after re-skinning")
+  check(0.4, "retail glow not back")
 end
 
 function T.tab_resize_keeps_retail_width(load)

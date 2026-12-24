@@ -18,9 +18,17 @@ local MIDDLES = {
   { key = "Middle", cap = "", h = 36, tc = { 0, 0.015625, 0.175781, 0.316406 } },
   { key = "MiddleDisabled", cap = "Disabled", h = 42, tc = { 0, 0.015625, 0.00390625, 0.16796875 } },
 }
+-- The hover glow is the inactive art again, additive, cut to its solid 30 rows (the last six are a shadow).
+local GLOW_H, GLOW_ALPHA = 30, 0.4
+local GLOW_CAPS = {
+  { key = "Left", w = 35, tc = { 0.015625, 0.5625, 0.816406, 0.933594 }, p = "TOPLEFT", x = -CAP },
+  { key = "Right", w = 37, tc = { 0.015625, 0.59375, 0.667969, 0.785156 }, p = "TOPRIGHT", x = CAP },
+}
+local GLOW_MIDDLE = { 0, 0.015625, 0.175781, 0.292969 }
 local PARTS = { "Left", "Right", "LeftDisabled", "RightDisabled", "Middle", "MiddleDisabled" }
 
 local saved = setmetatable({}, { __mode = "k" })
+local glows = setmetatable({}, { __mode = "k" })
 
 local function points(region)
   local out = {}
@@ -37,6 +45,30 @@ local function region(tab, key) return _G[tab:GetName() .. key] end
 
 function Tabs.IsSkinned(tab) return saved[tab] ~= nil end
 
+local function glowPiece(tab, tc)
+  local t = tab:CreateTexture(nil, "HIGHLIGHT")
+  t:SetTexture(SHEET)
+  t:SetTexCoord(unpack(tc))
+  t:SetHeight(GLOW_H)
+  t:SetBlendMode("ADD")
+  return t
+end
+
+local function buildGlow(tab)
+  local set = {}
+  for i, c in ipairs(GLOW_CAPS) do
+    set[i] = glowPiece(tab, c.tc)
+    set[i]:SetWidth(c.w)
+    set[i]:SetPoint(c.p, tab, c.p, c.x, 0)
+  end
+  local middle = glowPiece(tab, GLOW_MIDDLE)
+  middle:SetHorizTile(true)
+  middle:SetPoint("TOPLEFT", set[1], "TOPRIGHT")
+  middle:SetPoint("TOPRIGHT", set[2], "TOPLEFT")
+  set[3] = middle
+  return set
+end
+
 -- Selected art is 42 tall against 36, both hung from the top, so the label drops with it (DragonUI's numbers).
 local function sync(tab)
   local active = region(tab, "MiddleDisabled")
@@ -46,6 +78,7 @@ local function sync(tab)
     text:ClearAllPoints()
     text:SetPoint("CENTER", tab, "CENTER", -2, selected and -7 or 0)
   end
+  for _, t in ipairs(glows[tab] or {}) do t:SetAlpha(selected and 0 or GLOW_ALPHA) end
   local owner = tab:GetParent()
   if owner then tab:SetFrameLevel(owner:GetFrameLevel() + (selected and 4 or 1)) end
 end
@@ -104,6 +137,14 @@ function Tabs.Skin(tab)
       r:SetPoint("TOPRIGHT", right, "TOPLEFT")
     end
   end
+  -- The template's own highlight is a blue rectangle sized for the stock tab.
+  local stock = tab:GetHighlightTexture()
+  if stock then
+    s.stock, s.stockAlpha = stock, stock:GetAlpha()
+    stock:SetAlpha(0)
+  end
+  glows[tab] = glows[tab] or buildGlow(tab)
+  for _, t in ipairs(glows[tab]) do t:Show() end
   resize(tab)
 end
 
@@ -119,6 +160,8 @@ function Tabs.Restore(tab)
     r:SetSize(w, h)
     load(r, pts)
   end
+  if s.stock then s.stock:SetAlpha(s.stockAlpha) end
+  for _, t in ipairs(glows[tab] or {}) do t:Hide() end
   local text = region(tab, "Text")
   if text and s.text then load(text, s.text) end
   tab:SetSize(s.width, s.height)
