@@ -1,7 +1,7 @@
 ## Interface: 50400
 ## Title: BetterMoPFrames
 ## Notes: A full interface replacement written for the 5.4.8 client.
-## Version: 0.0.1
+## Version: 0.0.2
 ## SavedVariables: BetterMoPFramesDB
 ## Author: Helix
 
