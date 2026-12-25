@@ -253,6 +253,21 @@ function T.fill_follows_silent_client_changes(load)
   assert(math.abs(width() - health:GetWidth()) < 0.01, "full health drawn as " .. width())
 end
 
+-- Owner 2026-12-25: full bar drawn as its two end caps. A plate first seen at a sliver of health has no
+-- middle column yet; the middle must still have its texture once the bar grows.
+function T.fill_first_laid_out_at_low_health(load)
+  local a = boot(load)
+  local plate = makePlate(a, 1)
+  plate.parts.health:SetValue(2)
+  a.ns.Nameplates:Scan()
+  local p = a.ns.Nameplates.plates[plate]
+  assert(not p.fill[5]:IsShown(), "fixture: middle shown at 2%")
+  plate.parts.health:SetValue(100)
+  for i = 1, 9 do
+    assert(p.fill[i]:IsShown() and p.fill[i]:GetTexture(), "piece " .. i .. " has no texture at full health")
+  end
+end
+
 function T.recycled_plate_restyled(load)
   local a = boot(load)
   local plate, p = styledPlate(a, 1)

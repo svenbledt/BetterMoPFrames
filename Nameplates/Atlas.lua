@@ -69,6 +69,10 @@ function A.LayoutSlice(slice, key, anchor, w, h, padL, padT, padR, padB)
   local uL, uR = (r - l) * k[8] / k[6], (r - l) * k[10] / k[6]
   local uT, uB = (b - t) * k[9] / k[7], (b - t) * k[11] / k[7]
   local midW, midH = rectW - capL - capR, rectH - capT - capB
+  -- All nine, empty ones too: a piece skipped here would stay blank once the rect grows.
+  if slice.key ~= key then
+    for i = 1, 9 do slice[i]:SetTexture(A.Media(k[1])) end
+  end
   local cols = { { -padL, capL, l, l + uL }, { -padL + capL, midW, l + uL, r - uR }, { -padL + capL + midW, capR, r - uR, r } }
   local rows = { { padT, capT, t, t + uT }, { padT - capT, midH, t + uT, b - uB }, { padT - capT - midH, capB, b - uB, b } }
   for row = 1, 3 do
@@ -77,7 +81,6 @@ function A.LayoutSlice(slice, key, anchor, w, h, padL, padT, padR, padB)
       local tex = slice[i]
       slice.empty[i] = c[2] <= 0 or rw[2] <= 0
       if not slice.empty[i] then
-        if slice.key ~= key then tex:SetTexture(A.Media(k[1])) end
         tex:SetTexCoord(c[3], c[4], rw[3], rw[4])
         tex:SetSize(c[2], rw[2])
         tex:ClearAllPoints()
